@@ -4,9 +4,10 @@ PostgreSQL 17, accessed through Prisma 7. The schema is the multi-file folder
 `apps/api/prisma/schema/` (one file per domain). It covers **every phase** so later work never forces a
 redesign; tables are only used by the API once their phase starts.
 
-- 68 tables, 42 enums, 114 indexes, 121 foreign keys (counts from `0001_init`).
+- 69 tables across all phases (68 in `0001_init` plus `email_codes`). The schema is the source of truth; tests apply every migration.
 - `0001_init` is generated from the schema. `0002_integrity_and_search` adds rules Prisma cannot express
-  (check constraints, triggers, partial and trigram indexes). Both run in `test/migrations.e2e-spec.ts`
+  (check constraints, triggers, partial and trigram indexes). `0003_phase1_auth_and_social` adds email codes, an account status reason,
+  one connection row per pair and one open report per reporter and target. Both run in `test/migrations.e2e-spec.ts`
   against a real Postgres engine.
 - Rule: **never edit an applied migration**; add a new one.
 

@@ -1,0 +1,115 @@
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { i18n } from '@/i18n';
+import { api, request } from '@/lib/api';
+import { pagedQuery } from '@/lib/paging';
+
+const PAGE = 20;
+const lang = () => (i18n.language === 'ar' ? ('ar' as const) : ('en' as const));
+
+// ── Types from the contract ──────────────────────────────────────────────────────────
+export const fetchPublicProfile = (id: string) =>
+  request(() => api.GET('/v1/users/{id}', { params: { path: { id }, query: { lang: lang() } } }));
+export type PublicProfile = Awaited<ReturnType<typeof fetchPublicProfile>>;
+export type Relationship = PublicProfile['relationship'];
+
+const fetchFriends = (cursor?: string) =>
+  request(() => api.GET('/v1/connections', { params: { query: { cursor, limit: PAGE } } }));
+export type ConnectionItem = Awaited<ReturnType<typeof fetchFriends>>['items'][number];
+
+// ── Friend code ──────────────────────────────────────────────────────────────────────
+export const useMyFriendCode = () =>
+  useQuery({
+    queryKey: ['friend-code'],
+    queryFn: () => request(() => api.POST('/v1/me/friend-code')),
+    staleTime: 60 * 60_000,
+  });
+
+export const lookupFriendCode = (code: string) =>
+  request(() => api.POST('/v1/friends/lookup', { body: { code } }));
+
+// ── Lists ────────────────────────────────────────────────────────────────────────────
+export const useFriends = () =>
+  useInfiniteQuery(pagedQuery(['connections', 'friends'], fetchFriends));
+export const useIncomingRequests = () =>
+  useInfiniteQuery(
+    pagedQuery(['connections', 'incoming'], (cursor) =>
+      request(() =>
+        api.GET('/v1/connections/requests', { params: { query: { cursor, limit: PAGE } } }),
+      ),
+    ),
+  );
+export const useSentRequests = () =>
+  useInfiniteQuery(
+    pagedQuery(['connections', 'sent'], (cursor) =>
+      request(() =>
+        api.GET('/v1/connections/sent', { params: { query: { cursor, limit: PAGE } } }),
+      ),
+    ),
+  );
+export const useBlocked = () =>
+  useInfiniteQuery(
+    pagedQuery(['blocked'], (cursor) =>
+      request(() => api.GET('/v1/me/blocked', { params: { query: { cursor, limit: PAGE } } })),
+    ),
+  );
+
+export function usePublicProfile(id: string) {
+  return useQuery({ queryKey: ['user', id], queryFn: () => fetchPublicProfile(id) });
+}
+
+// ── Actions ──────────────────────────────────────────────────────────────────────────
+/** After any social change, every list and the affected profile is refetched. */
+function useSocialMutation<V>(call: (variables: V) => Promise<unknown>) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: call,
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['connections'] });
+      void queryClient.invalidateQueries({ queryKey: ['blocked'] });
+      void queryClient.invalidateQueries({ queryKey: ['user'] });
+      void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+  });
+}
+
+export const useConnect = () =>
+  useSocialMutation((userId: string) =>
+    request(() => api.POST('/v1/connections', { body: { userId } })),
+  );
+export const useRespond = () =>
+  useSocialMutation((v: { id: string; action: 'accept' | 'decline' }) =>
+    request(() =>
+      api.POST('/v1/connections/{id}/respond', {
+        params: { path: { id: v.id } },
+        body: { action: v.action },
+      }),
+    ),
+  );
+export const useRemoveConnection = () =>
+  useSocialMutation((id: string) =>
+    request(() => api.DELETE('/v1/connections/{id}', { params: { path: { id } } })),
+  );
+export const useBlock = () =>
+  useSocialMutation((id: string) =>
+    request(() => api.PUT('/v1/users/{id}/block', { params: { path: { id } } })),
+  );
+export const useUnblock = () =>
+  useSocialMutation((id: string) =>
+    request(() => api.DELETE('/v1/users/{id}/block', { params: { path: { id } } })),
+  );
+
+export type ReportReason =
+  'spam' | 'harassment' | 'fake_profile' | 'inappropriate_photos' | 'underage' | 'scam' | 'other';
+export const REPORT_REASONS: ReportReason[] = [
+  'spam',
+  'harassment',
+  'fake_profile',
+  'inappropriate_photos',
+  'underage',
+  'scam',
+  'other',
+];
+export const reportUser = (id: string, reason: ReportReason, details?: string) =>
+  request(() =>
+    api.POST('/v1/users/{id}/report', { params: { path: { id } }, body: { reason, details } }),
+  );

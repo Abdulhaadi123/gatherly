@@ -16,21 +16,23 @@ Writes that spend a seat or money take an `Idempotency-Key` header.
 | GET    | `/health/ready`       | no   | Database and Redis answer                   |
 | GET    | `/v1/meta/app-config` | no   | Minimum app version, languages, server time |
 
-## Phase 1: identity, profile, settings
+## Phase 1: identity, profile, settings (built, 67 operations; the generated contract is the source of truth)
 
-| Area            | Endpoints                                                                                                                                                |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Auth            | `POST /auth/google`, `/auth/email/register`, `/auth/email/login`, `/auth/refresh`, `/auth/logout`, `GET /auth/identities`, `DELETE /auth/identities/:id` |
-| Account         | `GET /me`, `PATCH /me`, `POST /me/deactivate`, `DELETE /me`                                                                                              |
-| Photos          | `POST /me/photos/upload-url`, `POST /me/photos`, `PATCH /me/photos/:id` (main, position), `DELETE /me/photos/:id`                                        |
-| Skills/prompts  | `GET /skills`, `PUT /me/skills`, `GET /prompts`, `PUT /me/prompts`                                                                                       |
-| Change requests | `POST /me/change-requests` (name, gender), `GET /me/change-requests`                                                                                     |
-| Settings        | `GET /me/settings`, `PATCH /me/settings`                                                                                                                 |
-| Users           | `GET /users/:id`, `POST /users/:id/report`, `PUT/DELETE /users/:id/block`                                                                                |
-| Friends         | `POST /me/friend-code`, `POST /friends/by-code`, `GET /connections`, `POST /connections`, `PATCH /connections/:id`, `GET /connections/requests`          |
-| Notifications   | `GET /notifications`, `POST /notifications/read`, `POST /devices` (push token), `DELETE /devices/:id`                                                    |
-| Cities          | `GET /cities`                                                                                                                                            |
-| Admin           | `POST /admin/auth/login`, `/admin/auth/2fa`, `GET /admin/users`, `POST /admin/users/:id/approve                                                          | reject | suspend | ban`, `GET/PATCH /admin/change-requests`, `GET /admin/audit-logs` |
+| Area           | Endpoints                                                                                                                                                                                                                                                                                                                  |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth           | `POST /auth/email/register`, `/auth/email/login`, `/auth/refresh`, `/auth/logout`, `/auth/logout-all`, `/auth/email/verify`, `/auth/email/resend`, `/auth/password/forgot`, `/auth/password/reset`, `/auth/password/change`, `GET /auth/methods`                                                                           |
+| Account        | `POST /me/deactivate`, `POST /me/delete-account`                                                                                                                                                                                                                                                                           |
+| Profile        | `GET /me`, `PATCH /me`, `PUT /me/skills`, `PUT /me/interests`, `PUT /me/prompts`                                                                                                                                                                                                                                           |
+| Photos         | `POST /me/photos/upload-url`, `POST /me/photos`, `PATCH /me/photos/:id` (make main), `DELETE /me/photos/:id`                                                                                                                                                                                                               |
+| Settings       | `GET/PATCH /me/settings`, `POST/GET /me/change-requests` (name, gender)                                                                                                                                                                                                                                                    |
+| Reference data | `GET /cities`, `/skills`, `/prompts`, `/interests` (public, cacheable, `?lang=en\|ar`)                                                                                                                                                                                                                                     |
+| Other people   | `GET /users/:id`, `PUT/DELETE /users/:id/block`, `GET /me/blocked`, `POST /users/:id/report`                                                                                                                                                                                                                               |
+| Friends        | `POST /me/friend-code`, `POST /friends/lookup`, `POST/GET /connections`, `GET /connections/requests`, `GET /connections/sent`, `POST /connections/:id/respond`, `DELETE /connections/:id`                                                                                                                                  |
+| Notifications  | `GET /notifications`, `GET /notifications/unread-count`, `POST /notifications/read`, `POST /devices`, `DELETE /devices/:id`                                                                                                                                                                                                |
+| Admin          | `POST /admin/auth/login`, `GET /admin/auth/me`, `POST /admin/auth/2fa/setup`, `POST /admin/auth/2fa/confirm`, `GET /admin/users`, `GET /admin/users/:id`, `POST /admin/users/:id/approve\|request-changes\|suspend\|ban\|restore`, `GET/PATCH /admin/change-requests`, `GET/PATCH /admin/reports`, `GET /admin/audit-logs` |
+
+Paused: `POST /auth/google` (Google sign-in). Pending-approval accounts may call auth, `/me*`, photos, settings, notifications
+and devices only; everything else answers `403 profile_pending_approval`.
 
 ## Phase 2: circles, plans, feed, search
 

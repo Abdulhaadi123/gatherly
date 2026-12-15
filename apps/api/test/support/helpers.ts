@@ -1,0 +1,69 @@
+import { randomUUID } from 'node:crypto';
+import type { TestContext } from './test-app.js';
+
+export const PASSWORD = 'river-Lamp-4821';
+
+export interface TestUser {
+  id: string;
+  email: string;
+  password: string;
+  accessToken: string;
+  refreshToken: string;
+  auth: { Authorization: string };
+}
+
+/** Registers a real account through the public API. */
+export async function signUp(
+  ctx: TestContext,
+  overrides: Partial<{
+    email: string;
+    password: string;
+    displayName: string;
+    language: string;
+  }> = {},
+): Promise<TestUser> {
+  const email = overrides.email ?? `user-${randomUUID().slice(0, 8)}@example.com`;
+  const password = overrides.password ?? PASSWORD;
+  const res = await ctx
+    .http()
+    .post('/v1/auth/email/register')
+    .send({
+      email,
+      password,
+      displayName: overrides.displayName ?? 'Test User',
+      language: overrides.language ?? 'en',
+    })
+    .expect(201);
+  return {
+    id: res.body.user.id,
+    email,
+    password,
+    accessToken: res.body.tokens.accessToken,
+    refreshToken: res.body.tokens.refreshToken,
+    auth: { Authorization: `Bearer ${res.body.tokens.accessToken}` },
+  };
+}
+
+/** What an admin approval does, without going through the admin API (used by tests for other features). */
+export async function activate(ctx: TestContext, user: TestUser): Promise<void> {
+  await ctx.prisma.user.update({
+    where: { id: user.id },
+    data: { status: 'ACTIVE', approvedAt: new Date(), emailVerifiedAt: new Date() },
+  });
+  ctx.redis.flush(); // drop the cached "pending" status
+}
+
+/** A registered and approved user: the usual starting point for feature tests. */
+export async function activeUser(ctx: TestContext, displayName = 'Active User'): Promise<TestUser> {
+  const user = await signUp(ctx, { displayName });
+  await activate(ctx, user);
+  return user;
+}
+
+/** The 6-digit code in the most recent email sent to `email`. */
+export function lastCode(ctx: TestContext, email: string): string {
+  const mail = [...ctx.mailer.sent].reverse().find((m) => m.to === email);
+  const code = mail?.text.match(/\b(\d{6})\b/)?.[1];
+  if (!code) throw new Error(`No email with a code was sent to ${email}`);
+  return code;
+}

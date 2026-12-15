@@ -1,15 +1,23 @@
 import { createApiClient } from '@gatherly/api-client';
+import { createRequest } from '@/features/auth/request';
 import { i18n } from '@/i18n';
+import { API_URL } from './public-api';
+import { session } from './session';
 
-/**
- * Android emulator reaches the host machine at 10.0.2.2. Real builds set
- * EXPO_PUBLIC_API_URL (see .env.example); it is inlined at build time.
- */
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://10.0.2.2:3000';
+export { API_URL };
 
+/** Calls that need a signed-in person. The access token is attached (and refreshed) automatically. */
 export const api = createApiClient({
   baseUrl: API_URL,
-  // Phase 1 replaces this with the token kept in expo-secure-store.
-  getAccessToken: () => null,
+  getAccessToken: () => session.getAccessToken(),
   getLanguage: () => i18n.language,
+});
+
+/**
+ * Use for every call: `request(() => api.GET('/v1/me'))` gives the data or throws an `ApiError`
+ * with a stable `code` to branch on. Handles token refresh and ended sessions.
+ */
+export const request = createRequest({
+  refresh: () => session.refresh(),
+  onSignedOut: () => void session.signOut(),
 });

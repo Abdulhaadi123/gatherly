@@ -3,6 +3,9 @@ import { isSwaggerEnabled, loadEnv } from './env.schema.js';
 const base = {
   DATABASE_URL: 'postgresql://u:p@localhost:5432/gatherly',
   REDIS_URL: 'redis://localhost:6379',
+  JWT_ACCESS_SECRET: 'a'.repeat(40),
+  JWT_ADMIN_SECRET: 'b'.repeat(40),
+  ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
 };
 
 describe('loadEnv', () => {
@@ -39,12 +42,51 @@ describe('loadEnv', () => {
   });
 });
 
+const production = {
+  ...base,
+  NODE_ENV: 'production',
+  STORAGE_DRIVER: 's3',
+  S3_BUCKET: 'gatherly-media',
+  MAIL_DRIVER: 'smtp',
+  SMTP_URL: 'smtp://mail.example.com:587',
+  THROTTLE_STORAGE: 'redis',
+};
+
 describe('isSwaggerEnabled', () => {
   it('is on outside production and off in production unless forced', () => {
     expect(isSwaggerEnabled(loadEnv({ ...base, NODE_ENV: 'development' }))).toBe(true);
-    expect(isSwaggerEnabled(loadEnv({ ...base, NODE_ENV: 'production' }))).toBe(false);
-    expect(
-      isSwaggerEnabled(loadEnv({ ...base, NODE_ENV: 'production', SWAGGER_ENABLED: 'true' })),
-    ).toBe(true);
+    expect(isSwaggerEnabled(loadEnv(production))).toBe(false);
+    expect(isSwaggerEnabled(loadEnv({ ...production, SWAGGER_ENABLED: 'true' }))).toBe(true);
+  });
+});
+
+describe('production safety rules', () => {
+  it('accepts a complete production configuration', () => {
+    expect(() => loadEnv(production)).not.toThrow();
+  });
+
+  it.each([
+    ['memory file storage', { STORAGE_DRIVER: 'memory' }, /STORAGE_DRIVER/],
+    ['the log mailer', { MAIL_DRIVER: 'log' }, /MAIL_DRIVER/],
+    ['in-memory rate limits', { THROTTLE_STORAGE: 'memory' }, /THROTTLE_STORAGE/],
+    ['a development secret', { JWT_ACCESS_SECRET: `dev-${'x'.repeat(40)}` }, /JWT_ACCESS_SECRET/],
+    ['one secret for app and admin', { JWT_ADMIN_SECRET: 'a'.repeat(40) }, /JWT_ADMIN_SECRET/],
+  ])('refuses %s', (_name, override, expected) => {
+    expect(() => loadEnv({ ...production, ...override })).toThrowError(expected);
+  });
+
+  it('requires a bucket when S3 storage is chosen, and a URL for SMTP', () => {
+    expect(() => loadEnv({ ...base, STORAGE_DRIVER: 's3' })).toThrowError(/S3_BUCKET/);
+    expect(() => loadEnv({ ...base, MAIL_DRIVER: 'smtp' })).toThrowError(/SMTP_URL/);
+  });
+
+  it('rejects an encryption key that is not 32 bytes', () => {
+    expect(() => loadEnv({ ...base, ENCRYPTION_KEY: 'c2hvcnQ=' })).toThrowError(/ENCRYPTION_KEY/);
+  });
+
+  it('rejects short JWT secrets', () => {
+    expect(() => loadEnv({ ...base, JWT_ACCESS_SECRET: 'short' })).toThrowError(
+      /JWT_ACCESS_SECRET/,
+    );
   });
 });

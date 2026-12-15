@@ -4,6 +4,7 @@ import { DocumentBuilder, type OpenAPIObject, SwaggerModule } from '@nestjs/swag
 import compression from 'compression';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
+import { createValidationPipe } from './common/pipes/validation.pipe.js';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import { createHttpLogger } from './common/logging/logger.js';
 import { type Env, isSwaggerEnabled } from './config/env.schema.js';
@@ -30,6 +31,7 @@ export function configureApp(app: NestExpressApplication, env: Env, logger: Logg
   // /v1/... Breaking changes ship as /v2 while old apps keep working on /v1.
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
   app.useGlobalFilters(new AllExceptionsFilter());
+  app.useGlobalPipes(createValidationPipe());
   app.enableShutdownHooks();
 }
 

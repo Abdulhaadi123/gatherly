@@ -44,6 +44,8 @@ export class ApiError extends Error {
  */
 export function unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T {
   if (result.data !== undefined) return result.data;
+  // 204 No Content (logout, delete ...): success with nothing to return.
+  if (result.error === undefined && result.response?.ok) return undefined as T;
   const status = result.response?.status ?? 0;
   if (isApiErrorBody(result.error)) {
     const { code, message, requestId, details } = result.error.error;

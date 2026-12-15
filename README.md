@@ -3,7 +3,7 @@
 In-person meetups app: plans, events with tickets, circles (communities), chat, and a Meet (swipe) tab.
 Mobile app for iOS and Android, an admin panel, and the API behind both. One TypeScript monorepo.
 
-> Status: **Phase 0 (foundation) complete.** The scope of every phase is in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> Status: **Phases 0 and 1 built** (foundation, accounts, profiles, friends, notifications, admin back office; Google sign-in paused). The scope of every phase is in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Repository
 
@@ -22,7 +22,17 @@ Mobile app for iOS and Android, an admin panel, and the API behind both. One Typ
 - Docker (only for the local database and Redis; tests do not need it)
 - Android Studio emulator or a phone with a development build (for the mobile app)
 
-## Quick start
+## Quick start without installing anything
+
+```powershell
+pnpm install
+pnpm dev:stack          # API on :3000 with an in-process database, fake Redis, emails printed to the console
+pnpm dev:admin          # admin panel on :3001  (admin@gatherly.local / dev-admin-Password-1)
+```
+
+The dev stack forgets everything when it stops. It prints verification codes in its console, so sign-up works with no mail server.
+
+## Quick start with real services (Docker)
 
 ```powershell
 pnpm install

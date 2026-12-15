@@ -93,6 +93,8 @@ model User {
   hostRatingAvg     Decimal   @default(0) @db.Decimal(3, 2)
   hostRatingCount   Int       @default(0)
 
+  /// Why the account is suspended/banned (admin-facing; the app shows a generic message).
+  statusReason String?
   approvedAt   DateTime? @db.Timestamptz(3)
   approvedById String?   @db.Uuid
   lastActiveAt DateTime? @db.Timestamptz(3)
@@ -103,6 +105,7 @@ model User {
   city          City?          @relation(fields: [cityId], references: [id])
   approvedBy    AdminUser?     @relation("UserApprovedBy", fields: [approvedById], references: [id])
   authIdentities AuthIdentity[]
+  emailCodes    EmailCode[]
   sessions      Session[]
   devices       Device[]
   photos        UserPhoto[]
@@ -183,6 +186,29 @@ model AuthIdentity {
   @@unique([provider, providerUserId])
   @@index([userId])
   @@map("auth_identities")
+}
+
+enum EmailCodePurpose {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+/// One-time 6-digit codes sent by email. Only the hash is stored; codes expire and allow
+/// a few attempts, so they cannot be guessed.
+model EmailCode {
+  id         String           @id @default(uuid(7)) @db.Uuid
+  userId     String           @db.Uuid
+  purpose    EmailCodePurpose
+  codeHash   String
+  attempts   Int              @default(0) @db.SmallInt
+  expiresAt  DateTime         @db.Timestamptz(3)
+  consumedAt DateTime?        @db.Timestamptz(3)
+  createdAt  DateTime         @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose, createdAt(sort: Desc)])
+  @@map("email_codes")
 }
 
 /// A refresh-token session. Only the hash is stored, so a database leak cannot log anyone in.

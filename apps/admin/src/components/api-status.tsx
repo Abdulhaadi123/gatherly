@@ -1,10 +1,10 @@
 import { unwrap } from '@gatherly/api-client';
 import { io } from 'next/cache';
-import { api } from '@/lib/api';
+import { publicApi } from '@/lib/api';
 
 async function loadConfig() {
   try {
-    return { ok: true as const, config: unwrap(await api.GET('/v1/meta/app-config')) };
+    return { ok: true as const, config: unwrap(await publicApi.GET('/v1/meta/app-config')) };
   } catch (error) {
     return {
       ok: false as const,

@@ -2,14 +2,16 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ADMIN_SECTIONS } from '@/lib/nav';
 
-export function NavLinks() {
+export interface NavItem {
+  href: string;
+  label: string;
+  /** Phase badge for placeholders; omitted for live pages. */
+  phase?: number;
+}
+
+export function NavLinks({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
-
-  const items = [{ href: '/', label: 'Overview', phase: 0 }].concat(
-    ADMIN_SECTIONS.map((s) => ({ href: `/${s.slug}`, label: s.label, phase: s.phase })),
-  );
 
   return (
     <nav aria-label="Main" className="flex flex-col gap-1">
@@ -26,7 +28,7 @@ export function NavLinks() {
             }
           >
             <span>{item.label}</span>
-            {item.phase > 0 ? (
+            {item.phase ? (
               <span
                 className={
                   'rounded-full px-2 py-0.5 text-[11px] ' +

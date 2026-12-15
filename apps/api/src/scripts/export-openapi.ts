@@ -9,6 +9,9 @@ import { dirname, resolve } from 'node:path';
 process.env.NODE_ENV = 'test';
 process.env.DATABASE_URL ??= 'postgresql://openapi:openapi@localhost:5432/openapi';
 process.env.REDIS_URL ??= 'redis://localhost:6379';
+process.env.JWT_ACCESS_SECRET ??= 'openapi-export-access-secret-0123456789abcdef';
+process.env.JWT_ADMIN_SECRET ??= 'openapi-export-admin-secret-0123456789abcdef';
+process.env.ENCRYPTION_KEY ??= 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=';
 
 const { NestFactory } = await import('@nestjs/core');
 const { AppModule } = await import('../app.module.js');

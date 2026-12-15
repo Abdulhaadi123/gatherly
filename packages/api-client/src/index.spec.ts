@@ -17,6 +17,10 @@ describe('unwrap', () => {
     expect(unwrap({ data: { ok: true }, response: response(200) })).toEqual({ ok: true });
   });
 
+  it('treats an empty success (204 No Content) as success', () => {
+    expect(unwrap({ response: { status: 204, ok: true } as Response })).toBeUndefined();
+  });
+
   it('throws ApiError carrying the code and request id', () => {
     const error = { error: { code: 'event_sold_out', message: 'Sold out', requestId: 'r-1' } };
     try {

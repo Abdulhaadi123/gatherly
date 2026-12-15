@@ -13,6 +13,21 @@ line of code. The review in Phase 9 checks each one.
 - Authorisation is checked on the server for every request (ownership and role); the app hiding a button is never the control.
 - Blocked users cannot see, message or find the blocker anywhere (enforced in queries, not only the UI).
 
+### How this is built (Phase 1)
+
+- Refresh tokens rotate on every use; presenting an old one revokes the whole session family (a 10-second grace
+  covers a lost response). Logout, password change, suspension, ban and account deletion revoke sessions at once
+  (Redis denylist plus a 60-second status cache that admin actions invalidate).
+- Sign-in lockout is keyed by IP and email (5 failures, 15 minutes). Messages never reveal whether an email exists.
+- Email codes are stored as HMAC hashes, expire in 15 minutes, allow 5 attempts and are single use.
+- Admin tokens use their own secret and audience; two-factor is mandatory (admins without it can only reach the
+  setup call); TOTP secrets are AES-256-GCM encrypted; used codes cannot be replayed; the admin cookie is
+  `httpOnly` + `SameSite=Strict`.
+- Photos upload straight to storage with a signed, size-limited, type-limited ticket; the API verifies the object
+  exists before registering it. Photo keys include the owner, so one user cannot register another's file.
+- Pending-approval accounts can only reach auth, their own profile, photos, settings and notifications.
+- Account deletion erases personal data and keeps an empty shell row so references (reports, audit) stay valid.
+
 ## Data protection
 
 - TLS everywhere. HSTS and other headers set by Helmet (API) and `next.config.ts` (admin).

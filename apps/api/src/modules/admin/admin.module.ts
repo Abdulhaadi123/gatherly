@@ -1,0 +1,37 @@
+import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module.js';
+import { NotificationsModule } from '../notifications/notifications.module.js';
+import { ProfileModule } from '../profile/profile.module.js';
+import { AdminAuthService } from './admin-auth.service.js';
+import { AdminAccountController, AdminLoginController } from './admin-auth.controller.js';
+import { AdminQueuesService } from './admin-queues.service.js';
+import { AdminTokenService } from './admin-token.service.js';
+import { AdminUsersService } from './admin-users.service.js';
+import {
+  AdminAuditController,
+  AdminQueuesController,
+  AdminUsersController,
+} from './admin.controller.js';
+import { AdminGuard } from './admin.guard.js';
+import { AuditService } from './audit.service.js';
+
+/** The back office: separate sign-in, two-factor, roles, review queues and an audit trail. */
+@Module({
+  imports: [AuthModule, NotificationsModule, ProfileModule],
+  controllers: [
+    AdminLoginController,
+    AdminAccountController,
+    AdminUsersController,
+    AdminQueuesController,
+    AdminAuditController,
+  ],
+  providers: [
+    AdminGuard,
+    AdminTokenService,
+    AdminAuthService,
+    AdminUsersService,
+    AdminQueuesService,
+    AuditService,
+  ],
+})
+export class AdminModule {}

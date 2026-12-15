@@ -7,42 +7,45 @@ import {
   useFonts,
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { unwrap } from '@gatherly/api-client';
-import { QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
+import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 import { UpdateRequired } from '@/components/UpdateRequired';
+import { AppText } from '@/components/ui/AppText';
+import { Button } from '@/components/ui/Button';
+import { areaFor } from '@/features/auth/auth-gate';
+import { signOut } from '@/features/auth/queries';
+import { useMe } from '@/features/profile/queries';
 import { initI18n } from '@/i18n';
-import { api } from '@/lib/api';
 import { createQueryClient } from '@/lib/query-client';
+import { prefs, usePrefs } from '@/lib/prefs';
+import { publicApi } from '@/lib/public-api';
+import { session } from '@/lib/session';
 import { isVersionSupported } from '@/lib/version';
 import { ThemeProvider, useTheme } from '@/theme/theme';
 
 void SplashScreen.preventAutoHideAsync();
 
-// Language and layout direction must be set before the first screen renders.
-initI18n();
-
 const APP_VERSION = Constants.expoConfig?.version ?? '0.0.0';
 
 /**
- * Asks the server for the minimum supported version and shows the
- * "please update" screen when this build is older. If the server cannot be
- * reached we let the user in: being offline must not lock anyone out.
+ * Asks the server for the minimum supported version and shows the "please update" screen when this
+ * build is older. If the server cannot be reached we let the user in: offline must not lock anyone out.
  */
 function VersionGate({ children }: { children: ReactNode }) {
   const { data } = useQuery({
     queryKey: ['meta', 'app-config'],
-    queryFn: async () => unwrap(await api.GET('/v1/meta/app-config')),
+    queryFn: async () => unwrap(await publicApi.GET('/v1/meta/app-config')),
   });
-
-  if (data && !isVersionSupported(APP_VERSION, data.minSupportedAppVersion)) {
+  if (data && !isVersionSupported(APP_VERSION, data.minSupportedAppVersion))
     return <UpdateRequired />;
-  }
   return <>{children}</>;
 }
 
@@ -51,8 +54,90 @@ function ThemedStatusBar() {
   return <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />;
 }
 
+/** Decides which part of the app is shown from the sign-in state. Unlisted screens do not exist for that state. */
+function Navigator() {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const queryClient = useQueryClient();
+  const state = useSyncExternalStore(session.subscribe, session.getState, session.getState);
+  const area = areaFor(state);
+
+  // Signed in on a fresh launch: ask the server who we are (this also tells us the approval status).
+  const me = useMe({ enabled: state.status === 'signed_in' });
+  useEffect(() => {
+    if (area !== 'splash') void SplashScreen.hideAsync();
+  }, [area]);
+
+  // Signed in, but the profile could not be loaded (offline, server down): do not strand the person on a blank screen.
+  if (area === 'splash' && state.status === 'signed_in' && me.isError) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 16,
+          padding: 24,
+          backgroundColor: colors.background,
+        }}
+      >
+        <AppText align="center">{t('errors.network')}</AppText>
+        <Button label={t('common.retry')} onPress={() => void me.refetch()} />
+        <Button
+          label={t('settings.logOut')}
+          variant="secondary"
+          onPress={() => void signOut(queryClient)}
+        />
+      </View>
+    );
+  }
+  if (area === 'splash') return null;
+
+  const pendingOrApp = area === 'pending' || area === 'app';
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={area === 'auth'}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={area === 'pending'}>
+        <Stack.Screen name="pending" />
+      </Stack.Protected>
+
+      {/* Finishing the profile is allowed while waiting for approval. */}
+      <Stack.Protected guard={pendingOrApp}>
+        <Stack.Screen name="verify-email" />
+        <Stack.Screen name="profile/edit" />
+        <Stack.Screen name="profile/change-request" />
+        <Stack.Screen name="settings/delete-account" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={area === 'app'}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="notifications" />
+        <Stack.Screen name="profile/add-friends" />
+        <Stack.Screen name="connections/index" />
+        <Stack.Screen name="connections/requests" />
+        <Stack.Screen name="connections/blocked" />
+        <Stack.Screen name="users/[id]" />
+        <Stack.Screen name="settings/index" />
+        <Stack.Screen name="settings/change-password" />
+        <Stack.Screen name="settings/login-methods" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
+function Themed({ children }: { children: ReactNode }) {
+  const { darkMode } = usePrefs();
+  return (
+    <ThemeProvider scheme={darkMode === 'system' ? undefined : darkMode}>{children}</ThemeProvider>
+  );
+}
+
 export default function RootLayout() {
   const [queryClient] = useState(createQueryClient);
+  const [booted, setBooted] = useState(false);
   const [fontsLoaded, fontError] = useFonts({
     PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
@@ -61,24 +146,29 @@ export default function RootLayout() {
     PlusJakartaSans_800ExtraBold,
   });
 
-  const ready = fontsLoaded || fontError !== null;
+  // Order matters: preferences (language, theme) first, then translations and layout direction, then the saved sign-in.
   useEffect(() => {
-    if (ready) void SplashScreen.hideAsync();
-  }, [ready]);
+    void (async () => {
+      const saved = await prefs.load();
+      initI18n(saved.language);
+      await session.bootstrap();
+      setBooted(true);
+    })();
+  }, []);
 
   // A missing font must never block the app; the system font is the fallback.
-  if (!ready) return null;
+  if (!booted || !(fontsLoaded || fontError)) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
-          <ThemeProvider>
+          <Themed>
             <ThemedStatusBar />
             <VersionGate>
-              <Stack screenOptions={{ headerShown: false }} />
+              <Navigator />
             </VersionGate>
-          </ThemeProvider>
+          </Themed>
         </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

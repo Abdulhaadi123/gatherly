@@ -1,0 +1,108 @@
+/// <reference types="node" />
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import {
+  EMAIL_SWITCHES,
+  NOTIFICATION_SWITCHES,
+  PRIVACY_SWITCHES,
+} from '../features/settings/switches';
+import ar from './locales/ar.json';
+import en from './locales/en.json';
+
+const SRC = fileURLToPath(new URL('..', import.meta.url));
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return sourceFiles(path);
+    return /\.(ts|tsx)$/.test(name) && !name.endsWith('.spec.ts') ? [path] : [];
+  });
+}
+
+const has = (locale: object, key: string) =>
+  key
+    .split('.')
+    .reduce<unknown>(
+      (node, part) =>
+        node && typeof node === 'object' ? (node as Record<string, unknown>)[part] : undefined,
+      locale,
+    ) !== undefined;
+
+/** Keys written literally: t('a.b'), or error/validation keys passed around as strings. */
+function literalKeys(): { key: string; file: string }[] {
+  const found: { key: string; file: string }[] = [];
+  for (const file of sourceFiles(SRC)) {
+    const text = readFileSync(file, 'utf8');
+    for (const m of text.matchAll(/\bt\(\s*'([a-zA-Z][\w]*(?:\.[\w]+)+)'/g))
+      found.push({ key: m[1]!, file });
+    for (const m of text.matchAll(/'((?:errors|validation)\.[a-z_A-Z]+)'/g))
+      found.push({ key: m[1]!, file });
+  }
+  return found;
+}
+
+describe('translations used by the screens', () => {
+  it('every key written in the code exists in English and Arabic', () => {
+    const missing = literalKeys().flatMap(({ key, file }) => [
+      ...(has(en, key) ? [] : [`en: ${key}  (${file.replace(SRC, 'src')})`]),
+      ...(has(ar, key) ? [] : [`ar: ${key}  (${file.replace(SRC, 'src')})`]),
+    ]);
+    expect(missing).toEqual([]);
+  });
+
+  it('covers the keys built from lists', () => {
+    const keys = [
+      ...NOTIFICATION_SWITCHES.flatMap((k) => [
+        `settings.push.${k}.title`,
+        `settings.push.${k}.body`,
+      ]),
+      ...EMAIL_SWITCHES.flatMap((k) => [`settings.mail.${k}.title`, `settings.mail.${k}.body`]),
+      ...PRIVACY_SWITCHES.flatMap((k) => [
+        `settings.privacyItems.${k}.title`,
+        `settings.privacyItems.${k}.body`,
+      ]),
+      ...[
+        'add_photo',
+        'add_bio',
+        'add_city',
+        'add_birthday',
+        'add_learn',
+        'add_teach',
+        'add_prompt',
+        'add_work',
+        'add_interests',
+      ].map((s) => `profile.steps.${s}`),
+      ...['MALE', 'FEMALE', 'OTHER'].map((g) => `edit.genders.${g}`),
+      ...['PENDING', 'APPROVED', 'REJECTED'].map((s) => `request.status.${s}`),
+      ...[
+        'spam',
+        'harassment',
+        'fake_profile',
+        'inappropriate_photos',
+        'underage',
+        'scam',
+        'other',
+      ].map((r) => `users.reasons.${r}`),
+      ...['friends', 'requests', 'sent'].flatMap((t) => [
+        `connections.tabs.${t}`,
+        `connections.empty.${t}`,
+      ]),
+      ...['EMAIL', 'GOOGLE', 'APPLE'].map((p) => `settings.providers.${p}`),
+      ...[
+        'profile_approved',
+        'profile_changes_requested',
+        'connection_request',
+        'connection_accepted',
+        'change_request_approved',
+        'change_request_rejected',
+      ].map((n) => `notifications.types.${n}.title`),
+    ];
+    const missing = keys.flatMap((k) => [
+      ...(has(en, k) ? [] : [`en: ${k}`]),
+      ...(has(ar, k) ? [] : [`ar: ${k}`]),
+    ]);
+    expect(missing).toEqual([]);
+  });
+});

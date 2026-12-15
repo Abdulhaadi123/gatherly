@@ -2,7 +2,7 @@ import { unwrap } from '@gatherly/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { api } from '@/lib/api';
+import { publicApi } from '@/lib/public-api';
 import { AppText } from './ui/AppText';
 import { Button } from './ui/Button';
 import { Card } from './ui/Card';
@@ -12,7 +12,7 @@ export function ApiStatusCard() {
   const { t } = useTranslation();
   const query = useQuery({
     queryKey: ['meta', 'app-config'],
-    queryFn: async () => unwrap(await api.GET('/v1/meta/app-config')),
+    queryFn: async () => unwrap(await publicApi.GET('/v1/meta/app-config')),
   });
 
   return (

@@ -1,8 +1,10 @@
 /**
- * The admin panel's modules, each tied to the product phase that builds it.
- * `features` is the checklist of what that module must cover (taken from the
- * reference app study), shown on its placeholder page until it is built.
+ * The admin panel's modules. Live pages (Phase 1) are listed in LIVE_NAV; later phases are
+ * placeholders in ADMIN_SECTIONS, each tied to the product phase that builds it. `features` is the
+ * checklist of what the module must cover, shown on its placeholder page until it is built.
  */
+export type AdminRole = 'SUPER_ADMIN' | 'ADMIN' | 'MODERATOR' | 'FINANCE' | 'SUPPORT';
+
 export interface AdminSection {
   slug: string;
   label: string;
@@ -11,19 +13,20 @@ export interface AdminSection {
   features: string[];
 }
 
+/** Screens that exist now. Roles mirror the API (SUPER_ADMIN sees everything). */
+export const LIVE_NAV: ReadonlyArray<{ href: string; label: string; roles: readonly AdminRole[] }> =
+  [
+    { href: '/users', label: 'People', roles: ['ADMIN', 'MODERATOR', 'SUPPORT'] },
+    { href: '/requests', label: 'Change requests', roles: ['ADMIN', 'SUPPORT'] },
+    { href: '/reports', label: 'Reports', roles: ['ADMIN', 'MODERATOR'] },
+    { href: '/audit', label: 'Audit log', roles: ['ADMIN'] },
+  ];
+
+export function canSee(role: AdminRole, allowed: readonly AdminRole[]): boolean {
+  return role === 'SUPER_ADMIN' || allowed.includes(role);
+}
+
 export const ADMIN_SECTIONS: AdminSection[] = [
-  {
-    slug: 'users',
-    label: 'Users',
-    phase: 1,
-    summary: 'Accounts, profile approval and moderation actions.',
-    features: [
-      'Profile approval queue (approve / reject with reason)',
-      'Name and gender change requests',
-      'Ban, suspend and restore accounts',
-      'Audit log of every admin action',
-    ],
-  },
   {
     slug: 'circles',
     label: 'Circles',

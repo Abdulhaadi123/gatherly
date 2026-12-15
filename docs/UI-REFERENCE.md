@@ -85,10 +85,14 @@ Notes:
 - **Home** shows a time-of-day greeting with the user's first name in a large bold heading, then dismissable
   cards ("Quiet week with your friends", "Find your community"), the events strip, the Recommended/Latest
   chips with the Global posts switch, and a floating **Create** button above the tab bar.
-- Not yet captured (do next, one phase ahead of building): onboarding and signup, every create form, event
-  page, circle page, own and other profile, settings sub-screens, dark mode, Arabic. The Meet swipe card,
+- Captured since: own profile (top and scrolled), Add friends, Verify photo, Edit profile (3 screens) and the whole
+  Settings page (one long scrolling list: Account, Appearance, Notifications, Activity & content, Connections,
+  Payments, Help & support, Log out). The Phase 1 screens follow these.
+- Not yet captured (do next, one phase ahead of building): onboarding and signup (needs a signed-out reference
+  account), every create form, event page, circle page, other people's profiles, settings sub-screens, dark
+  mode, Arabic. The Meet swipe card,
   conversation, voice room and games need real actions and are captured only with the author's approval.
-- Mobile Phase 0 screens are placeholders that use these tokens and the same tab bar; they have been
+- Phase 1 screens (sign-in, sign-up, profile, edit, settings, friends, notifications) are built from these captures; Phase 0 screens were placeholders that use these tokens and the same tab bar; they have been
   type-checked, linted and bundled but not yet run on a device.
 
 ## About `design-reference/`

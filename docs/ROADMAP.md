@@ -32,13 +32,13 @@ Tags in `[brackets]` point at the database area that supports the feature (see `
 - [x] Mobile shell: five tabs with the raised Meet button, design tokens, English + Arabic (RTL), dark mode,
       force-update gate, typed API access
 - [x] Admin shell: layout, module map tied to phases, login screen (UI only)
-- [x] Complete database design for **all** phases: 68 tables, constraints, ledger rules, search indexes,
+- [x] Complete database design for **all** phases: 69 tables, constraints, ledger rules, search indexes,
       migration tests on a real Postgres engine
 - [x] Docs: architecture, scalability, security, database, API contract, ADRs, UI reference
 - [ ] Not in Phase 0 by decision: deploying anywhere. Staging comes when Phase 1 needs real sign-in.
 - [ ] Open decisions: payment method (ADR 0005), chat build-vs-buy (ADR 0006), voice/media provider (ADR 0007), final brand name
 
-## Phase 1: Identity, profile, settings, admin base
+## Phase 1: Identity, profile, settings, admin base (built; see status below)
 
 - **Onboarding**: Get started, "I already have an account", value-proposition screens, "Got it" tooltips,
   "getting started" card, pending-approval screen, approved notification
@@ -58,6 +58,19 @@ Tags in `[brackets]` point at the database area that supports the feature (see `
 - **Notifications** `[Notification, Device]`: bell with unread count, list, preferences shortcut, push token registration
 - **Admin v1** `[AdminUser, AdminAuditLog, ProfileChangeRequest]`: sign-in with 2FA, users, approval queue,
   ban/suspend, name and gender requests, audit log
+
+### Phase 1 status (2026-12-16)
+
+Built and tested: everything above **except** Google sign-in (paused by decision: the button is in the UI, disabled)
+and these items that need a real environment or a later phase:
+
+- **Push delivery**: device tokens are stored and notifications are created; sending arrives with Phase 4.
+- **Face check / "Verify my photo"**: the card is present with "coming soon" (Phase 6).
+- **Apple sign-in, real email provider, real photo bucket**: code paths exist (SMTP and S3 drivers); they need staging credentials.
+- **Reference UI**: onboarding welcome/sign-up step 2 were not capturable without signing out of the reference account; screens follow the
+  reference's structure from the study, to be compared once captured.
+- Not run on a phone yet: the mobile app is type-checked, linted, unit-tested and bundled; the admin panel was driven in a browser
+  against the dev stack (sign-in, two-factor, approval, audit log).
 
 ## Phase 2: Circles, plans, feed, search
 

@@ -1,5 +1,16 @@
 {
   "app": { "name": "Gatherly" },
+  "common": {
+    "back": "Back",
+    "close": "Close",
+    "done": "Done",
+    "save": "Save",
+    "cancel": "Cancel",
+    "ok": "OK",
+    "retry": "Try again",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
   "tabs": {
     "home": "Home",
     "discover": "Discover",
@@ -46,5 +57,360 @@
     "title": "Please update the app",
     "body": "This version of Gatherly is too old to work. Update to the latest version to continue.",
     "button": "Update now"
+  },
+  "validation": {
+    "email": "Enter a valid email address.",
+    "passwordShort": "Use at least 8 characters.",
+    "passwordRequired": "Enter your password.",
+    "name": "Use between 2 and 60 characters.",
+    "code": "Enter the 6-digit code.",
+    "birthdayFormat": "Use the format YYYY-MM-DD.",
+    "age": "You must be 18 or older.",
+    "friendCode": "A friend code has 8 letters and numbers."
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "network": "Cannot reach the server. Check your connection and try again.",
+    "server": "Our servers are having trouble. Please try again in a moment.",
+    "rate_limited": "Too many attempts. Please wait a little and try again.",
+    "invalid_credentials": "The email or password is incorrect.",
+    "email_taken": "An account with this email already exists.",
+    "weak_password": "Choose a stronger password that is not easy to guess.",
+    "too_many_attempts": "Too many attempts. Try again in a few minutes.",
+    "account_banned": "This account has been removed.",
+    "account_suspended": "This account is suspended.",
+    "invalid_code": "This code is wrong or has expired.",
+    "resend_too_soon": "Please wait a minute before asking for another code.",
+    "already_verified": "Your email is already verified.",
+    "validation_failed": "Some of the details are not valid. Please check and try again.",
+    "request_declined": "This request was declined recently.",
+    "request_exists": "You already sent a request.",
+    "already_connected": "You are already connected.",
+    "user_not_found": "This person could not be found.",
+    "code_not_found": "This code is invalid or has expired.",
+    "photo_limit": "You can add up to 6 photos.",
+    "photo_too_large": "This photo is too large. Choose a smaller one.",
+    "unsupported_image": "Use a JPEG, PNG or WebP photo.",
+    "upload_failed": "The photo could not be uploaded. Please try again.",
+    "birthday_locked": "Your birthday cannot be changed. Contact support.",
+    "gender_locked": "Send a change request instead.",
+    "request_pending": "You already have a pending request for this.",
+    "unknown_city": "Choose a city from the list.",
+    "already_reported": "You already reported this person.",
+    "cannot_connect_self": "You cannot add yourself.",
+    "too_many_requests": "You have too many pending requests.",
+    "unknown_skill": "One of the skills is not available.",
+    "unknown_question": "One of the questions is not available.",
+    "unknown_interest": "One of the interests is not available."
+  },
+  "welcome": {
+    "title": "Meet people in real life, not just online.",
+    "subtitle": "Plans, events and circles with people in your city who share what you love.",
+    "getStarted": "Get started",
+    "haveAccount": "I already have an account",
+    "pointPeople": "Make friends who live near you",
+    "pointEvents": "Join events and tickets in a few taps",
+    "pointCircles": "Find circles around your interests"
+  },
+  "auth": {
+    "google": "Continue with Google",
+    "googleSoon": "Google sign-in is coming soon.",
+    "signUpTitle": "Create your account",
+    "signUpSubtitle": "Your profile is reviewed by our team before you can meet people.",
+    "createAccount": "Create account",
+    "name": "Your name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters. Avoid common passwords.",
+    "or": "or",
+    "haveAccountSignIn": "I already have an account",
+    "terms": "By continuing you agree to our Terms and Community Guidelines.",
+    "signInTitle": "Welcome back",
+    "signIn": "Sign in",
+    "forgotPassword": "Forgot your password?",
+    "noAccountSignUp": "Create a new account",
+    "forgotTitle": "Reset your password",
+    "forgotSubtitle": "Enter your email and we will send you a 6-digit code.",
+    "sendCode": "Send code",
+    "resetTitle": "Choose a new password",
+    "resetSubtitle": "Enter the code we sent to {{email}} and your new password.",
+    "code": "6-digit code",
+    "newPassword": "New password",
+    "resetPassword": "Reset password",
+    "resetDoneTitle": "Password changed",
+    "resetDoneBody": "You can now sign in with your new password."
+  },
+  "pending": {
+    "title": "Your profile is being reviewed",
+    "body": "Our team reviews every profile to keep the community safe. You will get a notification when you are approved.",
+    "changesRequested": "We need a change before approving: {{note}}",
+    "stepEmail": "Confirm your email",
+    "stepEmailBody": "We sent a code to {{email}}.",
+    "enterCode": "Enter code",
+    "stepPhoto": "Add a clear photo of your face",
+    "stepPhotoBody": "Profiles with a clear photo are approved faster.",
+    "addPhoto": "Add photo",
+    "stepProfile": "Complete your profile ({{percent}}%)",
+    "stepProfileBody": "Add your city, birthday, bio and what you love.",
+    "completeProfile": "Edit profile",
+    "refresh": "Check my status"
+  },
+  "verify": {
+    "title": "Confirm your email",
+    "body": "Enter the 6-digit code we sent to your email.",
+    "confirm": "Confirm",
+    "resend": "Send a new code",
+    "resendIn": "Send again in {{seconds}}s",
+    "sent": "A new code is on its way."
+  },
+  "profile": {
+    "about": "About",
+    "canTeach": "I can teach",
+    "wantToLearn": "I want to learn",
+    "interests": "Interests",
+    "verified": "Verified",
+    "rating": "{{rating}} ({{count}} reviews)",
+    "newNoRatings": "New, no ratings yet",
+    "editProfile": "Edit profile",
+    "addFriends": "Add friends",
+    "verifyTitle": "Verify my photo",
+    "verifySoon": "Get a verified tick. Coming soon.",
+    "shine": "Make your profile shine",
+    "next": "Next: {{step}}",
+    "steps": {
+      "add_photo": "Add a photo",
+      "add_bio": "Write a short bio",
+      "add_city": "Choose your city",
+      "add_birthday": "Add your birthday",
+      "add_learn": "Add something you want to learn",
+      "add_teach": "Add something you can teach",
+      "add_prompt": "Answer a conversation starter",
+      "add_work": "Add your university or work",
+      "add_interests": "Pick your interests"
+    }
+  },
+  "edit": {
+    "discardTitle": "Discard changes?",
+    "discardBody": "You have unsaved changes.",
+    "keepEditing": "Keep editing",
+    "discard": "Discard",
+    "photos": "Photos",
+    "aboutYou": "About you",
+    "displayName": "Name",
+    "nameAdminManaged": "Names can only be changed by our team.",
+    "requestPending": "Change request pending",
+    "requestNameChange": "Request a name change",
+    "bio": "Bio",
+    "bioCount": "{{count}}/500",
+    "university": "University",
+    "workplace": "Workplace",
+    "city": "City",
+    "chooseCity": "Choose your city",
+    "birthday": "Birthday",
+    "birthdayLocked": "Your birthday is locked. Contact support to change it.",
+    "birthdayPrivate": "Private. Others only see a five-year age range. Can be set once.",
+    "gender": "Gender",
+    "genders": { "MALE": "Male", "FEMALE": "Female", "OTHER": "Other" },
+    "genderLocked": "Gender is locked once set.",
+    "genderOnce": "You can set this once.",
+    "requestGenderChange": "Request a gender change",
+    "skills": "Skills",
+    "starters": "Conversation starters",
+    "chooseQuestion": "Choose a question",
+    "addStarter": "Add a conversation starter",
+    "yourAnswer": "Your answer",
+    "answerCount": "{{count}}/200",
+    "pickInterests": "Pick up to 10 interests",
+    "tapToChoose": "Tap to choose"
+  },
+  "photos": {
+    "makeMain": "Make main photo",
+    "remove": "Remove photo",
+    "options": "Photo options",
+    "add": "Add a photo",
+    "addShort": "Add",
+    "main": "MAIN",
+    "count": "{{count}} of {{max}} photos. Changing your main photo removes your verified tick."
+  },
+  "request": {
+    "sentTitle": "Request sent",
+    "sentBody": "Our team will review it and let you know.",
+    "nameTitle": "Request a name change",
+    "genderTitle": "Request a gender change",
+    "explain": "Name and gender are fixed to keep the community trustworthy. Send a request and our team will review it.",
+    "send": "Send request",
+    "newName": "New name",
+    "history": "Earlier requests",
+    "status": { "PENDING": "Pending", "APPROVED": "Approved", "REJECTED": "Declined" }
+  },
+  "friends": {
+    "connect": "Connect",
+    "requestSent": "Request sent",
+    "accept": "Accept",
+    "decline": "Decline",
+    "friends": "Friends",
+    "addTitle": "Add friends",
+    "yourCode": "Your friend code",
+    "validDays": "Valid for {{count}} more day(s)",
+    "copy": "Copy code",
+    "copied": "Copied",
+    "share": "Share",
+    "shareMessage": "Add me on Gatherly with my friend code: {{code}}",
+    "findTitle": "Find a friend",
+    "theirCode": "Their code",
+    "find": "Find friend",
+    "cancel": "Cancel request",
+    "remove": "Remove"
+  },
+  "connections": {
+    "title": "Connections",
+    "tabs": { "friends": "Friends", "requests": "Requests", "sent": "Sent" },
+    "empty": {
+      "friends": "No connections yet. Add friends with a code.",
+      "requests": "No requests waiting for you.",
+      "sent": "You have no pending requests."
+    }
+  },
+  "blocked": { "unblock": "Unblock", "empty": "You have not blocked anyone." },
+  "users": {
+    "report": "Report",
+    "block": "Block",
+    "blockTitle": "Block {{name}}?",
+    "blockBody": "They will not be able to see your profile or contact you, and any connection is removed.",
+    "reported": "Thanks. Our team will look into it.",
+    "more": "More options",
+    "notFound": "This profile is not available.",
+    "reportTitle": "Why are you reporting?",
+    "reasons": {
+      "spam": "Spam",
+      "harassment": "Harassment",
+      "fake_profile": "Fake profile",
+      "inappropriate_photos": "Inappropriate photos",
+      "underage": "Seems under 18",
+      "scam": "Scam or asking for money",
+      "other": "Something else"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "markAll": "Mark all read",
+    "empty": "You are all caught up.",
+    "generic": "New notification",
+    "types": {
+      "profile_approved": {
+        "title": "Your profile was approved",
+        "body": "Welcome to Gatherly. You can now meet people."
+      },
+      "profile_changes_requested": { "title": "Your profile needs a change" },
+      "connection_request": {
+        "title": "New connection request",
+        "body": "Someone wants to connect with you."
+      },
+      "connection_accepted": { "title": "Connection accepted", "body": "You are now connected." },
+      "change_request_approved": { "title": "Your change request was approved" },
+      "change_request_rejected": { "title": "Your change request was declined" }
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "edit": "Edit",
+    "account": "Account",
+    "email": "Email",
+    "notVerified": "Not verified",
+    "loginMethods": "Login methods",
+    "loginMethodsBody": "These are the ways you can sign in to your account.",
+    "addedOn": "Added {{date}}",
+    "providers": { "EMAIL": "Email and password", "GOOGLE": "Google", "APPLE": "Apple" },
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "passwordChanged": "Password changed",
+    "passwordChangedBody": "Your other devices have been signed out.",
+    "appearance": "Appearance",
+    "language": "Language",
+    "darkMode": "Dark mode",
+    "restartTitle": "Restart needed",
+    "restartBody": "Close and reopen the app to apply the new layout direction.",
+    "notifications": "Notifications",
+    "push": {
+      "pushMessages": {
+        "title": "Messages and replies",
+        "body": "Direct messages, chat replies, mentions and reactions."
+      },
+      "pushAllMention": {
+        "title": "@all mentions",
+        "body": "When someone mentions everyone in a circle."
+      },
+      "pushConnections": { "title": "Connections", "body": "Connection requests and acceptances." },
+      "pushCommunities": {
+        "title": "Circles",
+        "body": "Invites, member updates and activity reminders."
+      },
+      "pushEvents": {
+        "title": "Events",
+        "body": "RSVP updates, reminders, reviews and host announcements."
+      },
+      "pushGames": { "title": "Games", "body": "Game nights and group games in your circles." },
+      "pushDiscovery": {
+        "title": "Discovery and recommendations",
+        "body": "New nearby circles, plans and weekly picks."
+      }
+    },
+    "emailSection": "Email",
+    "mail": {
+      "emailUpcomingEvents": {
+        "title": "Upcoming event emails",
+        "body": "Events in your city, every 10 days."
+      },
+      "emailPlanReplies": {
+        "title": "Plan reply emails",
+        "body": "When someone replies to a plan you posted."
+      }
+    },
+    "safetyNotices": "Account safety and moderation notices always stay on.",
+    "connections": "Connections",
+    "yourConnections": "Your connections",
+    "requests": "Connection requests",
+    "blocked": "Blocked people",
+    "help": "Help and support",
+    "childSafety": "Report a child safety concern",
+    "suggest": "Suggest a feature",
+    "contactSupport": "Email support",
+    "grow": "Help Gatherly grow",
+    "inviteFriend": "Invite a friend",
+    "privacy": "Privacy",
+    "privacyItems": {
+      "showOnMeet": {
+        "title": "Show me on Meet",
+        "body": "People you have not swiped on can see you in Meet."
+      },
+      "smallGroupActivities": {
+        "title": "Small-group activities",
+        "body": "Join small groups of people near your age in your city."
+      },
+      "readReceipts": {
+        "title": "Read receipts",
+        "body": "Let people know when you have read their message."
+      },
+      "showActiveStatus": {
+        "title": "Show active status",
+        "body": "Show when you were last active."
+      },
+      "activityToFriends": {
+        "title": "Activity shared with friends",
+        "body": "Let friends see events and circles you join."
+      },
+      "weeklyRecap": { "title": "Weekly recap", "body": "A summary of your week on Gatherly." }
+    },
+    "accountEnd": "Account",
+    "logOut": "Log out",
+    "deactivate": "Deactivate temporarily",
+    "deactivateHint": "Hide your account. Sign in again to come back.",
+    "deactivateTitle": "Deactivate your account?",
+    "deactivateBody": "You will be signed out and hidden from others. Signing in again reactivates it.",
+    "deleteAccount": "Delete account",
+    "deleteBody": "This permanently erases your profile, photos, connections and messages. It cannot be undone. Enter your password to continue.",
+    "deleteConfirmTitle": "Delete your account forever?",
+    "deleteConfirmBody": "Everything will be erased and you will not be able to get it back.",
+    "deleteForever": "Delete forever"
   }
 }

@@ -1,7 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { router } from 'expo-router';
+import { useUnreadCount } from '@/features/notifications/queries';
+import { useMe } from '@/features/profile/queries';
 import { useTheme } from '@/theme/theme';
+import { Avatar } from './ui/Avatar';
 import { AppText } from './ui/AppText';
 
 interface AppHeaderProps {
@@ -15,11 +19,15 @@ interface AppHeaderProps {
 
 /** Top bar of Home / Discover / Profile: wordmark, notification bell, avatar. */
 export function AppHeader({
-  unread = 0,
+  unread: unreadOverride,
   initials = 'G',
   onPressBell,
   onPressAvatar,
 }: AppHeaderProps) {
+  const me = useMe();
+  const count = useUnreadCount();
+  const unread = unreadOverride ?? count.data?.count ?? 0;
+  const mainPhoto = me.data?.photos.find((p) => p.isMain)?.url ?? null;
   const { colors, layout, radius, shadow } = useTheme();
   const { t } = useTranslation();
   const bell = layout.minTouchTarget + 4;
@@ -32,7 +40,7 @@ export function AppHeader({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('header.notifications')}
-          onPress={onPressBell}
+          onPress={onPressBell ?? (() => router.push('/notifications'))}
           style={[
             styles.circle,
             shadow.card,
@@ -54,7 +62,7 @@ export function AppHeader({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('header.openProfile')}
-          onPress={onPressAvatar}
+          onPress={onPressAvatar ?? (() => router.push('/(tabs)/profile'))}
           style={[
             styles.circle,
             {
@@ -65,9 +73,11 @@ export function AppHeader({
             },
           ]}
         >
-          <AppText variant="bodyStrong" color="primary">
-            {initials}
-          </AppText>
+          <Avatar
+            uri={mainPhoto}
+            name={me.data?.displayName ?? initials}
+            size={layout.headerAvatar + 6}
+          />
         </Pressable>
       </View>
     </View>
