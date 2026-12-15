@@ -1,0 +1,74 @@
+# API contract (planned endpoints)
+
+The live contract is generated from code: run `pnpm gen:api`, then read
+`packages/api-client/openapi.json` or open `/docs` on a running API. This page is the **plan**: which
+endpoints exist per phase, so mobile, admin and backend can work in parallel.
+
+Conventions: base path `/v1`, JSON, `Authorization: Bearer` except where noted, cursor pagination
+(`?cursor=&limit=`) on every list, errors as `{ "error": { "code", "message", "requestId" } }`.
+Writes that spend a seat or money take an `Idempotency-Key` header.
+
+## Phase 0 (built)
+
+| Method | Path                  | Auth | Purpose                                     |
+| ------ | --------------------- | ---- | ------------------------------------------- |
+| GET    | `/health/live`        | no   | Process is up (never touches dependencies)  |
+| GET    | `/health/ready`       | no   | Database and Redis answer                   |
+| GET    | `/v1/meta/app-config` | no   | Minimum app version, languages, server time |
+
+## Phase 1: identity, profile, settings
+
+| Area            | Endpoints                                                                                                                                                |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth            | `POST /auth/google`, `/auth/email/register`, `/auth/email/login`, `/auth/refresh`, `/auth/logout`, `GET /auth/identities`, `DELETE /auth/identities/:id` |
+| Account         | `GET /me`, `PATCH /me`, `POST /me/deactivate`, `DELETE /me`                                                                                              |
+| Photos          | `POST /me/photos/upload-url`, `POST /me/photos`, `PATCH /me/photos/:id` (main, position), `DELETE /me/photos/:id`                                        |
+| Skills/prompts  | `GET /skills`, `PUT /me/skills`, `GET /prompts`, `PUT /me/prompts`                                                                                       |
+| Change requests | `POST /me/change-requests` (name, gender), `GET /me/change-requests`                                                                                     |
+| Settings        | `GET /me/settings`, `PATCH /me/settings`                                                                                                                 |
+| Users           | `GET /users/:id`, `POST /users/:id/report`, `PUT/DELETE /users/:id/block`                                                                                |
+| Friends         | `POST /me/friend-code`, `POST /friends/by-code`, `GET /connections`, `POST /connections`, `PATCH /connections/:id`, `GET /connections/requests`          |
+| Notifications   | `GET /notifications`, `POST /notifications/read`, `POST /devices` (push token), `DELETE /devices/:id`                                                    |
+| Cities          | `GET /cities`                                                                                                                                            |
+| Admin           | `POST /admin/auth/login`, `/admin/auth/2fa`, `GET /admin/users`, `POST /admin/users/:id/approve                                                          | reject | suspend | ban`, `GET/PATCH /admin/change-requests`, `GET /admin/audit-logs` |
+
+## Phase 2: circles, plans, feed, search
+
+| Area    | Endpoints                                                                                                                                                                                                                                   |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Circles | `GET /communities` (suggested, category, city), `POST /communities`, `GET /communities/:id`, `POST/DELETE /communities/:id/membership`, `GET /communities/:id/members`, `POST /communities/:id/invites`, `GET/POST /communities/:id/photos` |
+| Plans   | `GET /plans`, `POST /plans`, `GET /plans/:id`, `POST /plans/:id/join`, `DELETE /plans/:id`, `PATCH /plans/:id/tags/:userId`                                                                                                                 |
+| Feed    | `GET /feed` (recommended/latest, global), `POST /posts`, `GET /posts/:id`, `DELETE /posts/:id`, `PUT/DELETE /posts/:id/like`, `GET /posts/:id/likes`, `GET/POST /posts/:id/comments`, `POST /polls/:id/vote`                                |
+| Search  | `GET /search?type=all                                                                                                                                                                                                                       | plans | events | circles&q=` |
+| Saved   | `GET /saved`, `PUT/DELETE /saved/:type/:id`                                                                                                                                                                                                 |
+| Me      | `GET /me/content`, `GET /me/activity`                                                                                                                                                                                                       |
+| Admin   | `GET/PATCH /admin/communities`, `GET /admin/reports`, `PATCH /admin/reports/:id`, `DELETE /admin/posts/:id`                                                                                                                                 |
+
+## Phase 3: events, tickets, payments
+
+| Area     | Endpoints                                                                                                                                                                               |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Events   | `GET /events` (city, category, upcoming/past), `POST /events`, `POST /events/:id/duplicate`, `GET /events/:id`, `PATCH /events/:id`, `POST /events/:id/cancel`, `GET /events/top-hosts` |
+| Co-hosts | `POST /events/:id/co-hosts`, `PATCH /events/:id/co-hosts/:userId`                                                                                                                       |
+| Tickets  | `POST /events/:id/registrations` (idempotent), `GET /registrations` (Going/Hosting/Past), `PATCH /registrations/:id` (approve, decline, cancel), `GET /events/:id/registrations` (host) |
+| Payments | `POST /registrations/:id/payment` (proof or gateway), `GET /payments/:id`, `POST /payments/webhook/:provider`                                                                           |
+| Payout   | `PUT /me/payout-account`, `GET /me/earnings`, `GET /me/payouts`                                                                                                                         |
+| Refunds  | `POST /payments/:id/refund-request`                                                                                                                                                     |
+| After    | `GET/POST /events/:id/photos`, `POST /events/:id/review`                                                                                                                                |
+| Admin    | `GET/PATCH /admin/payments`, `GET/PATCH /admin/refunds`, `GET/POST /admin/payouts`, `PATCH /admin/events/:id/featured`, `POST /admin/events/hostless`                                   |
+
+## Phase 4: chat and notifications
+
+REST: `GET /conversations`, `POST /conversations` (direct or group), `GET /conversations/:id/messages` (keyset),
+`POST /conversations/:id/messages`, `PUT /conversations/:id/read`, `POST /messages/:id/reactions`,
+`POST /conversations/:id/mute`, `POST /uploads/sign` (photo, voice).
+WebSocket `/ws`: `message.new`, `message.read`, `typing`, `presence`, `reaction`, `poll.vote`.
+
+## Phase 5 to 8 (outline)
+
+- **Meet**: `GET /meet/deck`, `POST /meet/swipes`, `GET /meet/liked-you`, `GET /meet/matches`, `GET /me/profile-viewers`, `PATCH /me/meet-preferences`
+- **Billing**: `POST /billing/subscriptions/sync`, `POST /billing/webhook/revenuecat`, `POST /meet/boosts`
+- **Trust**: `POST /me/face-check`, admin `GET/PATCH /admin/face-checks`
+- **Voice and games**: `POST /communities/:id/voice-room/token`, `POST /conversations/:id/games`, `POST /games/:id/accept|cancel|move`, `GET /games/:type/leaderboard`
+- **Thrift**: `GET/POST /thrift`, `GET /me/listings`
+- **Growth**: `GET /me/weekly-recap`, `GET /promos`, admin campaigns

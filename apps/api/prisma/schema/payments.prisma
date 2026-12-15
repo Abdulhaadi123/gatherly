@@ -1,0 +1,185 @@
+// ───────────────────────── Payments, ledger, payouts, refunds (Phase 3, 5) ─────────────────────────
+// Rule: money is only ever moved by APPENDING ledger entries. Balances are derived
+// by summing them, so every rupee can be traced and nothing is overwritten.
+
+enum PaymentProvider {
+  MANUAL_BANK // user transfers, an admin verifies the proof
+  WALLET // JazzCash / Easypaisa style wallet, verified manually or by webhook
+  GATEWAY // card / local gateway (decision pending, see docs/adr)
+  GOOGLE_PLAY
+  APPLE_IAP
+}
+
+enum PaymentStatus {
+  PENDING
+  SUBMITTED // user says they paid, proof attached
+  VERIFIED
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum PaymentPurpose {
+  TICKET
+  MEET_PLUS
+  PROFILE_BOOST
+}
+
+enum PayoutMethod {
+  BANK
+  WALLET
+}
+
+enum PayoutStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum RefundStatus {
+  OPEN
+  APPROVED
+  REJECTED
+  PAID
+}
+
+enum LedgerAccount {
+  PLATFORM
+  HOST
+  USER
+}
+
+enum LedgerDirection {
+  DEBIT
+  CREDIT
+}
+
+enum LedgerReason {
+  TICKET_SALE
+  PLATFORM_FEE
+  HOST_EARNING
+  HOST_PAYOUT
+  REFUND
+  SUBSCRIPTION
+  BOOST
+}
+
+model Payment {
+  id             String          @id @default(uuid(7)) @db.Uuid
+  userId         String          @db.Uuid
+  purpose        PaymentPurpose
+  registrationId String?         @db.Uuid
+  eventId        String?         @db.Uuid
+  amountMinor    Int
+  currency       String          @default("PKR") @db.Char(3)
+  provider       PaymentProvider
+  /// Gateway/store transaction id, or the bank reference the user typed.
+  providerRef    String?
+  /// Object-storage key of the payment screenshot (manual flow).
+  proofKey       String?
+  status         PaymentStatus   @default(PENDING)
+  /// Prevents a retry from creating a second payment.
+  idempotencyKey String?         @unique
+  verifiedById   String?         @db.Uuid
+  verifiedAt     DateTime?       @db.Timestamptz(3)
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id])
+  registration Registration? @relation(fields: [registrationId], references: [id])
+  event        Event?        @relation(fields: [eventId], references: [id])
+  verifiedBy   AdminUser?    @relation(fields: [verifiedById], references: [id])
+
+  ledger  LedgerEntry[]
+  refunds RefundRequest[]
+
+  @@unique([provider, providerRef])
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+  @@index([eventId, status])
+  @@map("payments")
+}
+
+/// Append-only. No UPDATE, no DELETE (enforced by a database trigger in the migration).
+model LedgerEntry {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  paymentId   String?         @db.Uuid
+  payoutId    String?         @db.Uuid
+  account     LedgerAccount
+  /// Which host or user the entry belongs to. Null for the PLATFORM account.
+  accountId   String?         @db.Uuid
+  direction   LedgerDirection
+  amountMinor Int
+  currency    String          @default("PKR") @db.Char(3)
+  reason      LedgerReason
+  createdAt   DateTime        @default(now()) @db.Timestamptz(3)
+
+  payment Payment? @relation(fields: [paymentId], references: [id])
+  payout  Payout?  @relation(fields: [payoutId], references: [id])
+
+  @@index([account, accountId, createdAt])
+  @@index([paymentId])
+  @@map("ledger_entries")
+}
+
+/// Where a host receives money. Account number is encrypted at the application layer.
+model HostPayoutAccount {
+  id                     String       @id @default(uuid(7)) @db.Uuid
+  userId                 String       @unique @db.Uuid
+  method                 PayoutMethod
+  accountTitle           String
+  /// AES-256-GCM ciphertext (key held in the secrets manager, not in the database).
+  accountNumberEncrypted String
+  /// Last 4 digits only, safe to display.
+  accountLast4           String       @db.VarChar(4)
+  verifiedAt             DateTime?    @db.Timestamptz(3)
+  createdAt              DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt              DateTime     @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("host_payout_accounts")
+}
+
+model Payout {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  hostId      String       @db.Uuid
+  amountMinor Int
+  currency    String       @default("PKR") @db.Char(3)
+  status      PayoutStatus @default(PENDING)
+  /// Bank transfer reference once sent.
+  reference   String?
+  paidById    String?      @db.Uuid
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  paidAt      DateTime?    @db.Timestamptz(3)
+
+  host   User       @relation(fields: [hostId], references: [id])
+  paidBy AdminUser? @relation(fields: [paidById], references: [id])
+
+  ledger LedgerEntry[]
+
+  @@index([hostId, status])
+  @@index([status, createdAt])
+  @@map("payouts")
+}
+
+model RefundRequest {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  paymentId    String       @db.Uuid
+  userId       String       @db.Uuid
+  reason       String
+  /// Where to send the money back, encrypted like payout accounts.
+  accountDetailsEncrypted String?
+  status       RefundStatus @default(OPEN)
+  handledById  String?      @db.Uuid
+  handledAt    DateTime?    @db.Timestamptz(3)
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+
+  payment   Payment    @relation(fields: [paymentId], references: [id])
+  user      User       @relation(fields: [userId], references: [id])
+  handledBy AdminUser? @relation(fields: [handledById], references: [id])
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@map("refund_requests")
+}

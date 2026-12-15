@@ -1,0 +1,71 @@
+// ───────────────────────── Face check and trust (Phase 6), Thrift (Phase 8) ─────────────────────────
+
+model FaceVerification {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  userId       String       @db.Uuid
+  /// Selfie taken in the app, private bucket, deleted after the review window.
+  selfieKey    String
+  /// Photo it was compared against.
+  photoId      String?      @db.Uuid
+  status       ReviewStatus @default(PENDING)
+  reviewedById String?      @db.Uuid
+  reason       String?
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  reviewedAt   DateTime?    @db.Timestamptz(3)
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy AdminUser? @relation(fields: [reviewedById], references: [id])
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@map("face_verifications")
+}
+
+/// Why a trust score moved. The score on User is the sum of these.
+model TrustEvent {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  delta     Decimal  @db.Decimal(4, 2)
+  /// attended_event, hosted_event, positive_review, report_actioned, verified_photo ...
+  reason    String
+  refId     String?  @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("trust_events")
+}
+
+enum ListingStatus {
+  PENDING // submitted for review
+  APPROVED
+  REJECTED
+  SOLD
+  REMOVED
+}
+
+/// Thrift marketplace. The platform only lists items: it handles no payment or delivery.
+model ThriftListing {
+  id           String        @id @default(uuid(7)) @db.Uuid
+  sellerId     String        @db.Uuid
+  cityId       String        @db.Uuid
+  title        String
+  description  String?
+  /// Minor units. Minimum Rs 300.
+  priceMinor   Int
+  currency     String        @default("PKR") @db.Char(3)
+  photoKeys    String[]
+  status       ListingStatus @default(PENDING)
+  reviewedById String?       @db.Uuid
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+
+  seller     User       @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  city       City       @relation(fields: [cityId], references: [id])
+  reviewedBy AdminUser? @relation(fields: [reviewedById], references: [id])
+
+  @@index([cityId, status, createdAt(sort: Desc)])
+  @@index([sellerId, status])
+  @@map("thrift_listings")
+}

@@ -1,0 +1,93 @@
+// ───────────────────────── Plans and skill exchange (Phase 2) ─────────────────────────
+
+enum PlanKind {
+  REGULAR
+  SKILL_EXCHANGE
+}
+
+enum SkillMode {
+  TEACH
+  LEARN
+  PRACTICE
+}
+
+enum PlanStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+}
+
+enum ParticipantStatus {
+  REQUESTED
+  JOINED
+  DECLINED
+}
+
+/// A casual meetup idea ("coffee tomorrow"). Lives 7 days.
+model Plan {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  authorId    String     @db.Uuid
+  communityId String?    @db.Uuid
+  cityId      String     @db.Uuid
+  kind        PlanKind   @default(REGULAR)
+  /// coffee | food | sports | games | walk | cinema | work_study | badminton | padel | custom ...
+  activityKey String
+  /// Free text when activityKey = "custom" ("Something else").
+  activityCustom String?
+  title       String     @db.VarChar(200)
+  coverKey    String?
+  /// How many friends the author brings along.
+  friendsCount Int       @default(0) @db.SmallInt
+  friendsOnly Boolean    @default(true)
+  firstTimersWelcome Boolean @default(false)
+  /// Optional day within the next 6 days.
+  plannedFor  DateTime?  @db.Date
+  /// Public, rough place. Exact location is shared only inside the plan group chat.
+  areaText    String?
+  skillId     String?    @db.Uuid
+  skillMode   SkillMode?
+  status      PlanStatus @default(ACTIVE)
+  expiresAt   DateTime   @db.Timestamptz(3)
+  createdAt   DateTime   @default(now()) @db.Timestamptz(3)
+
+  author    User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  community Community? @relation(fields: [communityId], references: [id], onDelete: SetNull)
+  city      City       @relation(fields: [cityId], references: [id])
+  skill     Skill?     @relation(fields: [skillId], references: [id])
+
+  taggedFriends PlanTaggedFriend[]
+  participants  PlanParticipant[]
+  conversations Conversation[]
+
+  @@index([cityId, status, expiresAt])
+  @@index([authorId, createdAt])
+  @@map("plans")
+}
+
+/// A friend the author tagged. Their name shows only after they accept.
+model PlanTaggedFriend {
+  planId String           @db.Uuid
+  userId String           @db.Uuid
+  status ParticipantStatus @default(REQUESTED)
+
+  plan Plan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([planId, userId])
+  @@index([userId, status])
+  @@map("plan_tagged_friends")
+}
+
+model PlanParticipant {
+  planId    String            @db.Uuid
+  userId    String            @db.Uuid
+  status    ParticipantStatus @default(REQUESTED)
+  createdAt DateTime          @default(now()) @db.Timestamptz(3)
+
+  plan Plan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([planId, userId])
+  @@index([userId, status])
+  @@map("plan_participants")
+}

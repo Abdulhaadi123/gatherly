@@ -1,0 +1,45 @@
+# Local development services. `pnpm infra:up` starts them, `pnpm infra:down` stops them.
+# Production uses managed services (RDS Postgres, ElastiCache Redis), never this file.
+
+name: gatherly
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: gatherly
+      POSTGRES_PASSWORD: gatherly
+      POSTGRES_DB: gatherly
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U gatherly -d gatherly']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Catches every email the API sends, so nothing real is ever mailed from a laptop.
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - '1025:1025' # SMTP
+      - '8025:8025' # web inbox
+
+volumes:
+  postgres-data:
+  redis-data:

@@ -1,0 +1,257 @@
+// ───────────────────────── Circles (communities) and the feed (Phase 2) ─────────────────────────
+
+enum CommunityCategory {
+  TECHNOLOGY
+  BUSINESS
+  ARTS_CULTURE
+  SPORTS_FITNESS
+  EDUCATION
+  SOCIAL
+  HOBBIES
+  GAMING
+  FOOD_COOKING
+  TRAVEL_OUTDOORS
+  WELLNESS
+  OTHER
+}
+
+enum CommunityStatus {
+  PENDING // created, waiting for admin approval
+  APPROVED
+  REJECTED
+  ARCHIVED
+}
+
+enum MemberRole {
+  MEMBER
+  ADMIN
+  OWNER
+}
+
+enum MemberStatus {
+  ACTIVE
+  REQUESTED // "Request to join" circles
+  BANNED
+  LEFT
+}
+
+model Community {
+  id          String            @id @default(uuid(7)) @db.Uuid
+  /// Max 26 characters (enforced by the API).
+  name        String
+  /// Max 45 words (enforced by the API).
+  description String
+  category    CommunityCategory
+  /// Null = "Not targeting a specific skill".
+  skillId     String?           @db.Uuid
+  coverKey    String
+  /// "Show the creator's name" checkbox.
+  showCreator Boolean           @default(true)
+  /// true = "Request to join", false = open "Join".
+  requiresApproval Boolean      @default(false)
+  status      CommunityStatus   @default(PENDING)
+  cityId      String            @db.Uuid
+  createdById String            @db.Uuid
+  reviewedById String?          @db.Uuid
+  memberCount Int               @default(0)
+  createdAt   DateTime          @default(now()) @db.Timestamptz(3)
+  approvedAt  DateTime?         @db.Timestamptz(3)
+  updatedAt   DateTime          @updatedAt @db.Timestamptz(3)
+
+  city       City       @relation(fields: [cityId], references: [id])
+  skill      Skill?     @relation(fields: [skillId], references: [id])
+  createdBy  User       @relation("CommunityCreator", fields: [createdById], references: [id])
+  reviewedBy AdminUser? @relation(fields: [reviewedById], references: [id])
+
+  members       CommunityMember[]
+  invites       CommunityInvite[]
+  photos        CommunityPhoto[]
+  posts         Post[]
+  plans         Plan[]
+  events        Event[]
+  conversations Conversation[]
+  voiceRoom     VoiceRoom?
+  gameStats     GameStat[]
+
+  @@index([cityId, status, category])
+  @@index([status, createdAt])
+  @@map("communities")
+}
+
+model CommunityMember {
+  communityId String       @db.Uuid
+  userId      String       @db.Uuid
+  role        MemberRole   @default(MEMBER)
+  status      MemberStatus @default(ACTIVE)
+  mutedUntil  DateTime?    @db.Timestamptz(3)
+  joinedAt    DateTime     @default(now()) @db.Timestamptz(3)
+
+  community Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([communityId, userId])
+  @@index([userId, status])
+  @@map("community_members")
+}
+
+/// "Invite connections": each friend can be invited to a circle once.
+model CommunityInvite {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  communityId String   @db.Uuid
+  senderId    String   @db.Uuid
+  receiverId  String   @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  community Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  sender    User      @relation("InviteSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver  User      @relation("InviteReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([communityId, senderId, receiverId])
+  @@index([receiverId])
+  @@map("community_invites")
+}
+
+/// Circle gallery: photos from past events, submitted by members and approved.
+model CommunityPhoto {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  communityId String       @db.Uuid
+  eventId     String?      @db.Uuid
+  uploaderId  String       @db.Uuid
+  key         String
+  status      ReviewStatus @default(PENDING)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+
+  community Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  event     Event?    @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  uploader  User      @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+
+  @@index([communityId, status, createdAt])
+  @@map("community_photos")
+}
+
+// ───────────────────────── Posts, polls, comments ─────────────────────────
+
+model Post {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  authorId     String    @db.Uuid
+  /// Null = activity feed post.
+  communityId  String?   @db.Uuid
+  cityId       String?   @db.Uuid
+  /// Max 5000 characters.
+  body         String
+  /// Author is hidden from everyone but admins.
+  isAnonymous  Boolean   @default(false)
+  /// Shows in the "Global posts" feed, not only the home city.
+  isGlobal     Boolean   @default(false)
+  /// Link preview card (event with price).
+  linkedEventId String?  @db.Uuid
+  likeCount    Int       @default(0)
+  commentCount Int       @default(0)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+  deletedAt    DateTime? @db.Timestamptz(3)
+
+  author      User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  community   Community? @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  city        City?      @relation(fields: [cityId], references: [id])
+  linkedEvent Event?     @relation(fields: [linkedEventId], references: [id], onDelete: SetNull)
+
+  images   PostImage[]
+  poll     Poll?
+  likes    PostLike[]
+  comments Comment[]
+
+  @@index([communityId, createdAt(sort: Desc)])
+  @@index([cityId, createdAt(sort: Desc)])
+  @@index([authorId, createdAt(sort: Desc)])
+  @@map("posts")
+}
+
+model PostImage {
+  id       String @id @default(uuid(7)) @db.Uuid
+  postId   String @db.Uuid
+  key      String
+  position Int    @db.SmallInt
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, position])
+  @@map("post_images")
+}
+
+model PostLike {
+  postId    String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId])
+  @@index([userId])
+  @@map("post_likes")
+}
+
+model Comment {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  postId      String    @db.Uuid
+  authorId    String    @db.Uuid
+  parentId    String?   @db.Uuid
+  body        String
+  isAnonymous Boolean   @default(false)
+  imageKey    String?
+  gifUrl      String?
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  deletedAt   DateTime? @db.Timestamptz(3)
+
+  post     Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author   User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  Comment[] @relation("CommentReplies")
+
+  @@index([postId, createdAt])
+  @@map("comments")
+}
+
+/// A poll belongs to exactly one post OR one chat message.
+model Poll {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  postId        String?   @unique @db.Uuid
+  messageId     String?   @unique @db.Uuid
+  allowMultiple Boolean   @default(false)
+  closesAt      DateTime? @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+
+  post    Post?   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  message Message? @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  options PollOption[]
+
+  @@map("polls")
+}
+
+model PollOption {
+  id        String @id @default(uuid(7)) @db.Uuid
+  pollId    String @db.Uuid
+  text      String
+  position  Int    @db.SmallInt
+  voteCount Int    @default(0)
+
+  poll  Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  votes PollVote[]
+
+  @@index([pollId, position])
+  @@map("poll_options")
+}
+
+model PollVote {
+  optionId  String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  option PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  user   User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([optionId, userId])
+  @@index([userId])
+  @@map("poll_votes")
+}

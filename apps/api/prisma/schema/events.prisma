@@ -1,0 +1,198 @@
+// ───────────────────────── Events, tickets, registrations (Phase 3) ─────────────────────────
+
+enum EventCategory {
+  SOCIAL
+  GAMES
+  FOOD_DRINK
+  ARTS_CRAFTS
+  SPORTS
+  OUTDOORS
+  LEARNING
+  MUSIC
+}
+
+enum EventAudience {
+  EVERYONE
+  MEN_ONLY
+  WOMEN_ONLY
+}
+
+enum EventStatus {
+  PUBLISHED
+  CANCELLED
+  ENDED
+}
+
+enum RegistrationStatus {
+  REQUESTED // user asked for a ticket / RSVP
+  APPROVED // host approved; paid events now wait for payment
+  PAYMENT_PENDING
+  CONFIRMED // seat is secured (free RSVP accepted, or payment verified)
+  DECLINED
+  CANCELLED
+  REFUNDED
+  ATTENDED
+}
+
+model Event {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  /// Null for hostless events the platform creates itself.
+  hostId      String?       @db.Uuid
+  communityId String?       @db.Uuid
+  cityId      String        @db.Uuid
+  title       String        @db.VarChar(200)
+  description String        // max 5000; bank details are not allowed (checked by the API)
+  coverKey    String
+  category    EventCategory
+  skillId     String?       @db.Uuid
+  startsAt    DateTime      @db.Timestamptz(3)
+  endsAt      DateTime      @db.Timestamptz(3)
+
+  /// Public rough area.
+  areaText    String
+  /// Exact venue, only revealed once the registration is confirmed.
+  venueText   String
+  venueLat    Float?
+  venueLng    Float?
+
+  /// Fixed at creation, cannot be changed later.
+  audience    EventAudience @default(EVERYONE)
+  /// Registration closes this many hours before start (default 4).
+  registrationClosesHoursBefore Int @default(4)
+  capacity    Int?
+  /// Host must approve each person.
+  requiresApproval Boolean  @default(false)
+  isPaid      Boolean       @default(false)
+  isFeatured  Boolean       @default(false)
+  featuredUntil DateTime?   @db.Timestamptz(3)
+  /// Created by the platform; no host, attendees vote in the event chat.
+  isHostless  Boolean       @default(false)
+  /// Null = open to everyone. 1 = "Tier 1 members only".
+  minTier     Int?
+
+  status      EventStatus   @default(PUBLISHED)
+  attendeeCount Int         @default(0)
+  conductAcceptedAt DateTime? @db.Timestamptz(3)
+  duplicatedFromId String?  @db.Uuid
+  createdAt   DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @db.Timestamptz(3)
+
+  host       User?       @relation(fields: [hostId], references: [id])
+  community  Community?  @relation(fields: [communityId], references: [id], onDelete: SetNull)
+  city       City        @relation(fields: [cityId], references: [id])
+  skill      Skill?      @relation(fields: [skillId], references: [id])
+  duplicatedFrom Event?  @relation("EventDuplicates", fields: [duplicatedFromId], references: [id], onDelete: SetNull)
+  duplicates Event[]     @relation("EventDuplicates")
+
+  coHosts       EventCoHost[]
+  ticketTypes   TicketType[]
+  registrations Registration[]
+  photos        EventPhoto[]
+  reviews       EventReview[]
+  communityPhotos CommunityPhoto[]
+  posts         Post[]
+  payments      Payment[]
+  conversations Conversation[]
+
+  @@index([cityId, status, startsAt])
+  @@index([communityId, startsAt])
+  @@index([hostId, startsAt])
+  @@index([isFeatured, startsAt])
+  @@map("events")
+}
+
+model EventCoHost {
+  eventId String            @db.Uuid
+  userId  String            @db.Uuid
+  /// Their name shows on the event only after they accept.
+  status  ParticipantStatus @default(REQUESTED)
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, userId])
+  @@index([userId, status])
+  @@map("event_co_hosts")
+}
+
+/// Up to 5 ticket options per event (Standard, VIP ...). Minimum price Rs 300.
+model TicketType {
+  id         String  @id @default(uuid(7)) @db.Uuid
+  eventId    String  @db.Uuid
+  name       String
+  /// Minor units (paisa). 0 for free tickets.
+  priceMinor Int
+  currency   String  @default("PKR") @db.Char(3)
+  /// Null = unlimited.
+  quantity   Int?
+  /// Counter. Incremented with `UPDATE ... WHERE soldCount < quantity` so two
+  /// buyers can never take the last seat (see docs/SCALABILITY.md).
+  soldCount  Int     @default(0)
+  position   Int     @default(0) @db.SmallInt
+
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  registrations Registration[]
+
+  @@index([eventId, position])
+  @@map("ticket_types")
+}
+
+/// One row per person per event: both free RSVPs and paid tickets.
+model Registration {
+  id           String             @id @default(uuid(7)) @db.Uuid
+  eventId      String             @db.Uuid
+  userId       String             @db.Uuid
+  ticketTypeId String?            @db.Uuid
+  status       RegistrationStatus @default(REQUESTED)
+  /// Client-generated key: a double tap or retry can never create a second row/charge.
+  idempotencyKey String?          @unique
+  requestedAt  DateTime           @default(now()) @db.Timestamptz(3)
+  approvedAt   DateTime?          @db.Timestamptz(3)
+  confirmedAt  DateTime?          @db.Timestamptz(3)
+  cancelledAt  DateTime?          @db.Timestamptz(3)
+
+  event      Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ticketType TicketType? @relation(fields: [ticketTypeId], references: [id])
+  payments   Payment[]
+
+  @@unique([eventId, userId])
+  @@index([userId, status])
+  @@index([eventId, status])
+  @@map("registrations")
+}
+
+/// Photo wall after the event. Only confirmed attendees may add photos.
+model EventPhoto {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  eventId   String       @db.Uuid
+  userId    String       @db.Uuid
+  key       String
+  status    ReviewStatus @default(APPROVED)
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, createdAt])
+  @@map("event_photos")
+}
+
+/// Attendee rates the host. Feeds host rating and the "Top-rated hosts" list.
+model EventReview {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  eventId    String   @db.Uuid
+  reviewerId String   @db.Uuid
+  hostId     String   @db.Uuid
+  rating     Int      @db.SmallInt // 1..5
+  body       String?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  event    Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  reviewer User  @relation("ReviewAuthor", fields: [reviewerId], references: [id], onDelete: Cascade)
+  host     User  @relation("ReviewHost", fields: [hostId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, reviewerId])
+  @@index([hostId, createdAt])
+  @@map("event_reviews")
+}

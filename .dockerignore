@@ -1,0 +1,16 @@
+**/node_modules
+**/dist
+**/.next
+**/.expo
+**/.turbo
+**/coverage
+.git
+.github
+infra
+docs
+apps/mobile
+design-reference
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log

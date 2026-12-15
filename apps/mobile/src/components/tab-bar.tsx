@@ -1,0 +1,162 @@
+import { Ionicons } from '@expo/vector-icons';
+import type { TabTriggerSlotProps } from 'expo-router/ui';
+import { type ReactNode } from 'react';
+import { Pressable, type PressableProps, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
+import { useTheme } from '@/theme/theme';
+import { AppText } from './ui/AppText';
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+/**
+ * Bottom bar: four tabs with the raised round "Meet" button in the middle.
+ * Row direction flips by itself in right-to-left languages.
+ */
+export function TabBarContainer({ children }: { children?: ReactNode }) {
+  const { colors, layout } = useTheme();
+  const insets = useSafeAreaInsets();
+
+  return (
+    <View
+      style={[
+        styles.bar,
+        {
+          backgroundColor: colors.background,
+          borderColor: colors.border,
+          height: layout.tabBarHeight + insets.bottom,
+          paddingBottom: insets.bottom,
+        },
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
+
+interface TabButtonProps extends TabTriggerSlotProps {
+  label: string;
+  icon: IconName;
+  iconActive: IconName;
+  badge?: number;
+}
+
+export function TabButton({ label, icon, iconActive, isFocused, badge, ...rest }: TabButtonProps) {
+  const { colors } = useTheme();
+  const tint = isFocused ? colors.primary : colors.text;
+  // Expo Router injects onPress/href/ref. Its ref type and React Native's Pressable
+  // ref type differ only in typings, so the props are re-typed as plain PressableProps.
+  const pressable = rest as PressableProps;
+
+  return (
+    <Pressable
+      {...pressable}
+      accessibilityRole="tab"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: !!isFocused }}
+      style={styles.tab}
+    >
+      <Ionicons name={isFocused ? iconActive : icon} size={26} color={tint} />
+      <AppText variant="caption" style={{ color: tint }}>
+        {label}
+      </AppText>
+      {badge ? <View style={[styles.dot, { backgroundColor: colors.danger }]} /> : null}
+    </Pressable>
+  );
+}
+
+/** Centre button. Sits above the bar edge, with a soft purple glow. */
+export function MeetButton({
+  label,
+  isFocused,
+  badge,
+  ...rest
+}: Omit<TabButtonProps, 'icon' | 'iconActive'>) {
+  const { colors, layout, shadow } = useTheme();
+  const size = layout.meetButtonSize;
+  const pressable = rest as PressableProps;
+
+  return (
+    <View style={[styles.meetSlot, { width: size + 24 }]}>
+      <Pressable
+        {...pressable}
+        accessibilityRole="tab"
+        accessibilityLabel={label}
+        accessibilityState={{ selected: !!isFocused }}
+        style={[
+          styles.meet,
+          shadow.floating,
+          {
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            marginTop: -layout.meetButtonLift,
+            backgroundColor: colors.surface,
+            borderColor: isFocused ? colors.primary : colors.border,
+          },
+        ]}
+      >
+        <View style={[styles.meetInner, { backgroundColor: colors.primarySoft }]}>
+          <Ionicons name="people" size={30} color={colors.primary} />
+        </View>
+        {badge ? (
+          <View style={[styles.meetBadge, { backgroundColor: colors.accentPink }]}>
+            <AppText variant="label" style={styles.meetBadgeText}>
+              {badge}
+            </AppText>
+          </View>
+        ) : null}
+      </Pressable>
+      <AppText variant="caption" style={{ color: isFocused ? colors.primary : colors.text }}>
+        {label}
+      </AppText>
+    </View>
+  );
+}
+
+/** Convenience used by the layout so labels come from the translation files. */
+export function useTabLabels() {
+  const { t } = useTranslation();
+  return {
+    home: t('tabs.home'),
+    discover: t('tabs.discover'),
+    meet: t('tabs.meet'),
+    chat: t('tabs.chat'),
+    profile: t('tabs.profile'),
+  };
+}
+
+const styles = StyleSheet.create({
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    paddingHorizontal: 8,
+    paddingTop: 6,
+  },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 56 },
+  dot: { position: 'absolute', top: 6, end: '28%', width: 8, height: 8, borderRadius: 4 },
+  meetSlot: { alignItems: 'center', justifyContent: 'center', gap: 2 },
+  meet: { alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
+  meetInner: {
+    width: '78%',
+    height: '78%',
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  meetBadge: {
+    position: 'absolute',
+    top: -2,
+    end: -2,
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 4,
+  },
+  meetBadgeText: { lineHeight: 14, fontSize: 11 },
+});

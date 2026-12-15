@@ -1,0 +1,97 @@
+// ───────────────────────── Voice room and games (Phase 7) ─────────────────────────
+// Live audio runs on a media server (LiveKit/Agora, see docs/adr). Only the room
+// record lives here. Live game state sits in Redis while a game runs; the finished
+// result is written to these tables.
+
+enum GameType {
+  EIGHT_BALL_POOL
+  CONNECT_FOUR
+  SCRABBLE
+  SEQUENCE
+  LUDO
+  HANGMAN
+  DRAW_AND_GUESS
+  BULLSEYE
+  DOTS_AND_BOXES
+  KNOCKOUT
+  CHESS
+  TRIVIA_NIGHT
+  HOT_TAKES
+}
+
+enum GameStatus {
+  CHALLENGE_OPEN // waiting for someone to accept
+  ACTIVE
+  FINISHED
+  CANCELLED
+}
+
+/// One voice room per circle, max 10 people at a time.
+model VoiceRoom {
+  id              String   @id @default(uuid(7)) @db.Uuid
+  communityId     String   @unique @db.Uuid
+  maxParticipants Int      @default(10)
+  /// Room name on the media server.
+  providerRoom    String   @unique
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+
+  community Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+
+  @@map("voice_rooms")
+}
+
+model GameSession {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  conversationId String     @db.Uuid
+  type           GameType
+  status         GameStatus @default(CHALLENGE_OPEN)
+  createdById    String     @db.Uuid
+  /// Game-specific options (Chess: "5|5" or "10 min").
+  options        Json?
+  createdAt      DateTime   @default(now()) @db.Timestamptz(3)
+  startedAt      DateTime?  @db.Timestamptz(3)
+  endedAt        DateTime?  @db.Timestamptz(3)
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  players      GamePlayer[]
+
+  @@index([conversationId, createdAt])
+  @@index([status, createdAt])
+  @@map("game_sessions")
+}
+
+model GamePlayer {
+  sessionId String  @db.Uuid
+  userId    String  @db.Uuid
+  /// win | loss | draw | forfeit
+  result    String?
+  score     Int     @default(0)
+
+  session GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([sessionId, userId])
+  @@index([userId])
+  @@map("game_players")
+}
+
+/// Leaderboard row per game type (and per circle, when played inside one).
+model GameStat {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  userId      String   @db.Uuid
+  type        GameType
+  /// Null = global leaderboard.
+  communityId String?  @db.Uuid
+  wins        Int      @default(0)
+  losses      Int      @default(0)
+  draws       Int      @default(0)
+  points      Int      @default(0)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  community Community? @relation(fields: [communityId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, type, communityId])
+  @@index([type, communityId, points(sort: Desc)])
+  @@map("game_stats")
+}

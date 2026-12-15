@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+/* Same palette as the mobile app (apps/mobile/src/theme/tokens.ts). */
+:root {
+  --background: #faf7f2;
+  --surface: #ffffff;
+  --surface-muted: #f3eee6;
+  --border: #e8e2d9;
+  --foreground: #16141c;
+  --muted: #6e6a76;
+  --primary: #6b4fd8;
+  --primary-soft: #ece8fb;
+  --success: #2e9e6b;
+  --danger: #d93a3a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0e0d13;
+    --surface: #18171f;
+    --surface-muted: #22212b;
+    --border: #2e2c39;
+    --foreground: #f6f3ee;
+    --muted: #a29ead;
+    --primary: #8a72f0;
+    --primary-soft: #2a2542;
+    --success: #4cc38a;
+    --danger: #f06a6a;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}

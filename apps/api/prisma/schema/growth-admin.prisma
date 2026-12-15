@@ -1,0 +1,130 @@
+// ───────────────────────── Growth (Phase 8) and admin (Phase 1) ─────────────────────────
+
+model WeeklyRecap {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  weekStart DateTime @db.Date
+  /// Precomputed numbers: events attended, new connections, most messages with ...
+  payload   Json
+  sentAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, weekStart])
+  @@map("weekly_recaps")
+}
+
+model Promo {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  title     String
+  body      String?
+  imageKey  String?
+  /// App route to open, e.g. "/events/123".
+  deepLink  String?
+  cityId    String?   @db.Uuid
+  startsAt  DateTime  @db.Timestamptz(3)
+  endsAt    DateTime  @db.Timestamptz(3)
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([isActive, startsAt, endsAt])
+  @@map("promos")
+}
+
+model Campaign {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  name         String
+  title        String
+  body         String
+  deepLink     String?
+  /// Who gets it, as a stored filter: { "cityId": "...", "minTier": 1 }
+  audience     Json
+  scheduledFor DateTime? @db.Timestamptz(3)
+  sentAt       DateTime? @db.Timestamptz(3)
+  sentCount    Int       @default(0)
+  createdById  String?   @db.Uuid
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([scheduledFor])
+  @@map("campaigns")
+}
+
+/// Local sponsors behind "Support advertising in your city".
+model Sponsor {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  name      String
+  cityId    String?  @db.Uuid
+  logoKey   String?
+  link      String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@map("sponsors")
+}
+
+/// Business rules that change without a deploy: platform fee, minimum ticket price...
+model AppSetting {
+  key       String   @id
+  /// e.g. platform_fee_bps = 1500, min_ticket_minor = 30000
+  value     Json
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  @@map("app_settings")
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+  MODERATOR // content and reports
+  FINANCE // payments, refunds, payouts
+  SUPPORT // read-only on users, handles requests
+}
+
+/// Admin accounts are separate from app users: different login, 2FA, audit trail.
+model AdminUser {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  email        String    @unique
+  displayName  String
+  passwordHash String
+  role         AdminRole @default(SUPPORT)
+  /// Encrypted TOTP secret for 2FA.
+  totpSecretEncrypted String?
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime? @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+
+  usersApproved         User[]                 @relation("UserApprovedBy")
+  profileChangeReviews  ProfileChangeRequest[]
+  reportsHandled        Report[]
+  communitiesReviewed   Community[]
+  paymentsVerified      Payment[]
+  payoutsPaid           Payout[]
+  refundsHandled        RefundRequest[]
+  faceVerificationsReviewed FaceVerification[]
+  listingsReviewed      ThriftListing[]
+  auditLogs             AdminAuditLog[]
+
+  @@map("admin_users")
+}
+
+/// Who did what, to what, from where. Written for every admin action.
+model AdminAuditLog {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  adminId    String   @db.Uuid
+  /// e.g. user.approve, payment.verify, community.reject
+  action     String
+  entityType String
+  entityId   String?  @db.Uuid
+  /// Before/after values and the reason typed by the admin.
+  metadata   Json?
+  ip         String?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  admin AdminUser @relation(fields: [adminId], references: [id])
+
+  @@index([adminId, createdAt])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("admin_audit_logs")
+}

@@ -1,0 +1,115 @@
+// ───────────────────────── Chat (Phase 4) ─────────────────────────
+// Messages are the biggest table. Ids are UUID v7, so ORDER BY id is time order and
+// "load older messages" is a cheap keyset query: WHERE conversationId=? AND id < ?.
+// When the table passes ~100M rows it moves to monthly range partitions.
+
+enum ConversationType {
+  DIRECT // 1-to-1
+  GROUP // user-made group, max 50
+  COMMUNITY // circle group chat
+  EVENT // attendees only
+  PLAN // plan group
+}
+
+enum MessageKind {
+  TEXT
+  IMAGE
+  GIF
+  VOICE
+  POLL
+  GAME
+  SYSTEM // "Started Trivia Night", "Game cancelled"
+}
+
+model Conversation {
+  id          String           @id @default(uuid(7)) @db.Uuid
+  type        ConversationType
+  title       String?
+  communityId String?          @db.Uuid
+  eventId     String?          @db.Uuid
+  planId      String?          @db.Uuid
+  createdById String?          @db.Uuid
+  /// For DIRECT chats: "<smallerUserId>:<largerUserId>", so a pair has exactly one chat.
+  directKey   String?          @unique
+  maxMembers  Int              @default(50)
+  lastMessageAt DateTime?      @db.Timestamptz(3)
+  createdAt   DateTime         @default(now()) @db.Timestamptz(3)
+
+  community Community? @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  event     Event?     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  plan      Plan?      @relation(fields: [planId], references: [id], onDelete: Cascade)
+  createdBy User?      @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  members  ConversationMember[]
+  messages Message[]
+  match    Match?
+  games    GameSession[]
+
+  @@index([communityId])
+  @@index([eventId])
+  @@index([planId])
+  @@index([lastMessageAt])
+  @@map("conversations")
+}
+
+model ConversationMember {
+  conversationId String    @db.Uuid
+  userId         String    @db.Uuid
+  isAdmin        Boolean   @default(false)
+  /// Read position, for unread counts and read receipts.
+  lastReadMessageId String? @db.Uuid
+  lastReadAt     DateTime? @db.Timestamptz(3)
+  mutedUntil     DateTime? @db.Timestamptz(3)
+  joinedAt       DateTime  @default(now()) @db.Timestamptz(3)
+  leftAt         DateTime? @db.Timestamptz(3)
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, userId])
+  @@index([userId, leftAt])
+  @@map("conversation_members")
+}
+
+model Message {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  conversationId String      @db.Uuid
+  /// Null for SYSTEM messages.
+  senderId       String?     @db.Uuid
+  kind           MessageKind @default(TEXT)
+  body           String?
+  /// Object-storage key for IMAGE / VOICE.
+  mediaKey       String?
+  mediaDurationMs Int?
+  replyToId      String?     @db.Uuid
+  /// Kind-specific data: GIF url, game session id, system event name ...
+  metadata       Json?
+  createdAt      DateTime    @default(now()) @db.Timestamptz(3)
+  editedAt       DateTime?   @db.Timestamptz(3)
+  deletedAt      DateTime?   @db.Timestamptz(3)
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User?        @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  replyTo      Message?     @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies      Message[]    @relation("MessageReplies")
+
+  reactions MessageReaction[]
+  poll      Poll?
+
+  @@index([conversationId, id(sort: Desc)])
+  @@index([senderId, createdAt])
+  @@map("messages")
+}
+
+model MessageReaction {
+  messageId String   @db.Uuid
+  userId    String   @db.Uuid
+  emoji     String   @db.VarChar(16)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId, emoji])
+  @@map("message_reactions")
+}

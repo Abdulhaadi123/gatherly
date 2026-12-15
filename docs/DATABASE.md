@@ -1,0 +1,83 @@
+# Database design
+
+PostgreSQL 17, accessed through Prisma 7. The schema is the multi-file folder
+`apps/api/prisma/schema/` (one file per domain). It covers **every phase** so later work never forces a
+redesign; tables are only used by the API once their phase starts.
+
+- 68 tables, 42 enums, 114 indexes, 121 foreign keys (counts from `0001_init`).
+- `0001_init` is generated from the schema. `0002_integrity_and_search` adds rules Prisma cannot express
+  (check constraints, triggers, partial and trigram indexes). Both run in `test/migrations.e2e-spec.ts`
+  against a real Postgres engine.
+- Rule: **never edit an applied migration**; add a new one.
+
+## Conventions
+
+| Topic        | Rule                                                                                               |
+| ------------ | -------------------------------------------------------------------------------------------------- |
+| Names        | Tables are snake_case plural (`@@map`). Columns keep Prisma camelCase.                             |
+| Ids          | UUID v7: time-ordered, so inserts stay index-friendly and `ORDER BY id` is chronological.          |
+| Time         | `timestamptz(3)`, always UTC.                                                                      |
+| Money        | Integer minor units (paisa) + ISO currency. Never floats.                                          |
+| Counters     | Denormalised (`memberCount`, `likeCount`...). Changed in the same transaction; reconciled nightly. |
+| Deletes      | Soft delete (`deletedAt`) only where users can see or restore data. Account deletion anonymises.   |
+| Polymorphism | Only where one queue must hold many kinds (reports, saved items, polls on posts or messages).      |
+| Enums        | Database enums for closed sets. Open sets (plan activity keys) are strings validated by the API.   |
+
+## Map by area
+
+| File                  | Tables                                                                                                                                                                                                                                                           | Phase |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| `identity.prisma`     | cities, users, auth_identities, sessions, devices, user_photos, skills, user_skills, prompt_questions, user_prompts, interests, user_interests, user_settings, profile_change_requests, friend_invites, connections, blocks, reports, saved_items, notifications | 1     |
+| `community.prisma`    | communities, community_members, community_invites, community_photos, posts, post_images, post_likes, comments, polls, poll_options, poll_votes                                                                                                                   | 2     |
+| `plans.prisma`        | plans, plan_tagged_friends, plan_participants                                                                                                                                                                                                                    | 2     |
+| `events.prisma`       | events, event_co_hosts, ticket_types, registrations, event_photos, event_reviews                                                                                                                                                                                 | 3     |
+| `payments.prisma`     | payments, ledger_entries, host_payout_accounts, payouts, refund_requests                                                                                                                                                                                         | 3     |
+| `chat.prisma`         | conversations, conversation_members, messages, message_reactions                                                                                                                                                                                                 | 4     |
+| `meet.prisma`         | meet_swipes, matches, profile_views, meet_boosts, subscriptions                                                                                                                                                                                                  | 5     |
+| `trust-market.prisma` | face_verifications, trust_events, thrift_listings                                                                                                                                                                                                                | 6, 8  |
+| `games.prisma`        | voice_rooms, game_sessions, game_players, game_stats                                                                                                                                                                                                             | 7     |
+| `growth-admin.prisma` | weekly_recaps, promos, campaigns, sponsors, app_settings, admin_users, admin_audit_logs                                                                                                                                                                          | 1, 8  |
+
+## Core relationships
+
+```mermaid
+erDiagram
+  CITY ||--o{ USER : "lives in"
+  USER ||--o{ COMMUNITY_MEMBER : joins
+  COMMUNITY ||--o{ COMMUNITY_MEMBER : has
+  COMMUNITY ||--o{ EVENT : hosts
+  USER ||--o{ EVENT : "hosts"
+  EVENT ||--o{ TICKET_TYPE : sells
+  EVENT ||--o{ REGISTRATION : receives
+  USER ||--o{ REGISTRATION : makes
+  TICKET_TYPE ||--o{ REGISTRATION : "chosen in"
+  REGISTRATION ||--o{ PAYMENT : "paid by"
+  PAYMENT ||--o{ LEDGER_ENTRY : "records"
+  USER ||--o| HOST_PAYOUT_ACCOUNT : "paid to"
+  CONVERSATION ||--o{ MESSAGE : contains
+  CONVERSATION ||--o{ CONVERSATION_MEMBER : has
+  USER ||--o{ MEET_SWIPE : swipes
+  MEET_SWIPE }o--|| MATCH : "mutual likes become"
+  MATCH ||--|| CONVERSATION : opens
+```
+
+## Rules enforced by the database (and tested)
+
+- Emails are stored lower-cased and are unique; one main photo per user; photo slots 0 to 5; prompt slots 0 to 2.
+- No self-connections, self-blocks or self-swipes; a match is stored once with the smaller id first.
+- Event ends after it starts; **who can attend (`audience`) can never change** after creation.
+- Tickets cannot be oversold (`soldCount <= quantity`); ratings are 1 to 5; counters never go negative.
+- Payments, payouts, ledger entries and thrift prices are positive; **the ledger is append-only**
+  (update, delete and truncate are rejected by triggers).
+- A poll belongs to exactly one post or one message; group chats hold 2 to 50 members.
+- Search: trigram indexes on event titles, plan titles, circle names and people's names.
+
+## Migrations workflow
+
+```powershell
+pnpm infra:up                 # local Postgres and Redis (needs Docker)
+pnpm db:migrate               # create and apply a migration from schema changes (dev)
+pnpm --filter @gatherly/api db:deploy   # apply pending migrations (staging, production)
+```
+
+Without Docker, `pnpm test:e2e` still verifies all migrations on PGlite.

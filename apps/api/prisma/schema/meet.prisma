@@ -1,0 +1,122 @@
+// ───────────────────────── Meet: swipe, match, Plus, boost (Phase 5) ─────────────────────────
+
+enum SwipeDirection {
+  LIKE
+  PASS
+}
+
+enum SubscriptionPlan {
+  WEEKLY
+  MONTHLY
+}
+
+enum SubscriptionStore {
+  GOOGLE_PLAY
+  APPLE
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  GRACE
+  EXPIRED
+  CANCELLED
+  REFUNDED
+}
+
+enum BoostAudience {
+  EVERYONE
+  WOMEN
+  MEN
+}
+
+/// One row per (swiper, target). The unique key also makes re-swiping idempotent.
+model MeetSwipe {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  swiperId  String         @db.Uuid
+  targetId  String         @db.Uuid
+  direction SwipeDirection
+  createdAt DateTime       @default(now()) @db.Timestamptz(3)
+
+  swiper User @relation("Swiper", fields: [swiperId], references: [id], onDelete: Cascade)
+  target User @relation("SwipeTarget", fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@unique([swiperId, targetId])
+  /// "Liked you": people who liked me and I have not answered yet.
+  @@index([targetId, direction, createdAt])
+  @@map("meet_swipes")
+}
+
+/// Created when two people like each other. userAId < userBId, so a pair has one row.
+model Match {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  userAId        String   @db.Uuid
+  userBId        String   @db.Uuid
+  conversationId String   @unique @db.Uuid
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  userA        User         @relation("MatchUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB        User         @relation("MatchUserB", fields: [userBId], references: [id], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId], references: [id])
+
+  @@unique([userAId, userBId])
+  @@index([userBId])
+  @@map("matches")
+}
+
+/// "Profile viewers" (Meet Plus). One row per viewer and viewed, refreshed on each view.
+model ProfileView {
+  viewerId String   @db.Uuid
+  viewedId String   @db.Uuid
+  viewedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  viewer User @relation("Viewer", fields: [viewerId], references: [id], onDelete: Cascade)
+  viewed User @relation("Viewed", fields: [viewedId], references: [id], onDelete: Cascade)
+
+  @@id([viewerId, viewedId])
+  @@index([viewedId, viewedAt(sort: Desc)])
+  @@map("profile_views")
+}
+
+/// "Feature my profile": 24 hours of extra reach for Rs 1,500.
+model MeetBoost {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  userId    String        @db.Uuid
+  audience  BoostAudience @default(EVERYONE)
+  minAge    Int?          @db.SmallInt
+  maxAge    Int?          @db.SmallInt
+  startsAt  DateTime      @db.Timestamptz(3)
+  endsAt    DateTime      @db.Timestamptz(3)
+  paymentId String?       @db.Uuid
+  /// Filled in as the boost runs, shown as the "result".
+  impressions Int         @default(0)
+  likesGained Int         @default(0)
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([endsAt])
+  @@index([userId, endsAt])
+  @@map("meet_boosts")
+}
+
+/// Meet Plus. The store (Google Play / App Store) is the source of truth; this is a
+/// mirror kept in sync by RevenueCat-style webhooks.
+model Subscription {
+  id                 String             @id @default(uuid(7)) @db.Uuid
+  userId             String             @db.Uuid
+  plan               SubscriptionPlan
+  store              SubscriptionStore
+  storeTransactionId String
+  status             SubscriptionStatus @default(ACTIVE)
+  autoRenew          Boolean            @default(true)
+  startsAt           DateTime           @db.Timestamptz(3)
+  expiresAt          DateTime           @db.Timestamptz(3)
+  createdAt          DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime           @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([store, storeTransactionId])
+  @@index([userId, status, expiresAt])
+  @@map("subscriptions")
+}

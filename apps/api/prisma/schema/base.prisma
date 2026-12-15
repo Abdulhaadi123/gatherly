@@ -1,0 +1,22 @@
+// Gatherly database schema, split by domain (one file per area).
+//
+// Conventions
+//  - Table names: snake_case plural via @@map. Columns keep Prisma camelCase.
+//  - Ids: UUID v7 (time-ordered, so inserts stay index-friendly at scale).
+//  - Timestamps: timestamptz(3). Never store local time.
+//  - Money: integer MINOR units (paisa) + ISO currency. Never floats.
+//  - "Counter" columns (likeCount, memberCount ...) are denormalised so hot
+//    lists never run COUNT(*). They change in the same transaction as the row
+//    they count, and a nightly job reconciles them.
+//  - Soft delete (deletedAt) only where users can see or restore the data.
+//  - Phase tags in comments say which product phase first uses a table.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}

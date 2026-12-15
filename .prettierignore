@@ -1,0 +1,12 @@
+node_modules
+dist
+build
+.next
+.expo
+.turbo
+coverage
+pnpm-lock.yaml
+packages/api-client/src/generated
+packages/api-client/openapi.json
+apps/api/prisma/migrations
+design-reference

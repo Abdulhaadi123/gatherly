@@ -1,0 +1,100 @@
+# UI reference: how we match the reference app's look
+
+The mobile UI follows the reference app's layout, spacing, navigation and interactions screen by screen.
+What we do **not** copy is anything that identifies the other product: its name, logo, illustrations,
+photos, exact wording and fonts. Those live in a few replaceable places (see "Brand swap points"), so the
+structure stays identical while the identity is ours.
+
+## Workflow for building a screen
+
+1. Open the reference capture in `design-reference/` (local only, git-ignored, see below).
+2. Match the **structure**: order of elements, spacing rhythm, corner radii, which parts scroll, what sits
+   in the header and the bottom bar, empty and loading states.
+3. Build it only from theme tokens and the shared components (`AppText`, `Button`, `Chip`, `Card`, `Screen`,
+   `AppHeader`, tab bar). No hard-coded colours, sizes or strings.
+4. Write the text in `src/i18n/locales/en.json` and `ar.json` (our own wording).
+5. Check light and dark, English and Arabic (RTL), small and large phones, and the touch targets (44pt minimum).
+
+## Design tokens sampled from the reference (light mode)
+
+| Token           | Value                 | Where it shows                         |
+| --------------- | --------------------- | -------------------------------------- |
+| background      | `#FAF7F2`             | Screen background, tab bar             |
+| surface         | `#FFFFFF`             | Cards, bell button, inputs             |
+| border          | `#E8E2D9`             | Card and chip outlines                 |
+| text            | `#16141C`             | Headings and body                      |
+| primary         | `#6B4FD8`             | Selected chip, main button, active tab |
+| accentBlue/Pink | `#A2B1FF` / `#FFB1D0` | Brand accents, badges                  |
+
+All in `apps/mobile/src/theme/tokens.ts`. Dark values are a first pass until the dark screens are captured.
+
+## Layout rules observed
+
+- Screen padding about 16dp; cards have large radii (24dp) with a hairline border and optional soft shadow.
+- Filters are pill chips in a horizontally scrolling row; the selected chip is solid primary.
+- Primary actions are full-pill buttons, about 52dp tall.
+- Header (Home, Discover, Profile): brand mark on the left, round white bell button with an unread badge,
+  then the profile avatar.
+- Bottom bar: rounded top corners, four tabs (icon above label) and a **raised round Meet button in the
+  centre** with a count badge; Profile shows the user's own photo.
+- Empty states: soft illustration, bold title, grey explanation, one primary button.
+
+## Screen inventory (what exists in the reference, and when we build it)
+
+| Area           | Screens                                                                                                        | Phase   |
+| -------------- | -------------------------------------------------------------------------------------------------------------- | ------- |
+| Onboarding     | Get started, sign-in, signup steps, pending approval, tooltips, getting-started card                           | 1       |
+| Home           | Greeting header, "Quiet week" card, "Explore communities" card, events strip, Recommended/Latest, Global posts | 2       |
+| Notifications  | List, unread badge, preferences link                                                                           | 1       |
+| Create menu    | Plan, Event, Community, Post, Sell something                                                                   | 2, 3, 8 |
+| Plan wizard    | Activity, details, preview; skill-exchange variant                                                             | 2       |
+| Event form     | Basics, schedule, venue, audience, limits, tickets and payout, conduct and publish                             | 3       |
+| Community form | Name and description, category and skill, cover and submit                                                     | 2       |
+| Post form      | Text, anonymous, image, poll, destination                                                                      | 2       |
+| Discover       | Plans, Events (Top-rated hosts, categories), Circles, Thrift; Search; Tickets                                  | 2, 3, 8 |
+| Event page     | Cover, host, when/where, rules, past events, Request ticket, invite, save                                      | 3       |
+| Circle page    | Main, Posts, Events, Voice room, About (People, Photos)                                                        | 2, 7    |
+| Meet           | Swipe cards, Liked you, boost, Meet Plus, preferences                                                          | 5       |
+| Chat           | People, Circles, Events tabs; new message; new group; conversation; "+" menu; games                            | 4, 7    |
+| Profile        | Own profile, Add friends, Verify photo, Edit profile, other user's profile                                     | 1       |
+| Settings       | Account, appearance, push, email, activity, connections, payments, grow, privacy, account end                  | 1, 5    |
+
+## Brand swap points (the only places that carry identity)
+
+| What                           | Where                                                                                                           |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| App name                       | `app.json` (`name`), `i18n/locales/*.json` (`app.name`)                                                         |
+| Logo and header wordmark       | `components/AppHeader.tsx` (text wordmark today), splash and icons in `assets/images` (Expo placeholders today) |
+| Centre Meet button emblem      | `components/tab-bar.tsx` (generic "people" icon today)                                                          |
+| Colours                        | `theme/tokens.ts`                                                                                               |
+| Fonts                          | `app/_layout.tsx` (Plus Jakarta Sans, an open-source font; Arabic font still to choose)                         |
+| Illustrations and empty states | `components/ComingSoon.tsx` and future empty-state components                                                   |
+
+## Capture status (2026-12-15)
+
+Captured as `.png` + `.txt` in `design-reference/` (light mode, English, Android 1080x2400):
+`home`, `notifications`, `create-menu`, `discover-plans`, `discover-events`, `discover-circles`,
+`discover-thrift`, `meet`, `chat`, `chat-circles`, `chat-events` (see note), `profile`.
+
+Notes:
+
+- `chat-events` could not be selected by label, so it may repeat `chat-circles`; re-capture it by position.
+- **Create menu** is a bottom sheet: drag handle, large "Create" title with a round close button, then a
+  2-column grid of rounded cards, each with a pastel icon tile, bold title and one-line description
+  (Plan, Event, Community, Post, Sell something; the last sits alone on the third row).
+- **Home** shows a time-of-day greeting with the user's first name in a large bold heading, then dismissable
+  cards ("Quiet week with your friends", "Find your community"), the events strip, the Recommended/Latest
+  chips with the Global posts switch, and a floating **Create** button above the tab bar.
+- Not yet captured (do next, one phase ahead of building): onboarding and signup, every create form, event
+  page, circle page, own and other profile, settings sub-screens, dark mode, Arabic. The Meet swipe card,
+  conversation, voice room and games need real actions and are captured only with the author's approval.
+- Mobile Phase 0 screens are placeholders that use these tokens and the same tab bar; they have been
+  type-checked, linted and bundled but not yet run on a device.
+
+## About `design-reference/`
+
+Screenshots and text dumps of the reference app's screens, captured on an emulator with a test account.
+They contain other people's faces and a real person's profile, so the folder is **git-ignored and must never
+be committed, uploaded or shared**. Each capture has a `.png` and a `.txt` (element labels and positions).
+To re-capture: start the Android emulator, open the app and run the capture helper (not part of the
+repository; ask the author).

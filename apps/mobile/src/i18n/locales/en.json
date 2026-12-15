@@ -1,0 +1,50 @@
+{
+  "app": { "name": "Gatherly" },
+  "tabs": {
+    "home": "Home",
+    "discover": "Discover",
+    "meet": "Meet",
+    "chat": "Chat",
+    "profile": "Profile"
+  },
+  "header": {
+    "notifications": "Notifications",
+    "openProfile": "Open profile"
+  },
+  "comingSoon": {
+    "home": {
+      "title": "Your feed lives here",
+      "body": "Plans, events and posts from your city and circles will show up on this screen."
+    },
+    "discover": {
+      "title": "Find plans, events and circles",
+      "body": "Browse what is happening near you once Discover is built."
+    },
+    "meet": {
+      "title": "Meet new people",
+      "body": "Swipe through people in your city. Coming in a later release."
+    },
+    "chat": {
+      "title": "Your conversations",
+      "body": "People, circles and events chats will appear here."
+    },
+    "profile": {
+      "title": "Your profile",
+      "body": "Photos, skills and settings will live here."
+    },
+    "phaseLabel": "Planned for phase {{phase}}"
+  },
+  "dev": {
+    "apiStatus": "API connection",
+    "connected": "Connected",
+    "unreachable": "Cannot reach the API",
+    "minVersion": "Minimum app version",
+    "languages": "Languages",
+    "retry": "Retry"
+  },
+  "update": {
+    "title": "Please update the app",
+    "body": "This version of Gatherly is too old to work. Update to the latest version to continue.",
+    "button": "Update now"
+  }
+}
