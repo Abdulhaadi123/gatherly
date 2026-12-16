@@ -160,7 +160,13 @@ function EditForm({ me }: { me: Me }) {
       title={t('profile.editProfile')}
       onBack={leave}
       headerRight={
-        <Button label={t('common.save')} onPress={save} loading={saving} disabled={!changes.any} />
+        <Button
+          label={t('common.save')}
+          onPress={save}
+          loading={saving}
+          disabled={!changes.any}
+          compact
+        />
       }
     >
       {error ? <Notice tone="error" message={t(error)} /> : null}

@@ -10,3 +10,5 @@ packages/api-client/src/generated
 packages/api-client/openapi.json
 apps/api/prisma/migrations
 design-reference
+expo-env.d.ts
+next-env.d.ts

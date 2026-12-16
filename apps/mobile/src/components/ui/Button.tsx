@@ -8,6 +8,8 @@ interface ButtonProps {
   variant?: 'primary' | 'secondary';
   loading?: boolean;
   disabled?: boolean;
+  /** Smaller pill for toolbars and headers (one line, content-sized). */
+  compact?: boolean;
   accessibilityHint?: string;
 }
 
@@ -18,6 +20,7 @@ export function Button({
   variant = 'primary',
   loading = false,
   disabled = false,
+  compact = false,
   accessibilityHint,
 }: ButtonProps) {
   const { colors, radius, layout } = useTheme();
@@ -34,8 +37,9 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
+        compact && styles.compact,
         {
-          minHeight: Math.max(52, layout.minTouchTarget),
+          minHeight: compact ? layout.minTouchTarget : Math.max(52, layout.minTouchTarget),
           borderRadius: radius.pill,
           backgroundColor: primary
             ? pressed
@@ -50,7 +54,11 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={primary ? colors.textOnPrimary : colors.primary} />
       ) : (
-        <AppText variant="button" color={primary ? 'textOnPrimary' : 'text'}>
+        <AppText
+          variant="button"
+          color={primary ? 'textOnPrimary' : 'text'}
+          numberOfLines={compact ? 1 : undefined}
+        >
           {label}
         </AppText>
       )}
@@ -65,4 +73,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
     borderWidth: 1,
   },
+  compact: { paddingHorizontal: 16 },
 });

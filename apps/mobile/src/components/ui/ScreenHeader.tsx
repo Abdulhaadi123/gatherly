@@ -65,7 +65,9 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     minHeight: 64,
   },
-  side: { width: 88, alignItems: 'flex-start' },
+  // Each side is at least as wide as the back button but grows to fit its content (a "Save" or
+  // "Mark all read" button); the title takes whatever is left.
+  side: { minWidth: 88, alignItems: 'flex-start', flexShrink: 0 },
   sideEnd: { alignItems: 'flex-end' },
   title: { flex: 1, textAlign: 'center' },
   circle: { alignItems: 'center', justifyContent: 'center' },

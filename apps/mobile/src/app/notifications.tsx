@@ -67,6 +67,7 @@ export default function NotificationsScreen() {
             <Button
               label={t('notifications.markAll')}
               variant="secondary"
+              compact
               onPress={() => markRead.mutate({ all: true })}
             />
           ) : null
