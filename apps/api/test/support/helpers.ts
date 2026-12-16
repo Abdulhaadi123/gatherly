@@ -32,6 +32,7 @@ export async function signUp(
       password,
       displayName: overrides.displayName ?? 'Test User',
       language: overrides.language ?? 'en',
+      acceptTerms: true,
     })
     .expect(201);
   return {
@@ -51,6 +52,14 @@ export async function activate(ctx: TestContext, user: TestUser): Promise<void> 
     data: { status: 'ACTIVE', approvedAt: new Date(), emailVerifiedAt: new Date() },
   });
   ctx.redis.flush(); // drop the cached "pending" status
+}
+
+/** Marks the sign-up steps as done (what "Finish onboarding" does), without going through the screens. */
+export async function completeOnboarding(ctx: TestContext, user: TestUser): Promise<void> {
+  await ctx.prisma.user.update({
+    where: { id: user.id },
+    data: { onboardingCompletedAt: new Date() },
+  });
 }
 
 /** A registered and approved user: the usual starting point for feature tests. */

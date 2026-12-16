@@ -14,23 +14,26 @@ const fetchSettings = () => request(() => api.GET('/v1/me/settings'));
 
 const lang = () => (i18n.language === 'ar' ? ('ar' as const) : ('en' as const));
 
+/** What the sign-in gate needs to know about the person. Kept in step with every fresh copy of the profile. */
+function syncSession(me: Me): Me {
+  session.updateUser({
+    id: me.id,
+    displayName: me.displayName,
+    email: me.email,
+    status: me.status,
+    emailVerified: me.emailVerified,
+    onboardingCompleted: me.onboardingCompleted,
+    language: me.language,
+  });
+  return me;
+}
+
 // ── My profile ───────────────────────────────────────────────────────────────────────
 export function useMe(options: { pollSeconds?: number; enabled?: boolean } = {}) {
   return useQuery({
     queryKey: ['me'],
-    queryFn: async () => {
-      const me = await fetchMe();
-      // The sign-in gate reads the status from here, so approval is noticed as soon as the profile reloads.
-      session.updateUser({
-        id: me.id,
-        displayName: me.displayName,
-        email: me.email,
-        status: me.status,
-        emailVerified: me.emailVerified,
-        language: me.language,
-      });
-      return me;
-    },
+    // The gate reads the status from here, so approval is noticed as soon as the profile reloads.
+    queryFn: async () => syncSession(await fetchMe()),
     staleTime: 30_000,
     refetchInterval: options.pollSeconds ? options.pollSeconds * 1000 : false,
     enabled: options.enabled ?? true,
@@ -42,7 +45,8 @@ function useMeMutation<V>(call: (variables: V) => Promise<Me>) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: call,
-    onSuccess: (me) => queryClient.setQueryData(['me'], me),
+    // Every mutation returns the fresh profile; the gate must see it too (e.g. "sent for review" moves the person on).
+    onSuccess: (me) => queryClient.setQueryData(['me'], syncSession(me)),
   });
 }
 
@@ -59,6 +63,9 @@ export interface ProfileUpdate {
 }
 export const useUpdateMe = () =>
   useMeMutation((body: ProfileUpdate) => request(() => api.PATCH('/v1/me', { body })));
+/** "Finish onboarding": sends the profile for review. The server checks birthday, gender, city and photo again. */
+export const useCompleteOnboarding = () =>
+  useMeMutation(() => request(() => api.POST('/v1/me/onboarding/complete')));
 export const useReplaceSkills = () =>
   useMeMutation((body: { teach: string[]; learn: string[] }) =>
     request(() => api.PUT('/v1/me/skills', { body })),
@@ -83,7 +90,7 @@ export async function uploadPhoto(file: PickedFile & { sizeBytes: number }): Pro
   );
   const upload = await fetch(ticket.url, {
     method: 'POST',
-    body: buildUploadForm(ticket, { ...file, mimeType: contentType }),
+    body: await buildUploadForm(ticket, { ...file, mimeType: contentType }),
   });
   if (!upload.ok)
     throw new ApiError(

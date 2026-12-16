@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { ObjectStorage } from '../../infrastructure/storage/object-storage.js';
 import { computeCompletion } from './profile-completion.js';
@@ -14,6 +19,43 @@ export class ProfileService {
 
   async getMe(userId: string): Promise<MeDto> {
     return toMe(await this.loadMe(userId), this.storage);
+  }
+
+  /**
+   * "Finish onboarding": the person sends the profile for review. A profile is only reviewable with a
+   * birthday, a gender, a city and at least one photo, so those are checked here, on the server
+   * (the app only guides). Calling it again is harmless.
+   */
+  async completeOnboarding(userId: string): Promise<MeDto> {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: {
+        dateOfBirth: true,
+        gender: true,
+        cityId: true,
+        onboardingCompletedAt: true,
+        _count: { select: { photos: true } },
+      },
+    });
+    if (!user.onboardingCompletedAt) {
+      const missing = [
+        ...(user.dateOfBirth ? [] : ['dateOfBirth']),
+        ...(user.gender ? [] : ['gender']),
+        ...(user.cityId ? [] : ['city']),
+        ...(user._count.photos > 0 ? [] : ['photo']),
+      ];
+      if (missing.length > 0)
+        throw new UnprocessableEntityException({
+          code: 'onboarding_incomplete',
+          message: 'Add your birthday, gender, city and a photo first.',
+          details: { missing },
+        });
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { onboardingCompletedAt: new Date() },
+      });
+    }
+    return this.getMe(userId);
   }
 
   async updateMe(userId: string, input: UpdateProfileInput): Promise<MeDto> {

@@ -52,6 +52,7 @@ export async function toMe(row: MeRow, storage: ObjectStorage): Promise<MeDto> {
     displayName: row.displayName,
     status: row.status,
     emailVerified: row.emailVerifiedAt !== null,
+    onboardingCompleted: row.onboardingCompletedAt !== null,
     language: lang,
     bio: row.bio,
     university: row.university,

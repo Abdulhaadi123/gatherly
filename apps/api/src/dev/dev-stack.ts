@@ -31,6 +31,8 @@ const { PrismaService } = await import('../infrastructure/prisma/prisma.service.
 const { REDIS } = await import('../infrastructure/redis/redis.module.js');
 const { Mailer } = await import('../infrastructure/mail/mailer.js');
 const { seedReferenceData } = await import('../seed/seed.js');
+const { ObjectStorage } = await import('../infrastructure/storage/object-storage.js');
+const { DevStorage, devPublicUrl, registerDevStorageRoutes } = await import('./dev-storage.js');
 const { FakeRedis } = await import('./fake-redis.js');
 const { startInProcessDatabase } = await import('./in-process-database.js');
 
@@ -76,11 +78,16 @@ for (const [name, bio] of [
   });
 }
 
+const devStorage = new DevStorage(devPublicUrl(PORT));
+
 const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
   .overrideProvider(PrismaService)
   .useValue(prisma)
   .overrideProvider(REDIS)
   .useValue(new FakeRedis())
+  // Photos really upload and come back (kept in memory), so the phone's photo step works end to end.
+  .overrideProvider(ObjectStorage)
+  .useValue(devStorage)
   // Print emails (verification codes!) so signing up works without a mail server.
   .overrideProvider(Mailer)
   .useValue({
@@ -96,6 +103,8 @@ const env = loadEnv();
 const logger = createLogger({ ...env, LOG_LEVEL: 'warn' });
 const app =
   moduleRef.createNestApplication<import('@nestjs/platform-express').NestExpressApplication>();
+// Before the app starts: routes added later would sit behind Nest's "not found" handler.
+registerDevStorageRoutes(app.getHttpAdapter().getInstance(), devStorage);
 app.useLogger(new PinoNestLogger(logger));
 configureApp(app, env, logger);
 setupSwagger(app, env);

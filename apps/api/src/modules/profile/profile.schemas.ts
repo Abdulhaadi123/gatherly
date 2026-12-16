@@ -103,6 +103,8 @@ export const meSchema = z.object({
   displayName: z.string(),
   status: z.enum(['PENDING_APPROVAL', 'ACTIVE', 'SUSPENDED', 'BANNED', 'DEACTIVATED', 'DELETED']),
   emailVerified: z.boolean(),
+  /** The sign-up steps are done and the profile was sent for review. */
+  onboardingCompleted: z.boolean(),
   language: languageSchema,
   bio: z.string().nullable(),
   university: z.string().nullable(),

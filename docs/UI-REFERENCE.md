@@ -88,8 +88,27 @@ Notes:
 - Captured since: own profile (top and scrolled), Add friends, Verify photo, Edit profile (3 screens) and the whole
   Settings page (one long scrolling list: Account, Appearance, Notifications, Activity & content, Connections,
   Payments, Help & support, Log out). The Phase 1 screens follow these.
-- Not yet captured (do next, one phase ahead of building): onboarding and signup (needs a signed-out reference
-  account), every create form, event page, circle page, other people's profiles, settings sub-screens, dark
+- **Sign-up and onboarding (captured 2026-12-16, a fresh account):**
+  - Welcome: logo, "Discover your city's social life", big two-line promise, **Get started** and **I already have an account**.
+  - Sign-up is **two steps** with a two-segment progress bar. Step 1: Continue with Google, "or use email instead", Name, Email,
+    a reassurance card ("Real people, reviewed first"). Step 2 "Secure your account": a card showing the name and email, Password
+    (8+ characters), **Confirm password**, an **"I agree to the Terms, Community Guidelines and Privacy Policy" checkbox**,
+    Back and Create account. No email code is asked at this point. A phone password-manager offer follows.
+  - Then a **5-step onboarding wizard** ("A little about you", mascot, "Step N of 5" bar, Back / Continue):
+    1. "What's your name?" (prefilled, "cannot change after approval"), Date of birth (18+, day/month/year wheels), Gender (Male/Female, private, cannot change).
+    2. "What can you teach?" skill chips, search, "Show more skills", up to 5, optional.
+    3. "What do you want to learn?" same, up to 5, optional.
+    4. "Add a short bio" (optional) and **Your location (required)**: "Use my current location", Country, City (search sheet).
+    5. "Add a profile photo": large drop area, **REQUIRED** tag, drag to reframe, optional invite or referral code ("a member referral gives tier 1 access
+       without waiting for approval"), **Finish onboarding**. Finishing without a photo shows "Upload a profile picture before finishing onboarding."
+  - After "Finish onboarding" a confirmation asks "Send your profile for review?"; then one calm card: "Your profile is waiting for approval", "Enable notifications"
+    (optional) and **Check approval status**, which answers inline ("Not approved yet... check again later").
+- **Ours follows this** (built 2026-12-16): two-step sign-up with a progress bar, confirm password and the agreement box (consent is stored with a timestamp);
+  the five-step wizard; a required city and photo; the confirmation; the waiting card with the same inline answer; and the server refuses to approve a profile that
+  was never sent for review. **Deliberate differences:** gender also offers "Other" (the API supports it); the birthday uses three small pickers instead of wheels;
+  no "use my current location" yet (needs a location permission and reverse geocoding); no referral/invite code field yet (Phase 8, growth); "Terms / Guidelines / Privacy"
+  are plain text until those pages exist (Phase 9); no "enable notifications" button until push exists (Phase 4); the reference states "usually within 6 hours" and we promise no time.
+- Not yet captured (do next, one phase ahead of building): every create form, event page, circle page, other people's profiles, settings sub-screens, dark
   mode, Arabic. The Meet swipe card,
   conversation, voice room and games need real actions and are captured only with the author's approval.
 - Phase 1 screens (sign-in, sign-up, profile, edit, settings, friends, notifications) are built from these captures; Phase 0 screens were placeholders that use these tokens and the same tab bar; they have been

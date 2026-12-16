@@ -21,6 +21,7 @@ describe('registration', () => {
         email: '  New.User@Example.COM ',
         password: PASSWORD,
         displayName: '  Ayesha   Khan ',
+        acceptTerms: true,
       })
       .expect(201);
 
@@ -29,6 +30,7 @@ describe('registration', () => {
       displayName: 'Ayesha Khan',
       status: 'PENDING_APPROVAL',
       emailVerified: false,
+      onboardingCompleted: false,
       language: 'en',
     });
     expect(res.body.tokens).toMatchObject({ tokenType: 'Bearer', expiresIn: 900 });
@@ -40,20 +42,35 @@ describe('registration', () => {
     expect(identity.passwordHash).toMatch(/^\$argon2id\$/);
     expect(identity.passwordHash).not.toContain(PASSWORD);
     expect(await ctx.prisma.userSettings.count({ where: { userId: res.body.user.id } })).toBe(1);
+    const stored = await ctx.prisma.user.findUniqueOrThrow({
+      where: { id: res.body.user.id },
+      select: { termsAcceptedAt: true },
+    });
+    expect(stored.termsAcceptedAt).toBeInstanceOf(Date); // consent is recorded
     expect(lastCode(ctx, 'new.user@example.com')).toMatch(/^\d{6}$/);
   });
 
   it('refuses a second account with the same email, in any letter case', async () => {
     await signUp(ctx, { email: 'dupe@example.com' });
     const res = await post('/auth/email/register')
-      .send({ email: 'DUPE@example.com', password: PASSWORD, displayName: 'Other' })
+      .send({
+        email: 'DUPE@example.com',
+        password: PASSWORD,
+        displayName: 'Other',
+        acceptTerms: true,
+      })
       .expect(409);
     expect(res.body.error.code).toBe('email_taken');
   });
 
   it('rejects weak passwords with a clear code', async () => {
     const res = await post('/auth/email/register')
-      .send({ email: 'weak@example.com', password: 'password123', displayName: 'Weak' })
+      .send({
+        email: 'weak@example.com',
+        password: 'password123',
+        displayName: 'Weak',
+        acceptTerms: true,
+      })
       .expect(400);
     expect(res.body.error.code).toBe('weak_password');
   });
@@ -68,12 +85,29 @@ describe('registration', () => {
     expect(res.body.error.requestId).toBeTruthy();
   });
 
+  it('refuses to create an account unless the terms were accepted', async () => {
+    for (const acceptTerms of [undefined, false]) {
+      const res = await post('/auth/email/register')
+        .send({
+          email: 'noterms@example.com',
+          password: PASSWORD,
+          displayName: 'No Terms',
+          acceptTerms,
+        })
+        .expect(400);
+      expect(res.body.error.code).toBe('validation_failed');
+      expect(res.body.error.details.map((d: { path: string }) => d.path)).toContain('acceptTerms');
+    }
+    expect(await ctx.prisma.user.count({ where: { email: 'noterms@example.com' } })).toBe(0);
+  });
+
   it('never echoes unexpected fields into the database (status cannot be chosen by the client)', async () => {
     const res = await post('/auth/email/register')
       .send({
         email: 'sneaky@example.com',
         password: PASSWORD,
         displayName: 'Sneaky',
+        acceptTerms: true,
         status: 'ACTIVE',
         tier: 9,
       })

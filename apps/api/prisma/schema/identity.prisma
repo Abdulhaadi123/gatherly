@@ -97,6 +97,10 @@ model User {
   statusReason String?
   approvedAt   DateTime? @db.Timestamptz(3)
   approvedById String?   @db.Uuid
+  /// When they ticked "I agree to the Terms, Community Guidelines and Privacy Policy" at sign-up (consent evidence).
+  termsAcceptedAt DateTime? @db.Timestamptz(3)
+  /// Set when the person finished the sign-up steps (birthday, gender, city, a photo) and sent the profile for review.
+  onboardingCompletedAt DateTime? @db.Timestamptz(3)
   lastActiveAt DateTime? @db.Timestamptz(3)
   createdAt    DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime  @updatedAt @db.Timestamptz(3)

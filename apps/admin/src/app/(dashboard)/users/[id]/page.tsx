@@ -105,12 +105,20 @@ export default async function UserDetailPage({ params }: PageProps<'/users/[id]'
             {pending ? (
               <Card className="flex flex-col gap-4">
                 <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">Review</h2>
-                <ReasonForm
-                  action={userAction.bind(null, id, 'approve')}
-                  label="Approve profile"
-                  needsReason={false}
-                  placeholder="Reason"
-                />
+                {me.onboardingCompleted ? (
+                  <ReasonForm
+                    action={userAction.bind(null, id, 'approve')}
+                    label="Approve profile"
+                    needsReason={false}
+                    placeholder="Reason"
+                  />
+                ) : (
+                  <p className="rounded-xl bg-surface-muted p-3 text-sm">
+                    They have not finished the sign-up steps yet (birthday, gender, city and a
+                    photo), so the profile cannot be approved. You can still send it back with a
+                    note.
+                  </p>
+                )}
                 <hr className="border-border" />
                 <ReasonForm
                   action={userAction.bind(null, id, 'request-changes')}

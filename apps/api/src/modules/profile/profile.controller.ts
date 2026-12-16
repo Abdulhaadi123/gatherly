@@ -53,6 +53,16 @@ export class ProfileController {
     return this.profile.updateMe(user.id, body);
   }
 
+  @Post('onboarding/complete')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Send my profile for review (needs birthday, gender, city and a photo)',
+  })
+  @ZodResponse(200, meSchema)
+  completeOnboarding(@CurrentUser() user: AuthUser) {
+    return this.profile.completeOnboarding(user.id);
+  }
+
   @Put('skills')
   @ApiOperation({ summary: 'Replace what I can teach and want to learn (max 5 each)' })
   @ZodBody(replaceSkillsSchema)

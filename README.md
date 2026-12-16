@@ -30,7 +30,8 @@ pnpm dev:stack          # API on :3000 with an in-process database, fake Redis, 
 pnpm dev:admin          # admin panel on :3001  (admin@gatherly.local / dev-admin-Password-1)
 ```
 
-The dev stack forgets everything when it stops. It prints verification codes in its console, so sign-up works with no mail server.
+The dev stack forgets everything when it stops. It prints verification codes in its console, so sign-up works with no mail server, and photos really upload
+and come back (kept in memory). Restart it and an app that is still open holds out-of-date saved lists: reload the app (or sign out) after a restart.
 
 ## Quick start with real services (Docker)
 

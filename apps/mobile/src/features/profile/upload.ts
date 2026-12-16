@@ -9,15 +9,41 @@ export interface PickedFile {
   mimeType: string;
 }
 
+type ReadFile = (uri: string) => Promise<Blob>;
+
+/**
+ * Reads a picked file (file:// or content://) into a Blob. XMLHttpRequest is used because it can read
+ * local files on every phone; the app's `fetch` cannot.
+ */
+export const readLocalFile: ReadFile = (uri) =>
+  new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.onload = () => resolve(request.response as Blob);
+    request.onerror = () => reject(new Error('The picked photo could not be read.'));
+    request.responseType = 'blob';
+    request.open('GET', uri, true);
+    request.send(null);
+  });
+
 /**
  * Builds the multipart form for a direct-to-storage upload. The signed policy fields MUST come first
  * and the file LAST (storage ignores anything after the file), so the order is fixed here and tested.
+ * The file is sent as a real Blob: Expo's network layer no longer accepts the old `{ uri, name, type }` form.
  */
-export function buildUploadForm(ticket: UploadTicket, file: PickedFile): FormData {
+export async function buildUploadForm(
+  ticket: UploadTicket,
+  file: PickedFile,
+  read: ReadFile = readLocalFile,
+): Promise<FormData> {
   const form = new FormData();
   for (const [name, value] of Object.entries(ticket.fields)) form.append(name, value);
-  // React Native's FormData accepts { uri, name, type } as a file.
-  form.append('file', { uri: file.uri, name: file.name, type: file.mimeType } as unknown as Blob);
+  const blob = await read(file.uri);
+  // The three-argument form (value, filename) exists on every FormData we run on but not in every type definition.
+  (form as unknown as { append(n: string, v: Blob, filename: string): void }).append(
+    'file',
+    new Blob([blob], { type: file.mimeType }),
+    file.name,
+  );
   return form;
 }
 

@@ -89,6 +89,9 @@ export default async function UsersPage({ searchParams }: PageProps<'/users'>) {
                   </td>
                   <td className="px-4 py-3">
                     <Badge value={u.status} />
+                    {u.status === 'PENDING_APPROVAL' && !u.onboardingCompleted ? (
+                      <p className="mt-1 text-xs text-muted">still signing up</p>
+                    ) : null}
                   </td>
                   <td className="px-4 py-3">{u.city ?? '–'}</td>
                   <td className="px-4 py-3">{u.profileCompletion}%</td>

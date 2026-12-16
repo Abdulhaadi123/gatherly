@@ -32,6 +32,7 @@ export const KNOWN_ERROR_CODES = [
   'unknown_skill',
   'unknown_question',
   'unknown_interest',
+  'onboarding_incomplete',
 ] as const;
 
 const KNOWN = new Set<string>(KNOWN_ERROR_CODES);

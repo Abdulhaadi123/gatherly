@@ -3,7 +3,7 @@ import { hash } from '@node-rs/argon2';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { totpCode } from '../src/common/crypto/totp.js';
 import type { AdminRole } from '../src/generated/prisma/enums.js';
-import { type TestUser, activeUser, signUp } from './support/helpers.js';
+import { type TestUser, activeUser, completeOnboarding, signUp } from './support/helpers.js';
 import { type TestContext, createTestContext } from './support/test-app.js';
 
 let ctx: TestContext;
@@ -358,6 +358,15 @@ describe('reviewing people', () => {
       (await ctx.http().get('/v1/connections').set(user.auth).expect(403)).body.error.code,
     ).toBe('profile_pending_approval');
 
+    // A profile that was never sent for review cannot be approved, and nothing changes.
+    expect((await admin(a).post(`/users/${user.id}/approve`).expect(409)).body.error.code).toBe(
+      'onboarding_incomplete',
+    );
+    expect((await ctx.http().get('/v1/me').set(user.auth).expect(200)).body.status).toBe(
+      'PENDING_APPROVAL',
+    );
+    await completeOnboarding(ctx, user);
+
     const res = await admin(a).post(`/users/${user.id}/approve`).expect(200);
     expect(res.body).toEqual({ id: user.id, status: 'ACTIVE' });
 
@@ -401,6 +410,7 @@ describe('reviewing people', () => {
       body: 'Please add a clear photo of your face.',
     });
 
+    await completeOnboarding(ctx, user);
     await admin(a).post(`/users/${user.id}/approve`).expect(200);
     expect(
       (await ctx.http().get('/v1/me').set(user.auth).expect(200)).body.lastApprovalNote,

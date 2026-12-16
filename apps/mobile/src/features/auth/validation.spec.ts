@@ -6,6 +6,7 @@ import {
   validateDisplayName,
   validateEmail,
   validatePassword,
+  validatePasswordMatch,
 } from './validation';
 
 describe('validators', () => {
@@ -13,6 +14,13 @@ describe('validators', () => {
     expect(validateEmail(' a@b.co ')).toBeNull();
     for (const bad of ['', 'a', 'a@b', 'a b@c.com', '@c.com'])
       expect(validateEmail(bad)).toBe('validation.email');
+  });
+
+  it('the confirm-password box must repeat the password exactly', () => {
+    expect(validatePasswordMatch('abc12345', 'abc12345')).toBeNull();
+    expect(validatePasswordMatch('abc12345', 'abc12346')).toBe('validation.passwordMismatch');
+    expect(validatePasswordMatch('abc12345', '')).toBe('validation.passwordMismatch');
+    expect(validatePasswordMatch('abc12345', 'ABC12345')).toBe('validation.passwordMismatch');
   });
 
   it('password needs 8 characters', () => {

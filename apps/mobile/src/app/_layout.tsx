@@ -100,6 +100,10 @@ function Navigator() {
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
 
+      <Stack.Protected guard={area === 'onboarding'}>
+        <Stack.Screen name="onboarding" />
+      </Stack.Protected>
+
       <Stack.Protected guard={area === 'pending'}>
         <Stack.Screen name="pending" />
       </Stack.Protected>

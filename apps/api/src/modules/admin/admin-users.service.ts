@@ -46,6 +46,7 @@ export class AdminUsersService {
         status: true,
         profileCompletion: true,
         emailVerifiedAt: true,
+        onboardingCompletedAt: true,
         createdAt: true,
         city: { select: { name: true } },
         _count: { select: { photos: true } },
@@ -75,6 +76,7 @@ export class AdminUsersService {
         city: u.city?.name ?? null,
         profileCompletion: u.profileCompletion,
         emailVerified: u.emailVerifiedAt !== null,
+        onboardingCompleted: u.onboardingCompletedAt !== null,
         photoCount: u._count.photos,
         openReports: openReports.get(u.id) ?? 0,
         createdAt: u.createdAt.toISOString(),
@@ -114,7 +116,7 @@ export class AdminUsersService {
   async approve(actor: Actor, userId: string) {
     await this.prisma.$transaction(async (tx) => {
       const moved = await tx.user.updateMany({
-        where: { id: userId, status: 'PENDING_APPROVAL' },
+        where: { id: userId, status: 'PENDING_APPROVAL', onboardingCompletedAt: { not: null } },
         data: {
           status: 'ACTIVE',
           approvedAt: new Date(),
@@ -122,7 +124,17 @@ export class AdminUsersService {
           statusReason: null,
         },
       });
-      if (moved.count === 0) throw this.wrongState();
+      if (moved.count === 0) {
+        // Still pending but not sent for review: say so, so the admin knows to wait rather than retry.
+        const pending = await tx.user.count({ where: { id: userId, status: 'PENDING_APPROVAL' } });
+        if (pending > 0)
+          throw new ConflictException({
+            code: 'onboarding_incomplete',
+            message:
+              'They have not finished the sign-up steps yet. Ask them to, or send it back with a note.',
+          });
+        throw this.wrongState();
+      }
       await tx.userPhoto.updateMany({
         where: { userId, status: 'PENDING' },
         data: { status: 'APPROVED' },

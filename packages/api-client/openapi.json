@@ -30,12 +30,19 @@
                       "en",
                       "ar"
                     ]
+                  },
+                  "acceptTerms": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
                   }
                 },
                 "required": [
                   "email",
                   "password",
-                  "displayName"
+                  "displayName",
+                  "acceptTerms"
                 ]
               }
             }
@@ -77,6 +84,9 @@
                         "emailVerified": {
                           "type": "boolean"
                         },
+                        "onboardingCompleted": {
+                          "type": "boolean"
+                        },
                         "language": {
                           "type": "string",
                           "enum": [
@@ -91,6 +101,7 @@
                         "email",
                         "status",
                         "emailVerified",
+                        "onboardingCompleted",
                         "language"
                       ],
                       "additionalProperties": false
@@ -205,6 +216,9 @@
                         "emailVerified": {
                           "type": "boolean"
                         },
+                        "onboardingCompleted": {
+                          "type": "boolean"
+                        },
                         "language": {
                           "type": "string",
                           "enum": [
@@ -219,6 +233,7 @@
                         "email",
                         "status",
                         "emailVerified",
+                        "onboardingCompleted",
                         "language"
                       ],
                       "additionalProperties": false
@@ -1114,6 +1129,9 @@
                           "emailVerified": {
                             "type": "boolean"
                           },
+                          "onboardingCompleted": {
+                            "type": "boolean"
+                          },
                           "photoCount": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -1138,6 +1156,7 @@
                           "city",
                           "profileCompletion",
                           "emailVerified",
+                          "onboardingCompleted",
                           "photoCount",
                           "openReports",
                           "createdAt"
@@ -1217,6 +1236,9 @@
                       ]
                     },
                     "emailVerified": {
+                      "type": "boolean"
+                    },
+                    "onboardingCompleted": {
                       "type": "boolean"
                     },
                     "language": {
@@ -1532,6 +1554,7 @@
                     "displayName",
                     "status",
                     "emailVerified",
+                    "onboardingCompleted",
                     "language",
                     "bio",
                     "university",
@@ -2944,6 +2967,9 @@
                     "emailVerified": {
                       "type": "boolean"
                     },
+                    "onboardingCompleted": {
+                      "type": "boolean"
+                    },
                     "language": {
                       "type": "string",
                       "enum": [
@@ -3226,6 +3252,7 @@
                     "displayName",
                     "status",
                     "emailVerified",
+                    "onboardingCompleted",
                     "language",
                     "bio",
                     "university",
@@ -3351,6 +3378,9 @@
                     "emailVerified": {
                       "type": "boolean"
                     },
+                    "onboardingCompleted": {
+                      "type": "boolean"
+                    },
                     "language": {
                       "type": "string",
                       "enum": [
@@ -3633,6 +3663,7 @@
                     "displayName",
                     "status",
                     "emailVerified",
+                    "onboardingCompleted",
                     "language",
                     "bio",
                     "university",
@@ -3665,6 +3696,366 @@
           }
         ],
         "summary": "Edit bio, university, workplace, city, birthday (once), gender (once), language",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/v1/me/onboarding/complete": {
+      "post": {
+        "operationId": "ProfileController_completeOnboarding_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "displayName": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING_APPROVAL",
+                        "ACTIVE",
+                        "SUSPENDED",
+                        "BANNED",
+                        "DEACTIVATED",
+                        "DELETED"
+                      ]
+                    },
+                    "emailVerified": {
+                      "type": "boolean"
+                    },
+                    "onboardingCompleted": {
+                      "type": "boolean"
+                    },
+                    "language": {
+                      "type": "string",
+                      "enum": [
+                        "en",
+                        "ar"
+                      ]
+                    },
+                    "bio": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "university": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "workplace": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "city": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "nameAr": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "nameAr"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "dateOfBirth": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "ageRange": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "gender": {
+                      "nullable": true,
+                      "type": "string",
+                      "enum": [
+                        "MALE",
+                        "FEMALE",
+                        "OTHER"
+                      ]
+                    },
+                    "photos": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "isMain": {
+                            "type": "boolean"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "PENDING",
+                              "APPROVED",
+                              "REJECTED"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "url",
+                          "position",
+                          "isMain",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "teach": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "slug": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "slug",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "learn": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "slug": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "slug",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "interests": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "slug": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "slug",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "prompts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "questionId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "question": {
+                            "type": "string"
+                          },
+                          "answer": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "questionId",
+                          "question",
+                          "answer",
+                          "position"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "completion": {
+                      "type": "object",
+                      "properties": {
+                        "percent": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "nextStep": {
+                          "nullable": true,
+                          "type": "string",
+                          "enum": [
+                            "add_photo",
+                            "add_bio",
+                            "add_city",
+                            "add_birthday",
+                            "add_learn",
+                            "add_teach",
+                            "add_prompt",
+                            "add_work",
+                            "add_interests"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "percent",
+                        "nextStep"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "trustScore": {
+                      "type": "number"
+                    },
+                    "isPhotoVerified": {
+                      "type": "boolean"
+                    },
+                    "hostRating": {
+                      "type": "object",
+                      "properties": {
+                        "average": {
+                          "type": "number"
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "average",
+                        "count"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "pendingChangeRequests": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "NAME",
+                          "GENDER"
+                        ]
+                      }
+                    },
+                    "lastApprovalNote": {
+                      "nullable": true,
+                      "description": "Why the profile was sent back, if an admin asked for changes",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "email",
+                    "displayName",
+                    "status",
+                    "emailVerified",
+                    "onboardingCompleted",
+                    "language",
+                    "bio",
+                    "university",
+                    "workplace",
+                    "city",
+                    "dateOfBirth",
+                    "ageRange",
+                    "gender",
+                    "photos",
+                    "teach",
+                    "learn",
+                    "interests",
+                    "prompts",
+                    "completion",
+                    "trustScore",
+                    "isPhotoVerified",
+                    "hostRating",
+                    "pendingChangeRequests",
+                    "lastApprovalNote"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send my profile for review (needs birthday, gender, city and a photo)",
         "tags": [
           "me"
         ]
@@ -3741,6 +4132,9 @@
                     "emailVerified": {
                       "type": "boolean"
                     },
+                    "onboardingCompleted": {
+                      "type": "boolean"
+                    },
                     "language": {
                       "type": "string",
                       "enum": [
@@ -4023,6 +4417,7 @@
                     "displayName",
                     "status",
                     "emailVerified",
+                    "onboardingCompleted",
                     "language",
                     "bio",
                     "university",
@@ -4121,6 +4516,9 @@
                     "emailVerified": {
                       "type": "boolean"
                     },
+                    "onboardingCompleted": {
+                      "type": "boolean"
+                    },
                     "language": {
                       "type": "string",
                       "enum": [
@@ -4403,6 +4801,7 @@
                     "displayName",
                     "status",
                     "emailVerified",
+                    "onboardingCompleted",
                     "language",
                     "bio",
                     "university",
@@ -4515,6 +4914,9 @@
                     "emailVerified": {
                       "type": "boolean"
                     },
+                    "onboardingCompleted": {
+                      "type": "boolean"
+                    },
                     "language": {
                       "type": "string",
                       "enum": [
@@ -4797,6 +5199,7 @@
                     "displayName",
                     "status",
                     "emailVerified",
+                    "onboardingCompleted",
                     "language",
                     "bio",
                     "university",
@@ -5443,6 +5846,9 @@
                     "emailVerified": {
                       "type": "boolean"
                     },
+                    "onboardingCompleted": {
+                      "type": "boolean"
+                    },
                     "language": {
                       "type": "string",
                       "enum": [
@@ -5725,6 +6131,7 @@
                     "displayName",
                     "status",
                     "emailVerified",
+                    "onboardingCompleted",
                     "language",
                     "bio",
                     "university",
@@ -5831,6 +6238,9 @@
                     "emailVerified": {
                       "type": "boolean"
                     },
+                    "onboardingCompleted": {
+                      "type": "boolean"
+                    },
                     "language": {
                       "type": "string",
                       "enum": [
@@ -6113,6 +6523,7 @@
                     "displayName",
                     "status",
                     "emailVerified",
+                    "onboardingCompleted",
                     "language",
                     "bio",
                     "university",
@@ -6196,6 +6607,9 @@
                     "emailVerified": {
                       "type": "boolean"
                     },
+                    "onboardingCompleted": {
+                      "type": "boolean"
+                    },
                     "language": {
                       "type": "string",
                       "enum": [
@@ -6478,6 +6892,7 @@
                     "displayName",
                     "status",
                     "emailVerified",
+                    "onboardingCompleted",
                     "language",
                     "bio",
                     "university",

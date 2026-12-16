@@ -57,6 +57,8 @@ export const adminUserRowSchema = z.object({
   city: z.string().nullable(),
   profileCompletion: z.number().int(),
   emailVerified: z.boolean(),
+  /** Finished the sign-up steps and sent the profile for review. */
+  onboardingCompleted: z.boolean(),
   photoCount: z.number().int(),
   openReports: z.number().int(),
   createdAt: z.iso.datetime(),

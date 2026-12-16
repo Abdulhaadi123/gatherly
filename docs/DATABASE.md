@@ -7,7 +7,8 @@ redesign; tables are only used by the API once their phase starts.
 - 69 tables across all phases (68 in `0001_init` plus `email_codes`). The schema is the source of truth; tests apply every migration.
 - `0001_init` is generated from the schema. `0002_integrity_and_search` adds rules Prisma cannot express
   (check constraints, triggers, partial and trigram indexes). `0003_phase1_auth_and_social` adds email codes, an account status reason,
-  one connection row per pair and one open report per reporter and target. Both run in `test/migrations.e2e-spec.ts`
+  one connection row per pair and one open report per reporter and target. `0004_onboarding_complete` adds `users.onboardingCompletedAt`
+  (the profile was sent for review; approval needs it) and `users.termsAcceptedAt` (when the sign-up agreement was ticked). Both run in `test/migrations.e2e-spec.ts`
   against a real Postgres engine.
 - Rule: **never edit an applied migration**; add a new one.
 

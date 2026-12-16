@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { buildUploadForm, normalizeImageType } from './upload';
 
 describe('buildUploadForm', () => {
-  it('sends the signed fields first and the file last', () => {
-    const form = buildUploadForm(
+  const read = async () =>
+    new Blob([new Uint8Array([1, 2, 3])], { type: 'application/octet-stream' });
+
+  it('sends the signed fields first and the file last', async () => {
+    const form = await buildUploadForm(
       {
         url: 'https://bucket.example',
         fields: {
@@ -14,10 +17,24 @@ describe('buildUploadForm', () => {
         },
       },
       { uri: 'file:///photo.jpg', name: 'photo.jpg', mimeType: 'image/jpeg' },
+      read,
     );
     const names = [...form.keys()];
     expect(names).toEqual(['key', 'Content-Type', 'Policy', 'X-Amz-Signature', 'file']);
     expect(names.at(-1)).toBe('file');
+  });
+
+  it('sends the picture as a real file with its name, type and bytes (not the old { uri } object)', async () => {
+    const form = await buildUploadForm(
+      { url: 'https://bucket.example', fields: { key: 'k' } },
+      { uri: 'content://media/42', name: 'me.png', mimeType: 'image/png' },
+      read,
+    );
+    const file = form.get('file') as File;
+    expect(file).toBeInstanceOf(Blob);
+    expect(file.name).toBe('me.png');
+    expect(file.type).toBe('image/png');
+    expect(file.size).toBe(3);
   });
 });
 

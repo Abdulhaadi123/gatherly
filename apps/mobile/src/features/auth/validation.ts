@@ -15,6 +15,10 @@ export const validateDisplayName = (value: string): string | null => {
   return name.length >= 2 && name.length <= 60 ? null : 'validation.name';
 };
 
+/** The confirm-password box must repeat the password exactly. */
+export const validatePasswordMatch = (password: string, confirm: string): string | null =>
+  password === confirm ? null : 'validation.passwordMismatch';
+
 export const validateCode = (value: string): string | null =>
   /^\d{6}$/.test(value.trim()) ? null : 'validation.code';
 

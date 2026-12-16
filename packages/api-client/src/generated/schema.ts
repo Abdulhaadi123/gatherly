@@ -599,6 +599,23 @@ export interface paths {
         patch: operations["ProfileController_update_v1"];
         trace?: never;
     };
+    "/v1/me/onboarding/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send my profile for review (needs birthday, gender, city and a photo) */
+        post: operations["ProfileController_completeOnboarding_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/skills": {
         parameters: {
             query?: never;
@@ -1159,6 +1176,8 @@ export interface operations {
                      * @enum {string}
                      */
                     language?: "en" | "ar";
+                    /** @enum {boolean} */
+                    acceptTerms: true;
                 };
             };
         };
@@ -1178,6 +1197,7 @@ export interface operations {
                             /** @enum {string} */
                             status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
                             emailVerified: boolean;
+                            onboardingCompleted: boolean;
                             /** @enum {string} */
                             language: "en" | "ar";
                         };
@@ -1224,6 +1244,7 @@ export interface operations {
                             /** @enum {string} */
                             status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
                             emailVerified: boolean;
+                            onboardingCompleted: boolean;
                             /** @enum {string} */
                             language: "en" | "ar";
                         };
@@ -1660,6 +1681,7 @@ export interface operations {
                             city: string | null;
                             profileCompletion: number;
                             emailVerified: boolean;
+                            onboardingCompleted: boolean;
                             photoCount: number;
                             openReports: number;
                             /** Format: date-time */
@@ -1696,6 +1718,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
                         emailVerified: boolean;
+                        onboardingCompleted: boolean;
                         /** @enum {string} */
                         language: "en" | "ar";
                         bio: string | null;
@@ -2306,6 +2329,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
                         emailVerified: boolean;
+                        onboardingCompleted: boolean;
                         /** @enum {string} */
                         language: "en" | "ar";
                         bio: string | null;
@@ -2413,6 +2437,99 @@ export interface operations {
                         /** @enum {string} */
                         status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
                         emailVerified: boolean;
+                        onboardingCompleted: boolean;
+                        /** @enum {string} */
+                        language: "en" | "ar";
+                        bio: string | null;
+                        university: string | null;
+                        workplace: string | null;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        } | null;
+                        dateOfBirth: string | null;
+                        ageRange: string | null;
+                        /** @enum {string|null} */
+                        gender: "MALE" | "FEMALE" | "OTHER" | null;
+                        photos: {
+                            /** Format: uuid */
+                            id: string;
+                            url: string;
+                            position: number;
+                            isMain: boolean;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                        }[];
+                        teach: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        learn: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        interests: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        prompts: {
+                            /** Format: uuid */
+                            questionId: string;
+                            question: string;
+                            answer: string;
+                            position: number;
+                        }[];
+                        completion: {
+                            percent: number;
+                            /** @enum {string|null} */
+                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
+                        };
+                        trustScore: number;
+                        isPhotoVerified: boolean;
+                        hostRating: {
+                            average: number;
+                            count: number;
+                        };
+                        pendingChangeRequests: ("NAME" | "GENDER")[];
+                        /** @description Why the profile was sent back, if an admin asked for changes */
+                        lastApprovalNote: string | null;
+                    };
+                };
+            };
+        };
+    };
+    ProfileController_completeOnboarding_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        email: string;
+                        displayName: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                        emailVerified: boolean;
+                        onboardingCompleted: boolean;
                         /** @enum {string} */
                         language: "en" | "ar";
                         bio: string | null;
@@ -2511,6 +2628,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
                         emailVerified: boolean;
+                        onboardingCompleted: boolean;
                         /** @enum {string} */
                         language: "en" | "ar";
                         bio: string | null;
@@ -2608,6 +2726,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
                         emailVerified: boolean;
+                        onboardingCompleted: boolean;
                         /** @enum {string} */
                         language: "en" | "ar";
                         bio: string | null;
@@ -2709,6 +2828,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
                         emailVerified: boolean;
+                        onboardingCompleted: boolean;
                         /** @enum {string} */
                         language: "en" | "ar";
                         bio: string | null;
@@ -3017,6 +3137,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
                         emailVerified: boolean;
+                        onboardingCompleted: boolean;
                         /** @enum {string} */
                         language: "en" | "ar";
                         bio: string | null;
@@ -3110,6 +3231,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
                         emailVerified: boolean;
+                        onboardingCompleted: boolean;
                         /** @enum {string} */
                         language: "en" | "ar";
                         bio: string | null;
@@ -3210,6 +3332,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
                         emailVerified: boolean;
+                        onboardingCompleted: boolean;
                         /** @enum {string} */
                         language: "en" | "ar";
                         bio: string | null;

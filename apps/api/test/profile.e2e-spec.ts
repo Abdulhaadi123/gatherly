@@ -454,6 +454,55 @@ describe('photos', () => {
   });
 });
 
+describe('onboarding', () => {
+  const complete = (user: TestUser) => ctx.http().post('/v1/me/onboarding/complete').set(user.auth);
+
+  it('needs a birthday, gender, city and a photo before the profile can be sent for review', async () => {
+    const user = await signUp(ctx);
+    expect((await me(user).expect(200)).body.onboardingCompleted).toBe(false);
+
+    const none = await complete(user).expect(422);
+    expect(none.body.error.code).toBe('onboarding_incomplete');
+    expect(none.body.error.details.missing).toEqual(['dateOfBirth', 'gender', 'city', 'photo']);
+
+    await patch(user, { dateOfBirth: '2000-04-21', gender: 'MALE' }).expect(200);
+    expect((await complete(user).expect(422)).body.error.details.missing).toEqual([
+      'city',
+      'photo',
+    ]);
+
+    await patch(user, { cityId: city.id }).expect(200);
+    expect((await complete(user).expect(422)).body.error.details.missing).toEqual(['photo']);
+    expect((await me(user).expect(200)).body.onboardingCompleted).toBe(false);
+
+    await addPhoto(user);
+    const done = await complete(user).expect(200);
+    expect(done.body.onboardingCompleted).toBe(true);
+    expect(done.body.status).toBe('PENDING_APPROVAL'); // sent for review, not approved
+  });
+
+  it('is harmless to send twice, and keeps the first time it was sent', async () => {
+    const user = await signUp(ctx);
+    await patch(user, { dateOfBirth: '1999-01-02', gender: 'FEMALE', cityId: city.id }).expect(200);
+    await addPhoto(user);
+    await complete(user).expect(200);
+    const first = await ctx.prisma.user.findUniqueOrThrow({
+      where: { id: user.id },
+      select: { onboardingCompletedAt: true },
+    });
+    await complete(user).expect(200);
+    const second = await ctx.prisma.user.findUniqueOrThrow({
+      where: { id: user.id },
+      select: { onboardingCompletedAt: true },
+    });
+    expect(second.onboardingCompletedAt).toEqual(first.onboardingCompletedAt);
+  });
+
+  it('needs a sign-in', async () => {
+    await ctx.http().post('/v1/me/onboarding/complete').expect(401);
+  });
+});
+
 describe('settings', () => {
   it('has sensible defaults and changes only what is sent', async () => {
     const user = await signUp(ctx);

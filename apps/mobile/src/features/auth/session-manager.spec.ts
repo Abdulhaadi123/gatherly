@@ -31,6 +31,7 @@ const user = {
   email: 'a@x.com',
   status: 'ACTIVE',
   emailVerified: true,
+  onboardingCompleted: true,
   language: 'en',
 };
 

@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +7,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Notice } from '@/components/ui/Notice';
 import { errorKey } from '@/features/auth/errors';
 import { useTheme } from '@/theme/theme';
+import { pickPhoto } from './pick-photo';
 import { type Me, useRemovePhoto, useSetMainPhoto, useUploadPhoto } from './queries';
 
 const SLOTS = 6;
@@ -24,23 +24,9 @@ export function PhotoGrid({ photos }: { photos: Me['photos'] }) {
 
   async function pick() {
     setError(null);
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      quality: 0.85,
-      allowsEditing: true,
-      aspect: [1, 1],
-    });
-    const asset = result.assets?.[0];
-    if (result.canceled || !asset) return;
     try {
-      // Some pickers do not report the size; measure it so the server can enforce its limit up front.
-      const sizeBytes = asset.fileSize ?? (await (await fetch(asset.uri)).blob()).size;
-      await upload.mutateAsync({
-        uri: asset.uri,
-        name: asset.fileName ?? 'photo.jpg',
-        mimeType: asset.mimeType ?? 'image/jpeg',
-        sizeBytes,
-      });
+      const file = await pickPhoto();
+      if (file) await upload.mutateAsync(file);
     } catch (e) {
       setError(errorKey(e));
     }

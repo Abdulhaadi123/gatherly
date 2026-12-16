@@ -6,6 +6,8 @@ export type SignedInUser = {
   email: string;
   status: string;
   emailVerified: boolean;
+  /** The sign-up steps are done and the profile was sent for review. */
+  onboardingCompleted: boolean;
   language: string;
 };
 

@@ -31,7 +31,16 @@ export interface AuthSession {
 }
 
 export function toAuthUser(
-  user: Pick<User, 'id' | 'displayName' | 'email' | 'status' | 'emailVerifiedAt' | 'language'>,
+  user: Pick<
+    User,
+    | 'id'
+    | 'displayName'
+    | 'email'
+    | 'status'
+    | 'emailVerifiedAt'
+    | 'onboardingCompletedAt'
+    | 'language'
+  >,
 ): AuthUserDto {
   return {
     id: user.id,
@@ -39,6 +48,7 @@ export function toAuthUser(
     email: user.email,
     status: user.status,
     emailVerified: user.emailVerifiedAt !== null,
+    onboardingCompleted: user.onboardingCompletedAt !== null,
     language: user.language === 'ar' ? 'ar' : 'en',
   };
 }
@@ -78,6 +88,7 @@ export class AuthService {
           email: input.email,
           displayName: input.displayName,
           language: input.language,
+          termsAcceptedAt: new Date(),
           settings: { create: {} },
           authIdentities: {
             create: { provider: 'EMAIL', providerUserId: input.email, passwordHash },

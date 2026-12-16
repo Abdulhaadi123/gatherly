@@ -8,7 +8,10 @@ import { session } from '@/lib/session';
 
 const appLanguage = () => (i18n.language === 'ar' ? 'ar' : 'en');
 
-/** Creates the account and signs in. The profile then waits for an admin's approval. */
+/**
+ * Creates the account and signs in. The person then finishes the sign-up steps and their profile waits
+ * for an admin's approval. Calling this means they ticked "I agree to the Terms...", which the server records.
+ */
 export async function registerWithEmail(input: {
   email: string;
   password: string;
@@ -16,7 +19,7 @@ export async function registerWithEmail(input: {
 }) {
   const result = unwrap(
     await publicApi.POST('/v1/auth/email/register', {
-      body: { ...input, language: appLanguage() },
+      body: { ...input, language: appLanguage(), acceptTerms: true },
     }),
   );
   await session.signIn(result.tokens, result.user);

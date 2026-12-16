@@ -24,6 +24,11 @@ export const registerSchema = z.object({
   password: passwordSchema,
   displayName: displayNameSchema,
   language: languageSchema.default('en'),
+  /** The "I agree to the Terms, Community Guidelines and Privacy Policy" checkbox. */
+  acceptTerms: z.literal(
+    true,
+    'You must accept the Terms, Community Guidelines and Privacy Policy',
+  ),
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
 
@@ -62,6 +67,8 @@ export const authUserSchema = z.object({
   email: z.string(),
   status: z.enum(['PENDING_APPROVAL', 'ACTIVE', 'SUSPENDED', 'BANNED', 'DEACTIVATED', 'DELETED']),
   emailVerified: z.boolean(),
+  /** False until the sign-up steps are done and the profile was sent for review. */
+  onboardingCompleted: z.boolean(),
   language: languageSchema,
 });
 

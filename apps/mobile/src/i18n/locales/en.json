@@ -1,5 +1,7 @@
 {
-  "app": { "name": "Gatherly" },
+  "app": {
+    "name": "Gatherly"
+  },
   "common": {
     "back": "Back",
     "close": "Close",
@@ -9,7 +11,8 @@
     "ok": "OK",
     "retry": "Try again",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "continue": "Continue"
   },
   "tabs": {
     "home": "Home",
@@ -66,7 +69,9 @@
     "code": "Enter the 6-digit code.",
     "birthdayFormat": "Use the format YYYY-MM-DD.",
     "age": "You must be 18 or older.",
-    "friendCode": "A friend code has 8 letters and numbers."
+    "friendCode": "A friend code has 8 letters and numbers.",
+    "passwordMismatch": "The passwords do not match.",
+    "acceptTerms": "Please accept to continue."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -101,7 +106,8 @@
     "too_many_requests": "You have too many pending requests.",
     "unknown_skill": "One of the skills is not available.",
     "unknown_question": "One of the questions is not available.",
-    "unknown_interest": "One of the interests is not available."
+    "unknown_interest": "One of the interests is not available.",
+    "onboarding_incomplete": "Add your birthday, gender, city and a photo first."
   },
   "welcome": {
     "title": "Meet people in real life, not just online.",
@@ -116,7 +122,6 @@
     "google": "Continue with Google",
     "googleSoon": "Google sign-in is coming soon.",
     "signUpTitle": "Create your account",
-    "signUpSubtitle": "Your profile is reviewed by our team before you can meet people.",
     "createAccount": "Create account",
     "name": "Your name",
     "email": "Email",
@@ -124,7 +129,6 @@
     "passwordHint": "At least 8 characters. Avoid common passwords.",
     "or": "or",
     "haveAccountSignIn": "I already have an account",
-    "terms": "By continuing you agree to our Terms and Community Guidelines.",
     "signInTitle": "Welcome back",
     "signIn": "Sign in",
     "forgotPassword": "Forgot your password?",
@@ -138,22 +142,27 @@
     "newPassword": "New password",
     "resetPassword": "Reset password",
     "resetDoneTitle": "Password changed",
-    "resetDoneBody": "You can now sign in with your new password."
+    "resetDoneBody": "You can now sign in with your new password.",
+    "signUpIntro": "A few basics to get you in quickly.",
+    "orUseEmail": "or use email instead",
+    "reviewedTitle": "Real people, reviewed first",
+    "reviewedBody": "We approve only respectful, trustworthy profiles before members can take part.",
+    "haveAccountQuestion": "Already have an account?",
+    "secureTitle": "Secure your account",
+    "secureSubtitle": "Pick a password and confirm the last details.",
+    "yourAccount": "Your account",
+    "confirmPassword": "Confirm password",
+    "agreeTo": "I agree to the Terms, Community Guidelines and Privacy Policy."
   },
   "pending": {
-    "title": "Your profile is being reviewed",
-    "body": "Our team reviews every profile to keep the community safe. You will get a notification when you are approved.",
+    "title": "Your profile is waiting for approval",
+    "body": "We are reviewing your profile. This screen updates by itself once you are approved.",
     "changesRequested": "We need a change before approving: {{note}}",
-    "stepEmail": "Confirm your email",
-    "stepEmailBody": "We sent a code to {{email}}.",
-    "enterCode": "Enter code",
-    "stepPhoto": "Add a clear photo of your face",
-    "stepPhotoBody": "Profiles with a clear photo are approved faster.",
-    "addPhoto": "Add photo",
-    "stepProfile": "Complete your profile ({{percent}}%)",
-    "stepProfileBody": "Add your city, birthday, bio and what you love.",
-    "completeProfile": "Edit profile",
-    "refresh": "Check my status"
+    "tag": "PROFILE REVIEW",
+    "editProfile": "Edit profile",
+    "confirmEmail": "Confirm your email",
+    "check": "Check approval status",
+    "notYet": "Not approved yet. Your profile is still being reviewed. Please check again later."
   },
   "verify": {
     "title": "Confirm your email",
@@ -210,7 +219,11 @@
     "birthdayLocked": "Your birthday is locked. Contact support to change it.",
     "birthdayPrivate": "Private. Others only see a five-year age range. Can be set once.",
     "gender": "Gender",
-    "genders": { "MALE": "Male", "FEMALE": "Female", "OTHER": "Other" },
+    "genders": {
+      "MALE": "Male",
+      "FEMALE": "Female",
+      "OTHER": "Other"
+    },
     "genderLocked": "Gender is locked once set.",
     "genderOnce": "You can set this once.",
     "requestGenderChange": "Request a gender change",
@@ -241,7 +254,11 @@
     "send": "Send request",
     "newName": "New name",
     "history": "Earlier requests",
-    "status": { "PENDING": "Pending", "APPROVED": "Approved", "REJECTED": "Declined" }
+    "status": {
+      "PENDING": "Pending",
+      "APPROVED": "Approved",
+      "REJECTED": "Declined"
+    }
   },
   "friends": {
     "connect": "Connect",
@@ -264,14 +281,21 @@
   },
   "connections": {
     "title": "Connections",
-    "tabs": { "friends": "Friends", "requests": "Requests", "sent": "Sent" },
+    "tabs": {
+      "friends": "Friends",
+      "requests": "Requests",
+      "sent": "Sent"
+    },
     "empty": {
       "friends": "No connections yet. Add friends with a code.",
       "requests": "No requests waiting for you.",
       "sent": "You have no pending requests."
     }
   },
-  "blocked": { "unblock": "Unblock", "empty": "You have not blocked anyone." },
+  "blocked": {
+    "unblock": "Unblock",
+    "empty": "You have not blocked anyone."
+  },
   "users": {
     "report": "Report",
     "block": "Block",
@@ -301,14 +325,23 @@
         "title": "Your profile was approved",
         "body": "Welcome to Gatherly. You can now meet people."
       },
-      "profile_changes_requested": { "title": "Your profile needs a change" },
+      "profile_changes_requested": {
+        "title": "Your profile needs a change"
+      },
       "connection_request": {
         "title": "New connection request",
         "body": "Someone wants to connect with you."
       },
-      "connection_accepted": { "title": "Connection accepted", "body": "You are now connected." },
-      "change_request_approved": { "title": "Your change request was approved" },
-      "change_request_rejected": { "title": "Your change request was declined" }
+      "connection_accepted": {
+        "title": "Connection accepted",
+        "body": "You are now connected."
+      },
+      "change_request_approved": {
+        "title": "Your change request was approved"
+      },
+      "change_request_rejected": {
+        "title": "Your change request was declined"
+      }
     }
   },
   "settings": {
@@ -320,7 +353,11 @@
     "loginMethods": "Login methods",
     "loginMethodsBody": "These are the ways you can sign in to your account.",
     "addedOn": "Added {{date}}",
-    "providers": { "EMAIL": "Email and password", "GOOGLE": "Google", "APPLE": "Apple" },
+    "providers": {
+      "EMAIL": "Email and password",
+      "GOOGLE": "Google",
+      "APPLE": "Apple"
+    },
     "changePassword": "Change password",
     "currentPassword": "Current password",
     "passwordChanged": "Password changed",
@@ -340,7 +377,10 @@
         "title": "@all mentions",
         "body": "When someone mentions everyone in a circle."
       },
-      "pushConnections": { "title": "Connections", "body": "Connection requests and acceptances." },
+      "pushConnections": {
+        "title": "Connections",
+        "body": "Connection requests and acceptances."
+      },
       "pushCommunities": {
         "title": "Circles",
         "body": "Invites, member updates and activity reminders."
@@ -349,7 +389,10 @@
         "title": "Events",
         "body": "RSVP updates, reminders, reviews and host announcements."
       },
-      "pushGames": { "title": "Games", "body": "Game nights and group games in your circles." },
+      "pushGames": {
+        "title": "Games",
+        "body": "Game nights and group games in your circles."
+      },
       "pushDiscovery": {
         "title": "Discovery and recommendations",
         "body": "New nearby circles, plans and weekly picks."
@@ -399,7 +442,10 @@
         "title": "Activity shared with friends",
         "body": "Let friends see events and circles you join."
       },
-      "weeklyRecap": { "title": "Weekly recap", "body": "A summary of your week on Gatherly." }
+      "weeklyRecap": {
+        "title": "Weekly recap",
+        "body": "A summary of your week on Gatherly."
+      }
     },
     "accountEnd": "Account",
     "logOut": "Log out",
@@ -412,5 +458,52 @@
     "deleteConfirmTitle": "Delete your account forever?",
     "deleteConfirmBody": "Everything will be erased and you will not be able to get it back.",
     "deleteForever": "Delete forever"
+  },
+  "onboarding": {
+    "tagline": "A little about you.",
+    "stepOf": "Step {{current}} of {{total}}",
+    "nameTitle": "What's your name?",
+    "nameHint": "Use your real name. It cannot change after approval.",
+    "birthday": "Date of birth",
+    "over18": "18 and over",
+    "day": "Day",
+    "month": "Month",
+    "year": "Year",
+    "birthdayRequired": "Choose your birthday.",
+    "genderPrivate": "Private. Cannot be changed after saving.",
+    "genderRequired": "Choose your gender.",
+    "terms": "Please read our Terms of Service.",
+    "signedInAs": "Signed in as {{email}}.",
+    "notYou": "Not you? Log out",
+    "teachTitle": "What can you teach?",
+    "teachSubtitle": "Anything you know well enough to show someone. Guitar, Excel, or a language. Pick up to 5.",
+    "learnTitle": "What do you want to learn?",
+    "learnSubtitle": "We will show you people nearby who can teach it. Pick up to 5.",
+    "searchSkills": "Search skills",
+    "skills": "Skills",
+    "chosenCount": "{{count}} of {{max}} chosen",
+    "noMatches": "No skills match your search.",
+    "showMore": "Show more skills",
+    "bioTitle": "Add a short bio",
+    "bioPlaceholder": "Tell people about your goals and what brings you here...",
+    "locationTitle": "Your location (required)",
+    "locationHint": "We use this to show people and events near you.",
+    "country": "Country",
+    "countryName": "Pakistan",
+    "selectCity": "Select city",
+    "cityRequired": "Choose your city.",
+    "photoTitle": "Add a profile photo",
+    "photoSubtitle": "Use a clear, real photo of you.",
+    "addPhoto": "Add profile photo",
+    "addPhotoHint": "Choose a clear, real photo of yourself.",
+    "changePhoto": "Change photo",
+    "required": "REQUIRED",
+    "photoRequired": "Add a profile photo to continue.",
+    "photoMore": "You can add more photos later from your profile.",
+    "finish": "Finish onboarding",
+    "sendTitle": "Send your profile for review?",
+    "sendBody": "A moderator reviews every profile. Photos or names that seem fake are declined.",
+    "goBack": "No, go back",
+    "sendIt": "Yes, send it"
   }
 }

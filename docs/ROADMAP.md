@@ -69,8 +69,8 @@ and these items that need a real environment or a later phase:
 - **Apple sign-in, real email provider, real photo bucket**: code paths exist (SMTP and S3 drivers); they need staging credentials.
 - **Reference UI**: onboarding welcome/sign-up step 2 were not capturable without signing out of the reference account; screens follow the
   reference's structure from the study, to be compared once captured.
-- Not run on a phone yet: the mobile app is type-checked, linted, unit-tested and bundled; the admin panel was driven in a browser
-  against the dev stack (sign-in, two-factor, approval, audit log).
+- Run on an Android **emulator** (2026-12-16): sign-up, the five onboarding steps with a photo upload, sending the profile for review, the waiting card and approval from the admin.
+  Not yet on a real phone or on iOS. The admin panel was driven in a browser against the dev stack (sign-in, two-factor, approval, audit log).
 
 ## Phase 2: Circles, plans, feed, search
 

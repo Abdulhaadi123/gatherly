@@ -53,6 +53,9 @@ async function Queues() {
               <li key={u.id} className="flex items-center justify-between gap-3 py-3">
                 <Link href={`/users/${u.id}`} className="font-semibold hover:underline">
                   {u.displayName}
+                  {u.onboardingCompleted ? null : (
+                    <span className="ms-2 text-xs font-normal text-muted">(still signing up)</span>
+                  )}
                 </Link>
                 <span className="flex items-center gap-3 text-sm text-muted">
                   {u.photoCount} photo(s) · {u.profileCompletion}% <Badge value={u.status} />{' '}
