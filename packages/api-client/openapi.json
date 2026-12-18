@@ -14924,6 +14924,44 @@
         ]
       }
     },
+    "/v1/saved/summary": {
+      "get": {
+        "operationId": "SavedController_summary_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "total"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How many things I saved",
+        "tags": [
+          "saved"
+        ]
+      }
+    },
     "/v1/saved/circles": {
       "get": {
         "operationId": "SavedController_circles_v1",

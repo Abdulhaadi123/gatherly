@@ -96,7 +96,7 @@ describe('translations used by the screens', () => {
       ...['morning', 'afternoon', 'evening'].map((p) => `home.greeting.${p}`),
       ...['all', 'plans', 'circles'].map((k) => `search.tabs.${k}`),
       ...['coffee', 'boardGames', 'art', 'sports'].map((k) => `search.topics.${k}`),
-      ...['all', 'circles', 'plans', 'people'].flatMap((k) => [
+      ...['all', 'circles', 'events', 'plans', 'people'].flatMap((k) => [
         `saved.tabs.${k}`,
         `saved.empty.${k}`,
       ]),
@@ -129,6 +129,13 @@ describe('translations used by the screens', () => {
       ]),
       ...['main', 'posts', 'events', 'voice', 'about'].map((k) => `circles.tabs.${k}`),
       ...['circle', 'plan', 'post', 'connection', 'account'].map((k) => `notifications.tags.${k}`),
+      ...['upcoming', 'past'].flatMap((k) => [`circles.events.${k}`, `circles.events.${k}Empty`]),
+      ...['plans', 'circles'].map((k) => `search.within.${k}`),
+      ...['events', 'circles', 'people', 'photos'].map((k) => `activity.stats.${k}`),
+      ...['plans', 'events', 'circlePosts', 'feedPosts'].flatMap((k) => [
+        `myContent.tabs.${k}`,
+        `myContent.about.${k}`,
+      ]),
       ...['posts', 'events', 'voice'].flatMap((k) => [
         `circles.soon.${k}.title`,
         `circles.soon.${k}.body`,

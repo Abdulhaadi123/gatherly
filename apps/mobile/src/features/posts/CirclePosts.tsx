@@ -61,13 +61,15 @@ export function CirclePosts({ circleId, canPost }: { circleId: string; canPost: 
         />
       ) : null}
 
-      <View style={styles.sorts}>
+      <View style={[styles.sorts, { borderColor: colors.border, borderRadius: radius.pill }]}>
         <Chip
+          soft
           label={t('posts.sort.latest')}
           selected={sort === 'latest'}
           onPress={() => setSort('latest')}
         />
         <Chip
+          soft
           label={t('posts.sort.recommended')}
           selected={sort === 'recommended'}
           onPress={() => setSort('recommended')}
@@ -88,9 +90,17 @@ export function CirclePosts({ circleId, canPost }: { circleId: string; canPost: 
         </View>
       ) : null}
       {feed.isSuccess && posts.length === 0 ? (
-        <AppText color="textSecondary" align="center" style={styles.spinner}>
-          {t('posts.emptyCircle')}
-        </AppText>
+        <View style={styles.message}>
+          <View style={[styles.emptyIcon, { backgroundColor: colors.primarySoft }]}>
+            <Ionicons name="chatbubbles-outline" size={30} color={colors.primary} />
+          </View>
+          <AppText variant="heading" align="center">
+            {t('posts.emptyCircleTitle')}
+          </AppText>
+          <AppText color="textSecondary" align="center">
+            {t('posts.emptyCircle')}
+          </AppText>
+        </View>
       ) : null}
       {posts.map((post) => (
         <PostCard key={post.id} post={post} />
@@ -116,7 +126,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 14,
   },
-  sorts: { flexDirection: 'row', gap: 8 },
+  sorts: { flexDirection: 'row', alignSelf: 'flex-start', gap: 4, padding: 4, borderWidth: 1 },
+  emptyIcon: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   spinner: { marginTop: 24 },
   message: { alignItems: 'center', gap: 12, paddingTop: 28, paddingHorizontal: 12 },
 });

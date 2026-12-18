@@ -16,12 +16,13 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
+import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { UnderlineTabs } from '@/components/ui/UnderlineTabs';
 import { Notice } from '@/components/ui/Notice';
 import { errorKey } from '@/features/auth/errors';
-import { categoryLabelKey } from '@/features/circles/categories';
-import { CategoryBadge, JoinButton } from '@/features/circles/components';
+import { CATEGORY_ICON, categoryLabelKey } from '@/features/circles/categories';
+import { JoinButton } from '@/features/circles/components';
 import {
   type CircleDetail,
   useCircle,
@@ -39,7 +40,9 @@ import { useTheme } from '@/theme/theme';
 
 type Tab = 'main' | 'posts' | 'events' | 'voice' | 'about';
 const TABS: Tab[] = ['main', 'posts', 'events', 'voice', 'about'];
-const COVER_HEIGHT = 230;
+const COVER_HEIGHT = 260;
+/** White text stays readable on any cover. */
+const ON_COVER = '#FFFFFF';
 
 /** A circle: cover, how I stand with it, and its Main / Posts / Events / About tabs. */
 export default function CircleScreen() {
@@ -107,12 +110,36 @@ export default function CircleScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
       >
-        <View>
+        <View style={styles.hero}>
           <Image
             source={{ uri: data.coverUrl }}
             style={{ height: COVER_HEIGHT + insets.top, backgroundColor: colors.surfaceMuted }}
             contentFit="cover"
           />
+          {/* Two veils, darker at the bottom, under the name. */}
+          <View style={[styles.veil, { height: '65%' }]} />
+          <View style={[styles.veil, { height: '35%' }]} />
+          <View style={[styles.heroText, { paddingHorizontal: layout.screenPadding }]}>
+            <AppText variant="display" accessibilityRole="header" style={styles.onCover}>
+              {data.name}
+            </AppText>
+            <View style={styles.heroLine}>
+              <Ionicons
+                name={data.skill ? 'school' : (CATEGORY_ICON[data.category] ?? 'sparkles')}
+                size={16}
+                color={ON_COVER}
+              />
+              <AppText variant="bodyStrong" style={styles.onCover}>
+                {data.skill ? data.skill.name : t(categoryLabelKey(data.category))}
+              </AppText>
+            </View>
+            <View style={styles.heroLine}>
+              <Ionicons name="people" size={16} color={ON_COVER} />
+              <AppText variant="bodyStrong" style={styles.onCover}>
+                {t('circles.memberCount', { count: data.memberCount })}
+              </AppText>
+            </View>
+          </View>
           <View style={[styles.coverBar, { top: insets.top + 8 }]}>
             <Pressable
               accessibilityRole="button"
@@ -132,8 +159,8 @@ export default function CircleScreen() {
               ]}
             >
               <Ionicons
-                name={I18nManager.isRTL ? 'arrow-forward' : 'arrow-back'}
-                size={22}
+                name={I18nManager.isRTL ? 'chevron-forward' : 'chevron-back'}
+                size={24}
                 color={colors.text}
               />
             </Pressable>
@@ -175,18 +202,6 @@ export default function CircleScreen() {
         </View>
 
         <View style={[styles.body, { paddingHorizontal: layout.screenPadding }]}>
-          <View style={styles.titleRow}>
-            <CategoryBadge category={data.category} size={44} />
-            <View style={styles.flex}>
-              <AppText variant="title" accessibilityRole="header">
-                {data.name}
-              </AppText>
-              <AppText variant="caption" color="textSecondary">
-                {t('circles.membersCity', { count: data.memberCount, city: cityName(data.city) })}
-              </AppText>
-            </View>
-          </View>
-
           {data.status === 'PENDING' ? (
             <Notice tone="info" message={t('circles.pendingBanner')} />
           ) : null}
@@ -205,6 +220,7 @@ export default function CircleScreen() {
             <JoinButton
               circle={data}
               compact={false}
+              longLabel
               onJoined={() => setWelcome(true)}
               onPressJoined={menu}
             />
@@ -253,9 +269,8 @@ export default function CircleScreen() {
           {tab === 'posts' && data.status === 'APPROVED' ? (
             <CirclePosts circleId={data.id} canPost={isMember} />
           ) : null}
-          {tab === 'events' ||
-          tab === 'voice' ||
-          (tab === 'posts' && data.status !== 'APPROVED') ? (
+          {tab === 'events' ? <EventsTab /> : null}
+          {tab === 'voice' || (tab === 'posts' && data.status !== 'APPROVED') ? (
             <View style={styles.soon}>
               <AppText variant="heading" align="center">
                 {t(`circles.soon.${tab}.title` as const)}
@@ -284,31 +299,86 @@ export default function CircleScreen() {
 
 function MainTab({ data }: { data: CircleDetail }) {
   const { t } = useTranslation();
+  const { colors, radius } = useTheme();
   const since = new Date(data.createdAt).toLocaleDateString(i18n.language, {
-    month: 'long',
+    month: 'short',
     year: 'numeric',
   });
+  const fact = (icon: keyof typeof Ionicons.glyphMap, text: string) => (
+    <View style={[styles.fact, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+      <Ionicons name={icon} size={18} color={colors.primary} />
+      <AppText variant="bodyStrong">{text}</AppText>
+    </View>
+  );
+  const owner = data.runBy;
 
   return (
     <View style={styles.section}>
-      <InfoRow icon="location-outline" text={cityName(data.city)} />
-      <InfoRow icon="calendar-outline" text={t('circles.since', { date: since })} />
-      <InfoRow icon="pricetag-outline" text={t(categoryLabelKey(data.category))} />
-      {data.skill ? <InfoRow icon="bulb-outline" text={data.skill.name} /> : null}
+      <View style={styles.facts}>
+        {fact('location', cityName(data.city))}
+        {fact('leaf', t('circles.since', { date: since }))}
+      </View>
 
-      <AppText variant="heading" style={styles.heading}>
-        {t('circles.about')}
-      </AppText>
-      <AppText color="textSecondary">{data.description}</AppText>
+      <View
+        style={[styles.aboutCard, { backgroundColor: colors.primarySoft, borderRadius: radius.lg }]}
+      >
+        <AppText variant="display" color="primary">
+          “
+        </AppText>
+        <AppText variant="bodyStrong" color="textSecondary">
+          {t('circles.about')}
+        </AppText>
+        <AppText variant="title">{data.description}</AppText>
+      </View>
 
-      {data.runBy ? (
-        <>
-          <AppText variant="heading" style={styles.heading}>
-            {t('circles.runBy')}
-          </AppText>
-          <PersonRow user={data.runBy} />
-        </>
+      {owner ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t('circles.runBy')} ${owner.displayName}`}
+          onPress={() => router.push({ pathname: '/users/[id]', params: { id: owner.id } })}
+          style={[
+            styles.runBy,
+            {
+              borderColor: colors.border,
+              backgroundColor: colors.surface,
+              borderRadius: radius.lg,
+            },
+          ]}
+        >
+          <Avatar uri={owner.photoUrl} name={owner.displayName} size={48} />
+          <View style={styles.flex}>
+            <AppText variant="label" color="textSecondary">
+              {t('circles.runBy')}
+            </AppText>
+            <AppText variant="bodyStrong">{owner.displayName}</AppText>
+          </View>
+          <Ionicons
+            name={I18nManager.isRTL ? 'chevron-back' : 'chevron-forward'}
+            size={20}
+            color={colors.textSecondary}
+          />
+        </Pressable>
       ) : null}
+    </View>
+  );
+}
+
+/** Events arrive with Phase 3; until then a circle truthfully has none. */
+function EventsTab() {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.section}>
+      {(['upcoming', 'past'] as const).map((when) => (
+        <View key={when} style={styles.section}>
+          <View style={styles.countRow}>
+            <AppText variant="heading" style={styles.flex}>
+              {t(`circles.events.${when}`)}
+            </AppText>
+            <AppText color="textSecondary">0</AppText>
+          </View>
+          <AppText color="textSecondary">{t(`circles.events.${when}Empty`)}</AppText>
+        </View>
+      ))}
     </View>
   );
 }
@@ -319,12 +389,27 @@ function AboutTab({ id, live }: { id: string; live: boolean }) {
   // A circle that is still being reviewed has no public People list yet.
   const members = useCircleMembers(id, live);
   const items = flattenPages(members.data);
+  const [showPeople, setShowPeople] = useState(false);
+  const circle = useCircle(id);
 
   return (
     <View style={styles.section}>
-      <AppText variant="heading">{t('circles.people')}</AppText>
-      {members.isLoading ? <ActivityIndicator color={colors.primary} /> : null}
-      {items.map((m) => (
+      {circle.data ? (
+        <>
+          <AppText color="textSecondary">{cityName(circle.data.city)}</AppText>
+          <AppText>{circle.data.description}</AppText>
+        </>
+      ) : null}
+      <View style={styles.peopleButton}>
+        <Button
+          label={t('circles.people')}
+          variant="secondary"
+          compact
+          onPress={() => setShowPeople((open) => !open)}
+        />
+      </View>
+      {showPeople && members.isLoading ? <ActivityIndicator color={colors.primary} /> : null}
+      {(showPeople ? items : []).map((m) => (
         <PersonRow key={m.user.id} user={m.user}>
           {m.role !== 'MEMBER' ? (
             <AppText variant="label" color="primary">
@@ -346,16 +431,6 @@ function AboutTab({ id, live }: { id: string; live: boolean }) {
         {t('circles.photos')}
       </AppText>
       <AppText color="textSecondary">{t('circles.photosEmpty')}</AppText>
-    </View>
-  );
-}
-
-function InfoRow({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; text: string }) {
-  const { colors } = useTheme();
-  return (
-    <View style={styles.infoRow}>
-      <Ionicons name={icon} size={20} color={colors.textSecondary} />
-      <AppText style={styles.flex}>{text}</AppText>
     </View>
   );
 }
@@ -427,12 +502,29 @@ const styles = StyleSheet.create({
   coverActions: { flexDirection: 'row', gap: 10 },
   round: { alignItems: 'center', justifyContent: 'center' },
   body: { paddingTop: 18, gap: 14 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  hero: { borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden' },
+  veil: { position: 'absolute', start: 0, end: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.28)' },
+  heroText: { position: 'absolute', start: 0, end: 0, bottom: 16, gap: 4 },
+  heroLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  onCover: { color: ON_COVER },
+  facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  fact: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderWidth: 1,
+    borderRadius: 999,
+  },
+  aboutCard: { padding: 20, gap: 6 },
+  runBy: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderWidth: 1 },
+  countRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  peopleButton: { alignItems: 'flex-start' },
   actions: { gap: 10 },
   requests: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14 },
   section: { gap: 10 },
   heading: { marginTop: 10 },
-  infoRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   soon: { gap: 8, paddingTop: 24, paddingHorizontal: 12 },
   sheetWrap: { flex: 1, justifyContent: 'flex-end' },
   sheet: { paddingHorizontal: 16, paddingTop: 22, gap: 12 },

@@ -93,7 +93,7 @@ export function PostCard({ post, full = false, onDeleted }: PostCardProps) {
                     { backgroundColor: colors.primarySoft, borderRadius: radius.pill },
                   ]}
                 >
-                  <AppText variant="label" color="primary">
+                  <AppText variant="caption" color="primary">
                     {t('posts.newHere')}
                   </AppText>
                 </View>
@@ -109,9 +109,10 @@ export function PostCard({ post, full = false, onDeleted }: PostCardProps) {
           accessibilityRole="button"
           accessibilityLabel={t('posts.options')}
           onPress={menu}
-          hitSlop={10}
+          hitSlop={6}
+          style={[styles.more, { borderColor: colors.border }]}
         >
-          <Ionicons name="ellipsis-horizontal" size={22} color={colors.textSecondary} />
+          <Ionicons name="ellipsis-horizontal" size={20} color={colors.text} />
         </Pressable>
       </View>
 
@@ -125,34 +126,38 @@ export function PostCard({ post, full = false, onDeleted }: PostCardProps) {
       ))}
       <PollView post={post} />
 
-      <View style={styles.actions}>
-        <View style={styles.action}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t(post.likedByMe ? 'posts.unlike' : 'posts.like')}
-            accessibilityState={{ selected: post.likedByMe, busy: like.isPending }}
-            disabled={like.isPending}
-            onPress={() => like.mutate(post, { onError: (e) => Alert.alert(t(errorKey(e))) })}
-            hitSlop={10}
-          >
-            <Ionicons
-              name={post.likedByMe ? 'heart' : 'heart-outline'}
-              size={24}
-              color={post.likedByMe ? colors.danger : colors.text}
-            />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('posts.seeLikes')}
-            disabled={post.likeCount === 0}
-            onPress={() => router.push(`/posts/${post.id}/likes` as Href)}
-            hitSlop={10}
-          >
-            <AppText variant="caption" color="textSecondary">
-              {post.likeCount}
-            </AppText>
-          </Pressable>
-        </View>
+      {post.likeCount > 0 ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('posts.seeLikes')}
+          onPress={() => router.push(`/posts/${post.id}/likes` as Href)}
+          hitSlop={8}
+        >
+          <AppText variant="bodyStrong" color="textSecondary">
+            {t('posts.likeCount', { count: post.likeCount })}
+          </AppText>
+        </Pressable>
+      ) : null}
+
+      <View style={[styles.actions, { borderTopColor: colors.border }]}>
+        <Pressable
+          style={styles.action}
+          accessibilityRole="button"
+          accessibilityLabel={t(post.likedByMe ? 'posts.unlike' : 'posts.like')}
+          accessibilityState={{ selected: post.likedByMe, busy: like.isPending }}
+          disabled={like.isPending}
+          onPress={() => like.mutate(post, { onError: (e) => Alert.alert(t(errorKey(e))) })}
+          hitSlop={10}
+        >
+          <Ionicons
+            name={post.likedByMe ? 'heart' : 'heart-outline'}
+            size={22}
+            color={post.likedByMe ? colors.danger : colors.textSecondary}
+          />
+          <AppText variant="bodyStrong" color={post.likedByMe ? 'danger' : 'textSecondary'}>
+            {t('posts.like')}
+          </AppText>
+        </Pressable>
         <Pressable
           style={styles.action}
           accessibilityRole="button"
@@ -161,13 +166,21 @@ export function PostCard({ post, full = false, onDeleted }: PostCardProps) {
           onPress={open}
           hitSlop={10}
         >
-          <Ionicons name="chatbubble-outline" size={21} color={colors.text} />
-          <AppText variant="caption" color="textSecondary">
+          <Ionicons name="chatbubble-outline" size={21} color={colors.textSecondary} />
+          <AppText variant="bodyStrong" color="textSecondary">
             {post.commentCount}
           </AppText>
         </Pressable>
+        <View style={styles.flex} />
+        {post.isGlobal ? (
+          <Ionicons
+            name="globe-outline"
+            size={18}
+            color={colors.textSecondary}
+            accessibilityLabel={t('posts.global')}
+          />
+        ) : null}
         <Pressable
-          style={styles.action}
           accessibilityRole="button"
           accessibilityLabel={t('posts.share')}
           onPress={() =>
@@ -177,17 +190,8 @@ export function PostCard({ post, full = false, onDeleted }: PostCardProps) {
           }
           hitSlop={10}
         >
-          <Ionicons name="paper-plane-outline" size={21} color={colors.text} />
+          <Ionicons name="share-outline" size={22} color={colors.textSecondary} />
         </Pressable>
-        {post.isGlobal ? (
-          <Ionicons
-            name="globe-outline"
-            size={18}
-            color={colors.textSecondary}
-            style={styles.globe}
-            accessibilityLabel={t('posts.global')}
-          />
-        ) : null}
       </View>
 
       <ReportSheet
@@ -207,7 +211,21 @@ const styles = StyleSheet.create({
   author: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   badge: { paddingHorizontal: 8, paddingVertical: 2 },
-  actions: { flexDirection: 'row', alignItems: 'center', gap: 28, minHeight: 32 },
+  more: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  actions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 24,
+    minHeight: 40,
+    paddingTop: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
   action: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  globe: { marginStart: 'auto' },
 });

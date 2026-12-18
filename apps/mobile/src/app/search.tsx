@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -47,7 +47,8 @@ export default function SearchScreen() {
   const { width } = useWindowDimensions();
   const cityId = useMe().data?.city?.id;
   const [text, setText] = useState('');
-  const [tab, setTab] = useState<Tab>('all');
+  const asked = useLocalSearchParams<{ tab?: string }>().tab;
+  const [tab, setTab] = useState<Tab>(TABS.find((key) => key === asked) ?? 'all');
   const q = useSettled(text.trim());
   const enabled = q.length >= MIN_QUERY && Boolean(cityId);
   // A shortcut's word also finds things of that kind, not only ones with the word in their name.

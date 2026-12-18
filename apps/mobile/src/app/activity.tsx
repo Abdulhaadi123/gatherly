@@ -1,17 +1,21 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { PagedList } from '@/components/PagedList';
+import { AppText } from '@/components/ui/AppText';
 import { Chip } from '@/components/ui/Chip';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { CircleTile } from '@/features/circles/components';
 import { useMyCircles } from '@/features/circles/queries';
+import { useFriends } from '@/features/friends/queries';
 import { PlanCard } from '@/features/plans/PlanCard';
 import { PostCard } from '@/features/posts/PostCard';
 import { api, request } from '@/lib/api';
-import { pagedQuery } from '@/lib/paging';
+import { flattenPages, pagedQuery } from '@/lib/paging';
 import { useTheme } from '@/theme/theme';
 
 type Tab = 'circles' | 'liked' | 'plans';
@@ -30,6 +34,48 @@ const useJoinedPlans = () =>
     ),
   );
 
+const count = (query: { data?: { pages: { items: unknown[] }[] }; hasNextPage: boolean }) =>
+  `${flattenPages(query.data).length}${query.hasNextPage ? '+' : ''}`;
+
+/** How much there is of each thing. Events and photos arrive with Phase 3. */
+function ActivityStats({ circles }: { circles: ReturnType<typeof useMyCircles> }) {
+  const { colors, layout, radius } = useTheme();
+  const { t } = useTranslation();
+  const people = useFriends();
+  const stats = [
+    { key: 'events', value: '0' },
+    { key: 'circles', value: count(circles) },
+    { key: 'people', value: count(people), onPress: () => router.push('/connections') },
+    { key: 'photos', value: '0' },
+  ] as const;
+
+  return (
+    <View style={[styles.stats, { paddingHorizontal: layout.screenPadding }]}>
+      {stats.map((stat) => (
+        <Pressable
+          key={stat.key}
+          accessibilityRole={'onPress' in stat ? 'button' : 'text'}
+          disabled={!('onPress' in stat)}
+          onPress={'onPress' in stat ? stat.onPress : undefined}
+          style={[
+            styles.stat,
+            {
+              borderColor: colors.border,
+              backgroundColor: colors.surface,
+              borderRadius: radius.md,
+            },
+          ]}
+        >
+          <AppText variant="title">{stat.value}</AppText>
+          <AppText variant="caption" color="textSecondary">
+            {t(`activity.stats.${stat.key}`)}
+          </AppText>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
 /** What the person did: their circles, posts they liked, and plans they asked to join or are in. */
 export default function ActivityScreen() {
   const { colors, layout } = useTheme();
@@ -43,7 +89,18 @@ export default function ActivityScreen() {
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-      <ScreenHeader title={t('activity.title')} />
+      <ScreenHeader
+        title={t('activity.title')}
+        right={
+          <View style={[styles.private, { backgroundColor: colors.primarySoft }]}>
+            <Ionicons name="lock-closed" size={14} color={colors.primary} />
+            <AppText variant="caption" color="primary">
+              {t('activity.private')}
+            </AppText>
+          </View>
+        }
+      />
+      <ActivityStats circles={circles} />
       <View style={[styles.tabs, { paddingHorizontal: layout.screenPadding }]}>
         {TABS.map((key) => (
           <Chip
@@ -85,4 +142,14 @@ export default function ActivityScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   tabs: { flexDirection: 'row', gap: 8, paddingBottom: 10 },
+  private: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 999,
+  },
+  stats: { flexDirection: 'row', gap: 8, paddingBottom: 12 },
+  stat: { flex: 1, alignItems: 'center', paddingVertical: 12, borderWidth: 1 },
 });

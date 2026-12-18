@@ -735,6 +735,15 @@
       "categoryRequired": "Choose a category.",
       "skillRequired": "Choose a skill, or say it is not about a specific skill.",
       "coverRequired": "Add a cover picture."
+    },
+    "joinCircle": "Join circle",
+    "memberCount_one": "{{count}} member",
+    "memberCount": "{{count}} members",
+    "events": {
+      "upcoming": "Upcoming events",
+      "upcomingEmpty": "No upcoming events yet.",
+      "past": "Past events",
+      "pastEmpty": "No past events yet."
     }
   },
   "home": {
@@ -789,7 +798,7 @@
     "shareEmpty": "Have a look at this post on Gatherly.",
     "global": "Shown in other cities too",
     "writePrompt": "Write a post…",
-    "emptyCircle": "No posts in this circle yet.",
+    "emptyCircle": "Ask something, share an idea, or suggest doing something together.",
     "showMore": "Show more posts",
     "sort": {
       "recommended": "Recommended",
@@ -797,9 +806,12 @@
     },
     "time": {
       "now": "Just now",
-      "minutes": "{{count}}m",
-      "hours": "{{count}}h",
-      "days": "{{count}}d"
+      "minutes": "{{count}} min ago",
+      "hours": "{{count}} hours ago",
+      "days": "{{count}} days ago",
+      "minutes_one": "{{count}} min ago",
+      "hours_one": "{{count}} hour ago",
+      "days_one": "{{count}} day ago"
     },
     "poll": {
       "percent": "{{percent}}%",
@@ -835,7 +847,10 @@
       "tooLong": "A post can be up to 5000 characters.",
       "pollNeedsTwo": "A poll needs at least two options.",
       "pollDuplicates": "Each poll option must be different."
-    }
+    },
+    "likeCount_one": "{{count}} like",
+    "likeCount": "{{count}} likes",
+    "emptyCircleTitle": "Nothing here yet"
   },
   "plans": {
     "title": "Plan",
@@ -980,6 +995,10 @@
       "boardGames": "Board games",
       "art": "Art",
       "sports": "Sports"
+    },
+    "within": {
+      "plans": "Search plans",
+      "circles": "Search circles"
     }
   },
   "saved": {
@@ -990,27 +1009,45 @@
       "circles": "Circles",
       "plans": "Plans",
       "people": "People",
-      "all": "All"
+      "all": "All",
+      "events": "Events"
     },
     "empty": {
       "circles": "Circles you save will show up here.",
       "plans": "Plans you save will show up here.",
       "people": "People you save will show up here.",
-      "all": "What you save will show up here."
+      "all": "What you save will show up here.",
+      "events": "Events arrive soon. The ones you save will show up here."
     },
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "introTitle": "Keep what you like close",
+    "introBody": "Save it now and come back when you have time.",
+    "count": "Saved items",
+    "currentView": "Showing",
+    "nothingTitle": "Nothing saved yet",
+    "explore": "Explore circles"
   },
   "myContent": {
     "title": "My content",
     "tabs": {
       "plans": "Plans",
       "circlePosts": "Circle posts",
-      "feedPosts": "Feed posts"
+      "feedPosts": "Feed posts",
+      "events": "Events"
     },
     "empty": {
       "plans": "You have not made a plan yet.",
       "circlePosts": "You have not posted in a circle yet.",
       "feedPosts": "You have not posted on the feed yet."
+    },
+    "introTitle": "Everything you made",
+    "introBody": "Look over, open or remove what you have posted.",
+    "manage": "Manage",
+    "about": {
+      "plans": "Plans you have posted.",
+      "events": "Events you have hosted.",
+      "circlePosts": "Posts you wrote inside circles.",
+      "feedPosts": "Updates you posted to the home feed."
     }
   },
   "activity": {
@@ -1025,6 +1062,13 @@
       "plans": "Plans you ask to join will show up here.",
       "circles": "Circles you join will show up here."
     },
-    "subtitle": "Circles, liked posts and plans"
+    "subtitle": "Circles, liked posts and plans",
+    "private": "Private",
+    "stats": {
+      "events": "Events",
+      "circles": "Circles",
+      "people": "People",
+      "photos": "Photos"
+    }
   }
 }

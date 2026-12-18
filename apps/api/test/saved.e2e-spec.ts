@@ -68,6 +68,16 @@ async function postBy(author: TestUser, input: object = {}): Promise<string> {
 const ids = (body: { items: Array<{ id: string }> }) => body.items.map((i) => i.id);
 
 describe('saved', () => {
+  it('counts my bookmarks, only mine', async () => {
+    const me = await person('Counter Person');
+    const other = await person('Counted Person');
+    expect((await api(me).get('/saved/summary').expect(200)).body).toEqual({ total: 0 });
+    await api(me).put(`/saved/person/${other.id}`).expect(200);
+    await api(me).put(`/saved/person/${other.id}`).expect(200);
+    expect((await api(me).get('/saved/summary').expect(200)).body).toEqual({ total: 1 });
+    expect((await api(other).get('/saved/summary').expect(200)).body).toEqual({ total: 0 });
+  });
+
   it('saves and unsaves a circle, a plan and a person, once however often it is tapped', async () => {
     const me = await person('Saver');
     const other = await person('Saved Person');

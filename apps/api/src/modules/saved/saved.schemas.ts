@@ -11,3 +11,4 @@ export const savedStateSchema = z.object({ saved: z.boolean() });
 export const savedCirclePageSchema = pageSchema(circleCardSchema);
 export const savedPlanPageSchema = pageSchema(planSchema);
 export const savedPersonPageSchema = pageSchema(userSummarySchema);
+export const savedSummarySchema = z.object({ total: z.number().int() });

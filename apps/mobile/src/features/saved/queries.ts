@@ -54,3 +54,10 @@ export const useSavedPeople = () =>
       request(() => api.GET('/v1/saved/people', { params: { query: { cursor, limit: PAGE } } })),
     ),
   );
+
+/** How many things are bookmarked, for the top of the Saved screen. */
+export const useSavedSummary = () =>
+  useQuery({
+    queryKey: ['saved', 'summary'],
+    queryFn: () => request(() => api.GET('/v1/saved/summary')),
+  });

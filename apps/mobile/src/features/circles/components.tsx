@@ -51,6 +51,7 @@ export function JoinButton({
   circle,
   compact = true,
   tonal = false,
+  longLabel = false,
   onJoined,
   onPressJoined,
 }: {
@@ -58,6 +59,8 @@ export function JoinButton({
   compact?: boolean;
   /** Soft colours, for the button inside a card. */
   tonal?: boolean;
+  /** "Join circle" rather than "Join", for the circle's own page. */
+  longLabel?: boolean;
   /** Called when the person is now a member (not for a request that still waits). */
   onJoined?: () => void;
   /** What "Joined" does. A list opens the circle; the circle's own page opens its options instead. */
@@ -82,7 +85,13 @@ export function JoinButton({
         <Button
           compact={compact}
           variant={tonal ? 'tonal' : 'primary'}
-          label={t(circle.requiresApproval ? 'circles.requestToJoin' : 'circles.join')}
+          label={t(
+            circle.requiresApproval
+              ? 'circles.requestToJoin'
+              : longLabel
+                ? 'circles.joinCircle'
+                : 'circles.join',
+          )}
           loading={join.isPending}
           onPress={() =>
             join.mutate(circle.id, {

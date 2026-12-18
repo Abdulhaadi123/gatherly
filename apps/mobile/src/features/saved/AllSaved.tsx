@@ -1,8 +1,17 @@
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useWindowDimensions } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { type Href, router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
+import { Button } from '@/components/ui/Button';
 import { CircleTile } from '@/features/circles/components';
 import { PersonRow } from '@/features/friends/components';
 import { PlanCard } from '@/features/plans/PlanCard';
@@ -54,9 +63,19 @@ export function AllSaved({ onSeeAll }: { onSeeAll: (section: SavedSection) => vo
     >
       {loading ? <ActivityIndicator color={colors.primary} style={styles.spinner} /> : null}
       {!loading && nothing ? (
-        <AppText color="textSecondary" align="center" style={styles.spinner}>
-          {t('saved.empty.all')}
-        </AppText>
+        <View style={styles.nothing}>
+          <Ionicons name="bookmark-outline" size={40} color={colors.primary} />
+          <AppText variant="heading" align="center">
+            {t('saved.nothingTitle')}
+          </AppText>
+          <AppText color="textSecondary" align="center">
+            {t('saved.empty.all')}
+          </AppText>
+          <Button
+            label={t('saved.explore')}
+            onPress={() => router.push('/discover?tab=circles' as Href)}
+          />
+        </View>
       ) : null}
       {circleItems.length > 0 ? heading('circles') : null}
       {circleItems.map((circle) => (
@@ -78,4 +97,5 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   heading: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
   spinner: { marginTop: 40 },
+  nothing: { alignItems: 'center', gap: 12, marginTop: 28, paddingHorizontal: 12 },
 });

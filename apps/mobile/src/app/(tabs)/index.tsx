@@ -136,11 +136,13 @@ export default function HomeScreen() {
 
       <View style={styles.sorts}>
         <Chip
+          soft
           label={t('posts.sort.recommended')}
           selected={sort === 'recommended'}
           onPress={() => setSort('recommended')}
         />
         <Chip
+          soft
           label={t('posts.sort.latest')}
           selected={sort === 'latest'}
           onPress={() => setSort('latest')}

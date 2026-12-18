@@ -52,6 +52,11 @@ export class SavedService {
     return { saved: false };
   }
 
+  /** Every bookmark of the person, whether or not its thing can still be shown. */
+  async summary(userId: string): Promise<{ total: number }> {
+    return { total: await this.prisma.savedItem.count({ where: { userId } }) };
+  }
+
   async savedCircles(userId: string, query: CursorQuery) {
     const page = await this.page(userId, 'circle', query);
     return { ...page, items: await this.circles.cardsByIds(userId, page.items) };

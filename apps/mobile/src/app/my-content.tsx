@@ -1,11 +1,11 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { useLocalSearchParams } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { type Href, router, useLocalSearchParams } from 'expo-router';
+import { I18nManager, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { PagedList } from '@/components/PagedList';
-import { Chip } from '@/components/ui/Chip';
+import { AppText } from '@/components/ui/AppText';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { PlanCard } from '@/features/plans/PlanCard';
 import { PostCard } from '@/features/posts/PostCard';
@@ -32,30 +32,84 @@ const useMyPlans = () =>
     ),
   );
 
-/** What the person made: their plans and their posts (anonymous ones too), to open or remove. */
-export default function MyContentScreen() {
-  const { colors, layout } = useTheme();
+const HUB = [
+  { key: 'plans', icon: 'paper-plane-outline' },
+  { key: 'events', icon: 'calendar-outline' },
+  { key: 'circlePosts', icon: 'chatbubbles-outline' },
+  { key: 'feedPosts', icon: 'newspaper-outline' },
+] as const;
+
+/** The kinds of things a person makes, each opening its own list. Events arrive with Phase 3. */
+function ContentHub() {
+  const { colors, layout, radius, shadow } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const asked = useLocalSearchParams<{ tab?: string }>().tab;
-  const [tab, setTab] = useState<Tab>(TABS.find((key) => key === asked) ?? 'plans');
-  const plans = useMyPlans();
-  const circlePosts = useMyPosts('circle');
-  const feedPosts = useMyPosts('feed');
+  const surface = { backgroundColor: colors.surface, borderRadius: radius.lg };
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       <ScreenHeader title={t('myContent.title')} />
-      <View style={[styles.tabs, { paddingHorizontal: layout.screenPadding }]}>
-        {TABS.map((key) => (
-          <Chip
-            key={key}
-            label={t(`myContent.tabs.${key}`)}
-            selected={tab === key}
-            onPress={() => setTab(key)}
-          />
-        ))}
-      </View>
+      <ScrollView
+        contentContainerStyle={{
+          gap: 12,
+          paddingHorizontal: layout.screenPadding,
+          paddingBottom: insets.bottom + 24,
+        }}
+      >
+        <View style={[styles.intro, surface, shadow.card]}>
+          <AppText variant="title">{t('myContent.introTitle')}</AppText>
+          <AppText color="textSecondary">{t('myContent.introBody')}</AppText>
+        </View>
+        {HUB.map(({ key, icon }) => {
+          const soon = key === 'events';
+          return (
+            <Pressable
+              key={key}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: soon }}
+              disabled={soon}
+              onPress={() => router.push(`/my-content?tab=${key}` as Href)}
+              style={[styles.kind, surface, shadow.card, { opacity: soon ? 0.55 : 1 }]}
+            >
+              <View style={[styles.kindIcon, { backgroundColor: colors.primarySoft }]}>
+                <Ionicons name={icon} size={22} color={colors.primary} />
+              </View>
+              <View style={styles.flex}>
+                <AppText variant="heading">{t(`myContent.tabs.${key}`)}</AppText>
+                <AppText color="textSecondary">{t(`myContent.about.${key}`)}</AppText>
+                <AppText variant="label" color="primary">
+                  {soon ? t('createMenu.soon') : t('myContent.manage')}
+                </AppText>
+              </View>
+              <Ionicons
+                name={I18nManager.isRTL ? 'chevron-back' : 'chevron-forward'}
+                size={20}
+                color={colors.textSecondary}
+              />
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}
+
+/** What the person made: their plans and their posts (anonymous ones too), to open or remove. */
+export default function MyContentScreen() {
+  const { colors } = useTheme();
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const asked = useLocalSearchParams<{ tab?: string }>().tab;
+  const tab = TABS.find((key) => key === asked);
+  const plans = useMyPlans();
+  const circlePosts = useMyPosts('circle');
+  const feedPosts = useMyPosts('feed');
+
+  if (!tab) return <ContentHub />;
+
+  return (
+    <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
+      <ScreenHeader title={t(`myContent.tabs.${tab}`)} />
       {tab === 'plans' ? (
         <PagedList
           query={plans}
@@ -78,5 +132,14 @@ export default function MyContentScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  tabs: { flexDirection: 'row', gap: 8, paddingBottom: 10 },
+  flex: { flex: 1, gap: 4 },
+  intro: { padding: 20, gap: 6 },
+  kind: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 },
+  kindIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });

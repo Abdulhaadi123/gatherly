@@ -13,6 +13,7 @@ import {
   savedPersonPageSchema,
   savedPlanPageSchema,
   savedStateSchema,
+  savedSummarySchema,
 } from './saved.schemas.js';
 
 const id = z.uuid();
@@ -25,6 +26,13 @@ type Query_ = z.infer<typeof cursorQuerySchema>;
 @Controller('saved')
 export class SavedController {
   constructor(private readonly saved: SavedService) {}
+
+  @Get('summary')
+  @ApiOperation({ summary: 'How many things I saved' })
+  @ZodResponse(200, savedSummarySchema)
+  summary(@CurrentUser() user: AuthUser) {
+    return this.saved.summary(user.id);
+  }
 
   @Get('circles')
   @ApiOperation({ summary: 'Circles I saved, newest first' })

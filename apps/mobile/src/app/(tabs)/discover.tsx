@@ -108,14 +108,35 @@ export default function DiscoverScreen() {
         </View>
       </View>
 
-      <View style={styles.tabs}>
-        <UnderlineTabs
-          tabs={TABS}
-          selected={tab}
-          onSelect={setTab}
-          label={(key) => t(`discover.tabs.${key}`)}
-          inset={layout.screenPadding}
-        />
+      <View style={[styles.tabs, { paddingEnd: layout.screenPadding }]}>
+        <View style={styles.flex}>
+          <UnderlineTabs
+            tabs={TABS}
+            selected={tab}
+            onSelect={setTab}
+            label={(key) => t(`discover.tabs.${key}`)}
+            inset={layout.screenPadding}
+          />
+        </View>
+        {tab === 'plans' || tab === 'circles' ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t(`search.within.${tab}`)}
+            onPress={() => router.push(`/search?tab=${tab}` as Href)}
+            style={[
+              styles.round,
+              shadow.card,
+              {
+                width: layout.minTouchTarget,
+                height: layout.minTouchTarget,
+                borderRadius: layout.minTouchTarget / 2,
+                backgroundColor: colors.surface,
+              },
+            ]}
+          >
+            <Ionicons name="search" size={20} color={colors.text} />
+          </Pressable>
+        ) : null}
       </View>
 
       {tab === 'circles' ? (
@@ -259,7 +280,7 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: 'row', gap: 10 },
   round: { alignItems: 'center', justifyContent: 'center' },
   dot: { position: 'absolute', top: 10, end: 11, width: 9, height: 9, borderRadius: 5 },
-  tabs: { marginBottom: 14 },
+  tabs: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
   mineRow: {
     flexDirection: 'row',
     alignItems: 'center',
