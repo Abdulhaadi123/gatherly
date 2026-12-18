@@ -133,6 +133,18 @@ describe('translations used by the screens', () => {
       ...['circle', 'plan', 'post', 'connection', 'account'].map((k) => `notifications.tags.${k}`),
       ...['upcoming', 'past'].flatMap((k) => [`circles.events.${k}`, `circles.events.${k}Empty`]),
       ...['plans', 'circles'].map((k) => `search.within.${k}`),
+      ...ACTIVITIES.flatMap((k) =>
+        k === 'custom' ? [`plans.about.${k}`] : [`plans.about.${k}`, `plans.titlePrefill.${k}`],
+      ),
+      ...['activity', 'skill', 'details', 'preview'].flatMap((k) => [
+        `plans.create.${k}Title`,
+        `plans.create.${k}Subtitle`,
+      ]),
+      ...['name', 'category', 'cover'].flatMap((k) => [
+        `circles.create.${k}Title`,
+        `circles.create.${k}Subtitle`,
+      ]),
+      ...['basics', 'category', 'finish'].map((k) => `circles.create.progress.${k}`),
       ...['events', 'circles', 'people', 'photos'].map((k) => `activity.stats.${k}`),
       ...['plans', 'events', 'circlePosts', 'feedPosts'].flatMap((k) => [
         `myContent.tabs.${k}`,

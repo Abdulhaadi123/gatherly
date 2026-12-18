@@ -721,18 +721,17 @@
     "create": {
       "title": "ابدأ دائرة",
       "stepOf": "الخطوة {{current}} من {{total}}",
-      "nameTitle": "سمِّ دائرتك",
+      "nameTitle": "الفكرة أولاً",
       "name": "اسم الدائرة",
-      "nameCount": "{{count}} من {{max}} حرفًا",
+      "nameCount": "{{count}}/{{max}}",
       "description": "عن ماذا تتحدث؟",
-      "wordCount": "{{count}} من {{max}} كلمة",
+      "wordCount": "{{count}}/{{max}} كلمة",
       "categoryTitle": "ما نوع الدائرة؟",
       "skillTitle": "هل تدور حول مهارة؟",
       "skillHint": "اختر مهارة ليجدك المناسبون، أو قل إنها ليست عن مهارة محددة.",
       "chooseSkill": "اختر",
       "noSpecificSkill": "ليست عن مهارة محددة",
       "coverTitle": "أضف صورة غلاف",
-      "coverHint": "صورة واضحة تُظهر موضوع دائرتك.",
       "addCover": "أضف صورة غلاف",
       "changeCover": "تغيير الغلاف",
       "showCreator": "أظهر اسمي كمن يدير هذه الدائرة",
@@ -746,7 +745,19 @@
       "descriptionTooLong": "استخدم 45 كلمة على الأكثر.",
       "categoryRequired": "اختر فئة.",
       "skillRequired": "اختر مهارة، أو قل إنها ليست عن مهارة محددة.",
-      "coverRequired": "أضف صورة غلاف."
+      "coverRequired": "أضف صورة غلاف.",
+      "nameSubtitle": "اسم قصير وبضع كلمات تكفي للبدء.",
+      "categorySubtitle": "يساعد هذا الأشخاص المناسبين على إيجادها.",
+      "coverSubtitle": "صورة واضحة تعبّر عن دائرتك.",
+      "basics": "الأساسيات",
+      "basicsHint": "أول ما يراه الناس.",
+      "namePlaceholder": "مثلاً: مشاة الأحد",
+      "descriptionPlaceholder": "لمن هي، وماذا ستفعلون معاً؟",
+      "progress": {
+        "basics": "الأساسيات",
+        "category": "الفئة",
+        "finish": "الختام"
+      }
     },
     "joinCircle": "انضم إلى الدائرة",
     "memberCount_one": "عضو واحد",
@@ -840,7 +851,7 @@
       "body": "كن لطيفًا. لا تحرش ولا كراهية ولا تهديد. لا عري. لا احتيال ولا رسائل مزعجة. لا تنشر بيانات الآخرين الخاصة. تُحذف المنشورات التي تخالف هذه القواعد."
     },
     "compose": {
-      "title": "منشور جديد",
+      "title": "إنشاء منشور",
       "post": "نشر",
       "placeholder": "بماذا تفكر؟",
       "count": "{{count}} / {{max}}",
@@ -861,7 +872,9 @@
       "empty": "اكتب شيئًا أو أضف صورة أو استطلاعًا.",
       "tooLong": "يمكن أن يصل المنشور إلى 5000 حرف.",
       "pollNeedsTwo": "يحتاج الاستطلاع إلى خيارين على الأقل.",
-      "pollDuplicates": "يجب أن يختلف كل خيار عن الآخر."
+      "pollDuplicates": "يجب أن يختلف كل خيار عن الآخر.",
+      "intro": "شارك جديدك",
+      "postingTo": "النشر في {{target}}"
     },
     "likeCount_one": "إعجاب واحد",
     "likeCount": "{{count}} إعجابات",
@@ -971,7 +984,7 @@
       "searchSkills": "ابحث في المهارات",
       "showMoreSkills": "عرض مهارات أخرى",
       "switchToPlan": "التحويل إلى خطة عادية",
-      "detailsTitle": "التفاصيل",
+      "detailsTitle": "جهّز خطتك",
       "titleLabel": "العنوان",
       "titleCount": "{{count}} من {{max}} حرفًا",
       "dayLabel": "متى؟",
@@ -998,7 +1011,7 @@
       "addCover": "أضف صورة غلاف (اختياري)",
       "changeCover": "تغيير صورة الغلاف",
       "removeCover": "إزالة صورة الغلاف",
-      "previewTitle": "هل يبدو صحيحًا؟",
+      "previewTitle": "جاهز للنشر؟",
       "friendsOnlyNote": "معارفك فقط سيرونها.",
       "lifetime": "تبقى الخطط منشورة 7 أيام.",
       "postPlan": "انشر الخطة",
@@ -1007,7 +1020,14 @@
       "customRequired": "قل ما هو النشاط.",
       "modeRequired": "اختر أعلّم أو أتعلم أو أتمرن.",
       "skillRequired": "اختر مهارة.",
-      "titleRequired": "أعط خطتك عنوانًا من 3 أحرف على الأقل."
+      "titleRequired": "أعط خطتك عنوانًا من 3 أحرف على الأقل.",
+      "customBadge": "مخصص",
+      "activitySubtitle": "اختر شيئاً واحداً، ويمكن للآخرين طلب الانضمام.",
+      "skillSubtitle": "علّم المهارة أو تعلّمها أو تمرّنوا معاً.",
+      "detailsSubtitle": "اختر يوماً وأضف لمستك.",
+      "previewSubtitle": "هذا ما سيراه الناس، وأنت تختار من ينضم.",
+      "preview": "معاينة الخطة",
+      "justMe": "أنا فقط"
     },
     "deck": {
       "badge": "خطة مفتوحة",
@@ -1016,6 +1036,37 @@
       "details": "اضغط للتفاصيل",
       "interested": "{{count}} مهتمون",
       "again": "اعرض الخطط التي تخطيتها"
+    },
+    "about": {
+      "coffee": "حديث مع فنجان",
+      "food": "جرّبوا مكاناً للأكل",
+      "sports": "العبوا شيئاً معاً",
+      "games": "ألعاب لوحية أو إلكترونية",
+      "walk": "نزهة واستكشاف",
+      "custom": "فكرتك أنت",
+      "cinema": "شاهدوا فيلماً",
+      "work_study": "أنجزوا أعمالكم معاً",
+      "badminton": "بضع مباريات ودية",
+      "padel": "احجزوا ملعباً",
+      "cricket": "مضرب وكرة وأصدقاء",
+      "football": "مباراة ودية",
+      "gym": "تمرّنوا معاً",
+      "book_club": "اقرؤوا وناقشوا"
+    },
+    "titlePrefill": {
+      "coffee": "قهوة وحديث طيب",
+      "food": "نجرّب مكاناً جديداً للأكل",
+      "sports": "مباراة ودية",
+      "games": "ليلة ألعاب",
+      "walk": "نزهة ونظرة حولنا",
+      "cinema": "فيلم معاً",
+      "work_study": "ننجز أعمالنا معاً",
+      "badminton": "من يلعب الريشة؟",
+      "padel": "جولة بادل",
+      "cricket": "كريكيت هذا الأسبوع",
+      "football": "مباراة كرة قدم",
+      "gym": "تمرين في النادي",
+      "book_club": "قراءة ونقاش"
     }
   },
   "search": {

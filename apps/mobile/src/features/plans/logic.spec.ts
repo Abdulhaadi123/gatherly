@@ -7,6 +7,7 @@ import {
   stepError,
   toRequest,
   swipeChoice,
+  titleFor,
 } from './logic';
 
 const regular = emptyDraft({ activity: 'coffee', title: 'Chai after work' });
@@ -109,5 +110,24 @@ describe('a swiped card', () => {
     expect(swipeChoice(-50, -1.2)).toBe('skip');
     expect(swipeChoice(50, -1.2)).toBeNull();
     expect(swipeChoice(10, 3)).toBeNull();
+  });
+});
+
+describe('the suggested title', () => {
+  const suggest = (activity: string) => `About ${activity}`;
+
+  it('follows the activity until the person writes their own', () => {
+    expect(titleFor(emptyDraft({ activity: 'coffee' }), suggest)).toBe('About coffee');
+    expect(titleFor(emptyDraft({ activity: 'walk', title: 'About coffee' }), suggest)).toBe(
+      'About walk',
+    );
+    expect(titleFor(emptyDraft({ activity: 'walk', title: 'My own words' }), suggest)).toBe(
+      'My own words',
+    );
+  });
+
+  it('offers nothing for an activity of their own or a skill exchange', () => {
+    expect(titleFor(emptyDraft({ activity: 'custom', title: 'About coffee' }), suggest)).toBe('');
+    expect(titleFor(emptyDraft({ kind: 'SKILL_EXCHANGE' }), suggest)).toBe('');
   });
 });

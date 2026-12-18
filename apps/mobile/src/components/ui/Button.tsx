@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, Pressable, StyleSheet } from 'react-native';
 import { useTheme } from '@/theme/theme';
 import { AppText } from './AppText';
@@ -12,6 +13,8 @@ interface ButtonProps {
   /** Smaller pill for toolbars and headers (one line, content-sized). */
   compact?: boolean;
   accessibilityHint?: string;
+  /** Drawn before the label. */
+  icon?: keyof typeof Ionicons.glyphMap;
 }
 
 /** Full-pill call-to-action. Height 52 keeps it well above the 44pt touch minimum. */
@@ -23,6 +26,7 @@ export function Button({
   disabled = false,
   compact = false,
   accessibilityHint,
+  icon,
 }: ButtonProps) {
   const { colors, radius, layout } = useTheme();
   const primary = variant === 'primary';
@@ -58,13 +62,22 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={primary ? colors.textOnPrimary : colors.primary} />
       ) : (
-        <AppText
-          variant="button"
-          color={primary ? 'textOnPrimary' : tonal ? 'primary' : 'text'}
-          numberOfLines={compact ? 1 : undefined}
-        >
-          {label}
-        </AppText>
+        <>
+          {icon ? (
+            <Ionicons
+              name={icon}
+              size={18}
+              color={primary ? colors.textOnPrimary : tonal ? colors.primary : colors.text}
+            />
+          ) : null}
+          <AppText
+            variant="button"
+            color={primary ? 'textOnPrimary' : tonal ? 'primary' : 'text'}
+            numberOfLines={compact ? 1 : undefined}
+          >
+            {label}
+          </AppText>
+        </>
       )}
     </Pressable>
   );
@@ -72,6 +85,8 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
+    flexDirection: 'row',
+    gap: 8,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 32,

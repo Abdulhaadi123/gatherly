@@ -159,3 +159,15 @@ export function swipeChoice(distance: number, speed: number): SwipeChoice | null
   if (!far && !flicked) return null;
   return distance > 0 ? 'join' : 'skip';
 }
+
+/**
+ * The title to show on the details step: the person's own words if they typed any, otherwise a
+ * starting point for the chosen activity (replaced when they go back and choose another).
+ */
+export function titleFor(draft: PlanDraft, suggest: (activity: Activity) => string): string {
+  const own = draft.title.trim();
+  const offered = ACTIVITIES.filter((a) => a !== 'custom').map(suggest);
+  if (own && !offered.includes(own)) return draft.title;
+  if (draft.kind !== 'REGULAR' || !draft.activity || draft.activity === 'custom') return '';
+  return suggest(draft.activity);
+}

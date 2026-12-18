@@ -12,10 +12,18 @@ interface ScreenHeaderProps {
   hideBack?: boolean;
   right?: ReactNode;
   onBack?: () => void;
+  /** A cross instead of the arrow, for a sheet-like screen that is dismissed. */
+  close?: boolean;
 }
 
 /** Round back button, the title beside it and an optional action. Mirrors in right-to-left languages. */
-export function ScreenHeader({ title, hideBack = false, right, onBack }: ScreenHeaderProps) {
+export function ScreenHeader({
+  title,
+  hideBack = false,
+  close = false,
+  right,
+  onBack,
+}: ScreenHeaderProps) {
   const { colors, layout, shadow } = useTheme();
   const { t } = useTranslation();
   const size = layout.minTouchTarget + 4;
@@ -25,7 +33,7 @@ export function ScreenHeader({ title, hideBack = false, right, onBack }: ScreenH
       {hideBack ? null : (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
+          accessibilityLabel={t(close ? 'common.close' : 'common.back')}
           onPress={
             onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/(tabs)')))
           }
@@ -41,7 +49,7 @@ export function ScreenHeader({ title, hideBack = false, right, onBack }: ScreenH
           ]}
         >
           <Ionicons
-            name={I18nManager.isRTL ? 'chevron-forward' : 'chevron-back'}
+            name={close ? 'close' : I18nManager.isRTL ? 'chevron-forward' : 'chevron-back'}
             size={24}
             color={colors.text}
           />

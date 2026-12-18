@@ -715,18 +715,17 @@
     "create": {
       "title": "Start a circle",
       "stepOf": "Step {{current}} of {{total}}",
-      "nameTitle": "Name your circle",
+      "nameTitle": "First, the idea",
       "name": "Circle name",
-      "nameCount": "{{count}} of {{max}} characters",
+      "nameCount": "{{count}}/{{max}}",
       "description": "What is it about?",
-      "wordCount": "{{count}} of {{max}} words",
+      "wordCount": "{{count}}/{{max}} words",
       "categoryTitle": "What kind of circle is it?",
       "skillTitle": "Is it about a skill?",
       "skillHint": "Pick one so the right people find it, or say it is not about a specific skill.",
       "chooseSkill": "Choose",
       "noSpecificSkill": "Not about a specific skill",
       "coverTitle": "Add a cover picture",
-      "coverHint": "A clear picture that shows what your circle is about.",
       "addCover": "Add a cover picture",
       "changeCover": "Change cover",
       "showCreator": "Show my name as the person who runs this circle",
@@ -740,7 +739,19 @@
       "descriptionTooLong": "Use at most 45 words.",
       "categoryRequired": "Choose a category.",
       "skillRequired": "Choose a skill, or say it is not about a specific skill.",
-      "coverRequired": "Add a cover picture."
+      "coverRequired": "Add a cover picture.",
+      "nameSubtitle": "A short name and a few words are enough to begin.",
+      "categorySubtitle": "This helps the right people find it.",
+      "coverSubtitle": "A clear picture that shows what your circle is about.",
+      "basics": "The basics",
+      "basicsHint": "What people see first.",
+      "namePlaceholder": "For example, Sunday Walkers",
+      "descriptionPlaceholder": "Who is it for, and what will you do together?",
+      "progress": {
+        "basics": "Basics",
+        "category": "Category",
+        "finish": "Finish"
+      }
     },
     "joinCircle": "Join circle",
     "memberCount_one": "{{count}} member",
@@ -831,7 +842,7 @@
       "body": "Be kind. No harassment, hate or threats. No nudity. No scams or spam. Do not share other people’s private details. Posts that break these rules are removed."
     },
     "compose": {
-      "title": "New post",
+      "title": "Create a post",
       "post": "Post",
       "placeholder": "What is on your mind?",
       "count": "{{count}} / {{max}}",
@@ -852,7 +863,9 @@
       "empty": "Write something, add a picture or add a poll.",
       "tooLong": "A post can be up to 5000 characters.",
       "pollNeedsTwo": "A poll needs at least two options.",
-      "pollDuplicates": "Each poll option must be different."
+      "pollDuplicates": "Each poll option must be different.",
+      "intro": "Share an update",
+      "postingTo": "Posting to {{target}}"
     },
     "likeCount_one": "{{count}} like",
     "likeCount": "{{count}} likes",
@@ -956,7 +969,7 @@
       "searchSkills": "Search skills",
       "showMoreSkills": "Show more skills",
       "switchToPlan": "Switch to a regular plan",
-      "detailsTitle": "The details",
+      "detailsTitle": "Set it up",
       "titleLabel": "Title",
       "titleCount": "{{count}} of {{max}} characters",
       "dayLabel": "When?",
@@ -980,7 +993,7 @@
       "addCover": "Add a cover picture (optional)",
       "changeCover": "Change cover picture",
       "removeCover": "Remove cover picture",
-      "previewTitle": "Look right?",
+      "previewTitle": "Ready to post?",
       "friendsOnlyNote": "Only your connections will see it.",
       "lifetime": "Plans stay up for 7 days.",
       "postPlan": "Post plan",
@@ -989,7 +1002,14 @@
       "customRequired": "Say what the activity is.",
       "modeRequired": "Choose teach, learn or practise.",
       "skillRequired": "Choose a skill.",
-      "titleRequired": "Give your plan a title of at least 3 characters."
+      "titleRequired": "Give your plan a title of at least 3 characters.",
+      "customBadge": "Custom",
+      "activitySubtitle": "Pick one thing. Others can ask to join you.",
+      "skillSubtitle": "Teach it, learn it or practise together.",
+      "detailsSubtitle": "Choose a day and add your own touch.",
+      "previewSubtitle": "This is what people will see. You choose who joins.",
+      "preview": "Preview plan",
+      "justMe": "Just me"
     },
     "deck": {
       "badge": "Open plan",
@@ -998,6 +1018,37 @@
       "details": "Tap for details",
       "interested": "{{count}} interested",
       "again": "Show skipped plans again"
+    },
+    "about": {
+      "coffee": "Talk over a cup",
+      "food": "Try a place to eat",
+      "sports": "Play something together",
+      "games": "Board or video games",
+      "walk": "Stroll and look around",
+      "custom": "Your own idea",
+      "cinema": "Watch a film",
+      "work_study": "Sit and get things done",
+      "badminton": "A few friendly games",
+      "padel": "Book a court",
+      "cricket": "Bat, ball and friends",
+      "football": "A casual kickabout",
+      "gym": "Train together",
+      "book_club": "Read and discuss"
+    },
+    "titlePrefill": {
+      "coffee": "Coffee and a good chat",
+      "food": "Trying somewhere new to eat",
+      "sports": "A friendly game",
+      "games": "Game night",
+      "walk": "A walk and a look around",
+      "cinema": "A film together",
+      "work_study": "Getting things done together",
+      "badminton": "Badminton, anyone?",
+      "padel": "A round of padel",
+      "cricket": "Cricket this week",
+      "football": "A game of football",
+      "gym": "A gym session",
+      "book_club": "Reading and talking"
     }
   },
   "search": {

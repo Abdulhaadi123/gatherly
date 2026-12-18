@@ -17,15 +17,15 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
-import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Chip } from '@/components/ui/Chip';
 import { ChoiceSheet } from '@/components/ui/ChoiceSheet';
 import { Notice } from '@/components/ui/Notice';
-import { ProgressBar } from '@/components/ui/ProgressBar';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { SelectField } from '@/components/ui/SelectField';
+import { StepHeading } from '@/components/ui/StepHeading';
 import { TextField } from '@/components/ui/TextField';
+import { WizardFooter } from '@/components/ui/WizardFooter';
 import { errorKey } from '@/features/auth/errors';
 import { pickPhoto } from '@/features/profile/pick-photo';
 import { useSkills } from '@/features/profile/queries';
@@ -151,16 +151,30 @@ export function CreateCircleWizard() {
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <AppText variant="bodyStrong" color="textSecondary">
-          {t('circles.create.stepOf', { current: step + 1, total: STEP_COUNT })}
-        </AppText>
-        <ProgressBar value={step + 1} max={STEP_COUNT} segmented />
+        <StepHeading
+          step={t('circles.create.stepOf', { current: step + 1, total: STEP_COUNT })}
+          value={step + 1}
+          max={STEP_COUNT}
+          labels={(['basics', 'category', 'finish'] as const).map((k) =>
+            t(`circles.create.progress.${k}`),
+          )}
+          title={t(
+            `circles.create.${(['name', 'category', 'cover'] as const)[step] ?? 'name'}Title`,
+          )}
+          subtitle={t(
+            `circles.create.${(['name', 'category', 'cover'] as const)[step] ?? 'name'}Subtitle`,
+          )}
+        />
 
         {step === 0 ? (
           <>
-            <AppText variant="display">{t('circles.create.nameTitle')}</AppText>
+            <View>
+              <AppText variant="heading">{t('circles.create.basics')}</AppText>
+              <AppText color="textSecondary">{t('circles.create.basicsHint')}</AppText>
+            </View>
             <TextField
               label={t('circles.create.name')}
+              placeholder={t('circles.create.namePlaceholder')}
               value={draft.name}
               onChangeText={(name) => patch({ name })}
               maxLength={MAX_NAME_LENGTH}
@@ -173,6 +187,7 @@ export function CreateCircleWizard() {
             />
             <TextField
               label={t('circles.create.description')}
+              placeholder={t('circles.create.descriptionPlaceholder')}
               value={draft.description}
               onChangeText={(description) => patch({ description })}
               multiline
@@ -184,7 +199,6 @@ export function CreateCircleWizard() {
 
         {step === 1 ? (
           <>
-            <AppText variant="display">{t('circles.create.categoryTitle')}</AppText>
             <View style={styles.chips}>
               {CIRCLE_CATEGORIES.map((c) => (
                 <Chip
@@ -215,8 +229,6 @@ export function CreateCircleWizard() {
 
         {step === 2 ? (
           <>
-            <AppText variant="display">{t('circles.create.coverTitle')}</AppText>
-            <AppText color="textSecondary">{t('circles.create.coverHint')}</AppText>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t(
@@ -297,30 +309,14 @@ export function CreateCircleWizard() {
         ) : null}
       </ScrollView>
 
-      <View
-        style={[
-          styles.footer,
-          { paddingHorizontal: layout.screenPadding, paddingBottom: insets.bottom + 12 },
-        ]}
-      >
-        {step > 0 ? (
-          <View style={styles.backSlot}>
-            <Button
-              label={t('common.back')}
-              variant="secondary"
-              onPress={goBack}
-              disabled={create.isPending}
-            />
-          </View>
-        ) : null}
-        <View style={styles.flex}>
-          <Button
-            label={t(last ? 'circles.create.submit' : 'common.continue')}
-            loading={create.isPending}
-            onPress={next}
-          />
-        </View>
-      </View>
+      <WizardFooter
+        next={{
+          label: t(last ? 'circles.create.submit' : 'common.continue'),
+          onPress: next,
+          loading: create.isPending,
+        }}
+        back={step > 0 ? { label: t('common.back'), onPress: goBack } : undefined}
+      />
 
       <ChoiceSheet
         visible={skillSheet}
@@ -341,8 +337,6 @@ export function CreateCircleWizard() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
-  // Back keeps to its text; the main button gets the rest, so long labels ("Submit for review") stay on one line.
-  backSlot: { minWidth: 110 },
   content: { gap: 14, paddingBottom: 24 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cover: {
@@ -365,5 +359,4 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   busy: { alignItems: 'center', justifyContent: 'center' },
-  footer: { flexDirection: 'row', gap: 12, paddingTop: 10 },
 });

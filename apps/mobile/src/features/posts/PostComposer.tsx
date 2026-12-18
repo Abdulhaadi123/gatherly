@@ -15,15 +15,17 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
+import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { ChoiceSheet } from '@/components/ui/ChoiceSheet';
 import { Notice } from '@/components/ui/Notice';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
-import { SelectField } from '@/components/ui/SelectField';
 import { RowGroup, SwitchRow } from '@/components/ui/rows';
 import { errorKey } from '@/features/auth/errors';
 import { useMyCircles } from '@/features/circles/queries';
 import { pickPhoto } from '@/features/profile/pick-photo';
+import { useMe } from '@/features/profile/queries';
 import { flattenPages } from '@/lib/paging';
 import { useTheme } from '@/theme/theme';
 import {
@@ -43,6 +45,7 @@ export function PostComposer({ initialCircleId }: { initialCircleId?: string }) 
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const create = useCreatePost();
+  const me = useMe().data;
   const mine = useMyCircles();
 
   const [body, setBody] = useState('');
@@ -95,22 +98,27 @@ export function PostComposer({ initialCircleId }: { initialCircleId?: string }) 
       setPoll((p) => p && { ...p, options: p.options.map((o, i) => (i === index ? value : o)) }),
     );
 
+  const tool = (
+    icon: keyof typeof Ionicons.glyphMap,
+    label: 'addPicture' | 'changePicture' | 'addPoll',
+    onPress: () => void,
+  ) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t(`posts.compose.${label}`)}
+      onPress={onPress}
+      style={[styles.tool, { borderColor: colors.border, borderRadius: radius.md }]}
+    >
+      <Ionicons name={icon} size={22} color={colors.primary} />
+    </Pressable>
+  );
+
   return (
     <KeyboardAvoidingView
       style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <ScreenHeader
-        title={t('posts.compose.title')}
-        right={
-          <Button
-            compact
-            label={t('posts.compose.post')}
-            loading={create.isPending}
-            onPress={submit}
-          />
-        }
-      />
+      <ScreenHeader close title={t('posts.compose.title')} />
       <ScrollView
         contentContainerStyle={[
           styles.content,
@@ -121,125 +129,142 @@ export function PostComposer({ initialCircleId }: { initialCircleId?: string }) 
       >
         {problem ? <Notice tone="error" message={t(problem)} /> : null}
 
-        <TextInput
-          value={body}
-          onChangeText={(value) => edit(() => setBody(value))}
-          multiline
-          autoFocus
-          maxLength={MAX_POST_LENGTH}
-          placeholder={t('posts.compose.placeholder')}
-          placeholderTextColor={colors.textSecondary}
-          accessibilityLabel={t('posts.compose.placeholder')}
-          style={[
-            styles.input,
-            {
-              color: colors.text,
-              fontFamily: fontFamily.regular,
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              borderRadius: radius.md,
-            },
-          ]}
-        />
-        <AppText variant="caption" color="textSecondary">
-          {t('posts.compose.count', { count: body.length, max: MAX_POST_LENGTH })}
-        </AppText>
-
-        {image ? (
-          <View>
-            <Image
-              source={{ uri: image.uri }}
-              style={[styles.preview, { borderRadius: radius.md }]}
-              contentFit="cover"
-            />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('posts.compose.removePicture')}
-              onPress={() => setImage(null)}
-              style={[styles.remove, { backgroundColor: colors.overlay }]}
-            >
-              <Ionicons name="close" size={22} color="#FFFFFF" />
-            </Pressable>
-          </View>
-        ) : null}
-
-        {poll ? (
-          <View
-            style={[
-              styles.poll,
-              {
-                borderColor: colors.border,
-                borderRadius: radius.md,
-                backgroundColor: colors.surface,
-              },
-            ]}
+        <Card elevated style={styles.card}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${t('posts.compose.postTo')}: ${targetLabel}`}
+            onPress={() => setChoosing(true)}
+            style={styles.intro}
           >
-            {poll.options.map((option, index) => (
-              <TextInput
-                key={index}
-                value={option}
-                onChangeText={(value) => setOption(index, value)}
-                maxLength={MAX_POLL_OPTION_LENGTH}
-                placeholder={t('posts.compose.option', { number: index + 1 })}
-                placeholderTextColor={colors.textSecondary}
-                accessibilityLabel={t('posts.compose.option', { number: index + 1 })}
-                style={[
-                  styles.option,
-                  {
-                    color: colors.text,
-                    fontFamily: fontFamily.regular,
-                    borderColor: colors.border,
-                    borderRadius: radius.md,
-                  },
-                ]}
-              />
-            ))}
-            {poll.options.length < MAX_POLL_OPTIONS ? (
-              <Button
-                variant="secondary"
-                label={t('posts.compose.addOption')}
-                onPress={() => setPoll({ ...poll, options: [...poll.options, ''] })}
-              />
-            ) : null}
-            <SwitchRow
-              title={t('posts.compose.multipleChoice')}
-              value={poll.allowMultiple}
-              onValueChange={(allowMultiple) => setPoll({ ...poll, allowMultiple })}
-              last
-            />
-            <Button
-              variant="secondary"
-              label={t('posts.compose.removePoll')}
-              onPress={() => edit(() => setPoll(null))}
-            />
-          </View>
-        ) : null}
-
-        <View style={styles.tools}>
-          <View style={styles.flex}>
-            <Button
-              variant="secondary"
-              label={t(image ? 'posts.compose.changePicture' : 'posts.compose.addPicture')}
-              onPress={() => void choosePicture()}
-            />
-          </View>
-          {!poll ? (
+            <View style={[styles.introIcon, { backgroundColor: colors.primarySoft }]}>
+              <Ionicons name="create-outline" size={22} color={colors.primary} />
+            </View>
             <View style={styles.flex}>
+              <AppText variant="bodyStrong">{t('posts.compose.intro')}</AppText>
+              <AppText variant="caption" color="textSecondary" numberOfLines={1}>
+                {t('posts.compose.postingTo', { target: targetLabel })}
+              </AppText>
+            </View>
+            <Ionicons name="chevron-down" size={18} color={colors.textSecondary} />
+          </Pressable>
+
+          <View style={styles.writing}>
+            <Avatar uri={me?.photos[0]?.url ?? null} name={me?.displayName ?? ''} size={40} />
+            <TextInput
+              value={body}
+              onChangeText={(value) => edit(() => setBody(value))}
+              multiline
+              autoFocus
+              maxLength={MAX_POST_LENGTH}
+              placeholder={t('posts.compose.placeholder')}
+              placeholderTextColor={colors.textSecondary}
+              accessibilityLabel={t('posts.compose.placeholder')}
+              style={[
+                styles.input,
+                {
+                  color: colors.text,
+                  fontFamily: fontFamily.regular,
+                  backgroundColor: colors.primarySoft,
+                  borderRadius: radius.md,
+                },
+              ]}
+            />
+          </View>
+
+          {image ? (
+            <View>
+              <Image
+                source={{ uri: image.uri }}
+                style={[styles.preview, { borderRadius: radius.md }]}
+                contentFit="cover"
+              />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('posts.compose.removePicture')}
+                onPress={() => setImage(null)}
+                style={[styles.remove, { backgroundColor: colors.overlay }]}
+              >
+                <Ionicons name="close" size={22} color="#FFFFFF" />
+              </Pressable>
+            </View>
+          ) : null}
+
+          {poll ? (
+            <View
+              style={[
+                styles.poll,
+                {
+                  borderColor: colors.border,
+                  borderRadius: radius.md,
+                  backgroundColor: colors.surface,
+                },
+              ]}
+            >
+              {poll.options.map((option, index) => (
+                <TextInput
+                  key={index}
+                  value={option}
+                  onChangeText={(value) => setOption(index, value)}
+                  maxLength={MAX_POLL_OPTION_LENGTH}
+                  placeholder={t('posts.compose.option', { number: index + 1 })}
+                  placeholderTextColor={colors.textSecondary}
+                  accessibilityLabel={t('posts.compose.option', { number: index + 1 })}
+                  style={[
+                    styles.option,
+                    {
+                      color: colors.text,
+                      fontFamily: fontFamily.regular,
+                      borderColor: colors.border,
+                      borderRadius: radius.md,
+                    },
+                  ]}
+                />
+              ))}
+              {poll.options.length < MAX_POLL_OPTIONS ? (
+                <Button
+                  variant="secondary"
+                  label={t('posts.compose.addOption')}
+                  onPress={() => setPoll({ ...poll, options: [...poll.options, ''] })}
+                />
+              ) : null}
+              <SwitchRow
+                title={t('posts.compose.multipleChoice')}
+                value={poll.allowMultiple}
+                onValueChange={(allowMultiple) => setPoll({ ...poll, allowMultiple })}
+                last
+              />
               <Button
                 variant="secondary"
-                label={t('posts.compose.addPoll')}
-                onPress={() => edit(() => setPoll({ options: ['', ''], allowMultiple: false }))}
+                label={t('posts.compose.removePoll')}
+                onPress={() => edit(() => setPoll(null))}
               />
             </View>
           ) : null}
-        </View>
 
-        <SelectField
-          label={t('posts.compose.postTo')}
-          value={targetLabel}
-          placeholder={t('posts.compose.activityFeed')}
-          onPress={() => setChoosing(true)}
-        />
+          <View style={[styles.tools, { borderTopColor: colors.border }]}>
+            {tool(
+              'image-outline',
+              image ? 'changePicture' : 'addPicture',
+              () => void choosePicture(),
+            )}
+            {!poll
+              ? tool('stats-chart-outline', 'addPoll', () =>
+                  edit(() => setPoll({ options: ['', ''], allowMultiple: false })),
+                )
+              : null}
+            <View style={styles.flex} />
+            <Button
+              compact
+              icon="paper-plane"
+              label={t('posts.compose.post')}
+              loading={create.isPending}
+              onPress={submit}
+            />
+          </View>
+          <AppText variant="caption" color="textSecondary">
+            {t('posts.compose.count', { count: body.length, max: MAX_POST_LENGTH })}
+          </AppText>
+        </Card>
 
         <RowGroup>
           <SwitchRow
@@ -287,13 +312,17 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
   content: { gap: 14, paddingTop: 4 },
-  input: {
-    minHeight: 140,
-    borderWidth: 1,
-    padding: 14,
-    fontSize: 16,
-    textAlignVertical: 'top',
+  card: { gap: 12, padding: 14 },
+  intro: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  introIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  writing: { flexDirection: 'row', gap: 10 },
+  input: { flex: 1, minHeight: 120, padding: 14, fontSize: 16, textAlignVertical: 'top' },
   preview: { width: '100%', aspectRatio: 4 / 3 },
   remove: {
     position: 'absolute',
@@ -307,5 +336,12 @@ const styles = StyleSheet.create({
   },
   poll: { borderWidth: 1, padding: 12, gap: 10 },
   option: { minHeight: 48, borderWidth: 1, paddingHorizontal: 12, fontSize: 15 },
-  tools: { flexDirection: 'row', gap: 10 },
+  tools: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  tool: { width: 48, height: 48, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
 });
