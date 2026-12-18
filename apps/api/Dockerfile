@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # Build from the REPOSITORY ROOT:  docker build -f apps/api/Dockerfile -t gatherly-api .
 
-FROM node:22-alpine AS base
+FROM node:25-alpine AS base
 ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
 RUN corepack enable
 WORKDIR /repo
@@ -26,7 +26,7 @@ RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --frozen-lockfile --prod --filter @gatherly/api...
 
 # ── 4. Runtime image: small, non-root, no build tools ──────────────────────────────
-FROM node:22-alpine AS runtime
+FROM node:25-alpine AS runtime
 ENV NODE_ENV=production PORT=3000
 WORKDIR /app
 RUN addgroup -S app && adduser -S app -G app
