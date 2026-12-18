@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { pageSchema } from '../../common/pagination/pagination.js';
+import { searchTopicSchema } from '../../common/search/topics.js';
 import { ALLOWED_IMAGE_TYPES } from '../../infrastructure/storage/object-storage.js';
 import { userSummarySchema } from '../directory/user-summary.service.js';
 
@@ -65,6 +66,7 @@ export const coverUploadRequestSchema = z.object({
 /** Browse and search. `cursor` is opaque: pass back what the previous page returned. */
 export const circleListQuerySchema = z.object({
   q: z.string().trim().min(2).max(60).optional().describe('Part of a circle name'),
+  topic: searchTopicSchema.optional().describe('A search shortcut: also find circles of that kind'),
   category: categorySchema.optional(),
   cityId: z.uuid().optional().describe('Only this city (default: your city first, then the rest)'),
   /** Search results keep circles you already belong to; the "suggested" list hides them. */

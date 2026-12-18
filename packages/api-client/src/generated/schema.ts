@@ -4744,6 +4744,8 @@ export interface operations {
             query?: {
                 /** @description Part of a circle name */
                 q?: string;
+                /** @description A search shortcut: also find circles of that kind */
+                topic?: "coffee" | "boardGames" | "art" | "sports";
                 category?: "TECHNOLOGY" | "BUSINESS" | "ARTS_CULTURE" | "SPORTS_FITNESS" | "EDUCATION" | "SOCIAL" | "HOBBIES" | "GAMING" | "FOOD_COOKING" | "TRAVEL_OUTDOORS" | "WELLNESS" | "OTHER";
                 /** @description Only this city (default: your city first, then the rest) */
                 cityId?: string;
@@ -5979,6 +5981,8 @@ export interface operations {
                 circleId?: string;
                 /** @description Part of a plan title */
                 q?: string;
+                /** @description A search shortcut: also find plans of that kind */
+                topic?: "coffee" | "boardGames" | "art" | "sports";
                 cursor?: string;
                 limit?: number;
             };

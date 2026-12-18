@@ -241,6 +241,31 @@ describe('who sees a plan', () => {
     expect(await listIds(author, '?q=padel')).toEqual([padel.id]);
   });
 
+  it('lets a search shortcut find plans of that kind, not only ones with the word in the title', async () => {
+    const author = await person('Topics');
+    const chai = await make(author);
+    const padel = await make(author, { activity: 'padel', title: 'Friday courts' });
+    const drawing = await ctx.prisma.skill.findUniqueOrThrow({ where: { slug: 'drawing' } });
+    const sketch = (
+      await api(author)
+        .post('/plans', {
+          kind: 'SKILL_EXCHANGE',
+          skillId: drawing.id,
+          skillMode: 'TEACH',
+          title: 'Sketching together',
+          friendsOnly: false,
+        })
+        .expect(201)
+    ).body as { id: string };
+
+    expect(await listIds(author, '?q=Coffee')).toEqual([]);
+    expect(await listIds(author, '?q=Coffee&topic=coffee')).toEqual([chai.id]);
+    expect(await listIds(author, '?q=Sports&topic=sports')).toEqual([padel.id]);
+    expect(await listIds(author, '?q=Art&topic=art')).toEqual([sketch.id]);
+    expect(await listIds(author, '?q=Board%20games&topic=boardGames')).toEqual([]);
+    expect((await api(author).get('/plans?topic=cooking')).status).toBe(400);
+  });
+
   it('answers a page with the same number of queries whether it has 2 plans or 12', async () => {
     const author = await person('Counter');
     for (let i = 0; i < 2; i++) await make(author);

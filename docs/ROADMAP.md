@@ -93,6 +93,18 @@ and these items that need a real environment or a later phase:
 - **Saved** `[SavedItem]` (All, Community, Event, Plans, Users), My content (manage and delete), Your activity
 - **Admin**: circle approval queue, reports queue, post moderation
 
+### Phase 2 status (2026-12-18)
+
+Built and tested: circles, posts (polls, anonymity, comments, likes, reports), plans and skill exchange, Home feed,
+search, saved, my content, your activity, circle approval and content take-down. Run on an Android emulator.
+
+Still open:
+
+- GIF comments (needs a provider). Link previews, the events strip and event search come with Phase 3.
+- The circle photo gallery and Voice room tabs wait for events (Phase 3) and Phase 7.
+- Editing a circle, post or plan; managing circle members and admins (the reference screens were not studied).
+- A side-by-side comparison of the Phase 2 screens with the reference app.
+
 ## Phase 3: Events, tickets, payments
 
 - **Create event** `[Event, EventCoHost]`: new or duplicate a past event, cover, name 200, date and time with

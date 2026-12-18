@@ -8,6 +8,7 @@ import {
 import { z } from 'zod';
 import { decodeCursor, encodeCursor } from '../../common/pagination/keyset.js';
 import type { Page } from '../../common/pagination/pagination.js';
+import type { SearchTopic } from '../../common/search/topics.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import type { AllowedImageType } from '../../infrastructure/storage/object-storage.js';
@@ -33,6 +34,17 @@ type PageQuery = Pick<PlanListQuery, 'cursor' | 'limit'>;
 /** How many friends hear about one new friends-only plan. */
 const MAX_NOTIFIED_FRIENDS = 500;
 const MAX_LISTED_PARTICIPANTS = 50;
+
+/** What a search shortcut finds besides titles that contain its word. */
+const TOPIC_PLANS: Record<SearchTopic, Prisma.PlanWhereInput[]> = {
+  coffee: [{ activityKey: 'coffee' }],
+  boardGames: [{ activityKey: 'games' }],
+  art: [{ skill: { category: 'creative' } }],
+  sports: [
+    { activityKey: { in: ['sports', 'badminton', 'padel', 'cricket', 'football', 'gym'] } },
+    { skill: { category: 'sport' } },
+  ],
+};
 
 const notFound = () =>
   new NotFoundException({ code: 'plan_not_found', message: 'This plan is no longer here.' });
@@ -156,7 +168,13 @@ export class PlansService {
       if (!cityId) return { items: [], nextCursor: null };
       scope.push({ communityId: null, cityId }, this.audience(viewerId));
     }
-    if (query.q) scope.push({ title: { contains: query.q, mode: 'insensitive' } });
+    if (query.q || query.topic)
+      scope.push({
+        OR: [
+          ...(query.q ? [{ title: { contains: query.q, mode: 'insensitive' as const } }] : []),
+          ...(query.topic ? TOPIC_PLANS[query.topic] : []),
+        ],
+      });
     if (after)
       scope.push({
         OR: [

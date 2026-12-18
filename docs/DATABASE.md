@@ -10,6 +10,9 @@ redesign; tables are only used by the API once their phase starts.
   one connection row per pair and one open report per reporter and target. `0004_onboarding_complete` adds `users.onboardingCompletedAt`
   (the profile was sent for review; approval needs it) and `users.termsAcceptedAt` (when the sign-up agreement was ticked). Both run in `test/migrations.e2e-spec.ts`
   against a real Postgres engine.
+- `0005_circles` adds `communities.reviewNote`, the discover and roster indexes and one live circle name per city.
+  `0006_feed` adds a partial index for each way the home feed is read (latest, global, top). `0007_plans` adds the
+  city and circle plan indexes.
 - Rule: **never edit an applied migration**; add a new one.
 
 ## Conventions

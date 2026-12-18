@@ -114,6 +114,18 @@ Notes:
 - Phase 1 screens (sign-in, sign-up, profile, edit, settings, friends, notifications) are built from these captures; Phase 0 screens were placeholders that use these tokens and the same tab bar; they have been
   type-checked, linted and bundled but not yet run on a device.
 
+## Phase 2 screens (built 2026-12-16 to 18)
+
+Built from the written study of the reference (`circle-space-detailed-report.md`), **not yet compared screen by screen**:
+the create forms and the circle page were not captured. Run on an Android emulator in light, dark and Arabic.
+
+Known differences to check or decide:
+
+- Discover opens on Circles; the reference lists Plans first.
+- "Your activity" has liked posts and plans; the reference also has events, circles, people and photos.
+- The plan page says the exact place is shared with accepted people; the plan chat comes in Phase 4.
+- Notification rows show the full date and time.
+
 ## About `design-reference/`
 
 Screenshots and text dumps of the reference app's screens, captured on an emulator with a test account.

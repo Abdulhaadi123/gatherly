@@ -9,7 +9,7 @@ import {
 import { unwrap } from '@gatherly/api-client';
 import { QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
 import Constants from 'expo-constants';
-import { Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationTheme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
@@ -52,6 +52,32 @@ function VersionGate({ children }: { children: ReactNode }) {
 function ThemedStatusBar() {
   const { scheme } = useTheme();
   return <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />;
+}
+
+/**
+ * The navigator paints behind every screen and shows through the tab bar's round corners.
+ * Without our colours it uses its own light grey, also in dark mode.
+ */
+function NavigationColors({ children }: { children: ReactNode }) {
+  const { colors, scheme } = useTheme();
+  const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
+  return (
+    <NavigationTheme
+      value={{
+        ...base,
+        colors: {
+          ...base.colors,
+          background: colors.background,
+          card: colors.surface,
+          text: colors.text,
+          border: colors.border,
+          primary: colors.primary,
+        },
+      }}
+    >
+      {children}
+    </NavigationTheme>
+  );
 }
 
 /** Decides which part of the app is shown from the sign-in state. Unlisted screens do not exist for that state. */
@@ -185,7 +211,9 @@ export default function RootLayout() {
           <Themed>
             <ThemedStatusBar />
             <VersionGate>
-              <Navigator />
+              <NavigationColors>
+                <Navigator />
+              </NavigationColors>
             </VersionGate>
           </Themed>
         </QueryClientProvider>

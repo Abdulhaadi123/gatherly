@@ -3,7 +3,7 @@
 In-person meetups app: plans, events with tickets, circles (communities), chat, and a Meet (swipe) tab.
 Mobile app for iOS and Android, an admin panel, and the API behind both. One TypeScript monorepo.
 
-> Status: **Phases 0 and 1 built** (foundation, accounts, profiles, friends, notifications, admin back office; Google sign-in paused). **Phase 2** (circles, plans, feed, search, saved, moderation) is written and passes the automated tests; device testing is in progress. Current state and next steps: [`docs/HANDOFF.md`](docs/HANDOFF.md). The scope of every phase is in [`docs/ROADMAP.md`](docs/ROADMAP.md).
+> Status: **Phases 0 and 1 built** (foundation, accounts, profiles, friends, notifications, admin back office; Google sign-in paused). **Phase 2** (circles, plans, feed, search, saved, moderation) is built, passes the automated tests and has been run on an Android emulator. Current state and next steps: [`docs/HANDOFF.md`](docs/HANDOFF.md). The scope of every phase is in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Repository
 

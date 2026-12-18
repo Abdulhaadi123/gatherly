@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { isUniqueViolation } from '../../common/prisma/errors.js';
 import { decodeCursor, encodeCursor } from '../../common/pagination/keyset.js';
 import type { Page } from '../../common/pagination/pagination.js';
+import type { SearchTopic } from '../../common/search/topics.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import type { AllowedImageType } from '../../infrastructure/storage/object-storage.js';
@@ -44,6 +45,14 @@ const BY_SIZE: Prisma.CommunityOrderByWithRelationInput[] = [
   { id: 'desc' },
 ];
 
+/** The category a search shortcut stands for, besides names that contain its word. */
+const TOPIC_CATEGORY = {
+  coffee: 'FOOD_COOKING',
+  boardGames: 'GAMING',
+  art: 'ARTS_CULTURE',
+  sports: 'SPORTS_FITNESS',
+} as const satisfies Record<SearchTopic, string>;
+
 const cursorSchema = z.object({ p: z.enum(['c', 'o']), m: z.number().int().min(0), i: z.uuid() });
 type Cursor = z.infer<typeof cursorSchema>;
 
@@ -77,7 +86,21 @@ export class CirclesService {
     const base: Prisma.CommunityWhereInput = {
       status: 'APPROVED',
       ...(query.category ? { category: query.category } : {}),
-      ...(query.q ? { name: { contains: query.q, mode: 'insensitive' } } : {}),
+      // Under AND: the paging below adds its own OR.
+      ...(query.q || query.topic
+        ? {
+            AND: [
+              {
+                OR: [
+                  ...(query.q
+                    ? [{ name: { contains: query.q, mode: 'insensitive' as const } }]
+                    : []),
+                  ...(query.topic ? [{ category: TOPIC_CATEGORY[query.topic] }] : []),
+                ],
+              },
+            ],
+          }
+        : {}),
       ...(query.includeJoined
         ? {}
         : {

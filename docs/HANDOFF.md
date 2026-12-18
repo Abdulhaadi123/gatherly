@@ -7,18 +7,18 @@ Read order: this file, then `CLAUDE.md`, `docs/ENGINEERING-RULES.md`, `docs/ROAD
 
 ## 1. Where things stand (short version)
 
-| Item                                                                                   | State                                                                                                     |
-| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Phase 0 (foundation)                                                                   | Done                                                                                                      |
-| Phase 1 (accounts, profile, friends, notifications, admin base)                        | Done, run on an Android emulator                                                                          |
-| Phase 2 (circles, plans, feed, posts, search, saved, my content, activity, moderation) | **Code complete and tested by automated tests. Device testing only partly done**                          |
-| Phases 3 to 9                                                                          | Not started                                                                                               |
-| Automated checks on 2026-12-18                                                         | `format:check`, `lint`, `typecheck`, unit tests, 221 API e2e tests, `build`, API contract drift: all pass |
-| Deployment                                                                             | Nothing is deployed anywhere                                                                              |
-| Repository                                                                             | `https://github.com/Abdulhaadi123/gatherly` (**public**), branch `main`, first pushed 2026-12-18          |
+| Item                                                                                   | State                                                                                                                         |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Phase 0 (foundation)                                                                   | Done                                                                                                                          |
+| Phase 1 (accounts, profile, friends, notifications, admin base)                        | Done, run on an Android emulator                                                                                              |
+| Phase 2 (circles, plans, feed, posts, search, saved, my content, activity, moderation) | **Built, tested automatically and run on an Android emulator** (2026-12-18). Not yet compared side by side with the reference |
+| Phases 3 to 9                                                                          | Not started                                                                                                                   |
+| Automated checks on 2026-12-18                                                         | `format:check`, `lint`, `typecheck`, unit tests, 223 API e2e tests, `build`, API contract drift: all pass                     |
+| Deployment                                                                             | Nothing is deployed anywhere                                                                                                  |
+| Repository                                                                             | `https://github.com/Abdulhaadi123/gatherly` (**public**), branch `main`, first pushed 2026-12-18                              |
 
-**Immediately next:** test every Phase 2 screen on the emulator (section 14), fix what breaks, then update the
-docs listed in section 13.
+**Immediately next:** compare the Phase 2 screens with the reference app, check what section 14 lists as not yet
+seen on a device, then start Phase 3.
 
 ## 2. The product
 
@@ -311,7 +311,8 @@ again when read. Idempotent.
   `PATCH /admin/circles/{id}`, `POST /admin/circles/{id}/archive`, `GET /admin/audit-logs`
 - **other**: `GET /health/live|ready`, `GET /meta/app-config`
 
-Search has no endpoint of its own: the app calls `GET /circles?q=` and `GET /plans?q=`.
+Search has no endpoint of its own: the app calls `GET /circles` and `GET /plans` with `q` and, for a topic shortcut,
+`topic` (`coffee`, `boardGames`, `art`, `sports`).
 
 Notification types: `profile_approved, profile_changes_requested, connection_request, connection_accepted,
 circle_approved, circle_rejected, circle_invite, circle_join_request, circle_request_accepted,
@@ -386,12 +387,12 @@ Sections for later phases show a placeholder (`[section]`).
 
 | Suite                                                    | Count on 2026-12-18 |
 | -------------------------------------------------------- | ------------------- |
-| API e2e (13 files, real HTTP, real migrations on PGlite) | 221                 |
+| API e2e (13 files, real HTTP, real migrations on PGlite) | 223                 |
 | API unit (10 files)                                      | 76                  |
 | Mobile unit (19 files)                                   | 128                 |
 | Admin / api-client                                       | 5 / 7               |
 
-Phase 2 e2e files: `circles` (24), `posts` (27), `plans` (20), `saved` (8), `moderation` (6). Helpers:
+Phase 2 e2e files: `circles` (25), `posts` (27), `plans` (21), `saved` (8), `moderation` (6). Helpers:
 `activeUser`, `signUp`, `createAdmin` in `test/support/helpers.ts`; `ctx.countQueries(fn)` in `test-app.ts` guards
 against N+1. Call `seedReferenceData` in specs that need cities or skills; display names need 2+ characters. PGlite
 serves one connection, so true parallel races are covered by constraints and conditional updates, not by timing.
@@ -399,49 +400,45 @@ serves one connection, so true parallel races are covered by constraints and con
 Review Gate findings already fixed for circles: atomic pending cap, join-request re-notify limited to once a day,
 "Run by" hidden across blocks, invites go through `ConnectionsService`, member list respects blocks.
 
-**Documentation that is behind the code and must be updated:**
-
-- `docs/REVIEW-LOG.md`: no Phase 2 entries yet (write the gate for circles, posts, plans, saved, moderation).
-- `docs/API-CONTRACT.md`: its Phase 2 table is the old plan (`/communities`, `/feed`, `/search`); section 9 here is what was built.
-- `docs/DATABASE.md`: add migrations 0005 to 0007.
-- `docs/ROADMAP.md`: add a Phase 2 status block.
-- `docs/UI-REFERENCE.md`: record Phase 2 matches and differences.
+`docs/REVIEW-LOG.md` has the Phase 2 Review Gate and the findings of the emulator run.
 
 ## 14. Next steps, in order
 
-### A. Emulator test of Phase 2 (start here)
+### A. Seen working on the emulator (2026-12-18)
 
-Already seen working on the emulator (circles only): Discover grid and ordering, join, welcome sheet, invite list,
-create wizard including cover upload, approval through the admin API. The approval notification inside the app was
-not checked.
+Sign-in; Home; likes and likes list; poll vote; named and anonymous comments; reporting a post; writing a post with a
+poll and deleting it; plans list and page; asking to join; saving; the plan wizard and skill exchange, including the
+back button; circles: join, welcome sheet, posting inside, people, invite list, request to join, creating one with a
+cover; admin approval and the notification it sends; the host accepting a plan request and a circle request; search;
+saved; my content; your activity; notifications; dark mode; Arabic (RTL). Admin in a browser: sign-in with 2FA, circle
+approval, report take-down, audit log.
 
-To check, signed in as `member@demo.local`:
+### B. Not yet seen on a device
 
-1. Home: greeting, cards, both sorts, global switch, the three demo posts.
-2. Post: like, likes list, comment (named, anonymous, with picture), poll vote and change, open image, share.
-3. "+" then Post: text, picture, poll, anonymous; delete your own.
-4. Report a post and a comment; in the admin panel open Reports, take one down, confirm it vanishes in the app.
-5. Discover, Plans: both demo plans visible; ask to join; sign in as `host@demo.local` and accept.
-6. "+" then Plan: a regular plan and a skill exchange, with tag, day, area, cover; a plan inside a circle.
-7. Circle page: join an open circle, request "Sketch and Chai", write in Posts, make a plan in the circle, invite.
-8. "+" then Community: submit, approve in the admin panel, check the notification opens the circle.
-9. Search (typing and topic chips), Saved (bookmark a circle, plan, person), My content, Your activity.
-10. Notifications: each tap lands on the right screen.
-11. Repeat a few screens in Arabic (RTL) and dark mode.
-12. Admin panel in a browser: circles queue and report take-down have **never been viewed**.
+Pictures on posts and comments; reporting a comment; sending a circle invite; a plan created inside a circle; tagging a
+friend on a plan; the share sheet; a real phone; iOS.
 
-### B. Then
+### C. Then
 
-1. Fix what the test finds, with a test for each bug.
-2. Update the documents in section 13. Run `pnpm verify`.
-3. Compare each Phase 2 screen side by side with the reference app (needs the owner's approved reference account on
-   the emulator; view only).
-4. Check the CI run on GitHub after the push (the Docker image job has never been run locally).
-5. Phase 3: events, tickets, payments (`docs/ROADMAP.md`). Decide the payment method first (ADR 0005).
+1. Compare each Phase 2 screen side by side with the reference app (needs the owner's approved reference account on the
+   emulator; view only).
+2. CI on GitHub passed for the first push (commit `7681814`, including the Docker images job). Dependabot has 11 pull
+   requests open: review them before merging any.
+3. Phase 3: events, tickets, payments (`docs/ROADMAP.md`). Decide the payment method first (ADR 0005).
+
+### Emulator tips
+
+- Expo Go's floating "Tools" button covers the top right bell: drag it aside.
+- After restarting the dev stack, sign in again. Cities and skills are HTTP-cached for an hour, so old ids cause
+  `unknown_skill`: run `adb shell pm trim-caches 100000M` and reopen the app.
+- The first load on `swiftshader_indirect` is slow and may show "System UI isn't responding": choose Wait.
 
 ## 15. Known gaps, limits and open decisions
 
-- Phase 2 screens other than circles have not run on a device.
+- Reference lists are cached for an hour on phones (`Cache-Control: max-age=3600`); only onboarding recovers from a
+  stale id.
+- Admin overview has no "circles waiting" counter; Next.js in development reports "uncached data outside Suspense"
+  on dashboard pages.
 - No GIF comments. No link previews or events strip on Home, no event search (Phase 3).
 - The plan page says the exact place is shared with accepted people, but the **plan group chat does not exist yet**
   (Phase 4). Either change the text or build the chat.
@@ -488,3 +485,4 @@ secrets. It does **not** check `ENCRYPTION_KEY` against the sample value, so set
 | Commit `c2a0e8c` | Sign-up and onboarding rebuilt after studying the reference sign-up; verified on the emulator                                                        |
 | 2026-12-16 to 18 | Phase 2 built: circles, posts and feed, plans and skill exchange, saved, search, my content, activity, admin circle queue and moderation, with tests |
 | 2026-12-18       | All checks pass; Phase 2 committed and the repository pushed for the first time                                                                      |
+| 2026-12-18       | Emulator run of Phase 2; four bugs found and fixed (see the review log)                                                                              |

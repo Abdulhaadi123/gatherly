@@ -141,6 +141,11 @@ function CommentRow({
             {age(comment.createdAt)}
           </AppText>
         </View>
+        {comment.isMine && comment.isAnonymous ? (
+          <AppText variant="caption" color="textSecondary">
+            {t('posts.onlyYouSeeNameComment')}
+          </AppText>
+        ) : null}
         {comment.body ? <AppText>{comment.body}</AppText> : null}
         {comment.imageUrl ? <ZoomableImage uri={comment.imageUrl} /> : null}
       </View>

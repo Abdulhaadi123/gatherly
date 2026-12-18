@@ -101,3 +101,60 @@ Built after studying a fresh sign-up in the reference app (see `UI-REFERENCE.md`
 | Folder              | `features/onboarding/` (pure step rules and birthday helpers with tests, one component per step, the wizard); `components/ui` gained `Checkbox`, `ProgressBar`, `SelectField`; `components/WizardFrame` shared by sign-up and the wizard; the photo picker moved to `features/profile/pick-photo.ts` and is used by both the profile grid and the wizard.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Found by running it | Driven end to end on an Android emulator (sign-up, five steps with a real photo upload, send for review, waiting card, approval, home). **Fixed:** (1) every photo upload failed on Expo SDK 58, whose network layer no longer accepts the old `{ uri, name, type }` file part: the picture is now read into a real `Blob` and sent with its filename (unit test added; the profile photo grid used the same code and is fixed too); (2) the confirm-password box showed the typed password in plain text, because React reused the previous step's name field state: each sign-up step now has its own key; (3) the phone's back button on sign-up step 2 left sign-up and threw the typing away: it now goes back one step; (4) after a long time away the phone can hold an out-of-date city or skill list: the server's `unknown_city` / `unknown_skill` now refreshes the lists and asks the person to choose again; (5) the sign-in flow now always starts at the welcome screen; (6) the waiting card's icon was off-centre and the confirm-email button wrapped. |
 | Deferred            | **Known limits:** no "use my current location" (needs a location permission and reverse geocoding), no referral code (Phase 8), Terms/Guidelines/Privacy are not linked until the pages exist (Phase 9), the Arabic is a first draft, the admin queue still lists people who are "still signing up" (they are labelled; filtering can come with real traffic).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+
+---
+
+## Phase 2: circles, posts, plans, search, saved, moderation (2026-12-18)
+
+### Circles
+
+| Gate          | Findings and actions                                                                                                                                                                                                                                                                     |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scalability   | Discover pages by keyset on (city, member count, id), so page 500 costs as page 1. One query tells how the viewer relates to a whole page. Member counts change in the same transaction as the membership.                                                                               |
+| Optimization  | Cards select only the columns shown. Cover bytes go straight to storage; the API hands out signed links.                                                                                                                                                                                 |
+| Best practice | Nothing is visible before an admin approves it. **Fixed:** the three-pending cap is now atomic (the user row is locked); asking again notifies the owner at most once a day; "Run by" is hidden across blocks; invites go through `ConnectionsService`; the member list respects blocks. |
+| Folder        | `circles/` (browse and create, membership, invites); the picture upload flow moved to `uploads/` so posts and plans share it.                                                                                                                                                            |
+| Deferred      | **Known limit:** no editing a circle, removing or banning a member, or appointing admins.                                                                                                                                                                                                |
+
+### Posts, comments, polls, likes
+
+| Gate          | Findings and actions                                                                                                                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Scalability   | One partial index per feed shape (latest, global, top), keyset cursors, and a fixed number of queries per page. Likes are idempotent and counted in the same transaction; votes on one poll take turns (row lock). |
+| Optimization  | The heart moves at once and is put back on failure; cached feeds are patched in place.                                                                                                                             |
+| Best practice | One mapper decides who sees an author; blocking never hides anonymous content (it would reveal the writer). Rate limit on every write.                                                                             |
+| Folder        | `posts/`: posts, comments and reactions services, one mapper.                                                                                                                                                      |
+| Deferred      | **Known limits:** "Recommended" is simply the most liked of 30 days; no counter reconciliation job; one picture per post; no editing; no GIF comments (needs a provider).                                          |
+
+### Plans and skill exchange
+
+| Gate          | Findings and actions                                                                                                                                                                                                     |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Scalability   | Partial indexes for city and circle lists; friends-only is a relation filter, not a list of ids; participant list capped at 50; a test holds the query count the same for 2 and 12 plans.                                |
+| Optimization  | Expiry is computed when read: no timer job.                                                                                                                                                                              |
+| Best practice | A plan you may not see answers like a missing one; a declined request stays declined; a join request notifies at most once a day.                                                                                        |
+| Deferred      | **Known limits:** telling up to 500 friends happens inside the request (move to a queue when BullMQ arrives). The plan page promises the exact place to accepted people, but the plan chat does not exist until Phase 4. |
+
+### Search, saved, my content, your activity
+
+| Gate          | Findings and actions                                                                                       |
+| ------------- | ---------------------------------------------------------------------------------------------------------- |
+| Scalability   | Cursor lists; a saved list checks visibility with one query per page; name search uses trigram indexes.    |
+| Best practice | A bookmark is only a pointer: the owning feature decides whether it may still be shown.                    |
+| Deferred      | **Known limits:** search matches part of a name or a topic shortcut; activity covers likes and plans only. |
+
+### Moderation and the admin pages
+
+| Gate          | Findings and actions                                                                                                                                                                                     |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scalability   | Reported content loads with at most one query per kind, whatever the page size.                                                                                                                          |
+| Best practice | Removing the content, closing every report on it and the audit row commit together. Moderators see the author of anonymous content.                                                                      |
+| Deferred      | **Known limits:** no warning or mute; no "circles waiting" counter on the overview; Next.js in development still reports "uncached data outside Suspense" on dashboard pages (the Phase 1 page pattern). |
+
+### Found by running it on the Android emulator
+
+1. Your own anonymous comment showed your name with nothing to say others do not see it. **Fixed:** "Only you see your name".
+2. The search shortcuts matched names only: "Coffee" found nothing although a coffee plan existed. **Fixed:** a `topic` parameter also matches the activity, skill category or circle category; end-to-end tests added.
+3. The tab bar's round corners showed the navigator's own light grey, also in dark mode. **Fixed:** the navigator gets the app's colours.
+4. Admin: every dashboard page raised "unstable value `Math.random()`" in development. **Fixed:** `await io()` before the API client is made.
+5. **Known limit:** reference lists are sent with `Cache-Control: max-age=3600`, so a phone can hold old ids for an hour after they change (seen as `unknown_skill` after restarting the dev stack). Only onboarding recovers by itself.

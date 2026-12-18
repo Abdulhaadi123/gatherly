@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { pageSchema } from '../../common/pagination/pagination.js';
+import { searchTopicSchema } from '../../common/search/topics.js';
 import { ALLOWED_IMAGE_TYPES } from '../../infrastructure/storage/object-storage.js';
 import { userSummarySchema } from '../directory/user-summary.service.js';
 
@@ -83,6 +84,7 @@ export const planListQuerySchema = z.object({
   /** A circle's plans. Leave out for the plans of my city. */
   circleId: z.uuid().optional(),
   q: z.string().trim().min(2).max(60).optional().describe('Part of a plan title'),
+  topic: searchTopicSchema.optional().describe('A search shortcut: also find plans of that kind'),
   cursor: z.string().max(300).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });

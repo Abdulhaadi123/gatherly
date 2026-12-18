@@ -41,17 +41,18 @@ Sign-up and review rules (Phase 1):
 Paused: `POST /auth/google` (Google sign-in). Pending-approval accounts may call auth, `/me*`, photos, settings, notifications
 and devices only; everything else answers `403 profile_pending_approval`.
 
-## Phase 2: circles, plans, feed, search
+## Phase 2: circles, plans, feed, search (built)
 
-| Area    | Endpoints                                                                                                                                                                                                                                   |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Circles | `GET /communities` (suggested, category, city), `POST /communities`, `GET /communities/:id`, `POST/DELETE /communities/:id/membership`, `GET /communities/:id/members`, `POST /communities/:id/invites`, `GET/POST /communities/:id/photos` |
-| Plans   | `GET /plans`, `POST /plans`, `GET /plans/:id`, `POST /plans/:id/join`, `DELETE /plans/:id`, `PATCH /plans/:id/tags/:userId`                                                                                                                 |
-| Feed    | `GET /feed` (recommended/latest, global), `POST /posts`, `GET /posts/:id`, `DELETE /posts/:id`, `PUT/DELETE /posts/:id/like`, `GET /posts/:id/likes`, `GET/POST /posts/:id/comments`, `POST /polls/:id/vote`                                |
-| Search  | `GET /search?type=all                                                                                                                                                                                                                       | plans | events | circles&q=` |
-| Saved   | `GET /saved`, `PUT/DELETE /saved/:type/:id`                                                                                                                                                                                                 |
-| Me      | `GET /me/content`, `GET /me/activity`                                                                                                                                                                                                       |
-| Admin   | `GET/PATCH /admin/communities`, `GET /admin/reports`, `PATCH /admin/reports/:id`, `DELETE /admin/posts/:id`                                                                                                                                 |
+| Area    | Endpoints                                                                                                                                                                                                                                                                                                                                            |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Circles | `GET/POST /circles`, `GET /circles/mine`, `POST /circles/cover-upload-url`, `GET /circles/:id`, `POST /circles/:id/join`, `DELETE /circles/:id/membership`, `GET /circles/:id/members`, `GET /circles/:id/requests`, `POST /circles/:id/requests/:userId`, `GET /circles/:id/invitable`, `POST /circles/:id/invites`                                 |
+| Posts   | `GET/POST /posts`, `GET /posts/mine`, `GET /posts/liked`, `POST /posts/image-upload-url`, `GET/DELETE /posts/:id`, `PUT/DELETE /posts/:id/like`, `GET /posts/:id/likes`, `PUT /posts/:id/poll-vote`, `GET/POST /posts/:id/comments`, `DELETE /posts/:id/comments/:commentId`, `POST /posts/:id/report`, `POST /posts/:id/comments/:commentId/report` |
+| Plans   | `GET/POST /plans`, `GET /plans/mine`, `GET /plans/joined`, `POST /plans/cover-upload-url`, `GET/DELETE /plans/:id`, `POST /plans/:id/join`, `DELETE /plans/:id/participation`, `GET /plans/:id/requests`, `POST /plans/:id/requests/:userId`, `POST /plans/:id/tag`, `POST /plans/:id/report`                                                        |
+| Saved   | `GET /saved/circles`, `/saved/plans`, `/saved/people`, `GET/PUT/DELETE /saved/:kind/:targetId`                                                                                                                                                                                                                                                       |
+| Admin   | `GET /admin/circles`, `PATCH /admin/circles/:id`, `POST /admin/circles/:id/archive`, `POST /admin/reports/:id/take-down`                                                                                                                                                                                                                             |
+
+Search has no endpoint of its own: `GET /circles` and `GET /plans` take `q` (part of a name) and `topic`
+(`coffee`, `boardGames`, `art`, `sports`: the search shortcuts). Features of the circle photo gallery arrive with events.
 
 ## Phase 3: events, tickets, payments
 

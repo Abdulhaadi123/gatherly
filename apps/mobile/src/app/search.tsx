@@ -50,10 +50,12 @@ export default function SearchScreen() {
   const [tab, setTab] = useState<Tab>('all');
   const q = useSettled(text.trim());
   const enabled = q.length >= MIN_QUERY && Boolean(cityId);
+  // A shortcut's word also finds things of that kind, not only ones with the word in their name.
+  const topic = TOPICS.find((key) => t(`search.topics.${key}`) === q);
 
   const plans = useInfiniteQuery({
     ...pagedQuery(['plans', 'list', 'search', q], (cursor) =>
-      request(() => api.GET('/v1/plans', { params: { query: { q, cursor, limit: 20 } } })),
+      request(() => api.GET('/v1/plans', { params: { query: { q, topic, cursor, limit: 20 } } })),
     ),
     enabled,
   });
@@ -61,7 +63,7 @@ export default function SearchScreen() {
     ...pagedQuery(['circles', 'search', q, cityId], (cursor) =>
       request(() =>
         api.GET('/v1/circles', {
-          params: { query: { q, cityId, includeJoined: true, cursor, limit: 20 } },
+          params: { query: { q, topic, cityId, includeJoined: true, cursor, limit: 20 } },
         }),
       ),
     ),

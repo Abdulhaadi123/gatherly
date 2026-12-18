@@ -8609,6 +8609,22 @@
             }
           },
           {
+            "name": "topic",
+            "required": false,
+            "in": "query",
+            "description": "A search shortcut: also find circles of that kind",
+            "schema": {
+              "description": "A search shortcut: also find circles of that kind",
+              "type": "string",
+              "enum": [
+                "coffee",
+                "boardGames",
+                "art",
+                "sports"
+              ]
+            }
+          },
+          {
             "name": "category",
             "required": false,
             "in": "query",
@@ -12494,6 +12510,22 @@
               "type": "string",
               "minLength": 2,
               "maxLength": 60
+            }
+          },
+          {
+            "name": "topic",
+            "required": false,
+            "in": "query",
+            "description": "A search shortcut: also find plans of that kind",
+            "schema": {
+              "description": "A search shortcut: also find plans of that kind",
+              "type": "string",
+              "enum": [
+                "coffee",
+                "boardGames",
+                "art",
+                "sports"
+              ]
             }
           },
           {

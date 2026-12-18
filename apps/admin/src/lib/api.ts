@@ -1,5 +1,6 @@
 import 'server-only';
 import { ApiError, createApiClient, unwrap } from '@gatherly/api-client';
+import { io } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { readToken } from './session';
 
@@ -12,6 +13,9 @@ export const publicApi = createApiClient({ baseUrl, fetch: noStore });
 
 /** A client that sends the admin's token. Sends the person to the login page when there is none. */
 export async function authedApi() {
+  // The API client numbers its requests with Math.random(): say this is request-time work first,
+  // or Next.js reports it as an unstable value while prerendering.
+  await io();
   const token = await readToken();
   if (!token) redirect('/login');
   return createApiClient({ baseUrl, getAccessToken: () => token, fetch: noStore });

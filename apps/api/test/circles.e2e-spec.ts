@@ -397,6 +397,21 @@ describe('discover', () => {
     });
   });
 
+  it('lets a search shortcut find circles of that kind', async () => {
+    const viewer = await person('Topic Viewer');
+    const art = await liveCircle(await person('Art Owner'), { category: 'ARTS_CULTURE' });
+    const games = await liveCircle(await person('Game Owner'), { category: 'GAMING' });
+    const ids = async (query: string) => {
+      const page = (await api(viewer).get(`/circles?limit=50&${query}`).expect(200)).body;
+      return page.items.map((c: { id: string }) => c.id) as string[];
+    };
+
+    expect(await ids('q=Art&topic=art')).toContain(art.id);
+    expect(await ids('q=Art&topic=art')).not.toContain(games.id);
+    expect(await ids('q=Board%20games&topic=boardGames')).toContain(games.id);
+    expect(await ids('q=Board%20games')).not.toContain(games.id);
+  });
+
   it('filters by category and name, hides circles you are in unless asked, and rejects a made-up cursor', async () => {
     const viewer = await person('Filterer');
     const marker = `Filt${randomUUID().slice(0, 4)}`;
