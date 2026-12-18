@@ -4,14 +4,14 @@
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
-    "start": "expo start",
-    "dev": "expo start",
+    "start": "node init && expo start",
+    "dev": "node init && expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "expo export --platform android --output-dir dist",
+    "build": "node init && expo export --platform android --output-dir dist",
     "doctor": "expo-doctor"
   },
   "dependencies": {
@@ -45,7 +45,7 @@
   "devDependencies": {
     "@types/node": "^24.19.5",
     "@types/react": "~19.3.0",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "eslint-config-expo": "^58.0.4",
     "typescript": "~6.0.3",
     "vitest": "^4.1.2"

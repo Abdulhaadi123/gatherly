@@ -16,8 +16,6 @@ coverage/
 apps/api/src/generated/
 
 # env and secrets (only *.example files are tracked)
-.env
-.env.*
 !.env.example
 *.pem
 *.key
@@ -45,10 +43,10 @@ Thumbs.db
 
 # editors
 .idea/
-.vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
 
 # UI reference captures come from a real app and show other people's faces and
 # personal data. They stay on the developer's machine and never enter git.
 design-reference/
+config.bat
