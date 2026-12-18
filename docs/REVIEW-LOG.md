@@ -158,3 +158,13 @@ Built after studying a fresh sign-up in the reference app (see `UI-REFERENCE.md`
 3. The tab bar's round corners showed the navigator's own light grey, also in dark mode. **Fixed:** the navigator gets the app's colours.
 4. Admin: every dashboard page raised "unstable value `Math.random()`" in development. **Fixed:** `await io()` before the API client is made.
 5. **Known limit:** reference lists are sent with `Cache-Control: max-age=3600`, so a phone can hold old ids for an hour after they change (seen as `unknown_skill` after restarting the dev stack). Only onboarding recovers by itself.
+
+### Matching the reference captures (2026-12-18)
+
+| Gate          | Findings and actions                                                                                                                                                                                                                                  |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scalability   | The "All" tab of Saved reads the first page of each kind, three requests, then shows three of each. My content filters in the database (`in=feed` or `circle`), so paging stays correct.                                                              |
+| Optimization  | The tab photo reuses the cached profile; no new request.                                                                                                                                                                                              |
+| Best practice | Our own wording and colours; only the structure follows the reference. **Fixed:** "Explore circles" now opens the Circles tab (Discover opens on Plans). **Fixed:** production refuses the public sample `ENCRYPTION_KEY`, which was accepted before. |
+| Folder        | `components/ui/UnderlineTabs`, `features/saved/AllSaved`.                                                                                                                                                                                             |
+| Deferred      | **Known limits:** screens without a capture are unverified; no profile counters; no component tests (the new label mapping has one).                                                                                                                  |

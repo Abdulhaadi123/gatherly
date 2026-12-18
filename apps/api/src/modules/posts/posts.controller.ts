@@ -31,6 +31,7 @@ import {
   imageUploadRequestSchema,
   likeResultSchema,
   likerPageSchema,
+  minePostsQuerySchema,
   myListQuerySchema,
   pollSchema,
   postPageSchema,
@@ -67,11 +68,11 @@ export class PostsController {
 
   @Get('mine')
   @ApiOperation({ summary: 'Posts I wrote, including anonymous ones' })
-  @ZodQuery(myListQuerySchema)
+  @ZodQuery(minePostsQuerySchema)
   @ZodResponse(200, postPageSchema)
   mine(
     @CurrentUser() user: AuthUser,
-    @Query({ schema: myListQuerySchema }) query: z.infer<typeof myListQuerySchema>,
+    @Query({ schema: minePostsQuerySchema }) query: z.infer<typeof minePostsQuerySchema>,
   ) {
     return this.posts.mine(user.id, query);
   }

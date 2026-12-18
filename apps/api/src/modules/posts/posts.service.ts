@@ -19,6 +19,7 @@ import {
   type CreatePostInput,
   type FeedQuery,
   IMAGE_FOLDERS,
+  type MinePostsQuery,
   type PostResponse,
 } from './posts.schemas.js';
 
@@ -258,10 +259,15 @@ export class PostsService {
   // ── My own things ───────────────────────────────────────────────────────────────
 
   /** Everything I posted and did not delete, anonymous or not, in the feed or in circles. */
-  async mine(userId: string, query: PageQuery): Promise<Page<PostResponse>> {
+  async mine(userId: string, query: MinePostsQuery): Promise<Page<PostResponse>> {
     const after = query.cursor ? decodeCursor(query.cursor, latestCursor) : null;
     const rows = await this.prisma.post.findMany({
-      where: { authorId: userId, deletedAt: null, ...(after ? olderThan(after.t, after.i) : {}) },
+      where: {
+        authorId: userId,
+        deletedAt: null,
+        ...(query.in ? { communityId: query.in === 'feed' ? null : { not: null } } : {}),
+        ...(after ? olderThan(after.t, after.i) : {}),
+      },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: query.limit + 1,
       select: postSelect,

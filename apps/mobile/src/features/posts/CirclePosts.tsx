@@ -53,6 +53,14 @@ export function CirclePosts({ circleId, canPost }: { circleId: string; canPost: 
         </Pressable>
       ) : null}
 
+      {canPost ? (
+        <Button
+          variant="tonal"
+          label={t('plans.makeInCircle')}
+          onPress={() => router.push(`/plans/new?circleId=${circleId}` as Href)}
+        />
+      ) : null}
+
       <View style={styles.sorts}>
         <Chip
           label={t('posts.sort.latest')}

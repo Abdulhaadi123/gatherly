@@ -96,12 +96,18 @@ describe('translations used by the screens', () => {
       ...['morning', 'afternoon', 'evening'].map((p) => `home.greeting.${p}`),
       ...['all', 'plans', 'circles'].map((k) => `search.tabs.${k}`),
       ...['coffee', 'boardGames', 'art', 'sports'].map((k) => `search.topics.${k}`),
-      ...['circles', 'plans', 'people'].flatMap((k) => [`saved.tabs.${k}`, `saved.empty.${k}`]),
-      ...['posts', 'plans', 'circles'].flatMap((k) => [
+      ...['all', 'circles', 'plans', 'people'].flatMap((k) => [
+        `saved.tabs.${k}`,
+        `saved.empty.${k}`,
+      ]),
+      ...['plans', 'circlePosts', 'feedPosts'].flatMap((k) => [
         `myContent.tabs.${k}`,
         `myContent.empty.${k}`,
       ]),
-      ...['liked', 'plans'].flatMap((k) => [`activity.tabs.${k}`, `activity.empty.${k}`]),
+      ...['circles', 'liked', 'plans'].flatMap((k) => [
+        `activity.tabs.${k}`,
+        `activity.empty.${k}`,
+      ]),
       ...ACTIVITIES.flatMap((a) => [`plans.activity.${a}`, `plans.suggestion.${a}`]),
       ...SKILL_MODES.map((m) => `plans.mode.${m}`),
       ...[
@@ -121,8 +127,12 @@ describe('translations used by the screens', () => {
         `createMenu.${k}.title`,
         `createMenu.${k}.body`,
       ]),
-      ...['main', 'posts', 'events', 'about'].map((k) => `circles.tabs.${k}`),
-      ...['posts', 'events'].flatMap((k) => [`circles.soon.${k}.title`, `circles.soon.${k}.body`]),
+      ...['main', 'posts', 'events', 'voice', 'about'].map((k) => `circles.tabs.${k}`),
+      ...['circle', 'plan', 'post', 'connection', 'account'].map((k) => `notifications.tags.${k}`),
+      ...['posts', 'events', 'voice'].flatMap((k) => [
+        `circles.soon.${k}.title`,
+        `circles.soon.${k}.body`,
+      ]),
       ...['PENDING', 'REJECTED'].map(() => 'circles.pendingBanner'),
       ...[
         'circle_join_request',

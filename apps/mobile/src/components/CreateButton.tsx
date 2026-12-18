@@ -1,26 +1,31 @@
 import { Ionicons } from '@expo/vector-icons';
 import { type Href, router } from 'expo-router';
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { useTheme } from '@/theme/theme';
+import type { ColorTokens } from '@/theme/tokens';
 
 interface CreateOption {
   key: 'plan' | 'event' | 'circle' | 'post' | 'sell';
   icon: keyof typeof Ionicons.glyphMap;
+  tile: keyof ColorTokens;
   /** Where it goes. An option without a route is not built yet and shows "soon". */
   route?: string;
 }
 
 const OPTIONS: CreateOption[] = [
-  { key: 'plan', icon: 'people-outline', route: '/plans/new' },
-  { key: 'event', icon: 'calendar-outline' },
-  { key: 'circle', icon: 'sparkles-outline', route: '/circles/new' },
-  { key: 'post', icon: 'create-outline', route: '/posts/new' },
-  { key: 'sell', icon: 'pricetag-outline' },
+  { key: 'plan', icon: 'people-outline', tile: 'tilePeach', route: '/plans/new' },
+  { key: 'event', icon: 'calendar-outline', tile: 'tileLavender' },
+  { key: 'circle', icon: 'chatbubbles-outline', tile: 'tileMint', route: '/circles/new' },
+  { key: 'post', icon: 'create-outline', tile: 'tileBlue', route: '/posts/new' },
+  { key: 'sell', icon: 'pricetag-outline', tile: 'tilePink' },
 ];
+
+const SIDE = 16;
+const GAP = 12;
 
 /** The floating "+" of Home and Discover, with the menu of what a person can create. */
 export function CreateButton() {
@@ -29,6 +34,9 @@ export function CreateButton() {
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const { width, height } = useWindowDimensions();
+  const cardWidth = Math.floor((width - SIDE * 2 - GAP) / 2);
+  const round = layout.minTouchTarget;
 
   return (
     <>
@@ -59,6 +67,7 @@ export function CreateButton() {
             style={[
               styles.sheet,
               {
+                maxHeight: height * 0.85,
                 backgroundColor: colors.background,
                 borderTopLeftRadius: radius.xl,
                 borderTopRightRadius: radius.xl,
@@ -66,47 +75,67 @@ export function CreateButton() {
               },
             ]}
           >
-            <AppText variant="title" style={styles.title}>
-              {t('createMenu.title')}
-            </AppText>
-            {OPTIONS.map((option) => (
+            <View style={[styles.handle, { backgroundColor: colors.border }]} />
+            <View style={styles.titleRow}>
+              <AppText variant="display" accessibilityRole="header" style={styles.flex}>
+                {t('createMenu.title')}
+              </AppText>
               <Pressable
-                key={option.key}
                 accessibilityRole="button"
-                accessibilityState={{ disabled: !option.route }}
-                disabled={!option.route}
-                onPress={() => {
-                  close();
-                  if (option.route) router.push(option.route as Href);
-                }}
+                accessibilityLabel={t('common.close')}
+                onPress={close}
                 style={[
-                  styles.option,
+                  styles.close,
                   {
+                    width: round,
+                    height: round,
+                    borderRadius: round / 2,
                     backgroundColor: colors.surface,
-                    borderColor: colors.border,
-                    borderRadius: radius.lg,
-                    opacity: option.route ? 1 : 0.55,
                   },
                 ]}
               >
-                <View style={[styles.icon, { backgroundColor: colors.primarySoft }]}>
-                  <Ionicons name={option.icon} size={22} color={colors.primary} />
-                </View>
-                <View style={styles.flex}>
-                  <AppText variant="bodyStrong">{t(`createMenu.${option.key}.title`)}</AppText>
+                <Ionicons name="close" size={22} color={colors.text} />
+              </Pressable>
+            </View>
+            <ScrollView contentContainerStyle={styles.grid} showsVerticalScrollIndicator={false}>
+              {OPTIONS.map((option) => (
+                <Pressable
+                  key={option.key}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: !option.route }}
+                  disabled={!option.route}
+                  onPress={() => {
+                    close();
+                    if (option.route) router.push(option.route as Href);
+                  }}
+                  style={[
+                    styles.option,
+                    {
+                      width: cardWidth,
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                      borderRadius: radius.lg,
+                      opacity: option.route ? 1 : 0.55,
+                    },
+                  ]}
+                >
+                  <View style={styles.optionTop}>
+                    <View style={[styles.icon, { backgroundColor: colors[option.tile] }]}>
+                      <Ionicons name={option.icon} size={24} color={colors.text} />
+                    </View>
+                    {option.route ? null : (
+                      <AppText variant="label" color="textSecondary">
+                        {t('createMenu.soon')}
+                      </AppText>
+                    )}
+                  </View>
+                  <AppText variant="heading">{t(`createMenu.${option.key}.title`)}</AppText>
                   <AppText variant="caption" color="textSecondary">
                     {t(`createMenu.${option.key}.body`)}
                   </AppText>
-                </View>
-                {option.route ? (
-                  <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
-                ) : (
-                  <AppText variant="label" color="textSecondary">
-                    {t('createMenu.soon')}
-                  </AppText>
-                )}
-              </Pressable>
-            ))}
+                </Pressable>
+              ))}
+            </ScrollView>
           </View>
         </View>
       </Modal>
@@ -125,9 +154,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   sheetWrap: { flex: 1, justifyContent: 'flex-end' },
-  sheet: { paddingHorizontal: 16, paddingTop: 20, gap: 10 },
-  title: { marginBottom: 6 },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderWidth: 1 },
-  icon: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  sheet: { paddingHorizontal: SIDE, paddingTop: 10, gap: 14 },
+  handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  close: { alignItems: 'center', justifyContent: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
+  option: { gap: 8, padding: 14, borderWidth: 1 },
+  optionTop: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
+  icon: { width: 48, height: 48, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
 });

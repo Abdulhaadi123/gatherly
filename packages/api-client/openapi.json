@@ -10812,6 +10812,18 @@
               "minimum": 1,
               "maximum": 50
             }
+          },
+          {
+            "name": "in",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "feed",
+                "circle"
+              ]
+            }
           }
         ],
         "responses": {

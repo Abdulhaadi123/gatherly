@@ -45,3 +45,14 @@ export function routeFromNotification(data: Record<string, unknown> | null): str
     ? route
     : null;
 }
+
+export type NotificationTag = 'circle' | 'plan' | 'post' | 'connection' | 'account';
+
+/** The small label on a notification that says what it is about. */
+export function tagOfNotification(type: string): NotificationTag {
+  if (type.startsWith('circle_')) return 'circle';
+  if (type.startsWith('plan_') || type === 'friend_plan') return 'plan';
+  if (type.startsWith('post_')) return 'post';
+  if (type.startsWith('connection_')) return 'connection';
+  return 'account';
+}

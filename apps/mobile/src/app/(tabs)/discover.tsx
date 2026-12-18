@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { type Href, router } from 'expo-router';
+import { type Href, router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -15,8 +15,8 @@ import { useTranslation } from 'react-i18next';
 import { CreateButton } from '@/components/CreateButton';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
-import { Chip } from '@/components/ui/Chip';
 import { ChoiceSheet } from '@/components/ui/ChoiceSheet';
+import { UnderlineTabs } from '@/components/ui/UnderlineTabs';
 import { useUnreadCount } from '@/features/notifications/queries';
 import {
   CIRCLE_CATEGORIES,
@@ -40,7 +40,10 @@ export default function DiscoverScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const [tab, setTab] = useState<Tab>('circles');
+  // The tab lives in the address, so a link (Home's "Explore circles") can ask for one.
+  const asked = useLocalSearchParams<{ tab?: string }>().tab;
+  const tab = TABS.find((key) => key === asked) ?? 'plans';
+  const setTab = (next: Tab) => router.setParams({ tab: next });
   const [category, setCategory] = useState<CircleCategory | undefined>();
   const [filtering, setFiltering] = useState(false);
   const unread = useUnreadCount().data?.count ?? 0;
@@ -105,15 +108,14 @@ export default function DiscoverScreen() {
         </View>
       </View>
 
-      <View style={[styles.tabs, { paddingHorizontal: layout.screenPadding }]}>
-        {TABS.map((key) => (
-          <Chip
-            key={key}
-            label={t(`discover.tabs.${key}`)}
-            selected={tab === key}
-            onPress={() => setTab(key)}
-          />
-        ))}
+      <View style={styles.tabs}>
+        <UnderlineTabs
+          tabs={TABS}
+          selected={tab}
+          onSelect={setTab}
+          label={(key) => t(`discover.tabs.${key}`)}
+          inset={layout.screenPadding}
+        />
       </View>
 
       {tab === 'circles' ? (
@@ -145,7 +147,7 @@ export default function DiscoverScreen() {
               hitSlop={8}
             >
               <Ionicons
-                name={category ? 'funnel' : 'funnel-outline'}
+                name="options-outline"
                 size={22}
                 color={category ? colors.primary : colors.text}
               />
@@ -257,7 +259,7 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: 'row', gap: 10 },
   round: { alignItems: 'center', justifyContent: 'center' },
   dot: { position: 'absolute', top: 10, end: 11, width: 9, height: 9, borderRadius: 5 },
-  tabs: { flexDirection: 'row', gap: 8, paddingBottom: 14, flexWrap: 'wrap' },
+  tabs: { marginBottom: 14 },
   mineRow: {
     flexDirection: 'row',
     alignItems: 'center',

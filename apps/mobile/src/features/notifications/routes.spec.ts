@@ -5,7 +5,7 @@ vi.mock('@/lib/api', () => ({ api: {}, request: vi.fn() }));
 vi.mock('@/lib/paging', () => ({ pagedQuery: vi.fn() }));
 vi.mock('@tanstack/react-query', () => ({}));
 
-const { routeFromNotification } = await import('./queries');
+const { routeFromNotification, tagOfNotification } = await import('./queries');
 
 describe('routeFromNotification', () => {
   it('follows the routes the app knows', () => {
@@ -41,5 +41,17 @@ describe('routeFromNotification', () => {
     }
     expect(routeFromNotification(null)).toBeNull();
     expect(routeFromNotification({})).toBeNull();
+  });
+});
+
+describe('the label on a notification', () => {
+  it('says what it is about', () => {
+    expect(tagOfNotification('circle_approved')).toBe('circle');
+    expect(tagOfNotification('friend_plan')).toBe('plan');
+    expect(tagOfNotification('plan_join_request')).toBe('plan');
+    expect(tagOfNotification('post_comment')).toBe('post');
+    expect(tagOfNotification('connection_request')).toBe('connection');
+    expect(tagOfNotification('profile_approved')).toBe('account');
+    expect(tagOfNotification('something_new')).toBe('account');
   });
 });

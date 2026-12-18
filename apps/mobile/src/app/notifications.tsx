@@ -3,6 +3,7 @@ import { router, type Href } from 'expo-router';
 import {
   ActivityIndicator,
   FlatList,
+  I18nManager,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -15,11 +16,14 @@ import { Button } from '@/components/ui/Button';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import {
   type NotificationItem,
+  type NotificationTag,
   routeFromNotification,
+  tagOfNotification,
   useMarkRead,
   useNotifications,
   useUnreadCount,
 } from '@/features/notifications/queries';
+import { useAge } from '@/features/posts/parts';
 import { flattenPages } from '@/lib/paging';
 import { useTheme } from '@/theme/theme';
 
@@ -32,9 +36,18 @@ const ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   change_request_rejected: 'close-circle-outline',
 };
 
+const TAG_ICONS: Record<NotificationTag, keyof typeof Ionicons.glyphMap> = {
+  circle: 'people-circle-outline',
+  plan: 'calendar-outline',
+  post: 'chatbubble-outline',
+  connection: 'people-outline',
+  account: 'notifications-outline',
+};
+
 export default function NotificationsScreen() {
   const { colors, layout, radius } = useTheme();
   const { t, i18n } = useTranslation();
+  const age = useAge();
   const insets = useSafeAreaInsets();
   const list = useNotifications();
   const unread = useUnreadCount();
@@ -69,16 +82,27 @@ export default function NotificationsScreen() {
       <ScreenHeader
         title={t('notifications.title')}
         right={
-          (unread.data?.count ?? 0) > 0 ? (
-            <Button
-              label={t('notifications.markAll')}
-              variant="secondary"
-              compact
-              onPress={() => markRead.mutate({ all: true })}
-            />
-          ) : null
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('notifications.preferences')}
+            onPress={() => router.push('/settings')}
+            hitSlop={8}
+            style={[styles.preferences, { backgroundColor: colors.primarySoft }]}
+          >
+            <Ionicons name="options-outline" size={22} color={colors.text} />
+          </Pressable>
         }
       />
+      {(unread.data?.count ?? 0) > 0 ? (
+        <View style={[styles.markAll, { paddingHorizontal: layout.screenPadding }]}>
+          <Button
+            label={t('notifications.markAll')}
+            variant="secondary"
+            compact
+            onPress={() => markRead.mutate({ all: true })}
+          />
+        </View>
+      ) : null}
       <FlatList
         data={items}
         keyExtractor={(n) => n.id}
@@ -99,6 +123,7 @@ export default function NotificationsScreen() {
         }
         renderItem={({ item }) => {
           const { title, body } = text(item);
+          const tag = tagOfNotification(item.type);
           return (
             <Pressable
               accessibilityRole="button"
@@ -112,11 +137,13 @@ export default function NotificationsScreen() {
                 },
               ]}
             >
-              <Ionicons
-                name={ICONS[item.type] ?? 'notifications-outline'}
-                size={24}
-                color={colors.primary}
-              />
+              <View style={[styles.tile, { backgroundColor: colors.primarySoft }]}>
+                <Ionicons
+                  name={ICONS[item.type] ?? TAG_ICONS[tag]}
+                  size={24}
+                  color={colors.primary}
+                />
+              </View>
               <View style={styles.flex}>
                 <AppText variant={item.readAt ? 'body' : 'bodyStrong'}>{title}</AppText>
                 {body ? (
@@ -124,12 +151,23 @@ export default function NotificationsScreen() {
                     {body}
                   </AppText>
                 ) : null}
-                <AppText variant="caption" color="textSecondary">
-                  {new Date(item.createdAt).toLocaleString(i18n.language)}
-                </AppText>
+                <View style={styles.meta}>
+                  <View style={[styles.tag, { backgroundColor: colors.primarySoft }]}>
+                    <AppText variant="label" color="primary">
+                      {t(`notifications.tags.${tag}`)}
+                    </AppText>
+                  </View>
+                  <AppText variant="caption" color="textSecondary">
+                    {age(item.createdAt)}
+                  </AppText>
+                </View>
               </View>
-              {!item.readAt ? (
-                <View style={[styles.dot, { backgroundColor: colors.primary }]} />
+              {routeFromNotification(item.data) ? (
+                <Ionicons
+                  name={I18nManager.isRTL ? 'chevron-back' : 'chevron-forward'}
+                  size={20}
+                  color={colors.textSecondary}
+                />
               ) : null}
             </Pressable>
           );
@@ -157,5 +195,15 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1, gap: 2 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderWidth: 1 },
-  dot: { width: 10, height: 10, borderRadius: 5 },
+  preferences: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  markAll: { alignItems: 'flex-end', paddingBottom: 8 },
+  tile: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 4 },
+  tag: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
 });

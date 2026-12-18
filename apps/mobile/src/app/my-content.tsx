@@ -1,27 +1,28 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { PagedList } from '@/components/PagedList';
 import { Chip } from '@/components/ui/Chip';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
-import { CircleTile } from '@/features/circles/components';
-import { useMyCircles } from '@/features/circles/queries';
 import { PlanCard } from '@/features/plans/PlanCard';
 import { PostCard } from '@/features/posts/PostCard';
 import { api, request } from '@/lib/api';
 import { pagedQuery } from '@/lib/paging';
 import { useTheme } from '@/theme/theme';
 
-type Tab = 'posts' | 'plans' | 'circles';
-const TABS: Tab[] = ['posts', 'plans', 'circles'];
+type Tab = 'plans' | 'circlePosts' | 'feedPosts';
+const TABS: Tab[] = ['plans', 'circlePosts', 'feedPosts'];
 
 // The keys start with 'posts','feed' and 'plans' so likes, deletes and cancels refresh these lists too.
-const useMyPosts = () =>
+const useMyPosts = (where: 'feed' | 'circle') =>
   useInfiniteQuery(
-    pagedQuery(['posts', 'feed', 'mine'], (cursor) =>
-      request(() => api.GET('/v1/posts/mine', { params: { query: { cursor, limit: 20 } } })),
+    pagedQuery(['posts', 'feed', 'mine', where], (cursor) =>
+      request(() =>
+        api.GET('/v1/posts/mine', { params: { query: { in: where, cursor, limit: 20 } } }),
+      ),
     ),
   );
 const useMyPlans = () =>
@@ -31,16 +32,16 @@ const useMyPlans = () =>
     ),
   );
 
-/** What the person made: their posts (anonymous ones too), plans and circles, to open or remove. */
+/** What the person made: their plans and their posts (anonymous ones too), to open or remove. */
 export default function MyContentScreen() {
   const { colors, layout } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const [tab, setTab] = useState<Tab>('posts');
-  const posts = useMyPosts();
+  const asked = useLocalSearchParams<{ tab?: string }>().tab;
+  const [tab, setTab] = useState<Tab>(TABS.find((key) => key === asked) ?? 'plans');
   const plans = useMyPlans();
-  const circles = useMyCircles();
+  const circlePosts = useMyPosts('circle');
+  const feedPosts = useMyPosts('feed');
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
@@ -55,14 +56,7 @@ export default function MyContentScreen() {
           />
         ))}
       </View>
-      {tab === 'posts' ? (
-        <PagedList
-          query={posts}
-          keyOf={(post) => post.id}
-          render={(post) => <PostCard post={post} />}
-          emptyText={t('myContent.empty.posts')}
-        />
-      ) : tab === 'plans' ? (
+      {tab === 'plans' ? (
         <PagedList
           query={plans}
           keyOf={(plan) => plan.id}
@@ -71,12 +65,11 @@ export default function MyContentScreen() {
         />
       ) : (
         <PagedList
-          query={circles}
-          keyOf={(circle) => circle.id}
-          render={(circle) => (
-            <CircleTile circle={circle} width={width - layout.screenPadding * 2} />
-          )}
-          emptyText={t('myContent.empty.circles')}
+          key={tab}
+          query={tab === 'circlePosts' ? circlePosts : feedPosts}
+          keyOf={(post) => post.id}
+          render={(post) => <PostCard post={post} />}
+          emptyText={t(`myContent.empty.${tab}`)}
         />
       )}
     </View>

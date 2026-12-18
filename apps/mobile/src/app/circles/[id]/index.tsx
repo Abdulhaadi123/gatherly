@@ -17,7 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
-import { Chip } from '@/components/ui/Chip';
+import { UnderlineTabs } from '@/components/ui/UnderlineTabs';
 import { Notice } from '@/components/ui/Notice';
 import { errorKey } from '@/features/auth/errors';
 import { categoryLabelKey } from '@/features/circles/categories';
@@ -37,8 +37,8 @@ import { flattenPages } from '@/lib/paging';
 import { i18n } from '@/i18n';
 import { useTheme } from '@/theme/theme';
 
-type Tab = 'main' | 'posts' | 'events' | 'about';
-const TABS: Tab[] = ['main', 'posts', 'events', 'about'];
+type Tab = 'main' | 'posts' | 'events' | 'voice' | 'about';
+const TABS: Tab[] = ['main', 'posts', 'events', 'voice', 'about'];
 const COVER_HEIGHT = 230;
 
 /** A circle: cover, how I stand with it, and its Main / Posts / Events / About tabs. */
@@ -234,16 +234,12 @@ export default function CircleScreen() {
             </Pressable>
           ) : null}
 
-          <View style={styles.tabs}>
-            {TABS.map((key) => (
-              <Chip
-                key={key}
-                label={t(`circles.tabs.${key}`)}
-                selected={tab === key}
-                onPress={() => setTab(key)}
-              />
-            ))}
-          </View>
+          <UnderlineTabs
+            tabs={TABS}
+            selected={tab}
+            onSelect={setTab}
+            label={(key) => t(`circles.tabs.${key}`)}
+          />
 
           {tab === 'main' ? (
             <>
@@ -257,7 +253,9 @@ export default function CircleScreen() {
           {tab === 'posts' && data.status === 'APPROVED' ? (
             <CirclePosts circleId={data.id} canPost={isMember} />
           ) : null}
-          {tab === 'events' || (tab === 'posts' && data.status !== 'APPROVED') ? (
+          {tab === 'events' ||
+          tab === 'voice' ||
+          (tab === 'posts' && data.status !== 'APPROVED') ? (
             <View style={styles.soon}>
               <AppText variant="heading" align="center">
                 {t(`circles.soon.${tab}.title` as const)}
@@ -432,7 +430,6 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   actions: { gap: 10 },
   requests: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14 },
-  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   section: { gap: 10 },
   heading: { marginTop: 10 },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },

@@ -13,6 +13,9 @@ const csv = z.string().transform((v) =>
  * Every environment variable the API reads. The process refuses to start when
  * one is missing or malformed, so a bad deploy fails fast instead of at 3 am.
  */
+/** The value in `.env.example` and the dev stack: public, so never good enough for production. */
+const SAMPLE_ENCRYPTION_KEY = 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=';
+
 export const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -121,6 +124,11 @@ export const envSchema = z
         !env.JWT_ADMIN_SECRET.startsWith('dev-'),
         'JWT_ADMIN_SECRET',
         'looks like a development secret',
+      );
+      need(
+        env.ENCRYPTION_KEY !== SAMPLE_ENCRYPTION_KEY,
+        'ENCRYPTION_KEY',
+        'is the sample key from the repository, which anyone can read',
       );
       need(
         env.JWT_ACCESS_SECRET !== env.JWT_ADMIN_SECRET,

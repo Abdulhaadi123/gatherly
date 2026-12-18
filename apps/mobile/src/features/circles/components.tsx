@@ -14,7 +14,15 @@ import { type CircleCard, useJoinCircle, useLeaveCircle } from './queries';
 export const openCircle = (id: string) => router.push(`/circles/${id}` as Href);
 
 /** The round badge that sits on the corner of a cover and tells the category at a glance. */
-export function CategoryBadge({ category, size = 36 }: { category: string; size?: number }) {
+export function CategoryBadge({
+  category,
+  size = 36,
+  square = false,
+}: {
+  category: string;
+  size?: number;
+  square?: boolean;
+}) {
   const { colors } = useTheme();
   const icon = CATEGORY_ICON[category as CircleCategory] ?? 'sparkles-outline';
   return (
@@ -24,7 +32,7 @@ export function CategoryBadge({ category, size = 36 }: { category: string; size?
         {
           width: size,
           height: size,
-          borderRadius: size / 2,
+          borderRadius: square ? Math.round(size * 0.3) : size / 2,
           backgroundColor: colors.primarySoft,
           borderColor: colors.surface,
         },
@@ -42,11 +50,14 @@ export function CategoryBadge({ category, size = 36 }: { category: string; size?
 export function JoinButton({
   circle,
   compact = true,
+  tonal = false,
   onJoined,
   onPressJoined,
 }: {
   circle: Pick<CircleCard, 'id' | 'myStatus' | 'requiresApproval' | 'status'>;
   compact?: boolean;
+  /** Soft colours, for the button inside a card. */
+  tonal?: boolean;
   /** Called when the person is now a member (not for a request that still waits). */
   onJoined?: () => void;
   /** What "Joined" does. A list opens the circle; the circle's own page opens its options instead. */
@@ -70,6 +81,7 @@ export function JoinButton({
       return (
         <Button
           compact={compact}
+          variant={tonal ? 'tonal' : 'primary'}
           label={t(circle.requiresApproval ? 'circles.requestToJoin' : 'circles.join')}
           loading={join.isPending}
           onPress={() =>
@@ -86,7 +98,7 @@ export function JoinButton({
       return (
         <Button
           compact={compact}
-          variant="secondary"
+          variant={tonal ? 'tonal' : 'secondary'}
           label={t('circles.requested')}
           loading={leave.isPending}
           accessibilityHint={t('circles.requestedHint')}
@@ -97,7 +109,7 @@ export function JoinButton({
       return (
         <Button
           compact={compact}
-          variant="secondary"
+          variant={tonal ? 'tonal' : 'secondary'}
           label={t('circles.joined')}
           onPress={onPressJoined ?? (() => openCircle(circle.id))}
         />
@@ -118,12 +130,21 @@ export function StatusPill({ label }: { label: string }) {
 
 /** One circle in the two-column browse grid: cover, category badge, name, size and city, and the join button. */
 export function CircleTile({ circle, width }: { circle: CircleCard; width: number }) {
-  const { colors, radius } = useTheme();
+  const { colors, radius, typography } = useTheme();
   const { t } = useTranslation();
-  const coverHeight = Math.round(width * 0.78);
 
   return (
-    <View style={{ width }}>
+    <View
+      style={[
+        styles.card,
+        {
+          width,
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          borderRadius: radius.lg,
+        },
+      ]}
+    >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={circle.name}
@@ -133,9 +154,8 @@ export function CircleTile({ circle, width }: { circle: CircleCard; width: numbe
           <Image
             source={{ uri: circle.coverUrl }}
             style={{
-              width,
-              height: coverHeight,
-              borderRadius: radius.lg,
+              width: '100%',
+              height: Math.round(width * 0.58),
               backgroundColor: colors.surfaceMuted,
             }}
             contentFit="cover"
@@ -143,11 +163,16 @@ export function CircleTile({ circle, width }: { circle: CircleCard; width: numbe
             recyclingKey={circle.id}
           />
           <View style={styles.badgeSlot}>
-            <CategoryBadge category={circle.category} />
+            <CategoryBadge category={circle.category} size={44} square />
           </View>
         </View>
         <View style={styles.tileText}>
-          <AppText variant="bodyStrong" numberOfLines={1}>
+          {/* Room for two lines, so the buttons of neighbouring cards line up. */}
+          <AppText
+            variant="bodyStrong"
+            numberOfLines={2}
+            style={{ minHeight: typography.bodyStrong.lineHeight * 2 }}
+          >
             {circle.name}
           </AppText>
           <AppText variant="caption" color="textSecondary" numberOfLines={1}>
@@ -156,7 +181,7 @@ export function CircleTile({ circle, width }: { circle: CircleCard; width: numbe
         </View>
       </Pressable>
       <View style={styles.tileAction}>
-        <JoinButton circle={circle} />
+        <JoinButton circle={circle} tonal />
       </View>
     </View>
   );
@@ -164,8 +189,9 @@ export function CircleTile({ circle, width }: { circle: CircleCard; width: numbe
 
 const styles = StyleSheet.create({
   badge: { alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
-  badgeSlot: { position: 'absolute', bottom: -16, start: 10 },
+  badgeSlot: { position: 'absolute', bottom: -18, start: 10 },
   pill: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 8 },
-  tileText: { marginTop: 22, gap: 2 },
-  tileAction: { marginTop: 10, alignItems: 'flex-start' },
+  card: { borderWidth: 1, overflow: 'hidden' },
+  tileText: { paddingTop: 26, paddingHorizontal: 12, gap: 2 },
+  tileAction: { padding: 12 },
 });

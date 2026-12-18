@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Image } from 'expo-image';
 import type { TabTriggerSlotProps } from 'expo-router/ui';
 import { type ReactNode } from 'react';
 import { Pressable, type PressableProps, StyleSheet, View } from 'react-native';
@@ -39,9 +40,19 @@ interface TabButtonProps extends TabTriggerSlotProps {
   icon: IconName;
   iconActive: IconName;
   badge?: number;
+  /** A picture shown instead of the icon (my own, on the Profile tab). */
+  avatarUri?: string;
 }
 
-export function TabButton({ label, icon, iconActive, isFocused, badge, ...rest }: TabButtonProps) {
+export function TabButton({
+  label,
+  icon,
+  iconActive,
+  isFocused,
+  badge,
+  avatarUri,
+  ...rest
+}: TabButtonProps) {
   const { colors } = useTheme();
   const tint = isFocused ? colors.primary : colors.text;
   // Expo Router injects onPress/href/ref. Its ref type and React Native's Pressable
@@ -56,7 +67,15 @@ export function TabButton({ label, icon, iconActive, isFocused, badge, ...rest }
       accessibilityState={{ selected: !!isFocused }}
       style={styles.tab}
     >
-      <Ionicons name={isFocused ? iconActive : icon} size={26} color={tint} />
+      {avatarUri ? (
+        <Image
+          source={{ uri: avatarUri }}
+          style={[styles.avatar, { borderColor: isFocused ? colors.primary : colors.border }]}
+          contentFit="cover"
+        />
+      ) : (
+        <Ionicons name={isFocused ? iconActive : icon} size={26} color={tint} />
+      )}
       <AppText variant="caption" style={{ color: tint }}>
         {label}
       </AppText>
@@ -136,6 +155,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingTop: 6,
   },
+  avatar: { width: 26, height: 26, borderRadius: 13, borderWidth: 2 },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 56 },
   dot: { position: 'absolute', top: 6, end: '28%', width: 8, height: 8, borderRadius: 4 },
   meetSlot: { alignItems: 'center', justifyContent: 'center', gap: 2 },

@@ -468,6 +468,22 @@ describe('posts inside a circle', () => {
     });
   });
 
+  it('are listed apart from feed posts in my own content', async () => {
+    const owner = await person('Sorter');
+    const circleId = await circleOf(owner);
+    const inCircle = await write(owner, { circleId });
+    const onFeed = await write(owner);
+    const mine = async (query = '') => {
+      const page = (await api(owner).get(`/posts/mine${query}`).expect(200)).body;
+      return page.items.map((p: { id: string }) => p.id) as string[];
+    };
+
+    expect(await mine()).toEqual([onFeed.id, inCircle.id]);
+    expect(await mine('?in=circle')).toEqual([inCircle.id]);
+    expect(await mine('?in=feed')).toEqual([onFeed.id]);
+    expect((await api(owner).get('/posts/mine?in=elsewhere')).status).toBe(400);
+  });
+
   it('are for members only when the circle asks people to request to join', async () => {
     const owner = await person('Private Owner');
     const outsider = await person('Peeker');

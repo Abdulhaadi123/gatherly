@@ -456,16 +456,14 @@ export function PlanWizard({ initial, circleId }: PlanWizardProps) {
           { paddingHorizontal: layout.screenPadding, paddingBottom: insets.bottom + 12 },
         ]}
       >
-        {step > 0 ? (
-          <View style={styles.backSlot}>
-            <Button
-              label={t('common.back')}
-              variant="secondary"
-              onPress={goBack}
-              disabled={create.isPending}
-            />
-          </View>
-        ) : null}
+        <View style={styles.backSlot}>
+          <Button
+            label={t(step > 0 ? 'common.back' : 'common.cancel')}
+            variant="secondary"
+            onPress={goBack}
+            disabled={create.isPending}
+          />
+        </View>
         <View style={styles.flex}>
           <Button
             label={t(

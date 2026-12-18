@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { type Href, router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Linking, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -177,6 +177,27 @@ export default function SettingsScreen() {
         <AppText variant="caption" color="textSecondary" style={styles.note}>
           {t('settings.safetyNotices')}
         </AppText>
+
+        <SectionLabel>{t('settings.activityContent')}</SectionLabel>
+        <RowGroup>
+          <ListRow
+            icon="stats-chart-outline"
+            title={t('activity.title')}
+            subtitle={t('activity.subtitle')}
+            onPress={() => router.push('/activity' as Href)}
+          />
+          <ListRow
+            icon="albums-outline"
+            title={t('myContent.title')}
+            onPress={() => router.push('/my-content' as Href)}
+          />
+          <ListRow
+            icon="bookmark-outline"
+            title={t('saved.title')}
+            onPress={() => router.push('/saved' as Href)}
+            last
+          />
+        </RowGroup>
 
         <SectionLabel>{t('settings.connections')}</SectionLabel>
         <RowGroup>

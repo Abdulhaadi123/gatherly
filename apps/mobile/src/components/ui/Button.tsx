@@ -5,7 +5,8 @@ import { AppText } from './AppText';
 interface ButtonProps {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary';
+  /** `tonal` = soft purple with purple text, for actions inside a card. */
+  variant?: 'primary' | 'secondary' | 'tonal';
   loading?: boolean;
   disabled?: boolean;
   /** Smaller pill for toolbars and headers (one line, content-sized). */
@@ -25,6 +26,7 @@ export function Button({
 }: ButtonProps) {
   const { colors, radius, layout } = useTheme();
   const primary = variant === 'primary';
+  const tonal = variant === 'tonal';
   const inactive = disabled || loading;
 
   return (
@@ -45,8 +47,10 @@ export function Button({
             ? pressed
               ? colors.primaryPressed
               : colors.primary
-            : colors.surface,
-          borderColor: primary ? colors.primary : colors.border,
+            : tonal
+              ? colors.primarySoft
+              : colors.surface,
+          borderColor: primary ? colors.primary : tonal ? colors.primarySoft : colors.border,
           opacity: inactive ? 0.6 : 1,
         },
       ]}
@@ -56,7 +60,7 @@ export function Button({
       ) : (
         <AppText
           variant="button"
-          color={primary ? 'textOnPrimary' : 'text'}
+          color={primary ? 'textOnPrimary' : tonal ? 'primary' : 'text'}
           numberOfLines={compact ? 1 : undefined}
         >
           {label}

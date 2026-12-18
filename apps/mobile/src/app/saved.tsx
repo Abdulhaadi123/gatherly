@@ -8,11 +8,12 @@ import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { CircleTile } from '@/features/circles/components';
 import { PersonRow } from '@/features/friends/components';
 import { PlanCard } from '@/features/plans/PlanCard';
+import { AllSaved } from '@/features/saved/AllSaved';
 import { useSavedCircles, useSavedPeople, useSavedPlans } from '@/features/saved/queries';
 import { useTheme } from '@/theme/theme';
 
-type Tab = 'circles' | 'plans' | 'people';
-const TABS: Tab[] = ['circles', 'plans', 'people'];
+type Tab = 'all' | 'circles' | 'plans' | 'people';
+const TABS: Tab[] = ['all', 'circles', 'plans', 'people'];
 
 /** Everything the person bookmarked, by kind. */
 export default function SavedScreen() {
@@ -20,7 +21,7 @@ export default function SavedScreen() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const [tab, setTab] = useState<Tab>('circles');
+  const [tab, setTab] = useState<Tab>('all');
   const circles = useSavedCircles();
   const plans = useSavedPlans();
   const people = useSavedPeople();
@@ -38,7 +39,9 @@ export default function SavedScreen() {
           />
         ))}
       </View>
-      {tab === 'circles' ? (
+      {tab === 'all' ? (
+        <AllSaved onSeeAll={setTab} />
+      ) : tab === 'circles' ? (
         <PagedList
           query={circles}
           keyOf={(circle) => circle.id}

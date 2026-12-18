@@ -1,5 +1,6 @@
 import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
 import { MeetButton, TabBarContainer, TabButton, useTabLabels } from '@/components/tab-bar';
+import { useMe } from '@/features/profile/queries';
 
 /**
  * Five tabs. Route files in this folder: index (Home), discover, meet, chat, profile.
@@ -7,6 +8,8 @@ import { MeetButton, TabBarContainer, TabButton, useTabLabels } from '@/componen
  */
 export default function TabsLayout() {
   const label = useTabLabels();
+  const photos = useMe().data?.photos;
+  const myPhoto = (photos?.find((p) => p.isMain) ?? photos?.[0])?.url;
 
   return (
     <Tabs>
@@ -34,6 +37,7 @@ export default function TabsLayout() {
               label={label.profile}
               icon="person-circle-outline"
               iconActive="person-circle"
+              avatarUri={myPhoto}
             />
           </TabTrigger>
         </TabBarContainer>

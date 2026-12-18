@@ -103,7 +103,8 @@ Still open:
 - GIF comments (needs a provider). Link previews, the events strip and event search come with Phase 3.
 - The circle photo gallery and Voice room tabs wait for events (Phase 3) and Phase 7.
 - Editing a circle, post or plan; managing circle members and admins (the reference screens were not studied).
-- A side-by-side comparison of the Phase 2 screens with the reference app.
+- Comparing the circle page, create forms, post detail, search, saved, my content and activity with the reference
+  (no captures of them; see `UI-REFERENCE.md`).
 
 ## Phase 3: Events, tickets, payments
 

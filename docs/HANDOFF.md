@@ -7,18 +7,17 @@ Read order: this file, then `CLAUDE.md`, `docs/ENGINEERING-RULES.md`, `docs/ROAD
 
 ## 1. Where things stand (short version)
 
-| Item                                                                                   | State                                                                                                                         |
-| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Phase 0 (foundation)                                                                   | Done                                                                                                                          |
-| Phase 1 (accounts, profile, friends, notifications, admin base)                        | Done, run on an Android emulator                                                                                              |
-| Phase 2 (circles, plans, feed, posts, search, saved, my content, activity, moderation) | **Built, tested automatically and run on an Android emulator** (2026-12-18). Not yet compared side by side with the reference |
-| Phases 3 to 9                                                                          | Not started                                                                                                                   |
-| Automated checks on 2026-12-18                                                         | `format:check`, `lint`, `typecheck`, unit tests, 223 API e2e tests, `build`, API contract drift: all pass                     |
-| Deployment                                                                             | Nothing is deployed anywhere                                                                                                  |
-| Repository                                                                             | `https://github.com/Abdulhaadi123/gatherly` (**public**), branch `main`, first pushed 2026-12-18                              |
+| Item                                                                                   | State                                                                                                             |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Phase 0 (foundation)                                                                   | Done                                                                                                              |
+| Phase 1 (accounts, profile, friends, notifications, admin base)                        | Done, run on an Android emulator                                                                                  |
+| Phase 2 (circles, plans, feed, posts, search, saved, my content, activity, moderation) | **Built, tested, run on an Android emulator** and matched to the reference captures where they exist (2026-12-18) |
+| Phases 3 to 9                                                                          | Not started                                                                                                       |
+| Automated checks on 2026-12-18                                                         | `format:check`, `lint`, `typecheck`, unit tests, 224 API e2e tests, `build`, API contract drift: all pass         |
+| Deployment                                                                             | Nothing is deployed anywhere                                                                                      |
+| Repository                                                                             | `https://github.com/Abdulhaadi123/gatherly` (**public**), branch `main`, first pushed 2026-12-18                  |
 
-**Immediately next:** compare the Phase 2 screens with the reference app, check what section 14 lists as not yet
-seen on a device, then start Phase 3.
+**Immediately next:** compare the screens that have no capture (section 14), then start Phase 3.
 
 ## 2. The product
 
@@ -245,7 +244,7 @@ TRAVEL_OUTDOORS, WELLNESS, OTHER`), skill or explicit "no specific skill" (`skil
 - Likes and votes are idempotent; voting replaces your whole choice; an empty list removes it.
 - Delete is a soft delete (`deletedAt`). No editing.
 - The post author gets a notification for comments (without a name when the comment is anonymous).
-- `GET /posts/mine` and `GET /posts/liked` feed My content and Your activity.
+- `GET /posts/mine` (`in=feed|circle`) and `GET /posts/liked` feed My content and Your activity.
 
 ### Plans and skill exchange (`modules/plans`)
 
@@ -360,15 +359,15 @@ Change the database only with a **new** migration (never edit an applied one), a
 | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `(auth)/welcome, sign-in, sign-up, forgot-password, reset-password`, `verify-email`, `onboarding`, `pending` | Two-step sign-up, five-step onboarding, waiting for approval                                                                                                       |
 | `(tabs)/index` (Home)                                                                                        | Greeting and bell, "Quiet week with your friends" card (opens a friends plan), dismissable explore card, Recommended/Latest, Global posts switch, feed, "+" button |
-| `(tabs)/discover`                                                                                            | Tabs Plans, Events, Circles, Thrift (opens on **Circles**). Circles and Plans live; Events and Thrift later. Search button in the header                           |
-| `(tabs)/profile`, `profile/*`, `settings/*`, `connections/*`, `users/[id]`, `notifications`                  | Phase 1 screens; profile now also links to Saved, My content, Your activity                                                                                        |
+| `(tabs)/discover`                                                                                            | Underline tabs Plans, Events, Circles, Thrift (opens on Plans; `?tab=` picks one). Plans and Circles live. Search button                                           |
+| `(tabs)/profile`, `profile/*`, `settings/*`, `connections/*`, `users/[id]`, `notifications`                  | Phase 1 screens. Profile links to My posts; Settings has "Activity and content" (activity, my content, saved)                                                      |
 | `circles/new`, `circles/mine`, `circles/[id]`, `circles/[id]/invite`, `circles/[id]/requests`                | Three-step create; circle page with Main, Posts, Events (later), Voice room (later), About; invite friends; requests for admins                                    |
 | `posts/new`, `posts/[id]`, `posts/[id]/likes`                                                                | Composer; post with comments; who liked                                                                                                                            |
 | `plans/new`, `plans/[id]`, `plans/[id]/requests`                                                             | Three-step wizard (activity or skill exchange, details, preview); plan page; join requests                                                                         |
 | `search`                                                                                                     | Own city, plans and circles, topic shortcuts Coffee, Board games, Art, Sports                                                                                      |
-| `saved`                                                                                                      | Circles, plans, people                                                                                                                                             |
-| `my-content`                                                                                                 | My posts (anonymous too), plans, circles                                                                                                                           |
-| `activity`                                                                                                   | Liked posts and joined or requested plans                                                                                                                          |
+| `saved`                                                                                                      | All (newest of each), circles, plans, people                                                                                                                       |
+| `my-content`                                                                                                 | Plans, circle posts, feed posts (anonymous too)                                                                                                                    |
+| `activity`                                                                                                   | My circles, liked posts, plans I asked to join or am in                                                                                                            |
 
 The "+" menu (`components/CreateButton.tsx`): Plan, Community and Post work; Event and Sell something show "soon".
 
@@ -387,12 +386,12 @@ Sections for later phases show a placeholder (`[section]`).
 
 | Suite                                                    | Count on 2026-12-18 |
 | -------------------------------------------------------- | ------------------- |
-| API e2e (13 files, real HTTP, real migrations on PGlite) | 223                 |
-| API unit (10 files)                                      | 76                  |
-| Mobile unit (19 files)                                   | 128                 |
+| API e2e (13 files, real HTTP, real migrations on PGlite) | 224                 |
+| API unit (10 files)                                      | 77                  |
+| Mobile unit (19 files)                                   | 129                 |
 | Admin / api-client                                       | 5 / 7               |
 
-Phase 2 e2e files: `circles` (25), `posts` (27), `plans` (21), `saved` (8), `moderation` (6). Helpers:
+Phase 2 e2e files: `circles` (25), `posts` (28), `plans` (21), `saved` (8), `moderation` (6). Helpers:
 `activeUser`, `signUp`, `createAdmin` in `test/support/helpers.ts`; `ctx.countQueries(fn)` in `test-app.ts` guards
 against N+1. Call `seedReferenceData` in specs that need cities or skills; display names need 2+ characters. PGlite
 serves one connection, so true parallel races are covered by constraints and conditional updates, not by timing.
@@ -420,8 +419,9 @@ friend on a plan; the share sheet; a real phone; iOS.
 
 ### C. Then
 
-1. Compare each Phase 2 screen side by side with the reference app (needs the owner's approved reference account on the
-   emulator; view only).
+1. Compare with the reference the screens that have no capture: circle page, create forms, post detail, search,
+   saved, my content, activity. Needs an approved reference account signed in by the owner (view only). The test
+   profile used before was rejected ("use your real name and picture"). Details: `docs/UI-REFERENCE.md`.
 2. CI on GitHub passed for the first push (commit `7681814`, including the Docker images job). Dependabot has 11 pull
    requests open: review them before merging any.
 3. Phase 3: events, tickets, payments (`docs/ROADMAP.md`). Decide the payment method first (ADR 0005).
@@ -444,8 +444,7 @@ friend on a plan; the share sheet; a real phone; iOS.
   (Phase 4). Either change the text or build the chat.
 - No way yet to edit a circle, post or plan; no way to remove or ban a circle member or appoint circle admins.
 - Circle photo gallery stays empty until events. Voice room is Phase 7.
-- "Your activity" covers liked posts and plans only; the reference also shows events, circles, people, photos.
-- Discover opens on Circles; the reference lists Plans first. Confirm which tab it opens on.
+- "Your activity" has no events or photos yet. The profile has no meetup, plan and community counters.
 - Share sends text only (no deep links yet).
 - Push notifications are not sent (Phase 4). Face check is "coming soon" (Phase 6). No Apple sign-in yet.
 - Arabic strings are a first draft; an Arabic font is not chosen; dark colours are a first pass.
@@ -472,7 +471,7 @@ PostgreSQL and Redis can start as Docker containers on the same server if budget
 Secrets we generate ourselves: `JWT_ACCESS_SECRET`, `JWT_ADMIN_SECRET` (different), `ENCRYPTION_KEY` (32 bytes,
 base64). The values in `.env.example` and `dev-stack.ts` are **public**: never use them outside local development.
 With `NODE_ENV=production` the API refuses `memory` storage, `log` mail, in-memory throttling and `dev-` JWT
-secrets. It does **not** check `ENCRYPTION_KEY` against the sample value, so set a fresh one.
+secrets or the sample `ENCRYPTION_KEY`.
 
 ## 17. History
 

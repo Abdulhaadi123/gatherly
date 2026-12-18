@@ -5407,6 +5407,7 @@ export interface operations {
             query?: {
                 cursor?: string;
                 limit?: number;
+                in?: "feed" | "circle";
             };
             header?: never;
             path?: never;

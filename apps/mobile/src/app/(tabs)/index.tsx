@@ -8,6 +8,7 @@ import {
   RefreshControl,
   StyleSheet,
   View,
+  I18nManager,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -117,12 +118,18 @@ export default function HomeScreen() {
           <AppText color="textSecondary">{t('home.explore.body')}</AppText>
           <Pressable
             accessibilityRole="button"
-            onPress={() => router.push('/(tabs)/discover')}
+            onPress={() => router.push('/discover?tab=circles' as Href)}
             hitSlop={10}
+            style={styles.exploreAction}
           >
             <AppText variant="bodyStrong" color="primary">
               {t('home.explore.action')}
             </AppText>
+            <Ionicons
+              name={I18nManager.isRTL ? 'arrow-back' : 'arrow-forward'}
+              size={18}
+              color={colors.primary}
+            />
           </Pressable>
         </Card>
       )}
@@ -253,6 +260,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   explore: { gap: 8, alignItems: 'flex-start' },
+  exploreAction: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   exploreTitle: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', gap: 8 },
   sorts: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 4 },
   globe: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, marginStart: 'auto' },

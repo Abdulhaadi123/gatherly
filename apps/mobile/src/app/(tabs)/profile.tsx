@@ -151,19 +151,10 @@ export default function ProfileScreen() {
 
         <RowGroup>
           <ListRow
-            icon="bookmark-outline"
-            title={t('saved.title')}
-            onPress={() => router.push('/saved' as Href)}
-          />
-          <ListRow
-            icon="albums-outline"
-            title={t('myContent.title')}
-            onPress={() => router.push('/my-content' as Href)}
-          />
-          <ListRow
-            icon="time-outline"
-            title={t('activity.title')}
-            onPress={() => router.push('/activity' as Href)}
+            icon="chatbubbles-outline"
+            title={t('profile.myPosts')}
+            subtitle={t('profile.myPostsHint')}
+            onPress={() => router.push('/my-content?tab=feedPosts' as Href)}
             last
           />
         </RowGroup>

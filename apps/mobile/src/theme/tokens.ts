@@ -23,6 +23,12 @@ export interface ColorTokens {
   danger: string;
   success: string;
   overlay: string;
+  /** Pastel tiles behind the icons of the create menu. */
+  tilePeach: string;
+  tileLavender: string;
+  tileMint: string;
+  tileBlue: string;
+  tilePink: string;
 }
 
 export const colors: Record<ColorScheme, ColorTokens> = {
@@ -42,6 +48,11 @@ export const colors: Record<ColorScheme, ColorTokens> = {
     danger: '#D93A3A',
     success: '#2E9E6B',
     overlay: 'rgba(22, 20, 28, 0.45)',
+    tilePeach: '#FFC9A8',
+    tileLavender: '#D9CDFA',
+    tileMint: '#A6E3C8',
+    tileBlue: '#BBCBFF',
+    tilePink: '#FFB3C7',
   },
   dark: {
     background: '#0E0D13',
@@ -59,6 +70,11 @@ export const colors: Record<ColorScheme, ColorTokens> = {
     danger: '#F06A6A',
     success: '#4CC38A',
     overlay: 'rgba(0, 0, 0, 0.6)',
+    tilePeach: '#5A3D2E',
+    tileLavender: '#3B3366',
+    tileMint: '#23483A',
+    tileBlue: '#2C3766',
+    tilePink: '#5A2E40',
   },
 };
 

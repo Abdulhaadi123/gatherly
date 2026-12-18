@@ -68,6 +68,12 @@ export const myListQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
 
+export const minePostsQuerySchema = myListQuerySchema.extend({
+  /** Only the activity feed's posts, or only the ones written in circles. Leave out for both. */
+  in: z.enum(['feed', 'circle']).optional(),
+});
+export type MinePostsQuery = z.infer<typeof minePostsQuerySchema>;
+
 export const commentListQuerySchema = z.object({
   cursor: z.string().max(300).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(30),

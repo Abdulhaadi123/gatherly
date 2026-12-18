@@ -14,6 +14,8 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { errorKey } from '@/features/auth/errors';
+import { useMe } from '@/features/profile/queries';
+import { cityName } from '@/lib/city';
 import { flattenPages } from '@/lib/paging';
 import { useTheme } from '@/theme/theme';
 import { ACTIVITY_ICON, type Activity } from './logic';
@@ -21,7 +23,7 @@ import { PlanCard } from './PlanCard';
 import { usePlans } from './queries';
 
 /** Ready-made starts for a city with no plans yet. */
-const SUGGESTIONS: Activity[] = ['coffee', 'walk', 'games', 'food'];
+const SUGGESTIONS: Activity[] = ['coffee', 'walk', 'games', 'work_study'];
 
 /** The Plans tab of Discover: the city's plans, or a few easy ways to make the first one. */
 export function CityPlans({ header }: { header: ReactElement }) {
@@ -29,6 +31,8 @@ export function CityPlans({ header }: { header: ReactElement }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const list = usePlans();
+  const city = useMe().data?.city;
+  const place = city ? cityName(city) : t('plans.empty.yourCity');
 
   return (
     <FlatList
@@ -70,41 +74,52 @@ export function CityPlans({ header }: { header: ReactElement }) {
             <Button label={t('common.retry')} onPress={() => void list.refetch()} />
           </View>
         ) : (
-          <View style={styles.empty}>
-            <AppText variant="heading" align="center">
-              {t('plans.empty.title')}
-            </AppText>
-            <AppText color="textSecondary" align="center">
-              {t('plans.empty.body')}
-            </AppText>
-            <View style={styles.suggestions}>
-              {SUGGESTIONS.map((activity) => (
-                <Pressable
-                  key={activity}
-                  accessibilityRole="button"
-                  onPress={() => router.push(`/plans/new?activity=${activity}` as Href)}
-                  style={[
-                    styles.suggestion,
-                    {
-                      minHeight: layout.minTouchTarget + 8,
-                      borderRadius: radius.lg,
-                      borderColor: colors.border,
-                      backgroundColor: colors.surface,
-                    },
-                  ]}
-                >
-                  <Ionicons name={ACTIVITY_ICON[activity]} size={22} color={colors.primary} />
-                  <AppText variant="bodyStrong" style={styles.flex}>
-                    {t(`plans.suggestion.${activity}`)}
-                  </AppText>
-                  <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
-                </Pressable>
-              ))}
+          <View style={{ paddingHorizontal: layout.screenPadding }}>
+            <View
+              style={[
+                styles.starter,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                  borderRadius: radius.lg,
+                },
+              ]}
+            >
+              <View style={[styles.banner, { backgroundColor: colors.primarySoft }]}>
+                <Ionicons name="megaphone-outline" size={18} color={colors.primary} />
+                <AppText variant="bodyStrong" color="primary" style={styles.flex}>
+                  {t('plans.empty.banner', { city: place })}
+                </AppText>
+              </View>
+              <View style={styles.starterBody}>
+                <AppText variant="heading">{t('plans.empty.title', { city: place })}</AppText>
+                <AppText color="textSecondary">{t('plans.empty.body')}</AppText>
+                <View style={styles.suggestions}>
+                  {SUGGESTIONS.map((activity) => (
+                    <Pressable
+                      key={activity}
+                      accessibilityRole="button"
+                      onPress={() => router.push(`/plans/new?activity=${activity}` as Href)}
+                      style={[
+                        styles.suggestion,
+                        {
+                          minHeight: layout.minTouchTarget,
+                          borderRadius: radius.pill,
+                          borderColor: colors.border,
+                        },
+                      ]}
+                    >
+                      <Ionicons name={ACTIVITY_ICON[activity]} size={18} color={colors.primary} />
+                      <AppText variant="bodyStrong">{t(`plans.suggestion.${activity}`)}</AppText>
+                    </Pressable>
+                  ))}
+                </View>
+                <Button
+                  label={t('plans.empty.action', { city: place })}
+                  onPress={() => router.push('/plans/new' as Href)}
+                />
+              </View>
             </View>
-            <Button
-              label={t('plans.empty.action')}
-              onPress={() => router.push('/plans/new' as Href)}
-            />
           </View>
         )
       }
@@ -148,11 +163,20 @@ export function CirclePlans({ circleId, canPost }: { circleId: string; canPost: 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   empty: { alignItems: 'center', gap: 12, paddingTop: 24, paddingHorizontal: 24 },
-  suggestions: { alignSelf: 'stretch', gap: 10, marginVertical: 6 },
+  starter: { borderWidth: 1, overflow: 'hidden' },
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  starterBody: { padding: 14, gap: 10 },
+  suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   suggestion: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 8,
     borderWidth: 1,
     paddingHorizontal: 14,
   },

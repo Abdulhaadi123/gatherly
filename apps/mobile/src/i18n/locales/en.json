@@ -211,7 +211,9 @@
       "add_prompt": "Answer a conversation starter",
       "add_work": "Add your university or work",
       "add_interests": "Pick your interests"
-    }
+    },
+    "myPosts": "My posts",
+    "myPostsHint": "See and remove what you wrote"
   },
   "edit": {
     "discardTitle": "Discard changes?",
@@ -406,6 +408,14 @@
         "title": "{{person}} is coming with you",
         "body": "{{name}}"
       }
+    },
+    "preferences": "Notification settings",
+    "tags": {
+      "circle": "Circle",
+      "plan": "Plan",
+      "post": "Post",
+      "connection": "Connection",
+      "account": "Account"
     }
   },
   "settings": {
@@ -521,7 +531,8 @@
     "deleteBody": "This permanently erases your profile, photos, connections and messages. It cannot be undone. Enter your password to continue.",
     "deleteConfirmTitle": "Delete your account forever?",
     "deleteConfirmBody": "Everything will be erased and you will not be able to get it back.",
-    "deleteForever": "Delete forever"
+    "deleteForever": "Delete forever",
+    "activityContent": "Activity and content"
   },
   "onboarding": {
     "tagline": "A little about you.",
@@ -660,7 +671,8 @@
       "main": "Main",
       "posts": "Posts",
       "events": "Events",
-      "about": "About"
+      "about": "About",
+      "voice": "Voice room"
     },
     "soon": {
       "posts": {
@@ -670,6 +682,10 @@
       "events": {
         "title": "Events are on the way",
         "body": "Events hosted by this circle will show up here."
+      },
+      "voice": {
+        "title": "Voice rooms are on the way",
+        "body": "Members will be able to talk here."
       }
     },
     "since": "Since {{date}}",
@@ -893,9 +909,11 @@
       "book_club": "Read and talk"
     },
     "empty": {
-      "title": "Be the first to make a plan",
-      "body": "Nobody in your city has posted one yet. Start from one of these, or make your own.",
-      "action": "Make a plan"
+      "title": "Start the first plan in {{city}}",
+      "body": "A chai, a walk, a game night: anything counts. Pick one to get going.",
+      "action": "Make a plan",
+      "yourCity": "your city",
+      "banner": "Nothing planned in {{city}} yet"
     },
     "create": {
       "title": "Make a plan",
@@ -971,36 +989,42 @@
     "tabs": {
       "circles": "Circles",
       "plans": "Plans",
-      "people": "People"
+      "people": "People",
+      "all": "All"
     },
     "empty": {
       "circles": "Circles you save will show up here.",
       "plans": "Plans you save will show up here.",
-      "people": "People you save will show up here."
-    }
+      "people": "People you save will show up here.",
+      "all": "What you save will show up here."
+    },
+    "seeAll": "See all"
   },
   "myContent": {
     "title": "My content",
     "tabs": {
-      "posts": "Posts",
       "plans": "Plans",
-      "circles": "Circles"
+      "circlePosts": "Circle posts",
+      "feedPosts": "Feed posts"
     },
     "empty": {
-      "posts": "You have not posted anything yet.",
       "plans": "You have not made a plan yet.",
-      "circles": "You have not joined or started a circle yet."
+      "circlePosts": "You have not posted in a circle yet.",
+      "feedPosts": "You have not posted on the feed yet."
     }
   },
   "activity": {
     "title": "Your activity",
     "tabs": {
       "liked": "Liked posts",
-      "plans": "Plans you asked to join"
+      "plans": "Plans you asked to join",
+      "circles": "Circles"
     },
     "empty": {
       "liked": "Posts you like will show up here.",
-      "plans": "Plans you ask to join will show up here."
-    }
+      "plans": "Plans you ask to join will show up here.",
+      "circles": "Circles you join will show up here."
+    },
+    "subtitle": "Circles, liked posts and plans"
   }
 }

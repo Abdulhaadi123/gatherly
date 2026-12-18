@@ -69,6 +69,11 @@ describe('production safety rules', () => {
     ['memory file storage', { STORAGE_DRIVER: 'memory' }, /STORAGE_DRIVER/],
     ['the log mailer', { MAIL_DRIVER: 'log' }, /MAIL_DRIVER/],
     ['in-memory rate limits', { THROTTLE_STORAGE: 'memory' }, /THROTTLE_STORAGE/],
+    [
+      'the public sample encryption key',
+      { ENCRYPTION_KEY: 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=' },
+      /ENCRYPTION_KEY/,
+    ],
     ['a development secret', { JWT_ACCESS_SECRET: `dev-${'x'.repeat(40)}` }, /JWT_ACCESS_SECRET/],
     ['one secret for app and admin', { JWT_ADMIN_SECRET: 'a'.repeat(40) }, /JWT_ADMIN_SECRET/],
   ])('refuses %s', (_name, override, expected) => {

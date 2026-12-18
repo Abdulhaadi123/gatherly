@@ -114,17 +114,37 @@ Notes:
 - Phase 1 screens (sign-in, sign-up, profile, edit, settings, friends, notifications) are built from these captures; Phase 0 screens were placeholders that use these tokens and the same tab bar; they have been
   type-checked, linted and bundled but not yet run on a device.
 
-## Phase 2 screens (built 2026-12-16 to 18)
+## Phase 2 screens (built 2026-12-16 to 18, compared 2026-12-18)
 
-Built from the written study of the reference (`circle-space-detailed-report.md`), **not yet compared screen by screen**:
-the create forms and the circle page were not captured. Run on an Android emulator in light, dark and Arabic.
+The live reference could not be opened: its test profile was rejected. The comparison used the captures taken on
+2026-12-15 (home, create menu, Discover plans, events and circles, notifications, profile, settings), so only those
+screens are compared. **The circle page, the create forms, post detail, search, saved, my content and your activity
+have no capture**: they follow the written study (`circle-space-detailed-report.md`) and have not been compared.
 
-Known differences to check or decide:
+Changed to match:
 
-- Discover opens on Circles; the reference lists Plans first.
-- "Your activity" has liked posts and plans; the reference also has events, circles, people and photos.
+- Discover: underline tabs, Plans first, a sliders icon for the category filter.
+- Circle cards: a bordered card with the cover, a rounded-square category badge, two lines for the name and a
+  full-width soft button.
+- A city without plans: a card with a tinted banner naming the city, four suggestion pills and one button (our words).
+- Create menu: a sheet with a handle and a close button, two columns of cards with pastel icon tiles.
+- Notifications: an icon tile, a label saying what it is about, a relative time, a chevron and a shortcut to the
+  notification settings.
+- The Profile tab shows the person's own photo.
+- Saved, My content and Your activity sit in Settings under "Activity and content"; the profile keeps "My posts".
+- From the written study: a Voice room tab on the circle page ("coming soon"), "Make a plan" on the circle's Posts tab,
+  "All" in Saved, "Circles" in Your activity, My content split into plans, circle posts and feed posts, and Cancel on
+  the first step of the plan wizard.
+
+Still different:
+
+- Profile: the reference writes the name and age range over the photo, shows meetup, plan and community counters and a
+  round completion ring. Ours lists the name under the photo and has no counters (they need a new API field).
+- Discover has no ticket button or events strip (Phase 3), and no filter button beside the tabs (its purpose was not
+  studied).
+- "Your activity" has no events or photos yet (Phase 3).
 - The plan page says the exact place is shared with accepted people; the plan chat comes in Phase 4.
-- Notification rows show the full date and time.
+- The Meet emblem, the gradient on the create button, names and wording are deliberately our own.
 
 ## About `design-reference/`
 

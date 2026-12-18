@@ -1,19 +1,21 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { PagedList } from '@/components/PagedList';
 import { Chip } from '@/components/ui/Chip';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { CircleTile } from '@/features/circles/components';
+import { useMyCircles } from '@/features/circles/queries';
 import { PlanCard } from '@/features/plans/PlanCard';
 import { PostCard } from '@/features/posts/PostCard';
 import { api, request } from '@/lib/api';
 import { pagedQuery } from '@/lib/paging';
 import { useTheme } from '@/theme/theme';
 
-type Tab = 'liked' | 'plans';
-const TABS: Tab[] = ['liked', 'plans'];
+type Tab = 'circles' | 'liked' | 'plans';
+const TABS: Tab[] = ['circles', 'liked', 'plans'];
 
 const useLikedPosts = () =>
   useInfiniteQuery(
@@ -28,12 +30,14 @@ const useJoinedPlans = () =>
     ),
   );
 
-/** What the person did: posts they liked, and plans they asked to join or are in. */
+/** What the person did: their circles, posts they liked, and plans they asked to join or are in. */
 export default function ActivityScreen() {
   const { colors, layout } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const [tab, setTab] = useState<Tab>('liked');
+  const [tab, setTab] = useState<Tab>('circles');
+  const { width } = useWindowDimensions();
+  const circles = useMyCircles();
   const liked = useLikedPosts();
   const plans = useJoinedPlans();
 
@@ -50,7 +54,16 @@ export default function ActivityScreen() {
           />
         ))}
       </View>
-      {tab === 'liked' ? (
+      {tab === 'circles' ? (
+        <PagedList
+          query={circles}
+          keyOf={(circle) => circle.id}
+          render={(circle) => (
+            <CircleTile circle={circle} width={width - layout.screenPadding * 2} />
+          )}
+          emptyText={t('activity.empty.circles')}
+        />
+      ) : tab === 'liked' ? (
         <PagedList
           query={liked}
           keyOf={(post) => post.id}
