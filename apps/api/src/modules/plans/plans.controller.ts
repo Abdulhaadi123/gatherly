@@ -28,6 +28,7 @@ import {
   participationResultSchema,
   planDetailSchema,
   planListQuerySchema,
+  planDeckSchema,
   planPageSchema,
   planRequestPageSchema,
 } from './plans.schemas.js';
@@ -59,7 +60,7 @@ export class PlansController {
   @Get('deck')
   @ApiOperation({ summary: 'City plans I have not answered or skipped, newest first' })
   @ZodQuery(myListQuerySchema)
-  @ZodResponse(200, planPageSchema)
+  @ZodResponse(200, planDeckSchema)
   deck(
     @CurrentUser() user: AuthUser,
     @Query({ schema: myListQuerySchema }) query: z.infer<typeof myListQuerySchema>,

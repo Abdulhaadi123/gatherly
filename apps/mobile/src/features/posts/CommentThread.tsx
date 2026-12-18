@@ -23,13 +23,21 @@ export function CommentThread({ comment, ...actions }: Actions & { comment: Post
   const [open, setOpen] = useState(false);
   const replies = useReplies(actions.postId, comment.id, open);
   const items = open ? flattenPages(replies.data) : [];
+  // Answering opens the thread, so the reply is in view once it is sent.
+  const rowActions: Actions = {
+    ...actions,
+    onReply: (target) => {
+      setOpen(true);
+      actions.onReply(target);
+    },
+  };
 
   return (
     <View style={[styles.thread, { borderBottomColor: colors.border }]}>
-      <CommentRow comment={comment} {...actions} />
+      <CommentRow comment={comment} {...rowActions} />
       <View style={styles.replies}>
         {items.map((reply) => (
-          <CommentRow key={reply.id} comment={reply} {...actions} small />
+          <CommentRow key={reply.id} comment={reply} {...rowActions} small />
         ))}
         {open && replies.isFetching ? <ActivityIndicator color={colors.primary} /> : null}
         {open && replies.hasNextPage ? (

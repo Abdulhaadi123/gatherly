@@ -13849,11 +13849,15 @@
                     "nextCursor": {
                       "nullable": true,
                       "type": "string"
+                    },
+                    "hasSkipped": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "items",
-                    "nextCursor"
+                    "nextCursor",
+                    "hasSkipped"
                   ],
                   "additionalProperties": false
                 }

@@ -6427,6 +6427,7 @@ export interface operations {
                             taggedMe: boolean;
                         }[];
                         nextCursor: string | null;
+                        hasSkipped: boolean;
                     };
                 };
             };

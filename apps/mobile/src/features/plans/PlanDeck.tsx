@@ -1,7 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Animated, I18nManager, PanResponder, Pressable, StyleSheet, View } from 'react-native';
+import {
+  Animated,
+  I18nManager,
+  PanResponder,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
@@ -15,6 +24,8 @@ import type { Plan } from './queries';
 const OFF_SCREEN = 600;
 /** White text stays readable on any cover. */
 const ON_COVER = '#FFFFFF';
+/** What the screen spends around the card: the header, the tabs, the buttons and the tab bar. */
+const AROUND_CARD = 410;
 
 interface PlanDeckProps {
   /** The waiting plans, the one on top first. */
@@ -36,6 +47,10 @@ function SwipeCard({ plan, onChoose }: { plan: Plan; onChoose: (choice: SwipeCho
   const what = useWhat();
   const [x] = useState(() => new Animated.Value(0));
   const [leaving, setLeaving] = useState(false);
+  const screen = useWindowDimensions().height;
+  const insets = useSafeAreaInsets();
+  // As tall as the phone allows while the buttons under it stay clear of the floating button.
+  const height = Math.min(420, Math.max(280, screen - insets.top - insets.bottom - AROUND_CARD));
   // In a right-to-left language the whole screen is mirrored, and so is the gesture.
   const side = I18nManager.isRTL ? -1 : 1;
 
@@ -97,7 +112,7 @@ function SwipeCard({ plan, onChoose }: { plan: Plan; onChoose: (choice: SwipeCho
           style={[
             styles.card,
             shadow.card,
-            { backgroundColor: colors.primarySoft, borderRadius: radius.lg },
+            { height, backgroundColor: colors.primarySoft, borderRadius: radius.lg },
           ]}
         >
           {plan.coverUrl ? (
@@ -128,7 +143,9 @@ function SwipeCard({ plan, onChoose }: { plan: Plan; onChoose: (choice: SwipeCho
 
           <View style={styles.body}>
             <View style={styles.author}>
-              <Avatar uri={plan.author.photoUrl} name={plan.author.displayName} size={44} />
+              <View style={[styles.ring, { backgroundColor: colors.surface }]}>
+                <Avatar uri={plan.author.photoUrl} name={plan.author.displayName} size={40} />
+              </View>
               <AppText variant="bodyStrong" numberOfLines={1} style={[styles.shrink, ink]}>
                 {plan.author.displayName}
               </AppText>
@@ -198,12 +215,13 @@ function SwipeCard({ plan, onChoose }: { plan: Plan; onChoose: (choice: SwipeCho
 
 const styles = StyleSheet.create({
   deck: { gap: 14 },
-  card: { height: 400, overflow: 'hidden', padding: 18, justifyContent: 'space-between' },
+  card: { overflow: 'hidden', padding: 18, justifyContent: 'space-between' },
   veil: { backgroundColor: 'rgba(0,0,0,0.42)' },
   watermark: { position: 'absolute', end: -16, top: 56, opacity: 0.12 },
   badge: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
   body: { gap: 10 },
   author: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  ring: { padding: 2, borderRadius: 999 },
   shrink: { flexShrink: 1 },
   flex: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

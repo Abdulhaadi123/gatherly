@@ -951,11 +951,11 @@
       "book_club": "Read and talk"
     },
     "empty": {
-      "title": "Start the first plan in {{city}}",
+      "title": "Make the next plan in {{city}}",
       "body": "A chai, a walk, a game night: anything counts. Pick one to get going.",
       "action": "Make a plan",
       "yourCity": "your city",
-      "banner": "Nothing planned in {{city}} yet"
+      "banner": "No plans waiting for you in {{city}}"
     },
     "create": {
       "title": "Make a plan",

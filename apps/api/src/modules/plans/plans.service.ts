@@ -178,13 +178,21 @@ export class PlansService {
    * City plans still waiting for my answer: not mine, not asked, not swiped past. Answered plans
    * drop out of the scope, so the cursor (a time) stays right while cards are swiped away.
    */
-  async deck(viewerId: string, query: PageQuery): Promise<Page<PlanResponse>> {
+  async deck(
+    viewerId: string,
+    query: PageQuery,
+  ): Promise<Page<PlanResponse> & { hasSkipped: boolean }> {
     const city = await this.inMyCity(viewerId);
-    if (!city) return { items: [], nextCursor: null };
-    return this.newestFirst(
+    if (!city) return { items: [], nextCursor: null, hasSkipped: false };
+    const open = { status: 'ACTIVE' as const, expiresAt: { gt: new Date() } };
+    const skipped = this.prisma.planSkip.findFirst({
+      where: { userId: viewerId, plan: open },
+      select: { planId: true },
+    });
+    const page = this.newestFirst(
       viewerId,
       [
-        { status: 'ACTIVE', expiresAt: { gt: new Date() } },
+        open,
         { author: { status: 'ACTIVE', ...this.blocks.visibleTo(viewerId) } },
         ...city,
         { authorId: { not: viewerId } },
@@ -193,6 +201,8 @@ export class PlansService {
       ],
       query,
     );
+    const [cards, one] = await Promise.all([page, skipped]);
+    return { ...cards, hasSkipped: one !== null };
   }
 
   /** Plans I made and did not cancel, newest first, over or not. */

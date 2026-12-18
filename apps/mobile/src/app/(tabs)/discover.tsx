@@ -134,7 +134,7 @@ export default function DiscoverScreen() {
               },
             ]}
           >
-            <Ionicons name="search" size={20} color={colors.text} />
+            <Ionicons name="filter" size={20} color={colors.text} />
           </Pressable>
         ) : null}
       </View>

@@ -25,6 +25,9 @@ export const usePlans = (circleId?: string) =>
   );
 
 const DECK_KEY = ['plans', 'deck'] as const;
+interface DeckData {
+  pages: { items: Plan[]; hasSkipped: boolean }[];
+}
 
 /** City plans still waiting for an answer. */
 export const useDeck = () =>
@@ -100,13 +103,14 @@ export function useAnswerCard() {
         ? request(() => api.POST('/v1/plans/{planId}/join', params))
         : request(() => api.PUT('/v1/plans/{planId}/skip', params));
     },
-    onMutate: ({ planId }) =>
-      client.setQueriesData<{ pages: { items: Plan[] }[] }>({ queryKey: DECK_KEY }, (data) =>
+    onMutate: ({ planId, choice }) =>
+      client.setQueriesData<DeckData>({ queryKey: DECK_KEY }, (data) =>
         data
           ? {
               ...data,
               pages: data.pages.map((page) => ({
                 ...page,
+                hasSkipped: page.hasSkipped || choice === 'skip',
                 items: page.items.filter((plan) => plan.id !== planId),
               })),
             }

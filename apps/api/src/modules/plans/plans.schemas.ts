@@ -132,6 +132,10 @@ export const planSchema = z.object({
 });
 export type PlanResponse = z.infer<typeof planSchema>;
 export const planPageSchema = pageSchema(planSchema);
+export const planDeckSchema = planPageSchema.extend({
+  /** Some plan that is still on was swiped past, so there is something to bring back. */
+  hasSkipped: z.boolean(),
+});
 
 export const planDetailSchema = planSchema.extend({
   /** Tagged friends who accepted. */

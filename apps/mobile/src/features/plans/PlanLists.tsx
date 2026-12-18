@@ -83,14 +83,16 @@ export function CityPlans({ header }: { header: ReactElement }) {
         ) : (
           <>
             <Starter />
-            <Button
-              variant="secondary"
-              label={t('plans.deck.again')}
-              loading={reset.isPending}
-              onPress={() =>
-                reset.mutate(undefined, { onError: (e) => Alert.alert(t(errorKey(e))) })
-              }
-            />
+            {deck.data?.pages.some((page) => page.hasSkipped) ? (
+              <Button
+                variant="secondary"
+                label={t('plans.deck.again')}
+                loading={reset.isPending}
+                onPress={() =>
+                  reset.mutate(undefined, { onError: (e) => Alert.alert(t(errorKey(e))) })
+                }
+              />
+            ) : null}
           </>
         )}
       </View>

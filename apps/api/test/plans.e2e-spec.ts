@@ -367,8 +367,13 @@ describe('the deck', () => {
     // One person's skip hides nothing from anyone else.
     expect(await deckIds(author)).toEqual([own.id]);
 
+    const hasSkipped = async () =>
+      (await api(viewer).get('/plans/deck').expect(200)).body.hasSkipped;
+    expect(await hasSkipped()).toBe(true);
+
     await api(viewer).del('/plans/skips').expect(204);
     expect(await deckIds(viewer)).toEqual([open.id, passed.id]);
+    expect(await hasSkipped()).toBe(false);
   });
 
   it('keeps paging while the cards already seen are swiped away', async () => {
