@@ -136,6 +136,7 @@ model User {
   communityPhotos CommunityPhoto[]
   posts         Post[]
   comments      Comment[]
+  commentLikes  CommentLike[]
   postLikes     PostLike[]
   pollVotes     PollVote[]
   plans         Plan[]

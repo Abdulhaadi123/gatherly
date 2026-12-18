@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Injectable } from '@nestjs/comm
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { AuditService } from './audit.service.js';
+import { removeReplies } from '../posts/comment-thread.js';
 
 interface Actor {
   adminId: string;
@@ -132,11 +133,13 @@ export class AdminModerationService {
           where: { id, deletedAt: null },
           data: { deletedAt: new Date() },
         });
-        if (removed.count === 1)
-          await tx.post.updateMany({
-            where: { comments: { some: { id } } },
-            data: { commentCount: { decrement: 1 } },
+        if (removed.count === 1) {
+          const { postId } = await tx.comment.findUniqueOrThrow({
+            where: { id },
+            select: { postId: true },
           });
+          await removeReplies(tx, id, postId);
+        }
         return;
       }
       case 'PLAN':

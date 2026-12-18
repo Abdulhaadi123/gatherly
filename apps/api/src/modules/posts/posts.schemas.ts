@@ -75,6 +75,8 @@ export const minePostsQuerySchema = myListQuerySchema.extend({
 export type MinePostsQuery = z.infer<typeof minePostsQuerySchema>;
 
 export const commentListQuerySchema = z.object({
+  /** The replies to this comment. Without it, the comments on the post itself. */
+  parentId: z.uuid().optional(),
   cursor: z.string().max(300).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(30),
 });
@@ -85,6 +87,8 @@ export const createCommentSchema = z
     body: z.string().trim().max(MAX_COMMENT_LENGTH).default(''),
     isAnonymous: z.boolean().default(false),
     imageKey: imageKey.optional(),
+    /** The comment being answered. Answering a reply joins the same thread. */
+    parentId: z.uuid().optional(),
   })
   .refine((comment) => comment.body.length > 0 || comment.imageKey, {
     message: 'Write something or add a picture',
@@ -142,6 +146,10 @@ export const likerPageSchema = pageSchema(userSummarySchema);
 
 export const commentSchema = z.object({
   id: z.uuid(),
+  parentId: z.uuid().nullable(),
+  likeCount: z.number().int(),
+  likedByMe: z.boolean(),
+  replyCount: z.number().int(),
   body: z.string(),
   createdAt: z.iso.datetime(),
   isAnonymous: z.boolean(),

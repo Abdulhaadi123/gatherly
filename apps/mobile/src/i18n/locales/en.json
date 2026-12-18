@@ -407,6 +407,12 @@
       "plan_tag_accepted": {
         "title": "{{person}} is coming with you",
         "body": "{{name}}"
+      },
+      "post_reply": {
+        "title": "{{person}} replied to your comment"
+      },
+      "post_reply_anonymous": {
+        "title": "Someone replied to your comment"
       }
     },
     "preferences": "Notification settings",
@@ -850,7 +856,15 @@
     },
     "likeCount_one": "{{count}} like",
     "likeCount": "{{count}} likes",
-    "emptyCircleTitle": "Nothing here yet"
+    "emptyCircleTitle": "Nothing here yet",
+    "reply": "Reply",
+    "viewReplies_one": "View {{count}} reply",
+    "viewReplies": "View {{count}} replies",
+    "hideReplies": "Hide replies",
+    "moreReplies": "Show more replies",
+    "replyingTo": "Replying to {{name}}",
+    "cancelReply": "Cancel reply",
+    "replyPlaceholder": "Write a reply"
   },
   "plans": {
     "title": "Plan",

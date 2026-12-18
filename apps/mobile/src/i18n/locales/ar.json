@@ -407,6 +407,12 @@
       "plan_tag_accepted": {
         "title": "{{person}} سيأتي معك",
         "body": "{{name}}"
+      },
+      "post_reply": {
+        "title": "{{person}} رد على تعليقك"
+      },
+      "post_reply_anonymous": {
+        "title": "رد أحدهم على تعليقك"
       }
     },
     "preferences": "إعدادات الإشعارات",
@@ -859,7 +865,15 @@
     },
     "likeCount_one": "إعجاب واحد",
     "likeCount": "{{count}} إعجابات",
-    "emptyCircleTitle": "لا شيء هنا بعد"
+    "emptyCircleTitle": "لا شيء هنا بعد",
+    "reply": "رد",
+    "viewReplies_one": "عرض رد واحد",
+    "viewReplies": "عرض {{count}} ردود",
+    "hideReplies": "إخفاء الردود",
+    "moreReplies": "عرض المزيد من الردود",
+    "replyingTo": "الرد على {{name}}",
+    "cancelReply": "إلغاء الرد",
+    "replyPlaceholder": "اكتب رداً"
   },
   "plans": {
     "title": "خطة",

@@ -208,6 +208,7 @@ model Comment {
   isAnonymous Boolean   @default(false)
   imageKey    String?
   gifUrl      String?
+  likeCount   Int       @default(0)
   createdAt   DateTime  @default(now()) @db.Timestamptz(3)
   deletedAt   DateTime? @db.Timestamptz(3)
 
@@ -215,9 +216,26 @@ model Comment {
   author   User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
   parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
   replies  Comment[] @relation("CommentReplies")
+  likes    CommentLike[]
 
-  @@index([postId, createdAt])
+  // A post's comments and one comment's replies, both oldest first.
+  @@index([postId, parentId, createdAt, id])
+  // Counting replies, and removing them with their parent.
+  @@index([parentId])
   @@map("comments")
+}
+
+model CommentLike {
+  commentId String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([commentId, userId])
+  @@index([userId])
+  @@map("comment_likes")
 }
 
 /// A poll belongs to exactly one post OR one chat message.

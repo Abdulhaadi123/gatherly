@@ -448,6 +448,122 @@ describe('comments', () => {
   });
 });
 
+describe('replies and likes on comments', () => {
+  const comment = async (who: TestUser, postId: string, body: string, parentId?: string) =>
+    (await api(who).post(`/posts/${postId}/comments`, { body, parentId }).expect(201)).body as {
+      id: string;
+      parentId: string | null;
+    };
+  const bodies = async (who: TestUser, postId: string, query = '') =>
+    (await api(who).get(`/posts/${postId}/comments${query}`).expect(200)).body.items.map(
+      (c: { body: string }) => c.body,
+    );
+  const countOf = async (who: TestUser, postId: string) =>
+    (await api(who).get(`/posts/${postId}`).expect(200)).body.commentCount;
+
+  it('keeps replies under their comment, one level deep, and removes them with it', async () => {
+    const author = await person('Thread Host');
+    const guest = await person('Thread Guest');
+    const post = await write(author);
+    const top = await comment(guest, post.id, 'top');
+    const reply = await comment(author, post.id, 'reply', top.id);
+    const deeper = await comment(guest, post.id, 'reply to the reply', reply.id);
+    expect(reply.parentId).toBe(top.id);
+    expect(deeper.parentId).toBe(top.id);
+
+    const listed = (await api(author).get(`/posts/${post.id}/comments`).expect(200)).body.items;
+    expect(listed).toHaveLength(1);
+    expect(listed[0]).toMatchObject({ body: 'top', replyCount: 2, parentId: null });
+    expect(await bodies(author, post.id, `?parentId=${top.id}`)).toEqual([
+      'reply',
+      'reply to the reply',
+    ]);
+    expect(await countOf(author, post.id)).toBe(3);
+
+    await api(guest).del(`/posts/${post.id}/comments/${top.id}`).expect(204);
+    expect(await countOf(author, post.id)).toBe(0);
+    expect(await bodies(author, post.id, `?parentId=${top.id}`)).toEqual([]);
+    const late = await api(author).post(`/posts/${post.id}/comments`, {
+      body: 'too late',
+      parentId: top.id,
+    });
+    expect(late.status).toBe(404);
+  });
+
+  it('will not attach a reply to a comment on another post', async () => {
+    const author = await person('Two Posts');
+    const first = await write(author);
+    const second = await write(author);
+    const top = await comment(author, first.id, 'on the first');
+    const res = await api(author).post(`/posts/${second.id}/comments`, {
+      body: 'stray',
+      parentId: top.id,
+    });
+    expect(res.status).toBe(404);
+    expect((await api(author).put(`/posts/${second.id}/comments/${top.id}/like`)).status).toBe(404);
+  });
+
+  it('counts a like once per person and lets it be taken back', async () => {
+    const author = await person('Liked Host');
+    const fan = await person('Comment Fan');
+    const post = await write(author);
+    const top = await comment(author, post.id, 'like me');
+    const path = `/posts/${post.id}/comments/${top.id}/like`;
+    await Promise.all([api(fan).put(path), api(fan).put(path), api(author).put(path)]);
+    const seen = (await api(fan).get(`/posts/${post.id}/comments`).expect(200)).body.items[0];
+    expect(seen).toMatchObject({ likeCount: 2, likedByMe: true });
+    expect((await api(fan).del(path).expect(200)).body).toEqual({ likeCount: 1, likedByMe: false });
+    expect((await api(fan).del(path).expect(200)).body).toEqual({ likeCount: 1, likedByMe: false });
+  });
+
+  it('does not count or show replies across a block, and refuses likes there too', async () => {
+    const author = await person('Calm Host');
+    const viewer = await person('Calm Viewer');
+    const other = await person('Calm Other');
+    const post = await write(author);
+    const top = await comment(author, post.id, 'top');
+    const theirs = await comment(other, post.id, 'theirs', top.id);
+    await block(viewer, other);
+    const listed = (await api(viewer).get(`/posts/${post.id}/comments`).expect(200)).body.items;
+    expect(listed[0]).toMatchObject({ replyCount: 0 });
+    expect(await bodies(viewer, post.id, `?parentId=${top.id}`)).toEqual([]);
+    expect((await api(viewer).put(`/posts/${post.id}/comments/${theirs.id}/like`)).status).toBe(
+      404,
+    );
+  });
+
+  it('tells the person who was answered, and the post author once', async () => {
+    const author = await person('Told Host');
+    const first = await person('Told First');
+    const second = await person('Told Second');
+    const post = await write(author);
+    const top = await comment(first, post.id, 'top');
+    await comment(second, post.id, 'answer', top.id);
+    await comment(author, post.id, 'mine');
+    const types = async (who: TestUser) =>
+      (await api(who).get('/notifications').expect(200)).body.items.map(
+        (n: { type: string }) => n.type,
+      );
+    expect(await types(first)).toEqual(['post_reply']);
+    expect(await types(author)).toEqual(['post_comment', 'post_comment']);
+
+    const own = await comment(author, post.id, 'from the host');
+    await comment(second, post.id, 'to the host', own.id);
+    expect((await types(author))[0]).toBe('post_reply');
+    expect(await types(author)).toHaveLength(3);
+  });
+
+  it('lists a page with the same number of queries whether it has 2 comments or 12', async () => {
+    const author = await person('Comment Counter');
+    const post = await write(author);
+    const list = () => api(author).get(`/posts/${post.id}/comments`).expect(200);
+    for (let i = 0; i < 2; i++) await comment(author, post.id, `a${i}`);
+    const small = await ctx.countQueries(list);
+    for (let i = 0; i < 10; i++) await comment(author, post.id, `b${i}`);
+    expect(await ctx.countQueries(list)).toBe(small);
+  });
+});
+
 describe('posts inside a circle', () => {
   it('stay out of the activity feed and can only be written by members', async () => {
     const owner = await person('Circle Owner');

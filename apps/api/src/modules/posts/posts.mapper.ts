@@ -30,6 +30,8 @@ export type PostRow = Prisma.PostGetPayload<{ select: typeof postSelect }>;
 
 export const commentSelect = {
   id: true,
+  parentId: true,
+  likeCount: true,
   authorId: true,
   body: true,
   isAnonymous: true,
@@ -90,12 +92,22 @@ export function toPost(
 
 export function toComment(
   row: CommentRow,
-  context: { viewerId: string; people: People; imageUrl: string | null },
+  context: {
+    viewerId: string;
+    people: People;
+    imageUrl: string | null;
+    likedByMe: boolean;
+    replyCount: number;
+  },
 ): CommentResponse {
   const isMine = row.authorId === context.viewerId;
   const person = !row.isAnonymous || isMine ? context.people.get(row.authorId) : undefined;
   return {
     id: row.id,
+    parentId: row.parentId,
+    likeCount: row.likeCount,
+    likedByMe: context.likedByMe,
+    replyCount: context.replyCount,
     body: row.body,
     createdAt: row.createdAt.toISOString(),
     isAnonymous: row.isAnonymous,

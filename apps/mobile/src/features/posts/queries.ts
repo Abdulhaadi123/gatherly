@@ -40,10 +40,10 @@ const fetchFeed = (filters: FeedFilters, cursor?: string) =>
   );
 export type Post = Awaited<ReturnType<typeof fetchFeed>>['items'][number];
 
-const fetchComments = (postId: string, cursor?: string) =>
+const fetchComments = (postId: string, cursor?: string, parentId?: string) =>
   request(() =>
     api.GET('/v1/posts/{postId}/comments', {
-      params: { path: { postId }, query: { cursor, limit: 30 } },
+      params: { path: { postId }, query: { cursor, parentId, limit: 30 } },
     }),
   );
 export type PostComment = Awaited<ReturnType<typeof fetchComments>>['items'][number];
@@ -65,6 +65,15 @@ export const usePost = (postId: string) =>
 
 export const useComments = (postId: string) =>
   useInfiniteQuery(pagedQuery(['posts', 'comments', postId], (c) => fetchComments(postId, c)));
+
+/** Loaded only once the person opens the thread. Its key sits under the post's comments. */
+export const useReplies = (postId: string, commentId: string, enabled: boolean) =>
+  useInfiniteQuery({
+    ...pagedQuery(['posts', 'comments', postId, commentId], (c) =>
+      fetchComments(postId, c, commentId),
+    ),
+    enabled,
+  });
 
 export const useLikers = (postId: string) =>
   useInfiniteQuery(
@@ -193,12 +202,18 @@ export function useAddComment(postId: string) {
       body: string;
       isAnonymous: boolean;
       image: (PickedFile & { sizeBytes: number }) | null;
+      parentId?: string;
     }) => {
       const imageKey = input.image ? await uploadPicture('comment', input.image) : undefined;
       return request(() =>
         api.POST('/v1/posts/{postId}/comments', {
           params: { path: { postId } },
-          body: { body: input.body.trim(), isAnonymous: input.isAnonymous, imageKey },
+          body: {
+            body: input.body.trim(),
+            isAnonymous: input.isAnonymous,
+            parentId: input.parentId,
+            imageKey,
+          },
         }),
       );
     },
@@ -220,7 +235,8 @@ export function useDeleteComment(postId: string) {
       ),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ['posts', 'comments', postId] });
-      patchPost(client, postId, (p) => ({ ...p, commentCount: Math.max(0, p.commentCount - 1) }));
+      void client.invalidateQueries({ queryKey: ['posts', 'detail', postId] });
+      void client.invalidateQueries({ queryKey: ['posts', 'feed'] });
     },
   });
 }
@@ -240,4 +256,35 @@ export function reportContent(
     : request(() =>
         api.POST('/v1/posts/{postId}/report', { params: { path: { postId } }, body: { reason } }),
       );
+}
+
+export function useLikeComment(postId: string) {
+  const client = useQueryClient();
+  // The comment may sit in the post's list or in an open thread; both live under this key.
+  const patch = (id: string, change: (comment: PostComment) => PostComment) =>
+    client.setQueriesData<{ pages: { items: PostComment[] }[] }>(
+      { queryKey: ['posts', 'comments', postId] },
+      (data) => patchInPages(data, id, change),
+    );
+  return useMutation({
+    mutationFn: (comment: Pick<PostComment, 'id' | 'likedByMe'>) => {
+      const params = { params: { path: { postId, commentId: comment.id } } };
+      return comment.likedByMe
+        ? request(() => api.DELETE('/v1/posts/{postId}/comments/{commentId}/like', params))
+        : request(() => api.PUT('/v1/posts/{postId}/comments/{commentId}/like', params));
+    },
+    onMutate: (comment) =>
+      patch(comment.id, (c) => ({
+        ...c,
+        likedByMe: !comment.likedByMe,
+        likeCount: Math.max(0, c.likeCount + (comment.likedByMe ? -1 : 1)),
+      })),
+    onSuccess: (result, comment) => patch(comment.id, (c) => ({ ...c, ...result })),
+    onError: (_error, comment) =>
+      patch(comment.id, (c) => ({
+        ...c,
+        likedByMe: comment.likedByMe,
+        likeCount: Math.max(0, c.likeCount + (comment.likedByMe ? 1 : -1)),
+      })),
+  });
 }

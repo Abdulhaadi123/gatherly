@@ -1374,6 +1374,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/posts/{postId}/comments/{commentId}/like": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Like a comment (repeating it changes nothing) */
+        put: operations["PostsController_likeComment_v1"];
+        post?: never;
+        /** Take my like on a comment back */
+        delete: operations["PostsController_unlikeComment_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/posts/{postId}/comments/{commentId}": {
         parameters: {
             query?: never;
@@ -5846,6 +5864,7 @@ export interface operations {
     PostsController_listComments_v1: {
         parameters: {
             query?: {
+                parentId?: string;
                 cursor?: string;
                 limit?: number;
             };
@@ -5867,6 +5886,11 @@ export interface operations {
                         items: {
                             /** Format: uuid */
                             id: string;
+                            /** Format: uuid */
+                            parentId: string | null;
+                            likeCount: number;
+                            likedByMe: boolean;
+                            replyCount: number;
                             body: string;
                             /** Format: date-time */
                             createdAt: string;
@@ -5906,6 +5930,8 @@ export interface operations {
                     /** @default false */
                     isAnonymous?: boolean;
                     imageKey?: string;
+                    /** Format: uuid */
+                    parentId?: string;
                 };
             };
         };
@@ -5919,6 +5945,11 @@ export interface operations {
                     "application/json": {
                         /** Format: uuid */
                         id: string;
+                        /** Format: uuid */
+                        parentId: string | null;
+                        likeCount: number;
+                        likedByMe: boolean;
+                        replyCount: number;
                         body: string;
                         /** Format: date-time */
                         createdAt: string;
@@ -5934,6 +5965,58 @@ export interface operations {
                             isPhotoVerified: boolean;
                         } | null;
                         imageUrl: string | null;
+                    };
+                };
+            };
+        };
+    };
+    PostsController_likeComment_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+                commentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        likeCount: number;
+                        likedByMe: boolean;
+                    };
+                };
+            };
+        };
+    };
+    PostsController_unlikeComment_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+                commentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        likeCount: number;
+                        likedByMe: boolean;
                     };
                 };
             };

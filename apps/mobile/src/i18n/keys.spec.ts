@@ -117,7 +117,9 @@ describe('translations used by the screens', () => {
         'plan_request_accepted',
         'plan_tag_accepted',
       ].map((n) => `notifications.types.${n}.title`),
-      ...['post_comment', 'post_comment_anonymous'].map((n) => `notifications.types.${n}.title`),
+      ...['post_comment', 'post_comment_anonymous', 'post_reply', 'post_reply_anonymous'].map(
+        (n) => `notifications.types.${n}.title`,
+      ),
       ...['plans', 'events', 'circles', 'thrift'].map((k) => `discover.tabs.${k}`),
       ...['events', 'thrift'].flatMap((k) => [
         `discover.soon.${k}.title`,
