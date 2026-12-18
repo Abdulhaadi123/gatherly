@@ -12956,6 +12956,11 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "interestedCount": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
                           "myStatus": {
                             "type": "string",
                             "enum": [
@@ -12991,6 +12996,7 @@
                           "expiresAt",
                           "createdAt",
                           "joinedCount",
+                          "interestedCount",
                           "myStatus",
                           "taggedMe"
                         ],
@@ -13409,6 +13415,11 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "interestedCount": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
                     "myStatus": {
                       "type": "string",
                       "enum": [
@@ -13529,6 +13540,7 @@
                     "expiresAt",
                     "createdAt",
                     "joinedCount",
+                    "interestedCount",
                     "myStatus",
                     "taggedMe",
                     "withFriends",
@@ -13547,6 +13559,365 @@
           }
         ],
         "summary": "Post a plan or a skill exchange",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
+    "/v1/plans/deck": {
+      "get": {
+        "operationId": "PlansController_deck_v1",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "REGULAR",
+                              "SKILL_EXCHANGE"
+                            ]
+                          },
+                          "activity": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "coffee",
+                              "food",
+                              "sports",
+                              "games",
+                              "walk",
+                              "custom",
+                              "cinema",
+                              "work_study",
+                              "badminton",
+                              "padel",
+                              "cricket",
+                              "football",
+                              "gym",
+                              "book_club"
+                            ]
+                          },
+                          "activityCustom": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "skill": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "nameAr": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "nameAr"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "skillMode": {
+                            "nullable": true,
+                            "type": "string",
+                            "enum": [
+                              "TEACH",
+                              "LEARN",
+                              "PRACTICE"
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "coverUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "author": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "displayName": {
+                                "type": "string"
+                              },
+                              "photoUrl": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "city": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "ageRange": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "isPhotoVerified": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "displayName",
+                              "photoUrl",
+                              "city",
+                              "ageRange",
+                              "isPhotoVerified"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "friendsCount": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "friendsOnly": {
+                            "type": "boolean"
+                          },
+                          "firstTimersWelcome": {
+                            "type": "boolean"
+                          },
+                          "day": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "area": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "city": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "nameAr": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "nameAr"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "circle": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "name": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "ACTIVE",
+                              "EXPIRED",
+                              "CANCELLED"
+                            ]
+                          },
+                          "expiresAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          },
+                          "joinedCount": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "interestedCount": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "myStatus": {
+                            "type": "string",
+                            "enum": [
+                              "author",
+                              "none",
+                              "requested",
+                              "joined",
+                              "declined"
+                            ]
+                          },
+                          "taggedMe": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "activity",
+                          "activityCustom",
+                          "skill",
+                          "skillMode",
+                          "title",
+                          "coverUrl",
+                          "author",
+                          "friendsCount",
+                          "friendsOnly",
+                          "firstTimersWelcome",
+                          "day",
+                          "area",
+                          "city",
+                          "circle",
+                          "status",
+                          "expiresAt",
+                          "createdAt",
+                          "joinedCount",
+                          "interestedCount",
+                          "myStatus",
+                          "taggedMe"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "City plans I have not answered or skipped, newest first",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
+    "/v1/plans/skips": {
+      "delete": {
+        "operationId": "PlansController_resetSkips_v1",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Offer my skipped plans again",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
+    "/v1/plans/{planId}/skip": {
+      "put": {
+        "operationId": "PlansController_skip_v1",
+        "parameters": [
+          {
+            "name": "planId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Swipe past a plan",
         "tags": [
           "plans"
         ]
@@ -13787,6 +14158,11 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "interestedCount": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
                           "myStatus": {
                             "type": "string",
                             "enum": [
@@ -13822,6 +14198,7 @@
                           "expiresAt",
                           "createdAt",
                           "joinedCount",
+                          "interestedCount",
                           "myStatus",
                           "taggedMe"
                         ],
@@ -14089,6 +14466,11 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "interestedCount": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
                           "myStatus": {
                             "type": "string",
                             "enum": [
@@ -14124,6 +14506,7 @@
                           "expiresAt",
                           "createdAt",
                           "joinedCount",
+                          "interestedCount",
                           "myStatus",
                           "taggedMe"
                         ],
@@ -14459,6 +14842,11 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "interestedCount": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
                     "myStatus": {
                       "type": "string",
                       "enum": [
@@ -14579,6 +14967,7 @@
                     "expiresAt",
                     "createdAt",
                     "joinedCount",
+                    "interestedCount",
                     "myStatus",
                     "taggedMe",
                     "withFriends",
@@ -15545,6 +15934,11 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "interestedCount": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
                           "myStatus": {
                             "type": "string",
                             "enum": [
@@ -15580,6 +15974,7 @@
                           "expiresAt",
                           "createdAt",
                           "joinedCount",
+                          "interestedCount",
                           "myStatus",
                           "taggedMe"
                         ],

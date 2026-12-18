@@ -24,6 +24,7 @@ beforeEach(async () => {
 const api = (u: TestUser) => ({
   get: (path: string) => ctx.http().get(`/v1${path}`).set(u.auth),
   post: (path: string, body: object = {}) => ctx.http().post(`/v1${path}`).set(u.auth).send(body),
+  put: (path: string) => ctx.http().put(`/v1${path}`).set(u.auth),
   del: (path: string) => ctx.http().delete(`/v1${path}`).set(u.auth),
 });
 
@@ -341,6 +342,58 @@ describe('joining', () => {
       decision: 'accept',
     });
     expect(again.body.error.code).toBe('request_not_found');
+  });
+});
+
+describe('the deck', () => {
+  const deckIds = async (viewer: TestUser, query = '') =>
+    (await api(viewer).get(`/plans/deck${query}`).expect(200)).body.items.map(
+      (p: { id: string }) => p.id,
+    );
+
+  it('offers only plans still waiting for my answer, and brings skipped ones back on request', async () => {
+    const viewer = await person('Swiper');
+    const author = await person('Deck Host');
+    const own = await make(viewer);
+    const asked = await make(author);
+    const passed = await make(author);
+    const open = await make(author);
+
+    await api(viewer).post(`/plans/${asked.id}/join`).expect(200);
+    await api(viewer).put(`/plans/${passed.id}/skip`).expect(204);
+    await api(viewer).put(`/plans/${passed.id}/skip`).expect(204);
+    expect(await deckIds(viewer)).toEqual([open.id]);
+    expect(await listIds(viewer)).toEqual([open.id, passed.id, asked.id, own.id]);
+    // One person's skip hides nothing from anyone else.
+    expect(await deckIds(author)).toEqual([own.id]);
+
+    await api(viewer).del('/plans/skips').expect(204);
+    expect(await deckIds(viewer)).toEqual([open.id, passed.id]);
+  });
+
+  it('keeps paging while the cards already seen are swiped away', async () => {
+    const viewer = await person('Pager');
+    const author = await person('Deck Writer');
+    const made: string[] = [];
+    for (let i = 0; i < 4; i++) made.unshift((await make(author)).id);
+    const first = (await api(viewer).get('/plans/deck?limit=2').expect(200)).body;
+    for (const plan of first.items) await api(viewer).put(`/plans/${plan.id}/skip`).expect(204);
+    expect(await deckIds(viewer, `?limit=2&cursor=${first.nextCursor}`)).toEqual(made.slice(2));
+  });
+
+  it('counts who is interested, and refuses to skip a plan I cannot see', async () => {
+    const author = await person('Counted Host');
+    const viewer = await person('Counted Guest');
+    const other = await person('Counted Other');
+    const plan = await make(author);
+    await api(viewer).post(`/plans/${plan.id}/join`).expect(200);
+    await api(other).post(`/plans/${plan.id}/join`).expect(200);
+    await api(author).post(`/plans/${plan.id}/requests/${viewer.id}`, { decision: 'accept' });
+    const seen = (await api(author).get(`/plans/${plan.id}`).expect(200)).body;
+    expect(seen).toMatchObject({ joinedCount: 1, interestedCount: 2 });
+
+    const hidden = await make(author, { friendsOnly: true });
+    expect((await api(viewer).put(`/plans/${hidden.id}/skip`)).status).toBe(404);
   });
 });
 

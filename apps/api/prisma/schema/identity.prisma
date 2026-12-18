@@ -137,6 +137,7 @@ model User {
   posts         Post[]
   comments      Comment[]
   commentLikes  CommentLike[]
+  planSkips     PlanSkip[]
   postLikes     PostLike[]
   pollVotes     PollVote[]
   plans         Plan[]

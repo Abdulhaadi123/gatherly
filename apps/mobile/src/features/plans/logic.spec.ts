@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { dayOptions, emptyDraft, firstInvalidStep, parseDay, stepError, toRequest } from './logic';
+import {
+  dayOptions,
+  emptyDraft,
+  firstInvalidStep,
+  parseDay,
+  stepError,
+  toRequest,
+  swipeChoice,
+} from './logic';
 
 const regular = emptyDraft({ activity: 'coffee', title: 'Chai after work' });
 const skill = emptyDraft({
@@ -85,5 +93,21 @@ describe('toRequest', () => {
       skillMode: 'TEACH',
       coverKey: 'key-1',
     });
+  });
+});
+
+describe('a swiped card', () => {
+  it('joins one way, passes the other, and springs back from a small drag', () => {
+    expect(swipeChoice(150, 0)).toBe('join');
+    expect(swipeChoice(-150, 0)).toBe('skip');
+    expect(swipeChoice(60, 0.2)).toBeNull();
+    expect(swipeChoice(-119, 0)).toBeNull();
+  });
+
+  it('counts a quick flick, but not one that turned back', () => {
+    expect(swipeChoice(50, 1.2)).toBe('join');
+    expect(swipeChoice(-50, -1.2)).toBe('skip');
+    expect(swipeChoice(50, -1.2)).toBeNull();
+    expect(swipeChoice(10, 3)).toBeNull();
   });
 });

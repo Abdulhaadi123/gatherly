@@ -990,6 +990,14 @@
       "modeRequired": "Choose teach, learn or practise.",
       "skillRequired": "Choose a skill.",
       "titleRequired": "Give your plan a title of at least 3 characters."
+    },
+    "deck": {
+      "badge": "Open plan",
+      "skip": "Skip",
+      "join": "I'm in",
+      "details": "Tap for details",
+      "interested": "{{count}} interested",
+      "again": "Show skipped plans again"
     }
   },
   "search": {

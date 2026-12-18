@@ -1444,6 +1444,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/plans/deck": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** City plans I have not answered or skipped, newest first */
+        get: operations["PlansController_deck_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/plans/skips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Offer my skipped plans again */
+        delete: operations["PlansController_resetSkips_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/plans/{planId}/skip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Swipe past a plan */
+        put: operations["PlansController_skip_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/plans/mine": {
         parameters: {
             query?: never;
@@ -6150,6 +6201,7 @@ export interface operations {
                             /** Format: date-time */
                             createdAt: string;
                             joinedCount: number;
+                            interestedCount: number;
                             /** @enum {string} */
                             myStatus: "author" | "none" | "requested" | "joined" | "declined";
                             taggedMe: boolean;
@@ -6272,6 +6324,7 @@ export interface operations {
                         /** Format: date-time */
                         createdAt: string;
                         joinedCount: number;
+                        interestedCount: number;
                         /** @enum {string} */
                         myStatus: "author" | "none" | "requested" | "joined" | "declined";
                         taggedMe: boolean;
@@ -6296,6 +6349,122 @@ export interface operations {
                         pendingRequests: number;
                     };
                 };
+            };
+        };
+    };
+    PlansController_deck_v1: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "REGULAR" | "SKILL_EXCHANGE";
+                            /** @enum {string|null} */
+                            activity: "coffee" | "food" | "sports" | "games" | "walk" | "custom" | "cinema" | "work_study" | "badminton" | "padel" | "cricket" | "football" | "gym" | "book_club" | null;
+                            activityCustom: string | null;
+                            skill: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                nameAr: string | null;
+                            } | null;
+                            /** @enum {string|null} */
+                            skillMode: "TEACH" | "LEARN" | "PRACTICE" | null;
+                            title: string;
+                            coverUrl: string | null;
+                            author: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            friendsCount: number;
+                            friendsOnly: boolean;
+                            firstTimersWelcome: boolean;
+                            day: string | null;
+                            area: string | null;
+                            city: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                nameAr: string | null;
+                            };
+                            circle: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            } | null;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "EXPIRED" | "CANCELLED";
+                            /** Format: date-time */
+                            expiresAt: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            joinedCount: number;
+                            interestedCount: number;
+                            /** @enum {string} */
+                            myStatus: "author" | "none" | "requested" | "joined" | "declined";
+                            taggedMe: boolean;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    PlansController_resetSkips_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PlansController_skip_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -6368,6 +6537,7 @@ export interface operations {
                             /** Format: date-time */
                             createdAt: string;
                             joinedCount: number;
+                            interestedCount: number;
                             /** @enum {string} */
                             myStatus: "author" | "none" | "requested" | "joined" | "declined";
                             taggedMe: boolean;
@@ -6447,6 +6617,7 @@ export interface operations {
                             /** Format: date-time */
                             createdAt: string;
                             joinedCount: number;
+                            interestedCount: number;
                             /** @enum {string} */
                             myStatus: "author" | "none" | "requested" | "joined" | "declined";
                             taggedMe: boolean;
@@ -6559,6 +6730,7 @@ export interface operations {
                         /** Format: date-time */
                         createdAt: string;
                         joinedCount: number;
+                        interestedCount: number;
                         /** @enum {string} */
                         myStatus: "author" | "none" | "requested" | "joined" | "declined";
                         taggedMe: boolean;
@@ -6932,6 +7104,7 @@ export interface operations {
                             /** Format: date-time */
                             createdAt: string;
                             joinedCount: number;
+                            interestedCount: number;
                             /** @enum {string} */
                             myStatus: "author" | "none" | "requested" | "joined" | "declined";
                             taggedMe: boolean;

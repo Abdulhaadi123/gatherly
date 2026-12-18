@@ -7,6 +7,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -53,6 +54,35 @@ export class PlansController {
     @Query({ schema: planListQuerySchema }) query: z.infer<typeof planListQuerySchema>,
   ) {
     return this.plans.list(user.id, query);
+  }
+
+  @Get('deck')
+  @ApiOperation({ summary: 'City plans I have not answered or skipped, newest first' })
+  @ZodQuery(myListQuerySchema)
+  @ZodResponse(200, planPageSchema)
+  deck(
+    @CurrentUser() user: AuthUser,
+    @Query({ schema: myListQuerySchema }) query: z.infer<typeof myListQuerySchema>,
+  ) {
+    return this.plans.deck(user.id, query);
+  }
+
+  @Delete('skips')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Offer my skipped plans again' })
+  async resetSkips(@CurrentUser() user: AuthUser): Promise<void> {
+    await this.participation.resetSkips(user.id);
+  }
+
+  @Put(':planId/skip')
+  @Throttle({ default: { limit: 600, ttl: HOUR } })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Swipe past a plan' })
+  async skip(
+    @CurrentUser() user: AuthUser,
+    @Param('planId', { schema: id }) planId: string,
+  ): Promise<void> {
+    await this.participation.skip(user.id, planId);
   }
 
   @Get('mine')

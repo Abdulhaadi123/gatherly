@@ -1,11 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { type Href, router } from 'expo-router';
-import { type ReactElement } from 'react';
+import { type ReactElement, useEffect } from 'react';
 import {
   ActivityIndicator,
-  FlatList,
+  Alert,
   Pressable,
   RefreshControl,
+  ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
@@ -20,110 +21,132 @@ import { flattenPages } from '@/lib/paging';
 import { useTheme } from '@/theme/theme';
 import { ACTIVITY_ICON, type Activity } from './logic';
 import { PlanCard } from './PlanCard';
-import { usePlans } from './queries';
+import { PlanDeck } from './PlanDeck';
+import { useAnswerCard, useDeck, usePlans, useResetSkips } from './queries';
 
 /** Ready-made starts for a city with no plans yet. */
 const SUGGESTIONS: Activity[] = ['coffee', 'walk', 'games', 'work_study'];
 
-/** The Plans tab of Discover: the city's plans, or a few easy ways to make the first one. */
+/** The Plans tab of Discover: one waiting plan at a time, or a few easy ways to make one. */
 export function CityPlans({ header }: { header: ReactElement }) {
-  const { colors, layout, radius } = useTheme();
+  const { colors, layout } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const list = usePlans();
-  const city = useMe().data?.city;
-  const place = city ? cityName(city) : t('plans.empty.yourCity');
+  const deck = useDeck();
+  const answer = useAnswerCard();
+  const reset = useResetSkips();
+  const plans = flattenPages(deck.data);
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = deck;
+
+  // Fetch the next page while there are still a couple of cards to look at.
+  const runningLow = plans.length < 3 && hasNextPage && !isFetchingNextPage;
+  useEffect(() => {
+    if (runningLow) void fetchNextPage();
+  }, [runningLow, fetchNextPage]);
 
   return (
-    <FlatList
-      data={flattenPages(list.data)}
-      keyExtractor={(plan) => plan.id}
+    <ScrollView
       contentContainerStyle={{
         gap: 12,
         paddingBottom: layout.tabBarHeight + layout.meetButtonLift + insets.bottom + 90,
       }}
       showsVerticalScrollIndicator={false}
-      ListHeaderComponent={header}
       refreshControl={
         <RefreshControl
-          refreshing={list.isRefetching && !list.isFetchingNextPage}
-          onRefresh={() => void list.refetch()}
+          refreshing={deck.isRefetching && !isFetchingNextPage}
+          onRefresh={() => void deck.refetch()}
           tintColor={colors.primary}
         />
       }
-      onEndReached={() => list.hasNextPage && !list.isFetchingNextPage && void list.fetchNextPage()}
-      onEndReachedThreshold={0.5}
-      renderItem={({ item }) => (
-        <View style={{ paddingHorizontal: layout.screenPadding }}>
-          <PlanCard plan={item} />
-        </View>
-      )}
-      ListFooterComponent={
-        list.isFetchingNextPage ? (
-          <ActivityIndicator color={colors.primary} style={{ margin: 16 }} />
-        ) : undefined
-      }
-      ListEmptyComponent={
-        list.isPending ? (
+    >
+      {header}
+      <View style={{ paddingHorizontal: layout.screenPadding, gap: 12 }}>
+        {deck.isPending || (plans.length === 0 && hasNextPage) ? (
           <ActivityIndicator color={colors.primary} style={{ margin: 32 }} />
-        ) : list.isError ? (
+        ) : deck.isError && plans.length === 0 ? (
           <View style={styles.empty}>
             <AppText color="textSecondary" align="center">
-              {t(errorKey(list.error))}
+              {t(errorKey(deck.error))}
             </AppText>
-            <Button label={t('common.retry')} onPress={() => void list.refetch()} />
+            <Button label={t('common.retry')} onPress={() => void deck.refetch()} />
           </View>
+        ) : plans.length > 0 ? (
+          <PlanDeck
+            plans={plans}
+            onChoose={(plan, choice) =>
+              answer.mutate(
+                { planId: plan.id, choice },
+                { onError: (e) => Alert.alert(t(errorKey(e))) },
+              )
+            }
+          />
         ) : (
-          <View style={{ paddingHorizontal: layout.screenPadding }}>
-            <View
+          <>
+            <Starter />
+            <Button
+              variant="secondary"
+              label={t('plans.deck.again')}
+              loading={reset.isPending}
+              onPress={() =>
+                reset.mutate(undefined, { onError: (e) => Alert.alert(t(errorKey(e))) })
+              }
+            />
+          </>
+        )}
+      </View>
+    </ScrollView>
+  );
+}
+
+/** Nothing waiting: say so, and offer ready-made starts. */
+function Starter() {
+  const { colors, layout, radius } = useTheme();
+  const { t } = useTranslation();
+  const city = useMe().data?.city;
+  const place = city ? cityName(city) : t('plans.empty.yourCity');
+
+  return (
+    <View
+      style={[
+        styles.starter,
+        { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.lg },
+      ]}
+    >
+      <View style={[styles.banner, { backgroundColor: colors.primarySoft }]}>
+        <Ionicons name="megaphone-outline" size={18} color={colors.primary} />
+        <AppText variant="bodyStrong" color="primary" style={styles.flex}>
+          {t('plans.empty.banner', { city: place })}
+        </AppText>
+      </View>
+      <View style={styles.starterBody}>
+        <AppText variant="heading">{t('plans.empty.title', { city: place })}</AppText>
+        <AppText color="textSecondary">{t('plans.empty.body')}</AppText>
+        <View style={styles.suggestions}>
+          {SUGGESTIONS.map((activity) => (
+            <Pressable
+              key={activity}
+              accessibilityRole="button"
+              onPress={() => router.push(`/plans/new?activity=${activity}` as Href)}
               style={[
-                styles.starter,
+                styles.suggestion,
                 {
-                  backgroundColor: colors.surface,
+                  minHeight: layout.minTouchTarget,
+                  borderRadius: radius.pill,
                   borderColor: colors.border,
-                  borderRadius: radius.lg,
                 },
               ]}
             >
-              <View style={[styles.banner, { backgroundColor: colors.primarySoft }]}>
-                <Ionicons name="megaphone-outline" size={18} color={colors.primary} />
-                <AppText variant="bodyStrong" color="primary" style={styles.flex}>
-                  {t('plans.empty.banner', { city: place })}
-                </AppText>
-              </View>
-              <View style={styles.starterBody}>
-                <AppText variant="heading">{t('plans.empty.title', { city: place })}</AppText>
-                <AppText color="textSecondary">{t('plans.empty.body')}</AppText>
-                <View style={styles.suggestions}>
-                  {SUGGESTIONS.map((activity) => (
-                    <Pressable
-                      key={activity}
-                      accessibilityRole="button"
-                      onPress={() => router.push(`/plans/new?activity=${activity}` as Href)}
-                      style={[
-                        styles.suggestion,
-                        {
-                          minHeight: layout.minTouchTarget,
-                          borderRadius: radius.pill,
-                          borderColor: colors.border,
-                        },
-                      ]}
-                    >
-                      <Ionicons name={ACTIVITY_ICON[activity]} size={18} color={colors.primary} />
-                      <AppText variant="bodyStrong">{t(`plans.suggestion.${activity}`)}</AppText>
-                    </Pressable>
-                  ))}
-                </View>
-                <Button
-                  label={t('plans.empty.action', { city: place })}
-                  onPress={() => router.push('/plans/new' as Href)}
-                />
-              </View>
-            </View>
-          </View>
-        )
-      }
-    />
+              <Ionicons name={ACTIVITY_ICON[activity]} size={18} color={colors.primary} />
+              <AppText variant="bodyStrong">{t(`plans.suggestion.${activity}`)}</AppText>
+            </Pressable>
+          ))}
+        </View>
+        <Button
+          label={t('plans.empty.action', { city: place })}
+          onPress={() => router.push('/plans/new' as Href)}
+        />
+      </View>
+    </View>
   );
 }
 

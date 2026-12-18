@@ -26,7 +26,6 @@ export const planSelect = (viewerId: string) =>
     skill: { select: { id: true, nameEn: true, nameAr: true } },
     participants: { where: { userId: viewerId }, select: { status: true } },
     taggedFriends: { where: { userId: viewerId }, select: { status: true } },
-    _count: { select: { participants: { where: { status: 'JOINED' } } } },
   }) satisfies Prisma.PlanSelect;
 export type PlanRow = Prisma.PlanGetPayload<{ select: ReturnType<typeof planSelect> }>;
 
@@ -43,7 +42,13 @@ function myStatus(row: PlanRow, viewerId: string): MyPlanStatus {
 
 export function toPlan(
   row: PlanRow,
-  context: { viewerId: string; author: Person; coverUrl: string | null; now: number },
+  context: {
+    viewerId: string;
+    author: Person;
+    coverUrl: string | null;
+    now: number;
+    counts: { joined: number; requested: number };
+  },
 ): PlanResponse {
   const isSkill = row.kind === 'SKILL_EXCHANGE';
   return {
@@ -70,7 +75,8 @@ export function toPlan(
       row.status === 'ACTIVE' && row.expiresAt.getTime() <= context.now ? 'EXPIRED' : row.status,
     expiresAt: row.expiresAt.toISOString(),
     createdAt: row.createdAt.toISOString(),
-    joinedCount: row._count.participants,
+    joinedCount: context.counts.joined,
+    interestedCount: context.counts.joined + context.counts.requested,
     myStatus: myStatus(row, context.viewerId),
     taggedMe: row.taggedFriends[0]?.status === 'REQUESTED',
   };

@@ -148,7 +148,6 @@ export class PlansService {
   // ── Reading ─────────────────────────────────────────────────────────────────────
 
   async list(viewerId: string, query: PlanListQuery): Promise<Page<PlanResponse>> {
-    const after = query.cursor ? decodeCursor(query.cursor, cursorSchema) : null;
     const scope: Prisma.PlanWhereInput[] = [
       { status: 'ACTIVE', expiresAt: { gt: new Date() } },
       { author: { status: 'ACTIVE', ...this.blocks.visibleTo(viewerId) } },
@@ -161,12 +160,9 @@ export class PlansService {
         });
       scope.push({ communityId: query.circleId });
     } else {
-      const { cityId } = await this.prisma.user.findUniqueOrThrow({
-        where: { id: viewerId },
-        select: { cityId: true },
-      });
-      if (!cityId) return { items: [], nextCursor: null };
-      scope.push({ communityId: null, cityId }, this.audience(viewerId));
+      const city = await this.inMyCity(viewerId);
+      if (!city) return { items: [], nextCursor: null };
+      scope.push(...city);
     }
     if (query.q || query.topic)
       scope.push({
@@ -175,29 +171,28 @@ export class PlansService {
           ...(query.topic ? TOPIC_PLANS[query.topic] : []),
         ],
       });
-    if (after)
-      scope.push({
-        OR: [
-          { createdAt: { lt: new Date(after.t) } },
-          { createdAt: new Date(after.t), id: { lt: after.i } },
-        ],
-      });
+    return this.newestFirst(viewerId, scope, query);
+  }
 
-    const rows = await this.prisma.plan.findMany({
-      where: { AND: scope },
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      take: query.limit + 1,
-      select: planSelect(viewerId),
-    });
-    const slice = rows.slice(0, query.limit);
-    const last = slice.at(-1);
-    return {
-      items: await this.present(viewerId, slice),
-      nextCursor:
-        rows.length > query.limit && last
-          ? encodeCursor({ t: last.createdAt.toISOString(), i: last.id })
-          : null,
-    };
+  /**
+   * City plans still waiting for my answer: not mine, not asked, not swiped past. Answered plans
+   * drop out of the scope, so the cursor (a time) stays right while cards are swiped away.
+   */
+  async deck(viewerId: string, query: PageQuery): Promise<Page<PlanResponse>> {
+    const city = await this.inMyCity(viewerId);
+    if (!city) return { items: [], nextCursor: null };
+    return this.newestFirst(
+      viewerId,
+      [
+        { status: 'ACTIVE', expiresAt: { gt: new Date() } },
+        { author: { status: 'ACTIVE', ...this.blocks.visibleTo(viewerId) } },
+        ...city,
+        { authorId: { not: viewerId } },
+        { participants: { none: { userId: viewerId } } },
+        { skips: { none: { userId: viewerId } } },
+      ],
+      query,
+    );
   }
 
   /** Plans I made and did not cancel, newest first, over or not. */
@@ -368,6 +363,50 @@ export class PlansService {
 
   // ── Internals ───────────────────────────────────────────────────────────────────
 
+  /** The plans of my city that are meant for me, or null before a city is chosen. */
+  private async inMyCity(viewerId: string): Promise<Prisma.PlanWhereInput[] | null> {
+    const { cityId } = await this.prisma.user.findUniqueOrThrow({
+      where: { id: viewerId },
+      select: { cityId: true },
+    });
+    return cityId ? [{ communityId: null, cityId }, this.audience(viewerId)] : null;
+  }
+
+  private async newestFirst(
+    viewerId: string,
+    scope: Prisma.PlanWhereInput[],
+    query: PageQuery,
+  ): Promise<Page<PlanResponse>> {
+    const after = query.cursor ? decodeCursor(query.cursor, cursorSchema) : null;
+    const rows = await this.prisma.plan.findMany({
+      where: {
+        AND: after
+          ? [
+              ...scope,
+              {
+                OR: [
+                  { createdAt: { lt: new Date(after.t) } },
+                  { createdAt: new Date(after.t), id: { lt: after.i } },
+                ],
+              },
+            ]
+          : scope,
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: query.limit + 1,
+      select: planSelect(viewerId),
+    });
+    const slice = rows.slice(0, query.limit);
+    const last = slice.at(-1);
+    return {
+      items: await this.present(viewerId, slice),
+      nextCursor:
+        rows.length > query.limit && last
+          ? encodeCursor({ t: last.createdAt.toISOString(), i: last.id })
+          : null,
+    };
+  }
+
   /** Who a city plan is for: everyone, or (friends only) its author, their connections and the tagged. */
   private audience(viewerId: string): Prisma.PlanWhereInput {
     return {
@@ -382,14 +421,27 @@ export class PlansService {
 
   private async present(viewerId: string, rows: PlanRow[]): Promise<PlanResponse[]> {
     if (rows.length === 0) return [];
-    const people = await this.summaries.summaries([...new Set(rows.map((r) => r.authorId))]);
+    const [people, grouped] = await Promise.all([
+      this.summaries.summaries([...new Set(rows.map((r) => r.authorId))]),
+      this.prisma.planParticipant.groupBy({
+        by: ['planId', 'status'],
+        where: { planId: { in: rows.map((r) => r.id) }, status: { in: ['REQUESTED', 'JOINED'] } },
+        _count: { _all: true },
+      }),
+    ]);
+    const countOf = (planId: string, status: 'REQUESTED' | 'JOINED') =>
+      grouped.find((g) => g.planId === planId && g.status === status)?._count._all ?? 0;
     const now = Date.now();
     const plans = await Promise.all(
       rows.map(async (row) => {
         const author = people.get(row.authorId);
         if (!author) return null;
         const coverUrl = row.coverKey ? await this.uploads.url(row.coverKey) : null;
-        return toPlan(row, { viewerId, author, coverUrl, now });
+        const counts = {
+          joined: countOf(row.id, 'JOINED'),
+          requested: countOf(row.id, 'REQUESTED'),
+        };
+        return toPlan(row, { viewerId, author, coverUrl, now, counts });
       }),
     );
     return plans.filter((plan) => plan !== null);

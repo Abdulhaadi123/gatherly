@@ -65,6 +65,17 @@ export class ParticipationService {
     return { myStatus: 'requested' };
   }
 
+  /** Swipe past a plan: the deck does not offer it again. Idempotent. */
+  async skip(userId: string, planId: string): Promise<void> {
+    await this.plans.assertVisible(userId, planId);
+    await this.prisma.planSkip.createMany({ data: [{ userId, planId }], skipDuplicates: true });
+  }
+
+  /** Bring every swiped-past plan back into the deck. */
+  async resetSkips(userId: string): Promise<void> {
+    await this.prisma.planSkip.deleteMany({ where: { userId } });
+  }
+
   /** Take back a request, or leave a plan. A "no" from the author stays a no. */
   async leave(userId: string, planId: string): Promise<{ myStatus: MyPlanStatus }> {
     await this.prisma.planParticipant.deleteMany({

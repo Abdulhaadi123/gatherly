@@ -141,3 +141,21 @@ export function toRequest(draft: PlanDraft, circleId: string | undefined, coverK
     ...common,
   };
 }
+
+export type SwipeChoice = 'join' | 'skip';
+
+/** How far (points) or how fast (points per millisecond) a card must be dragged to count. */
+const SWIPE_DISTANCE = 120;
+const SWIPE_SPEED = 0.8;
+const SWIPE_FLICK_DISTANCE = 40;
+
+/** What a released drag means: towards the end of the line is yes, the other way is a pass. */
+export function swipeChoice(distance: number, speed: number): SwipeChoice | null {
+  const far = Math.abs(distance) >= SWIPE_DISTANCE;
+  const flicked =
+    Math.abs(distance) >= SWIPE_FLICK_DISTANCE &&
+    Math.abs(speed) >= SWIPE_SPEED &&
+    Math.sign(speed) === Math.sign(distance);
+  if (!far && !flicked) return null;
+  return distance > 0 ? 'join' : 'skip';
+}

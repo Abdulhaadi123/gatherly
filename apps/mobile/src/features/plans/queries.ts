@@ -24,6 +24,16 @@ export const usePlans = (circleId?: string) =>
     pagedQuery(['plans', 'list', circleId ?? 'city'], (cursor) => fetchPlans(circleId, cursor)),
   );
 
+const DECK_KEY = ['plans', 'deck'] as const;
+
+/** City plans still waiting for an answer. */
+export const useDeck = () =>
+  useInfiniteQuery(
+    pagedQuery([...DECK_KEY], (cursor) =>
+      request(() => api.GET('/v1/plans/deck', { params: { query: { cursor, limit: PAGE } } })),
+    ),
+  );
+
 export const usePlan = (planId: string) =>
   useQuery({ queryKey: ['plans', 'detail', planId], queryFn: () => fetchPlan(planId) });
 
@@ -76,6 +86,45 @@ export const useJoinPlan = () =>
   usePlanMutation((planId: string) =>
     request(() => api.POST('/v1/plans/{planId}/join', { params: { path: { planId } } })),
   );
+
+/**
+ * Answering a card. The card leaves the cached deck at once and the deck is not read again, so
+ * the next card does not flicker; if the answer fails, the deck is reloaded and the card returns.
+ */
+export function useAnswerCard() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ planId, choice }: { planId: string; choice: 'join' | 'skip' }) => {
+      const params = { params: { path: { planId } } };
+      return choice === 'join'
+        ? request(() => api.POST('/v1/plans/{planId}/join', params))
+        : request(() => api.PUT('/v1/plans/{planId}/skip', params));
+    },
+    onMutate: ({ planId }) =>
+      client.setQueriesData<{ pages: { items: Plan[] }[] }>({ queryKey: DECK_KEY }, (data) =>
+        data
+          ? {
+              ...data,
+              pages: data.pages.map((page) => ({
+                ...page,
+                items: page.items.filter((plan) => plan.id !== planId),
+              })),
+            }
+          : data,
+      ),
+    onSuccess: (_result, { planId, choice }) => {
+      if (choice === 'skip') return;
+      void client.invalidateQueries({ queryKey: ['plans', 'list'] });
+      void client.invalidateQueries({ queryKey: ['plans', 'joined'] });
+      void client.invalidateQueries({ queryKey: ['plans', 'detail', planId] });
+    },
+    onError: () => void client.invalidateQueries({ queryKey: DECK_KEY }),
+  });
+}
+
+/** Puts the swiped-past plans back into the deck. */
+export const useResetSkips = () =>
+  usePlanMutation(() => request(() => api.DELETE('/v1/plans/skips')));
 
 export const useLeavePlan = () =>
   usePlanMutation((planId: string) =>

@@ -124,6 +124,8 @@ export const planSchema = z.object({
   createdAt: z.iso.datetime(),
   /** People who were let in (not counting the author). */
   joinedCount: z.number().int(),
+  /** People who are in or have asked to be. */
+  interestedCount: z.number().int(),
   myStatus: myPlanStatusSchema,
   /** I was tagged by the author and have not answered yet. */
   taggedMe: z.boolean(),

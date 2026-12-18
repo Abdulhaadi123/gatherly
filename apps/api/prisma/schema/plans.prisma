@@ -57,6 +57,7 @@ model Plan {
 
   taggedFriends PlanTaggedFriend[]
   participants  PlanParticipant[]
+  skips         PlanSkip[]
   conversations Conversation[]
 
   @@index([cityId, status, expiresAt])
@@ -90,4 +91,18 @@ model PlanParticipant {
   @@id([planId, userId])
   @@index([userId, status])
   @@map("plan_participants")
+}
+
+/// A plan this person swiped past: their deck does not offer it again.
+model PlanSkip {
+  userId    String   @db.Uuid
+  planId    String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  plan Plan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, planId])
+  @@index([planId])
+  @@map("plan_skips")
 }
