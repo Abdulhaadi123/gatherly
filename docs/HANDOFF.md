@@ -1,0 +1,490 @@
+# Gatherly: complete project handoff
+
+Snapshot date: **2026-12-18**. Written so that another developer or AI assistant can continue the work with no
+other context. If this file and the code disagree, the code is right: fix this file.
+
+Read order: this file, then `CLAUDE.md`, `docs/ENGINEERING-RULES.md`, `docs/ROADMAP.md`.
+
+## 1. Where things stand (short version)
+
+| Item                                                                                   | State                                                                                                     |
+| -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Phase 0 (foundation)                                                                   | Done                                                                                                      |
+| Phase 1 (accounts, profile, friends, notifications, admin base)                        | Done, run on an Android emulator                                                                          |
+| Phase 2 (circles, plans, feed, posts, search, saved, my content, activity, moderation) | **Code complete and tested by automated tests. Device testing only partly done**                          |
+| Phases 3 to 9                                                                          | Not started                                                                                               |
+| Automated checks on 2026-12-18                                                         | `format:check`, `lint`, `typecheck`, unit tests, 221 API e2e tests, `build`, API contract drift: all pass |
+| Deployment                                                                             | Nothing is deployed anywhere                                                                              |
+| Repository                                                                             | `https://github.com/Abdulhaadi123/gatherly` (**public**), branch `main`, first pushed 2026-12-18          |
+
+**Immediately next:** test every Phase 2 screen on the emulator (section 14), fix what breaks, then update the
+docs listed in section 13.
+
+## 2. The product
+
+Gatherly is a clone of the behaviour of an app called **Circle Space** (an in-person meetups app for cities in
+Pakistan): plans, events with tickets, circles (communities), a feed, chat, a swipe-style "Meet" tab, a voice
+room, games and a small marketplace. The owner's goal is a professional, scalable version that matches the
+reference app's **UI and functionality as closely as possible**.
+
+- **Copy:** layout, navigation, flows, field limits, behaviour.
+- **Never copy:** name, logo, artwork, wording, photos, fonts. Those stay our own (`docs/UI-REFERENCE.md`,
+  "Brand swap points").
+- "Gatherly" is a working name, not final (other apps use it).
+- Languages: English and Arabic (RTL). Light and dark mode. City-based content.
+- Study notes of the reference app (Roman Urdu / English), made by looking only:
+  `circle-space-detailed-report.md` (every screen and button) and `circle-space-feature-list.md`.
+- Screen captures of the reference app live in `design-reference/`. The folder is git-ignored and contains other
+  people's faces: **never commit, upload or quote it**.
+
+Business model seen in the reference: Meet Plus subscription (Rs 500 weekly, Rs 1,000 monthly), profile boost
+(Rs 1,500 for 24 hours), a share of paid event tickets (the app shows hosts 85%), sponsorship.
+
+## 3. Working rules (do not break these)
+
+1. **Review Gate after every feature**: scalability, optimization, best practice, folder structure. Do the review,
+   fix what it finds, write it in `docs/REVIEW-LOG.md`, then move on (`docs/ENGINEERING-RULES.md`).
+2. **Do not commit, push, deploy, switch branches or add remotes unless the owner explicitly asks.**
+3. Commit messages in this repository carry **no AI co-author trailer**.
+4. **Google sign-in is paused.** The button exists and is disabled. Nothing may depend on it.
+5. No secrets and no real personal data in the repository, logs or tests. The repository is public.
+6. The reference app is **view only**: no swiping, liking, messaging, posting, joining, RSVP or payment there
+   without the owner's explicit approval each time. Never type a real password or verification code for someone.
+7. Test each phase as it is built (unit for logic, end to end for endpoints).
+8. The owner writes in Roman Urdu mixed with English; reply in the same style, short and to the point.
+9. The machine is Windows: use absolute paths.
+
+## 4. Stack
+
+| Part                             | Choice                                                                                                                                                                           |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Monorepo                         | pnpm 12 workspaces + Turborepo. Node 22 (`.nvmrc` says 22.23.3)                                                                                                                  |
+| API (`apps/api`)                 | NestJS 12 (**ESM**: relative imports end in `.js`), Express, Prisma 7, Zod 4, PostgreSQL 17, Redis 7 (ioredis), Argon2id (`@node-rs/argon2`), Vitest 4, oxlint, PGlite for tests |
+| Mobile (`apps/mobile`)           | Expo SDK 58, React Native 0.88, React 19, Expo Router, TanStack Query 5, i18next, expo-image, expo-secure-store, Vitest, ESLint                                                  |
+| Admin (`apps/admin`)             | Next.js 16 (Cache Components), React 19, Tailwind 4                                                                                                                              |
+| Contract (`packages/api-client`) | OpenAPI exported from the API, types generated, consumed through its **built `dist`**                                                                                            |
+| CI                               | `.github/workflows/ci.yml`: on pull requests and pushes to `main`; verify job plus a Docker image build job                                                                      |
+
+Framework gotchas (these versions are newer than most training data):
+
+- NestJS 12 is ESM. Tests use `vi.fn`, not Jest.
+- Prisma 7: the schema is a **folder** `apps/api/prisma/schema/`; the client is generated into `apps/api/src/generated`.
+- Next.js 16: live data needs `await io()` (from `next/cache`) inside `<Suspense>`.
+- Expo SDK 58: install packages with `pnpm exec expo install <pkg>`; custom tab bars use `expo-router/ui`; the
+  network layer rejects `{ uri, name, type }` file parts, so a picture is read into a `Blob` first.
+- After the API contract changes, run `pnpm gen:api`. If mobile or admin still show old types, build the client:
+  `npx tsc -p packages/api-client/tsconfig.json`.
+- Android `Alert` shows at most three buttons.
+
+## 5. Repository layout
+
+```
+apps/api/
+  prisma/schema/*.prisma        database design for ALL phases (10 files)
+  prisma/migrations/0001..0007
+  src/
+    main.ts bootstrap.ts app.module.ts
+    config/                     env schema (production guards live here)
+    common/                     auth decorators, crypto, filters, logging, pagination, pipes, throttle, zod, utils
+    infrastructure/             prisma, redis, cache, mail, storage (adapters to the outside world)
+    modules/<feature>/          controller, service(s), schemas (the API contract), mapper, module
+    seed/                       cities, skills, prompts, interests
+    scripts/                    create-admin, seed, export-openapi
+    dev/                        dev stack: in-process Postgres, fake Redis, dev storage, demo data
+  test/*.e2e-spec.ts            end-to-end tests; test/support/{test-app,helpers}.ts
+apps/mobile/src/
+  app/                          routes only (thin screens)
+  features/<feature>/           queries, pure logic (+ spec), feature components
+  components/ (ui/ primitives)  lib/  theme/  i18n/locales/{en,ar}.json
+apps/admin/src/
+  app/(dashboard)/...           pages   |  lib/actions.ts (server actions) lib/api.ts lib/session.ts lib/nav.ts
+packages/api-client/            openapi.json, src/generated/schema.ts, src/index.ts
+infra/docker-compose.yml        postgres:17, redis:7, mail catcher, MinIO
+docs/                           roadmap, architecture, scalability, security, database, API contract, ADRs, this file
+```
+
+## 6. Running it
+
+### Without installing services (what has been used so far)
+
+```powershell
+pnpm install
+pnpm dev:stack     # builds the API, then :3000 with in-process Postgres, fake Redis, in-memory photos, emails printed
+pnpm dev:admin     # :3001
+```
+
+The dev stack **forgets everything when it stops**. After a restart, an app that is still open holds stale lists:
+reload it or sign out.
+
+Demo data (`apps/api/src/dev/dev-stack.ts`, `demo-circles.ts`, `demo-feed.ts`); the shared local password and the
+admin login are written in the header of `dev-stack.ts` and in `README.md` (local development only):
+
+| Account                                                  | What it is                                                                               |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `admin@gatherly.local`                                   | Super admin. Two-factor (TOTP) is set up on first sign-in                                |
+| `member@demo.local`                                      | Approved, Multan, connected to the host, joined nothing. **Test the app as this person** |
+| `host@demo.local`                                        | Approved, owns the five demo circles, wrote the demo posts and plans                     |
+| `sara@demo.local`, `bilal@demo.local`, `hira@demo.local` | Waiting for approval (fills the admin queue)                                             |
+
+Demo circles: Multan Coders, Weekend Cricket, Sketch and Chai (request to join), all in Multan; Board Game Night,
+Street Food Trail in Lahore. Demo posts: one anonymous, one with a poll, one plain. Demo plans: "Chai after work"
+(public), "Board games at mine" (friends only).
+
+### With real services (Docker)
+
+Copy each `.env.example` to `.env`, then `pnpm infra:up`, `pnpm db:migrate`, `pnpm dev:api`, `pnpm dev:admin`,
+`pnpm dev:mobile`.
+
+### Android emulator (Windows)
+
+SDK at `C:/Android/Sdk`, AVD `Pixel_7`. `apps/mobile/.env` needs `EXPO_PUBLIC_API_URL=http://10.0.2.2:3000`.
+
+```powershell
+C:/Android/Sdk/emulator/emulator.exe -avd Pixel_7 -skin 1080x2400 -gpu swiftshader_indirect -no-snapshot-load
+```
+
+```powershell
+$env:ANDROID_HOME='C:/Android/Sdk'; pnpm --dir apps/mobile exec expo start --offline --port 8081
+```
+
+```powershell
+C:/Android/Sdk/platform-tools/adb.exe reverse tcp:8081 tcp:8081
+```
+
+```powershell
+C:/Android/Sdk/platform-tools/adb.exe shell am start -a android.intent.action.VIEW -d "exp://127.0.0.1:8081"
+```
+
+The app has not been run on a real phone or on iOS.
+
+### Checks
+
+| Command                       | Does                                                                                                        |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `pnpm verify`                 | format check, lint, types, unit tests, e2e, build (everything CI runs except the contract and Docker steps) |
+| `pnpm test` / `pnpm test:e2e` | unit tests everywhere / API end to end (PGlite, no Docker)                                                  |
+| `pnpm gen:api`                | rebuild API, export OpenAPI, regenerate the client. Commit the result                                       |
+| `pnpm format`                 | Prettier write                                                                                              |
+
+## 7. API conventions
+
+- Base path `/v1` (health is unversioned: `/health/live`, `/health/ready`). Swagger at `/docs` outside production.
+- Every request and response has a **Zod schema** that validates, documents OpenAPI and types the clients
+  (`ZodBody`, `ZodQuery`, `ZodResponse` in `common/zod/zod-http.ts`). Services never return raw rows: mappers do.
+- Errors are always `{ "error": { "code", "message", "details?", "requestId" } }`. The app chooses its text from
+  `code`, never from `message`.
+- A global access-token guard protects everything. `@Public()` opens a route; `@AllowPending()` lets a
+  not-yet-approved account use it (auth, `/me*`, photos, settings, notifications, devices). Everything else answers
+  `403 profile_pending_approval`.
+- Admin routes use a separate token and secret, mandatory TOTP, and `AdminRoute` / `AdminRoles`.
+  `SUPER_ADMIN` passes every role check.
+- Pagination is cursor based everywhere, no `OFFSET`. Two helpers: `pagination.ts` (`cursorArgs`, `toPage`, uuid
+  cursor) and `keyset.ts` (opaque base64url cursor carrying the sort values; bad cursor gives `400 invalid_cursor`).
+- Lists return `{ items, nextCursor }`. Pages are built with a fixed number of queries (no N+1).
+- Modules use each other only through exported services, never each other's tables. Useful exports:
+  `BlocksService.visibleTo(viewerId)`, `BlocksService.isBlockedEitherWay`, `ConnectionsService.friendsAmong /
+friendIds / friendIdsPage / friendOf`, `CirclesService.postAccess / readableBy / cardsByIds`,
+  `PlansService.assertVisible / visibleByIds`, `ReportsService.file`, `NotificationsService.notifySafely /
+notifyManySafely / notifyOnceSafely`, `ImageUploadsService.createTicket / verify / url`, `AuditService.entry`.
+- **Anonymity rule:** an anonymous post or comment never carries an author for anyone but its writer, and blocking
+  never hides it (hiding it would reveal who wrote it). Moderators see the author.
+- Blocking is symmetric; a blocked person and a missing person answer the same 404.
+- Concurrency: counters (likes, votes, members, comments) change in the same transaction as their rows;
+  `createMany({ skipDuplicates })` makes like, join and save idempotent; `SELECT ... FOR UPDATE` serialises the
+  pending-circle cap and poll votes; admin decisions use conditional `updateMany`.
+- Uploads are two steps: ask for a signed ticket, send bytes straight to storage, then name the key when creating.
+  Keys live under `users/{userId}/{folder}/`; the server re-checks ownership, type (JPEG, PNG, WebP) and size
+  (10 MB), and deletes a bad file.
+- Rate limits: a global limit plus `@Throttle` per write route. Redis storage in production.
+
+## 8. Business rules by module
+
+### Auth, account, profile, friends (Phase 1)
+
+- Email + password. Argon2id. Common passwords refused. `acceptTerms: true` required at registration and time stored.
+- Access token 15 minutes; refresh token 60 days, rotating, with reuse detection (10 s grace); at most 20 sessions.
+- Email codes: 15 minutes, 5 attempts, 60 s resend cooldown. Login lockout after 5 attempts for 15 minutes, keyed by
+  IP + email. If Redis is down, lockout and revocation checks fail open (logged).
+- Onboarding: `POST /me/onboarding/complete` needs date of birth, gender, city and photo, else
+  `422 onboarding_incomplete` with `details.missing`. Admin cannot approve a profile never sent for review.
+- Age 18 to 100. Birthday and gender are set once; name and gender change only through an admin request.
+- Up to 6 photos, exactly one main. Teach and learn: 5 skills each. 3 conversation starters.
+- Friend code: 8 characters, valid 3 days. At most 200 pending requests sent; 30-day cooldown after a decline.
+- Account: deactivate (sign-in reactivates) or delete (personal data erased, anonymous shell kept).
+- User statuses: `PENDING_APPROVAL`, `ACTIVE`, `SUSPENDED`, `BANNED`, `DEACTIVATED`, `DELETED`.
+- Report reasons: `REPORT_REASONS` in `modules/friends/friends.schemas.ts`.
+
+### Circles (`modules/circles`: `circles.service`, `membership.service`, `invites.service`)
+
+- Create: name 3 to 26 characters, description at most 45 words (600 characters), one of 12 categories
+  (`TECHNOLOGY, BUSINESS, ARTS_CULTURE, SPORTS_FITNESS, EDUCATION, SOCIAL, HOBBIES, GAMING, FOOD_COOKING,
+TRAVEL_OUTDOORS, WELLNESS, OTHER`), skill or explicit "no specific skill" (`skillId: null`), cover required,
+  show-creator checkbox. The person needs a city (`409 city_required`).
+- New circles are `PENDING` until an admin decides (`APPROVED` / `REJECTED`, later `ARCHIVED`). At most 3 pending per
+  person. A name is unique per city among pending and approved ones, ignoring case. Only the creator can see a circle
+  that is not approved, including the reviewer's note.
+- Discover: approved circles, own city first then other cities, biggest first; ones you are in, asked for or were
+  banned from are hidden unless `includeJoined` (search uses it). `q`, `category`, `cityId` filters.
+- Join is instant, or a request when the circle `requiresApproval` (set by the admin at approval). Owner and admins
+  accept or decline. The owner cannot leave. Re-asking within a day does not notify again. Banned cannot rejoin.
+- "Run by" shows only if the creator chose it and there is no block.
+- Invites: members only; each sender invites a given friend to a circle once; non-friends and people already inside
+  are skipped silently; at most 50 per call.
+
+### Posts, comments, polls (`modules/posts`)
+
+- Post: up to 5,000 characters, optional one picture, optional poll (2 to 6 distinct options of up to 80 characters,
+  optionally multiple choice), optional anonymity. Needs text, picture or poll. Either activity feed or one circle
+  (members only). `isGlobal` applies to the activity feed only.
+- Comment: up to 2,000 characters, optional picture, optional anonymity. Oldest first. **No GIF comments** (needs a provider).
+- Activity feed = posts of my city, plus global posts when the switch is on (or when I have no city).
+  `latest` = newest first. `recommended` = most liked of the last 30 days, then older ones newest first.
+- Circle posts: members read and write; an open circle can be read before joining; a request-to-join circle keeps
+  them for members; banned people neither read nor write.
+- "New here" badge: author approved within the last 14 days.
+- Likes and votes are idempotent; voting replaces your whole choice; an empty list removes it.
+- Delete is a soft delete (`deletedAt`). No editing.
+- The post author gets a notification for comments (without a name when the comment is anonymous).
+- `GET /posts/mine` and `GET /posts/liked` feed My content and Your activity.
+
+### Plans and skill exchange (`modules/plans`)
+
+- Activities: `coffee, food, sports, games, walk, custom` (main) and `cinema, work_study, badminton, padel, cricket,
+football, gym, book_club` (more). `custom` needs its own words (60).
+- Skill exchange: a skill plus `TEACH`, `LEARN` or `PRACTICE`.
+- Title 3 to 200; up to 10 friends coming along; up to 10 tagged connections; friends-only (default on);
+  first-timers-welcome; day from today to the next 6 days (server tolerates one day either side for time zones);
+  area up to 120; optional cover; optional circle.
+- Lives 7 days. Nothing runs on a timer: `EXPIRED` is computed when read. Delete = `CANCELLED`.
+- Who sees it: the author; for a circle plan, people who can read the circle; for a city plan, everyone in the city,
+  or with friends-only the author's connections and tagged people. Friends-only is ignored for circle plans. Anyone
+  who may not see it gets `plan_not_found`.
+- Joining is a request; the author accepts or declines; a decline stays. Leaving removes a request or membership.
+  Only the author and people who are in see the participant list (first 50).
+- A tagged friend accepts or declines showing their name.
+- Notifications: tagged people; on a friends-only plan also the author's connections (up to 500); join request to the
+  author at most once a day per person; acceptance to the requester.
+
+### Saved (`modules/saved`)
+
+Bookmarks for `circle`, `plan`, `person`. Saving needs the thing to be visible now; the lists filter visibility
+again when read. Idempotent.
+
+### Admin and moderation (`modules/admin`)
+
+- Roles: `SUPER_ADMIN, ADMIN, MODERATOR, FINANCE, SUPPORT`.
+- Users: list, detail, approve, request changes, suspend (ADMIN, MODERATOR), ban and restore (ADMIN).
+- Circles queue (ADMIN, MODERATOR): approve (optionally as request-to-join), reject with reason, archive.
+- Reports (ADMIN, MODERATOR): list with the reported content, resolve, and `POST /admin/reports/:id/take-down`, which
+  soft-deletes a post or comment or cancels a plan, closes every open report on it and writes the audit row in one
+  transaction. Other report targets answer `cannot_take_down`.
+- Change requests (ADMIN, SUPPORT). Audit log (ADMIN).
+
+## 9. Endpoints (119 operations; `packages/api-client/openapi.json` is authoritative)
+
+- **auth**: `POST /auth/email/register|login|verify|resend`, `POST /auth/refresh|logout|logout-all`,
+  `POST /auth/password/forgot|reset|change`, `GET /auth/methods`
+- **account**: `POST /me/deactivate`, `POST /me/delete-account`
+- **me**: `GET|PATCH /me`, `POST /me/onboarding/complete`, `PUT /me/skills|interests|prompts`,
+  `GET|PATCH /me/settings`, `GET|POST /me/change-requests`, `POST /me/photos/upload-url`, `POST /me/photos`,
+  `PATCH|DELETE /me/photos/{id}`
+- **users and friends**: `GET /users/{id}`, `PUT|DELETE /users/{id}/block`, `POST /users/{id}/report`,
+  `GET /me/blocked`, `POST /me/friend-code`, `POST /friends/lookup`, `GET|POST /connections`,
+  `GET /connections/requests|sent`, `POST /connections/{id}/respond`, `DELETE /connections/{id}`
+- **circles**: `GET|POST /circles`, `GET /circles/mine`, `POST /circles/cover-upload-url`, `GET /circles/{id}`,
+  `POST /circles/{id}/join`, `DELETE /circles/{id}/membership`, `GET /circles/{id}/members|requests|invitable`,
+  `POST /circles/{id}/requests/{userId}`, `POST /circles/{id}/invites`
+- **posts**: `GET|POST /posts`, `GET /posts/mine|liked`, `POST /posts/image-upload-url`, `GET|DELETE /posts/{id}`,
+  `PUT|DELETE /posts/{id}/like`, `GET /posts/{id}/likes`, `PUT /posts/{id}/poll-vote`, `GET|POST /posts/{id}/comments`,
+  `DELETE /posts/{id}/comments/{commentId}`, `POST /posts/{id}/report`, `POST /posts/{id}/comments/{commentId}/report`
+- **plans**: `GET|POST /plans`, `GET /plans/mine|joined`, `POST /plans/cover-upload-url`, `GET|DELETE /plans/{id}`,
+  `POST /plans/{id}/join`, `DELETE /plans/{id}/participation`, `GET /plans/{id}/requests`,
+  `POST /plans/{id}/requests/{userId}`, `POST /plans/{id}/tag`, `POST /plans/{id}/report`
+- **saved**: `GET /saved/circles|plans|people`, `GET|PUT|DELETE /saved/{circle|plan|person}/{targetId}`
+- **notifications**: `GET /notifications`, `GET /notifications/unread-count`, `POST /notifications/read`,
+  `POST /devices`, `DELETE /devices/{id}`
+- **reference data** (public, `?lang=en|ar`): `GET /cities|skills|prompts|interests`
+- **admin**: `POST /admin/auth/login`, `GET /admin/auth/me`, `POST /admin/auth/2fa/setup|confirm`,
+  `GET /admin/users[/{id}]`, `POST /admin/users/{id}/approve|request-changes|suspend|ban|restore`,
+  `GET /admin/change-requests`, `PATCH /admin/change-requests/{id}`, `GET /admin/reports`,
+  `PATCH /admin/reports/{id}`, `POST /admin/reports/{id}/take-down`, `GET /admin/circles`,
+  `PATCH /admin/circles/{id}`, `POST /admin/circles/{id}/archive`, `GET /admin/audit-logs`
+- **other**: `GET /health/live|ready`, `GET /meta/app-config`
+
+Search has no endpoint of its own: the app calls `GET /circles?q=` and `GET /plans?q=`.
+
+Notification types: `profile_approved, profile_changes_requested, connection_request, connection_accepted,
+circle_approved, circle_rejected, circle_invite, circle_join_request, circle_request_accepted,
+circle_request_declined, post_comment, post_comment_anonymous, plan_tagged, plan_tag_accepted, friend_plan,
+plan_join_request, plan_request_accepted`. Each carries `data.route`; the app follows only allow-listed routes.
+
+## 10. Database
+
+Designed for every phase up front (about 70 tables). Files in `apps/api/prisma/schema/`: `identity` (users, auth,
+sessions, profile, friends, blocks, reports, saved items, notifications), `community` (circles, members, invites,
+photos, posts, images, likes, comments, polls, votes), `plans`, `events`, `chat`, `meet`, `payments`, `games`,
+`trust-market`, `growth-admin` (promos, settings, admin users, audit log). Ids are UUID v7.
+
+| Migration                   | Content                                                                |
+| --------------------------- | ---------------------------------------------------------------------- |
+| 0001_init                   | All tables                                                             |
+| 0002_integrity_and_search   | Check constraints, partial unique indexes, `pg_trgm`                   |
+| 0003_phase1_auth_and_social | Phase 1 auth and social additions                                      |
+| 0004_onboarding_complete    | `onboardingCompletedAt`, `termsAcceptedAt`                             |
+| 0005_circles                | `reviewNote`, discover and roster indexes, unique circle name per city |
+| 0006_feed                   | Partial indexes for latest, global and top feeds                       |
+| 0007_plans                  | Partial indexes for city plans and circle plans                        |
+
+Change the database only with a **new** migration (never edit an applied one), and add a test to
+`test/migrations.e2e-spec.ts` when it adds a rule. Production applies them with `pnpm --filter @gatherly/api db:deploy`.
+
+## 11. Mobile app
+
+### Navigation and state
+
+- `app/_layout.tsx` decides the area from the sign-in state (`features/auth/auth-gate.ts`): `auth`, `onboarding`,
+  `pending`, `app`. Every route is registered there inside `Stack.Protected`; a new screen must be added to it.
+- Tabs: Home, Discover, Meet (raised middle button), Chat, Profile. **Meet and Chat are "coming soon".**
+- Tokens in secure storage; one refresh at a time (`session-manager.ts`). Call the API with
+  `request(() => api.GET('/v1/...'))` (`lib/api.ts`), which throws `ApiError` with a stable `code`.
+- Server state is React Query; lists use `pagedQuery` + `flattenPages` (`lib/paging.ts`) and `FlatList`.
+- Local preferences (`lib/prefs.ts`): language, dark mode, global posts switch, dismissed explore card.
+- All text in `i18n/locales/en.json` and `ar.json`. `i18n/keys.spec.ts` scans the source for missing keys (dynamic
+  keys are listed in it); `language.spec.ts` checks English and Arabic have the same keys (plural suffixes aside).
+- Styles use `theme/tokens.ts` only (light: background `#FAF7F2`, primary `#6B4FD8`, radius 24 cards, pill buttons).
+
+### Screens
+
+| Route                                                                                                        | What it does                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `(auth)/welcome, sign-in, sign-up, forgot-password, reset-password`, `verify-email`, `onboarding`, `pending` | Two-step sign-up, five-step onboarding, waiting for approval                                                                                                       |
+| `(tabs)/index` (Home)                                                                                        | Greeting and bell, "Quiet week with your friends" card (opens a friends plan), dismissable explore card, Recommended/Latest, Global posts switch, feed, "+" button |
+| `(tabs)/discover`                                                                                            | Tabs Plans, Events, Circles, Thrift (opens on **Circles**). Circles and Plans live; Events and Thrift later. Search button in the header                           |
+| `(tabs)/profile`, `profile/*`, `settings/*`, `connections/*`, `users/[id]`, `notifications`                  | Phase 1 screens; profile now also links to Saved, My content, Your activity                                                                                        |
+| `circles/new`, `circles/mine`, `circles/[id]`, `circles/[id]/invite`, `circles/[id]/requests`                | Three-step create; circle page with Main, Posts, Events (later), Voice room (later), About; invite friends; requests for admins                                    |
+| `posts/new`, `posts/[id]`, `posts/[id]/likes`                                                                | Composer; post with comments; who liked                                                                                                                            |
+| `plans/new`, `plans/[id]`, `plans/[id]/requests`                                                             | Three-step wizard (activity or skill exchange, details, preview); plan page; join requests                                                                         |
+| `search`                                                                                                     | Own city, plans and circles, topic shortcuts Coffee, Board games, Art, Sports                                                                                      |
+| `saved`                                                                                                      | Circles, plans, people                                                                                                                                             |
+| `my-content`                                                                                                 | My posts (anonymous too), plans, circles                                                                                                                           |
+| `activity`                                                                                                   | Liked posts and joined or requested plans                                                                                                                          |
+
+The "+" menu (`components/CreateButton.tsx`): Plan, Community and Post work; Event and Sell something show "soon".
+
+Feature folders: `auth, circles, friends, home, notifications, onboarding, plans, posts, profile, saved, settings`.
+Shared pieces worth reusing: `PagedList`, `WizardFrame`, `FormScreen`, `ui/*`, `ui/ZoomableImage`,
+`features/posts/ReportSheet`, `features/saved/SaveButton`, `features/profile/upload.ts` (`sendToStorage`).
+
+## 12. Admin panel
+
+Next.js, port 3001. The admin token is an `httpOnly`, `SameSite=Strict` cookie; changes are server actions in
+`lib/actions.ts`; role checks happen in the API. Pages: overview, users, user detail, change requests, **circles**
+(review queue, approve, reject, archive), reports (shows the content, **Take it down**), audit log, login, 2FA setup.
+Sections for later phases show a placeholder (`[section]`).
+
+## 13. Tests, review and docs
+
+| Suite                                                    | Count on 2026-12-18 |
+| -------------------------------------------------------- | ------------------- |
+| API e2e (13 files, real HTTP, real migrations on PGlite) | 221                 |
+| API unit (10 files)                                      | 76                  |
+| Mobile unit (19 files)                                   | 128                 |
+| Admin / api-client                                       | 5 / 7               |
+
+Phase 2 e2e files: `circles` (24), `posts` (27), `plans` (20), `saved` (8), `moderation` (6). Helpers:
+`activeUser`, `signUp`, `createAdmin` in `test/support/helpers.ts`; `ctx.countQueries(fn)` in `test-app.ts` guards
+against N+1. Call `seedReferenceData` in specs that need cities or skills; display names need 2+ characters. PGlite
+serves one connection, so true parallel races are covered by constraints and conditional updates, not by timing.
+
+Review Gate findings already fixed for circles: atomic pending cap, join-request re-notify limited to once a day,
+"Run by" hidden across blocks, invites go through `ConnectionsService`, member list respects blocks.
+
+**Documentation that is behind the code and must be updated:**
+
+- `docs/REVIEW-LOG.md`: no Phase 2 entries yet (write the gate for circles, posts, plans, saved, moderation).
+- `docs/API-CONTRACT.md`: its Phase 2 table is the old plan (`/communities`, `/feed`, `/search`); section 9 here is what was built.
+- `docs/DATABASE.md`: add migrations 0005 to 0007.
+- `docs/ROADMAP.md`: add a Phase 2 status block.
+- `docs/UI-REFERENCE.md`: record Phase 2 matches and differences.
+
+## 14. Next steps, in order
+
+### A. Emulator test of Phase 2 (start here)
+
+Already seen working on the emulator (circles only): Discover grid and ordering, join, welcome sheet, invite list,
+create wizard including cover upload, approval through the admin API. The approval notification inside the app was
+not checked.
+
+To check, signed in as `member@demo.local`:
+
+1. Home: greeting, cards, both sorts, global switch, the three demo posts.
+2. Post: like, likes list, comment (named, anonymous, with picture), poll vote and change, open image, share.
+3. "+" then Post: text, picture, poll, anonymous; delete your own.
+4. Report a post and a comment; in the admin panel open Reports, take one down, confirm it vanishes in the app.
+5. Discover, Plans: both demo plans visible; ask to join; sign in as `host@demo.local` and accept.
+6. "+" then Plan: a regular plan and a skill exchange, with tag, day, area, cover; a plan inside a circle.
+7. Circle page: join an open circle, request "Sketch and Chai", write in Posts, make a plan in the circle, invite.
+8. "+" then Community: submit, approve in the admin panel, check the notification opens the circle.
+9. Search (typing and topic chips), Saved (bookmark a circle, plan, person), My content, Your activity.
+10. Notifications: each tap lands on the right screen.
+11. Repeat a few screens in Arabic (RTL) and dark mode.
+12. Admin panel in a browser: circles queue and report take-down have **never been viewed**.
+
+### B. Then
+
+1. Fix what the test finds, with a test for each bug.
+2. Update the documents in section 13. Run `pnpm verify`.
+3. Compare each Phase 2 screen side by side with the reference app (needs the owner's approved reference account on
+   the emulator; view only).
+4. Check the CI run on GitHub after the push (the Docker image job has never been run locally).
+5. Phase 3: events, tickets, payments (`docs/ROADMAP.md`). Decide the payment method first (ADR 0005).
+
+## 15. Known gaps, limits and open decisions
+
+- Phase 2 screens other than circles have not run on a device.
+- No GIF comments. No link previews or events strip on Home, no event search (Phase 3).
+- The plan page says the exact place is shared with accepted people, but the **plan group chat does not exist yet**
+  (Phase 4). Either change the text or build the chat.
+- No way yet to edit a circle, post or plan; no way to remove or ban a circle member or appoint circle admins.
+- Circle photo gallery stays empty until events. Voice room is Phase 7.
+- "Your activity" covers liked posts and plans only; the reference also shows events, circles, people, photos.
+- Discover opens on Circles; the reference lists Plans first. Confirm which tab it opens on.
+- Share sends text only (no deep links yet).
+- Push notifications are not sent (Phase 4). Face check is "coming soon" (Phase 6). No Apple sign-in yet.
+- Arabic strings are a first draft; an Arabic font is not chosen; dark colours are a first pass.
+- No CAPTCHA, no admin password reset (re-run `admin:create`), no server-side image re-encoding or moderation.
+- Logo, icons and splash are placeholders.
+- Open decisions: payment method (ADR 0005), chat build or buy (ADR 0006), voice provider (ADR 0007), final name.
+
+## 16. Infrastructure to request before staging
+
+| Need                                                                         | Used for                                                                              |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Server or VPS (Ubuntu, 2 vCPU, 4 GB) and a domain with DNS access            | API and admin panel                                                                   |
+| PostgreSQL 17 (for example Amazon RDS `db.t4g.small`, `pg_trgm`, backups on) | `DATABASE_URL`                                                                        |
+| Redis 7 (for example ElastiCache `cache.t4g.micro`)                          | `REDIS_URL`                                                                           |
+| S3 or Cloudflare R2 bucket and keys                                          | `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` |
+| SMTP (SES, Resend or other)                                                  | `SMTP_URL`, `MAIL_FROM`                                                               |
+| Apple Developer account, Google Play Console, Expo account                   | store releases and builds                                                             |
+| Firebase project and Apple APNs key                                          | push (Phase 4)                                                                        |
+| Payment gateway (Safepay, JazzCash, Easypaisa)                               | tickets (Phase 3)                                                                     |
+| Giphy key; LiveKit or Agora account                                          | GIFs; voice rooms (Phase 7)                                                           |
+
+PostgreSQL and Redis can start as Docker containers on the same server if budget is tight. Keep both private.
+
+Secrets we generate ourselves: `JWT_ACCESS_SECRET`, `JWT_ADMIN_SECRET` (different), `ENCRYPTION_KEY` (32 bytes,
+base64). The values in `.env.example` and `dev-stack.ts` are **public**: never use them outside local development.
+With `NODE_ENV=production` the API refuses `memory` storage, `log` mail, in-memory throttling and `dev-` JWT
+secrets. It does **not** check `ENCRYPTION_KEY` against the sample value, so set a fresh one.
+
+## 17. History
+
+| When             | What                                                                                                                                                 |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Earlier          | Studied the reference app; scope and roadmap written                                                                                                 |
+| Commit `7d0becc` | Phase 0 foundation                                                                                                                                   |
+| Commit `b214a30` | Phase 1: accounts, profiles, friends, notifications, admin back office                                                                               |
+| Commit `25565ee` | Header buttons wrapping fix (found on the emulator)                                                                                                  |
+| Commit `c2a0e8c` | Sign-up and onboarding rebuilt after studying the reference sign-up; verified on the emulator                                                        |
+| 2026-12-16 to 18 | Phase 2 built: circles, posts and feed, plans and skill exchange, saved, search, my content, activity, admin circle queue and moderation, with tests |
+| 2026-12-18       | All checks pass; Phase 2 committed and the repository pushed for the first time                                                                      |

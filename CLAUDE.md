@@ -1,7 +1,8 @@
 # Gatherly: instructions for AI assistants
 
 Monorepo (pnpm + Turborepo): `apps/api` (NestJS 12, Prisma 7), `apps/mobile` (Expo SDK 58), `apps/admin`
-(Next.js 16), `packages/api-client` (generated from the API's OpenAPI). Read `README.md` and
+(Next.js 16), `packages/api-client` (generated from the API's OpenAPI). Read `docs/HANDOFF.md` (current state
+and next steps), then `README.md` and
 `docs/ROADMAP.md` first; scope lives there.
 
 ## Non-negotiable working rules
