@@ -30,6 +30,6 @@
   "devDependencies": {
     "prettier": "^3.10.3",
     "turbo": "^2.11.14",
-    "typescript": "~5.9.3"
+    "typescript": "~7.0.2"
   }
 }
