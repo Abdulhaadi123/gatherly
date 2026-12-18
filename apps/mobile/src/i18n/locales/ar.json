@@ -12,7 +12,8 @@
     "retry": "حاول مرة أخرى",
     "showPassword": "إظهار كلمة المرور",
     "hidePassword": "إخفاء كلمة المرور",
-    "continue": "متابعة"
+    "continue": "متابعة",
+    "openPicture": "فتح الصورة"
   },
   "tabs": {
     "home": "الرئيسية",
@@ -26,14 +27,6 @@
     "openProfile": "فتح الملف الشخصي"
   },
   "comingSoon": {
-    "home": {
-      "title": "هنا تجد كل جديد",
-      "body": "ستظهر هنا الخطط والفعاليات والمنشورات من مدينتك ودوائرك."
-    },
-    "discover": {
-      "title": "اكتشف الخطط والفعاليات والدوائر",
-      "body": "تصفح ما يحدث قربك عند اكتمال صفحة الاستكشاف."
-    },
     "meet": {
       "title": "تعرّف على أشخاص جدد",
       "body": "تصفح أشخاصًا من مدينتك. يأتي في إصدار لاحق."
@@ -101,13 +94,35 @@
     "gender_locked": "أرسل طلب تغيير بدلًا من ذلك.",
     "request_pending": "لديك طلب قيد المراجعة لهذا الأمر.",
     "unknown_city": "اختر مدينة من القائمة.",
-    "already_reported": "لقد أبلغت عن هذا الشخص بالفعل.",
+    "already_reported": "لقد أبلغت عن هذا من قبل. فريقنا يراجعه.",
     "cannot_connect_self": "لا يمكنك إضافة نفسك.",
     "too_many_requests": "لديك طلبات معلّقة كثيرة.",
     "unknown_skill": "إحدى المهارات غير متاحة.",
     "unknown_question": "أحد الأسئلة غير متاح.",
     "unknown_interest": "أحد الاهتمامات غير متاح.",
-    "onboarding_incomplete": "أضف تاريخ ميلادك وجنسك ومدينتك وصورة أولاً."
+    "onboarding_incomplete": "أضف تاريخ ميلادك وجنسك ومدينتك وصورة أولاً.",
+    "circle_name_taken": "توجد دائرة بهذا الاسم في مدينتك.",
+    "too_many_pending": "لديك دوائر بانتظار المراجعة. انتظر اكتمال مراجعتها أولًا.",
+    "city_required": "اختر مدينتك في ملفك الشخصي أولًا.",
+    "invalid_photo_key": "تعذّر استخدام هذه الصورة. اخترها مجددًا.",
+    "photo_not_uploaded": "لم يكتمل رفع الصورة. حاول مرة أخرى.",
+    "invalid_photo": "استخدم صورة JPEG أو PNG أو WebP ضمن الحد المسموح.",
+    "circle_not_found": "لم يتم العثور على هذه الدائرة.",
+    "banned_from_circle": "لا يمكنك الانضمام إلى هذه الدائرة.",
+    "owner_cannot_leave": "أنت تدير هذه الدائرة ولا يمكنك مغادرتها.",
+    "not_circle_admin": "فقط من يديرون هذه الدائرة يمكنهم فعل ذلك.",
+    "not_a_member": "انضم إلى هذه الدائرة أولًا.",
+    "request_not_found": "لم يعد هذا الطلب موجودًا.",
+    "members_only": "أعضاء هذه الدائرة فقط يمكنهم رؤية منشوراتها.",
+    "post_not_found": "لم يعد هذا المنشور موجودًا.",
+    "comment_not_found": "لم يعد هذا التعليق موجودًا.",
+    "invalid_vote": "اختر من خيارات هذا الاستطلاع.",
+    "poll_not_found": "لم يعد هذا الاستطلاع موجودًا.",
+    "cannot_report_self": "لا يمكنك الإبلاغ عن شيء يخصك.",
+    "plan_not_found": "لم تعد هذه الخطة موجودة.",
+    "plan_over": "انتهت هذه الخطة.",
+    "can_only_tag_friends": "يمكنك الإشارة إلى معارفك فقط.",
+    "not_plan_author": "صاحب هذه الخطة فقط يمكنه فعل ذلك."
   },
   "welcome": {
     "title": "تعرّف على الناس في الواقع، لا عبر الإنترنت فقط.",
@@ -341,6 +356,55 @@
       },
       "change_request_rejected": {
         "title": "تم رفض طلب التغيير"
+      },
+      "circle_join_request": {
+        "title": "طلب جديد للانضمام إلى {{name}}",
+        "body": "{{person}} يريد الانضمام."
+      },
+      "circle_request_accepted": {
+        "title": "أنت الآن في {{name}}",
+        "body": "تمت الموافقة على طلب انضمامك."
+      },
+      "circle_request_declined": {
+        "title": "لم تقبل {{name}} طلبك",
+        "body": "يمكنك البحث عن دوائر أخرى."
+      },
+      "circle_invite": {
+        "title": "دعاك {{person}} إلى {{name}}",
+        "body": "افتح الدائرة لتتعرف عليها."
+      },
+      "circle_approved": {
+        "title": "{{name}} أصبحت متاحة",
+        "body": "يمكن للناس العثور عليها والانضمام الآن."
+      },
+      "circle_rejected": {
+        "title": "لم تتم الموافقة على {{name}}"
+      },
+      "post_comment": {
+        "title": "علّق {{person}} على منشورك"
+      },
+      "post_comment_anonymous": {
+        "title": "علّق شخص على منشورك"
+      },
+      "plan_tagged": {
+        "title": "{{person}} يقول إنك قادم إلى خطة",
+        "body": "{{name}}"
+      },
+      "friend_plan": {
+        "title": "أنشأ {{person}} خطة للأصدقاء",
+        "body": "{{name}}"
+      },
+      "plan_join_request": {
+        "title": "{{person}} يريد الانضمام إلى خطتك",
+        "body": "{{name}}"
+      },
+      "plan_request_accepted": {
+        "title": "أنت منضم",
+        "body": "{{name}}"
+      },
+      "plan_tag_accepted": {
+        "title": "{{person}} سيأتي معك",
+        "body": "{{name}}"
       }
     }
   },
@@ -505,5 +569,455 @@
     "sendBody": "يراجع مشرف كل ملف شخصي. تُرفض الصور أو الأسماء التي تبدو مزيفة.",
     "goBack": "لا، رجوع",
     "sendIt": "نعم، أرسله"
+  },
+  "discover": {
+    "title": "استكشف",
+    "tabs": {
+      "plans": "الخطط",
+      "events": "الفعاليات",
+      "circles": "الدوائر",
+      "thrift": "المستعمل"
+    },
+    "soon": {
+      "events": {
+        "title": "الفعاليات قادمة قريبًا",
+        "body": "ستظهر هنا الفعاليات التي يمكنك الانضمام إليها."
+      },
+      "thrift": {
+        "title": "المستعمل قادم قريبًا",
+        "body": "ستظهر هنا الأغراض التي يبيعها أشخاص قريبون منك."
+      }
+    }
+  },
+  "createMenu": {
+    "title": "إنشاء",
+    "soon": "قريبًا",
+    "plan": {
+      "title": "خطة",
+      "body": "اجمع بضعة أشخاص"
+    },
+    "event": {
+      "title": "فعالية",
+      "body": "نظّم شيئًا يمكن للناس الانضمام إليه"
+    },
+    "circle": {
+      "title": "دائرة",
+      "body": "ابدأ مجموعة حول اهتمام ما"
+    },
+    "post": {
+      "title": "منشور",
+      "body": "شارك شيئًا مع دوائرك"
+    },
+    "sell": {
+      "title": "بيع شيء",
+      "body": "اعرض غرضًا للبيع"
+    }
+  },
+  "circles": {
+    "suggested": "مقترحة لك",
+    "filter": "التصفية حسب الفئة",
+    "allCategories": "كل الفئات",
+    "yourCircles": "دوائرك",
+    "emptyTitle": "لا توجد دوائر هنا بعد",
+    "emptyBody": "كن أول من يبدأ دائرة لهذا الاهتمام.",
+    "startOne": "ابدأ دائرة",
+    "noneYet": "لم تنضم إلى أي دائرة بعد.",
+    "category": {
+      "TECHNOLOGY": "التقنية",
+      "BUSINESS": "الأعمال",
+      "ARTS_CULTURE": "الفنون والثقافة",
+      "SPORTS_FITNESS": "الرياضة واللياقة",
+      "EDUCATION": "التعليم",
+      "SOCIAL": "اجتماعي",
+      "HOBBIES": "الهوايات",
+      "GAMING": "الألعاب",
+      "FOOD_COOKING": "الطعام والطبخ",
+      "TRAVEL_OUTDOORS": "السفر والطبيعة",
+      "WELLNESS": "العافية",
+      "OTHER": "أخرى"
+    },
+    "membersCity_one": "عضو واحد · {{city}}",
+    "membersCity_two": "عضوان · {{city}}",
+    "membersCity_few": "{{count}} أعضاء · {{city}}",
+    "membersCity_many": "{{count}} عضوًا · {{city}}",
+    "membersCity": "{{count}} عضو · {{city}}",
+    "join": "انضم",
+    "requestToJoin": "اطلب الانضمام",
+    "requested": "تم إرسال الطلب",
+    "requestedHint": "انقر مرتين لسحب الطلب",
+    "joined": "منضم",
+    "inReview": "قيد المراجعة",
+    "notApproved": "لم تتم الموافقة",
+    "more": "خيارات أخرى",
+    "share": "مشاركة الدائرة",
+    "leave": "مغادرة الدائرة",
+    "leaveTitle": "مغادرة {{name}}؟",
+    "leaveBody": "يمكنك الانضمام مجددًا لاحقًا.",
+    "shareMessage": "تعال وانضم إلى {{name}} على Gatherly.",
+    "pendingBanner": "دائرتك بانتظار المراجعة. سنخبرك فور نشرها.",
+    "rejectedBanner": "لم تتم الموافقة على هذه الدائرة.",
+    "inviteConnections": "دعوة معارفك",
+    "pendingRequests_one": "شخص واحد يريد الانضمام",
+    "pendingRequests_two": "شخصان يريدان الانضمام",
+    "pendingRequests_few": "{{count}} أشخاص يريدون الانضمام",
+    "pendingRequests_many": "{{count}} شخصًا يريدون الانضمام",
+    "pendingRequests": "{{count}} شخص يريدون الانضمام",
+    "tabs": {
+      "main": "الرئيسية",
+      "posts": "المنشورات",
+      "events": "الفعاليات",
+      "about": "نبذة"
+    },
+    "soon": {
+      "posts": {
+        "title": "المنشورات قادمة قريبًا",
+        "body": "ستظهر هنا مشاركات أعضاء هذه الدائرة."
+      },
+      "events": {
+        "title": "الفعاليات قادمة قريبًا",
+        "body": "ستظهر هنا الفعاليات التي تنظمها هذه الدائرة."
+      }
+    },
+    "since": "منذ {{date}}",
+    "about": "نبذة",
+    "runBy": "يديرها",
+    "people": "الأعضاء",
+    "owner": "المالك",
+    "admin": "مشرف",
+    "showMorePeople": "عرض المزيد",
+    "photos": "الصور",
+    "photosEmpty": "ستظهر هنا صور من الفعاليات السابقة.",
+    "welcomeTitle": "أهلًا بك!",
+    "welcomeBody": "أنت الآن جزء من {{name}}. اصطحب صديقًا معك.",
+    "shareOutside": "المشاركة خارج Gatherly",
+    "invite": "دعوة",
+    "alreadyIn": "في الدائرة",
+    "invited": "تمت الدعوة",
+    "noConnections": "تواصل مع أشخاص أولًا، ثم يمكنك دعوتهم من هنا.",
+    "requestsTitle": "طلبات الانضمام",
+    "noRequests": "لا أحد ينتظر الانضمام.",
+    "create": {
+      "title": "ابدأ دائرة",
+      "stepOf": "الخطوة {{current}} من {{total}}",
+      "nameTitle": "سمِّ دائرتك",
+      "name": "اسم الدائرة",
+      "nameCount": "{{count}} من {{max}} حرفًا",
+      "description": "عن ماذا تتحدث؟",
+      "wordCount": "{{count}} من {{max}} كلمة",
+      "categoryTitle": "ما نوع الدائرة؟",
+      "skillTitle": "هل تدور حول مهارة؟",
+      "skillHint": "اختر مهارة ليجدك المناسبون، أو قل إنها ليست عن مهارة محددة.",
+      "chooseSkill": "اختر",
+      "noSpecificSkill": "ليست عن مهارة محددة",
+      "coverTitle": "أضف صورة غلاف",
+      "coverHint": "صورة واضحة تُظهر موضوع دائرتك.",
+      "addCover": "أضف صورة غلاف",
+      "changeCover": "تغيير الغلاف",
+      "showCreator": "أظهر اسمي كمن يدير هذه الدائرة",
+      "reviewNote": "نقرأ كل دائرة جديدة قبل نشرها. يستغرق ذلك وقتًا قصيرًا عادةً.",
+      "submit": "أرسل للمراجعة",
+      "sentTitle": "تم الإرسال للمراجعة",
+      "sentBody": "سنخبرك فور نشر دائرتك.",
+      "nameRequired": "اختر لدائرتك اسمًا من 3 أحرف على الأقل.",
+      "nameTooLong": "يمكن أن يصل الاسم إلى 26 حرفًا.",
+      "descriptionRequired": "أخبر الناس عن موضوع دائرتك.",
+      "descriptionTooLong": "استخدم 45 كلمة على الأكثر.",
+      "categoryRequired": "اختر فئة.",
+      "skillRequired": "اختر مهارة، أو قل إنها ليست عن مهارة محددة.",
+      "coverRequired": "أضف صورة غلاف."
+    }
+  },
+  "home": {
+    "greeting": {
+      "morning": "صباح الخير،",
+      "afternoon": "طاب نهارك،",
+      "evening": "مساء الخير،"
+    },
+    "friendsPlan": {
+      "title": "خطط لشيء مع أصدقائك",
+      "body": "أنشئ خطة يراها أصدقاؤك فقط. سيصلهم إشعار."
+    },
+    "explore": {
+      "title": "اعثر على دائرتك",
+      "body": "تعرّف على أشخاص في مدينتك يهتمون بما تهتم به.",
+      "action": "استكشف الدوائر",
+      "dismiss": "إغلاق هذا التلميح"
+    },
+    "globalPosts": "إظهار منشورات من مدن أخرى",
+    "empty": {
+      "title": "الجو هادئ هنا",
+      "body": "ستظهر هنا منشورات أشخاص من مدينتك.",
+      "action": "اكتب أول منشور"
+    }
+  },
+  "posts": {
+    "title": "منشور",
+    "anonymousAuthor": "مجهول",
+    "newHere": "جديد هنا",
+    "onlyYouSeeName": "أنت فقط ترى اسمك",
+    "options": "خيارات",
+    "delete": "حذف المنشور",
+    "deleteTitle": "حذف هذا المنشور؟",
+    "deleteBody": "سيختفي لدى الجميع.",
+    "deleteComment": "حذف التعليق",
+    "report": "إبلاغ",
+    "reportTitle": "لماذا تبلغ عن هذا؟",
+    "reportedTitle": "تم إرسال البلاغ",
+    "reportedBody": "شكرًا لك. سيراجعه فريقنا.",
+    "like": "إعجاب",
+    "unlike": "إزالة الإعجاب",
+    "seeLikes": "عرض من أعجبهم هذا",
+    "likesTitle": "الإعجابات",
+    "noLikes": "لا إعجابات بعد.",
+    "comments": "التعليقات",
+    "noComments": "لا تعليقات بعد. قل شيئًا.",
+    "commentPlaceholder": "اكتب تعليقًا",
+    "commentAnonymously": "علّق دون اسم",
+    "sendComment": "إرسال التعليق",
+    "share": "مشاركة",
+    "shareEmpty": "ألقِ نظرة على هذا المنشور في Gatherly.",
+    "global": "يظهر في مدن أخرى أيضًا",
+    "writePrompt": "اكتب منشورًا…",
+    "emptyCircle": "لا منشورات في هذه الدائرة بعد.",
+    "showMore": "عرض المزيد من المنشورات",
+    "sort": {
+      "recommended": "مقترحة",
+      "latest": "الأحدث"
+    },
+    "time": {
+      "now": "الآن",
+      "minutes": "{{count}} د",
+      "hours": "{{count}} س",
+      "days": "{{count}} ي"
+    },
+    "poll": {
+      "percent": "{{percent}}٪",
+      "votes_one": "صوت واحد",
+      "votes_two": "صوتان",
+      "votes_few": "{{count}} أصوات",
+      "votes_many": "{{count}} صوتًا",
+      "votes": "{{count}} صوت",
+      "multiple": "اختر ما تشاء"
+    },
+    "guidelines": {
+      "link": "إرشادات المجتمع",
+      "title": "إرشادات المجتمع",
+      "body": "كن لطيفًا. لا تحرش ولا كراهية ولا تهديد. لا عري. لا احتيال ولا رسائل مزعجة. لا تنشر بيانات الآخرين الخاصة. تُحذف المنشورات التي تخالف هذه القواعد."
+    },
+    "compose": {
+      "title": "منشور جديد",
+      "post": "نشر",
+      "placeholder": "بماذا تفكر؟",
+      "count": "{{count}} / {{max}}",
+      "addPicture": "أضف صورة",
+      "changePicture": "تغيير الصورة",
+      "removePicture": "إزالة الصورة",
+      "addPoll": "أضف استطلاعًا",
+      "removePoll": "إزالة الاستطلاع",
+      "addOption": "أضف خيارًا",
+      "option": "الخيار {{number}}",
+      "multipleChoice": "يمكن اختيار أكثر من خيار",
+      "postTo": "النشر في",
+      "activityFeed": "موجز النشاط",
+      "anonymous": "النشر دون اسم",
+      "anonymousHint": "لن يرى الآخرون اسمك أو صورتك.",
+      "global": "إظهاره في مدن أخرى",
+      "globalHint": "سيراه من فعّل منشورات المدن الأخرى.",
+      "empty": "اكتب شيئًا أو أضف صورة أو استطلاعًا.",
+      "tooLong": "يمكن أن يصل المنشور إلى 5000 حرف.",
+      "pollNeedsTwo": "يحتاج الاستطلاع إلى خيارين على الأقل.",
+      "pollDuplicates": "يجب أن يختلف كل خيار عن الآخر."
+    }
+  },
+  "plans": {
+    "title": "خطة",
+    "skillExchange": "تبادل مهارات",
+    "listTitle": "الخطط",
+    "showMore": "عرض المزيد من الخطط",
+    "makeInCircle": "أنشئ خطة في هذه الدائرة",
+    "anyDay": "أي يوم",
+    "friendsOnly": "للأصدقاء فقط",
+    "firstTimers": "نرحب بالمشاركين لأول مرة",
+    "joinedCount": "{{count}} منضمون",
+    "bringing_one": "سأحضر صديقًا واحدًا",
+    "bringing_two": "سأحضر صديقين",
+    "bringing_few": "سأحضر {{count}} أصدقاء",
+    "bringing_many": "سأحضر {{count}} صديقًا",
+    "bringing": "سأحضر {{count}} صديق",
+    "exactPlace": "المكان الدقيق يُشارك مع من يُقبل انضمامهم.",
+    "madeBy": "أنشأها",
+    "comingWith": "يأتون معه",
+    "whoIsIn": "المنضمون",
+    "askToJoin": "اطلب الانضمام",
+    "requestSent": "تم إرسال الطلب",
+    "youAreIn": "أنت منضم",
+    "leave": "مغادرة الخطة",
+    "declined": "هذه الخطة لا تستقبلك هذه المرة.",
+    "over": "انتهت هذه الخطة.",
+    "cancelled": "أُلغيت هذه الخطة.",
+    "cancel": "إلغاء الخطة",
+    "cancelTitle": "إلغاء هذه الخطة؟",
+    "cancelBody": "ستختفي لدى الجميع.",
+    "keep": "إبقاؤها",
+    "seeRequests_one": "شخص واحد يريد الانضمام",
+    "seeRequests_two": "شخصان يريدان الانضمام",
+    "seeRequests_few": "{{count}} أشخاص يريدون الانضمام",
+    "seeRequests_many": "{{count}} شخصًا يريدون الانضمام",
+    "seeRequests": "{{count}} شخص يريدون الانضمام",
+    "requestsTitle": "طلبات الانضمام",
+    "noRequests": "لا أحد ينتظر.",
+    "taggedYou": "{{person}} يقول إنك قادم",
+    "taggedHint": "يظهر اسمك على الخطة فقط إذا قبلت.",
+    "shareMessage": "هل تأتي؟ {{title}} (على Gatherly)",
+    "mode": {
+      "TEACH": "أعلّم",
+      "LEARN": "أتعلم",
+      "PRACTICE": "أتمرن"
+    },
+    "activity": {
+      "coffee": "قهوة ودردشة",
+      "food": "جولة طعام",
+      "sports": "رياضة",
+      "games": "ليلة ألعاب",
+      "walk": "مشي واستكشاف",
+      "custom": "شيء آخر",
+      "cinema": "سينما",
+      "work_study": "عمل أو دراسة معًا",
+      "badminton": "ريشة طائرة",
+      "padel": "بادل",
+      "cricket": "كريكيت",
+      "football": "كرة قدم",
+      "gym": "نادي رياضي",
+      "book_club": "نادي كتاب"
+    },
+    "suggestion": {
+      "coffee": "قهوة هذا الأسبوع؟",
+      "food": "نجرب مكانًا جديدًا للأكل",
+      "sports": "مباراة هذا الأسبوع",
+      "games": "ليلة ألعاب لوحية",
+      "walk": "نزهة مسائية",
+      "custom": "شيء ممتع هذا الأسبوع",
+      "cinema": "فيلم هذا الأسبوع",
+      "work_study": "نعمل معًا بعد الظهر",
+      "badminton": "ريشة طائرة هذا الأسبوع",
+      "padel": "بادل هذا الأسبوع",
+      "cricket": "كريكيت هذا الأسبوع",
+      "football": "كرة قدم هذا الأسبوع",
+      "gym": "نتمرن معًا",
+      "book_club": "نقرأ ونتحدث"
+    },
+    "empty": {
+      "title": "كن أول من ينشئ خطة",
+      "body": "لم ينشر أحد في مدينتك خطة بعد. ابدأ بواحدة من هذه أو أنشئ خطتك.",
+      "action": "أنشئ خطة"
+    },
+    "create": {
+      "title": "أنشئ خطة",
+      "skillExchangeTitle": "تبادل مهارات",
+      "stepOf": "الخطوة {{current}} من {{total}}",
+      "activityTitle": "ماذا تريد أن تفعل؟",
+      "customLabel": "ما هو؟",
+      "moreActivities": "أنشطة أخرى",
+      "makeSkillExchange": "أنشئ تبادل مهارات بدلًا من ذلك",
+      "skillTitle": "أي مهارة؟",
+      "searchSkills": "ابحث في المهارات",
+      "showMoreSkills": "عرض مهارات أخرى",
+      "switchToPlan": "التحويل إلى خطة عادية",
+      "detailsTitle": "التفاصيل",
+      "titleLabel": "العنوان",
+      "titleCount": "{{count}} من {{max}} حرفًا",
+      "dayLabel": "متى؟",
+      "today": "اليوم",
+      "tomorrow": "غدًا",
+      "areaLabel": "أين تقريبًا؟ (اختياري)",
+      "areaHint": "يكفي ذكر المنطقة. احتفظ بالمكان الدقيق لمن تقبلهم.",
+      "friendsCount": "أصدقاء ستحضرهم",
+      "fewer": "صديق أقل",
+      "more": "صديق إضافي",
+      "tagLabel": "أشر إلى أصدقاء",
+      "tagPlaceholder": "اختر من معارفك",
+      "taggedCount_one": "أشرت إلى صديق واحد",
+      "taggedCount_two": "أشرت إلى صديقين",
+      "taggedCount_few": "أشرت إلى {{count}} أصدقاء",
+      "taggedCount_many": "أشرت إلى {{count}} صديقًا",
+      "taggedCount": "أشرت إلى {{count}} صديق",
+      "noFriendsTitle": "لا معارف بعد",
+      "noFriendsBody": "أضف أصدقاء من ملفك أولًا، ثم يمكنك الإشارة إليهم.",
+      "friendsOnly": "للأصدقاء فقط",
+      "friendsOnlyHint": "معارفك فقط سيرون هذه الخطة. سيصلهم إشعار.",
+      "firstTimers": "نرحب بالمشاركين لأول مرة",
+      "firstTimersHint": "قل إن من لم ينضم إلى خطة من قبل مرحب به.",
+      "addCover": "أضف صورة غلاف (اختياري)",
+      "changeCover": "تغيير صورة الغلاف",
+      "removeCover": "إزالة صورة الغلاف",
+      "previewTitle": "هل يبدو صحيحًا؟",
+      "friendsOnlyNote": "معارفك فقط سيرونها.",
+      "lifetime": "تبقى الخطط منشورة 7 أيام.",
+      "postPlan": "انشر الخطة",
+      "postSkillExchange": "انشر تبادل المهارات",
+      "activityRequired": "اختر ما تريد فعله.",
+      "customRequired": "قل ما هو النشاط.",
+      "modeRequired": "اختر أعلّم أو أتعلم أو أتمرن.",
+      "skillRequired": "اختر مهارة.",
+      "titleRequired": "أعط خطتك عنوانًا من 3 أحرف على الأقل."
+    }
+  },
+  "search": {
+    "open": "بحث",
+    "placeholder": "ابحث في الخطط والدوائر",
+    "clear": "مسح البحث",
+    "hint": "ابحث في مدينتك عن خطط ودوائر، أو ابدأ من موضوع.",
+    "nothing": "لا نتائج عن «{{query}}».",
+    "moreCircles": "عرض المزيد من الدوائر",
+    "tabs": {
+      "all": "الكل",
+      "plans": "الخطط",
+      "circles": "الدوائر"
+    },
+    "topics": {
+      "coffee": "قهوة",
+      "boardGames": "ألعاب لوحية",
+      "art": "فن",
+      "sports": "رياضة"
+    }
+  },
+  "saved": {
+    "title": "المحفوظات",
+    "add": "حفظ",
+    "remove": "إزالة من المحفوظات",
+    "tabs": {
+      "circles": "الدوائر",
+      "plans": "الخطط",
+      "people": "الأشخاص"
+    },
+    "empty": {
+      "circles": "ستظهر هنا الدوائر التي تحفظها.",
+      "plans": "ستظهر هنا الخطط التي تحفظها.",
+      "people": "سيظهر هنا الأشخاص الذين تحفظهم."
+    }
+  },
+  "myContent": {
+    "title": "محتواي",
+    "tabs": {
+      "posts": "المنشورات",
+      "plans": "الخطط",
+      "circles": "الدوائر"
+    },
+    "empty": {
+      "posts": "لم تنشر شيئًا بعد.",
+      "plans": "لم تنشئ خطة بعد.",
+      "circles": "لم تنضم إلى دائرة أو تبدأ واحدة بعد."
+    }
+  },
+  "activity": {
+    "title": "نشاطك",
+    "tabs": {
+      "liked": "منشورات أعجبتك",
+      "plans": "خطط طلبت الانضمام إليها"
+    },
+    "empty": {
+      "liked": "ستظهر هنا المنشورات التي تعجبك.",
+      "plans": "ستظهر هنا الخطط التي تطلب الانضمام إليها."
+    }
   }
 }

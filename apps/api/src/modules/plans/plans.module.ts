@@ -1,0 +1,18 @@
+import { Module } from '@nestjs/common';
+import { CirclesModule } from '../circles/circles.module.js';
+import { DirectoryModule } from '../directory/directory.module.js';
+import { FriendsModule } from '../friends/friends.module.js';
+import { NotificationsModule } from '../notifications/notifications.module.js';
+import { UploadsModule } from '../uploads/uploads.module.js';
+import { ParticipationService } from './participation.service.js';
+import { PlansController } from './plans.controller.js';
+import { PlansService } from './plans.service.js';
+
+/** Plans and skill exchanges, with who is coming. */
+@Module({
+  imports: [CirclesModule, DirectoryModule, FriendsModule, NotificationsModule, UploadsModule],
+  controllers: [PlansController],
+  providers: [PlansService, ParticipationService],
+  exports: [PlansService],
+})
+export class PlansModule {}

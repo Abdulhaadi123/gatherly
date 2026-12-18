@@ -4,7 +4,7 @@ import { i18n } from '@/i18n';
 import { api, request } from '@/lib/api';
 import { publicApi } from '@/lib/public-api';
 import { session } from '@/lib/session';
-import { buildUploadForm, normalizeImageType, type PickedFile } from './upload';
+import { normalizeImageType, type PickedFile, sendToStorage } from './upload';
 
 // ── Types derived from the API contract (no hand-written copies to drift) ────────────
 export const fetchMe = () => request(() => api.GET('/v1/me'));
@@ -88,16 +88,7 @@ export async function uploadPhoto(file: PickedFile & { sizeBytes: number }): Pro
   const ticket = await request(() =>
     api.POST('/v1/me/photos/upload-url', { body: { contentType, sizeBytes: file.sizeBytes } }),
   );
-  const upload = await fetch(ticket.url, {
-    method: 'POST',
-    body: await buildUploadForm(ticket, { ...file, mimeType: contentType }),
-  });
-  if (!upload.ok)
-    throw new ApiError(
-      upload.status,
-      'upload_failed',
-      'The photo could not be uploaded. Try again.',
-    );
+  await sendToStorage(ticket, file, contentType);
   return request(() => api.POST('/v1/me/photos', { body: { key: ticket.key } }));
 }
 

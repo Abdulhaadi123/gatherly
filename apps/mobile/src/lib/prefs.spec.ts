@@ -7,14 +7,21 @@ const { parsePrefs } = await import('./prefs');
 
 describe('parsePrefs', () => {
   it('reads valid stored preferences', () => {
-    expect(parsePrefs('{"language":"ar","darkMode":"dark"}')).toEqual({
+    expect(parsePrefs('{"language":"ar","darkMode":"dark","globalPosts":true}')).toEqual({
+      globalPosts: true,
+      exploreDismissed: false,
       language: 'ar',
       darkMode: 'dark',
     });
   });
 
   it('falls back to defaults for nothing, garbage or unknown values', () => {
-    const defaults = { language: null, darkMode: 'system' };
+    const defaults = {
+      language: null,
+      darkMode: 'system',
+      globalPosts: false,
+      exploreDismissed: false,
+    };
     expect(parsePrefs(null)).toEqual(defaults);
     expect(parsePrefs('not json')).toEqual(defaults);
     expect(parsePrefs('{"language":"fr","darkMode":"sepia"}')).toEqual(defaults);

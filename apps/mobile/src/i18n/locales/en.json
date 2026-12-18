@@ -12,7 +12,8 @@
     "retry": "Try again",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
-    "continue": "Continue"
+    "continue": "Continue",
+    "openPicture": "Open picture"
   },
   "tabs": {
     "home": "Home",
@@ -26,14 +27,6 @@
     "openProfile": "Open profile"
   },
   "comingSoon": {
-    "home": {
-      "title": "Your feed lives here",
-      "body": "Plans, events and posts from your city and circles will show up on this screen."
-    },
-    "discover": {
-      "title": "Find plans, events and circles",
-      "body": "Browse what is happening near you once Discover is built."
-    },
     "meet": {
       "title": "Meet new people",
       "body": "Swipe through people in your city. Coming in a later release."
@@ -101,13 +94,35 @@
     "gender_locked": "Send a change request instead.",
     "request_pending": "You already have a pending request for this.",
     "unknown_city": "Choose a city from the list.",
-    "already_reported": "You already reported this person.",
+    "already_reported": "You already reported this. Our team is looking at it.",
     "cannot_connect_self": "You cannot add yourself.",
     "too_many_requests": "You have too many pending requests.",
     "unknown_skill": "One of the skills is not available.",
     "unknown_question": "One of the questions is not available.",
     "unknown_interest": "One of the interests is not available.",
-    "onboarding_incomplete": "Add your birthday, gender, city and a photo first."
+    "onboarding_incomplete": "Add your birthday, gender, city and a photo first.",
+    "circle_name_taken": "A circle with this name already exists in your city.",
+    "too_many_pending": "You already have circles waiting for review. Please wait for them first.",
+    "city_required": "Choose your city on your profile first.",
+    "invalid_photo_key": "This picture could not be used. Pick it again.",
+    "photo_not_uploaded": "The picture did not finish uploading. Try again.",
+    "invalid_photo": "Use a JPEG, PNG or WebP picture within the size limit.",
+    "circle_not_found": "This circle was not found.",
+    "banned_from_circle": "You cannot join this circle.",
+    "owner_cannot_leave": "You run this circle, so you cannot leave it.",
+    "not_circle_admin": "Only the people who run this circle can do that.",
+    "not_a_member": "Join this circle first.",
+    "request_not_found": "This request is no longer there.",
+    "members_only": "Only members of this circle can see its posts.",
+    "post_not_found": "This post is no longer here.",
+    "comment_not_found": "This comment is no longer here.",
+    "invalid_vote": "Choose from the options of this poll.",
+    "poll_not_found": "This poll is no longer here.",
+    "cannot_report_self": "You cannot report something of your own.",
+    "plan_not_found": "This plan is no longer here.",
+    "plan_over": "This plan is over.",
+    "can_only_tag_friends": "You can only tag people you are connected with.",
+    "not_plan_author": "Only the person who made this plan can do that."
   },
   "welcome": {
     "title": "Meet people in real life, not just online.",
@@ -341,6 +356,55 @@
       },
       "change_request_rejected": {
         "title": "Your change request was declined"
+      },
+      "circle_join_request": {
+        "title": "New request to join {{name}}",
+        "body": "{{person}} wants to join."
+      },
+      "circle_request_accepted": {
+        "title": "You are in {{name}}",
+        "body": "Your request to join was accepted."
+      },
+      "circle_request_declined": {
+        "title": "{{name}} did not accept your request",
+        "body": "You can look for other circles."
+      },
+      "circle_invite": {
+        "title": "{{person}} invited you to {{name}}",
+        "body": "Open the circle to take a look."
+      },
+      "circle_approved": {
+        "title": "{{name}} is live",
+        "body": "People can find it and join now."
+      },
+      "circle_rejected": {
+        "title": "{{name}} was not approved"
+      },
+      "post_comment": {
+        "title": "{{person}} commented on your post"
+      },
+      "post_comment_anonymous": {
+        "title": "Someone commented on your post"
+      },
+      "plan_tagged": {
+        "title": "{{person}} says you are coming to a plan",
+        "body": "{{name}}"
+      },
+      "friend_plan": {
+        "title": "{{person}} made a plan for friends",
+        "body": "{{name}}"
+      },
+      "plan_join_request": {
+        "title": "{{person}} wants to join your plan",
+        "body": "{{name}}"
+      },
+      "plan_request_accepted": {
+        "title": "You are in",
+        "body": "{{name}}"
+      },
+      "plan_tag_accepted": {
+        "title": "{{person}} is coming with you",
+        "body": "{{name}}"
       }
     }
   },
@@ -505,5 +569,437 @@
     "sendBody": "A moderator reviews every profile. Photos or names that seem fake are declined.",
     "goBack": "No, go back",
     "sendIt": "Yes, send it"
+  },
+  "discover": {
+    "title": "Discover",
+    "tabs": {
+      "plans": "Plans",
+      "events": "Events",
+      "circles": "Circles",
+      "thrift": "Thrift"
+    },
+    "soon": {
+      "events": {
+        "title": "Events are on the way",
+        "body": "Hosted events you can join will show up here."
+      },
+      "thrift": {
+        "title": "Thrift is on the way",
+        "body": "Things people near you are selling will show up here."
+      }
+    }
+  },
+  "createMenu": {
+    "title": "Create",
+    "soon": "Soon",
+    "plan": {
+      "title": "Plan",
+      "body": "Get a few people together"
+    },
+    "event": {
+      "title": "Event",
+      "body": "Host something people can join"
+    },
+    "circle": {
+      "title": "Circle",
+      "body": "Start a group around an interest"
+    },
+    "post": {
+      "title": "Post",
+      "body": "Share something with your circles"
+    },
+    "sell": {
+      "title": "Sell something",
+      "body": "List an item for sale"
+    }
+  },
+  "circles": {
+    "suggested": "Suggested for you",
+    "filter": "Filter by category",
+    "allCategories": "All categories",
+    "yourCircles": "Your circles",
+    "emptyTitle": "No circles here yet",
+    "emptyBody": "Be the first to start one for this interest.",
+    "startOne": "Start a circle",
+    "noneYet": "You have not joined any circle yet.",
+    "category": {
+      "TECHNOLOGY": "Technology",
+      "BUSINESS": "Business",
+      "ARTS_CULTURE": "Arts & Culture",
+      "SPORTS_FITNESS": "Sports & Fitness",
+      "EDUCATION": "Education",
+      "SOCIAL": "Social",
+      "HOBBIES": "Hobbies",
+      "GAMING": "Gaming",
+      "FOOD_COOKING": "Food & Cooking",
+      "TRAVEL_OUTDOORS": "Travel & Outdoors",
+      "WELLNESS": "Wellness",
+      "OTHER": "Other"
+    },
+    "membersCity_one": "{{count}} member · {{city}}",
+    "membersCity": "{{count}} members · {{city}}",
+    "join": "Join",
+    "requestToJoin": "Request to join",
+    "requested": "Request sent",
+    "requestedHint": "Double tap to take the request back",
+    "joined": "Joined",
+    "inReview": "In review",
+    "notApproved": "Not approved",
+    "more": "More options",
+    "share": "Share circle",
+    "leave": "Leave circle",
+    "leaveTitle": "Leave {{name}}?",
+    "leaveBody": "You can join again later.",
+    "shareMessage": "Come and join {{name}} on Gatherly.",
+    "pendingBanner": "Your circle is waiting for review. We will tell you as soon as it goes live.",
+    "rejectedBanner": "This circle was not approved.",
+    "inviteConnections": "Invite connections",
+    "pendingRequests_one": "{{count}} person wants to join",
+    "pendingRequests": "{{count}} people want to join",
+    "tabs": {
+      "main": "Main",
+      "posts": "Posts",
+      "events": "Events",
+      "about": "About"
+    },
+    "soon": {
+      "posts": {
+        "title": "Posts are on the way",
+        "body": "What members share in this circle will show up here."
+      },
+      "events": {
+        "title": "Events are on the way",
+        "body": "Events hosted by this circle will show up here."
+      }
+    },
+    "since": "Since {{date}}",
+    "about": "About",
+    "runBy": "Run by",
+    "people": "People",
+    "owner": "Owner",
+    "admin": "Admin",
+    "showMorePeople": "Show more people",
+    "photos": "Photos",
+    "photosEmpty": "Photos from past events will appear here.",
+    "welcomeTitle": "Welcome in!",
+    "welcomeBody": "You are now part of {{name}}. Bring a friend along.",
+    "shareOutside": "Share outside Gatherly",
+    "invite": "Invite",
+    "alreadyIn": "In circle",
+    "invited": "Invited",
+    "noConnections": "Connect with people first, then you can invite them here.",
+    "requestsTitle": "Join requests",
+    "noRequests": "No one is waiting to join.",
+    "create": {
+      "title": "Start a circle",
+      "stepOf": "Step {{current}} of {{total}}",
+      "nameTitle": "Name your circle",
+      "name": "Circle name",
+      "nameCount": "{{count}} of {{max}} characters",
+      "description": "What is it about?",
+      "wordCount": "{{count}} of {{max}} words",
+      "categoryTitle": "What kind of circle is it?",
+      "skillTitle": "Is it about a skill?",
+      "skillHint": "Pick one so the right people find it, or say it is not about a specific skill.",
+      "chooseSkill": "Choose",
+      "noSpecificSkill": "Not about a specific skill",
+      "coverTitle": "Add a cover picture",
+      "coverHint": "A clear picture that shows what your circle is about.",
+      "addCover": "Add a cover picture",
+      "changeCover": "Change cover",
+      "showCreator": "Show my name as the person who runs this circle",
+      "reviewNote": "We read every new circle before it goes live. This usually takes a short while.",
+      "submit": "Submit for review",
+      "sentTitle": "Sent for review",
+      "sentBody": "We will tell you as soon as your circle goes live.",
+      "nameRequired": "Give your circle a name of at least 3 characters.",
+      "nameTooLong": "The name can be up to 26 characters.",
+      "descriptionRequired": "Tell people what your circle is about.",
+      "descriptionTooLong": "Use at most 45 words.",
+      "categoryRequired": "Choose a category.",
+      "skillRequired": "Choose a skill, or say it is not about a specific skill.",
+      "coverRequired": "Add a cover picture."
+    }
+  },
+  "home": {
+    "greeting": {
+      "morning": "Good morning,",
+      "afternoon": "Good afternoon,",
+      "evening": "Good evening,"
+    },
+    "friendsPlan": {
+      "title": "Plan something with your friends",
+      "body": "Make a plan only your friends can see. They get a notification."
+    },
+    "explore": {
+      "title": "Find your circle",
+      "body": "Meet people in your city who are into the same things as you.",
+      "action": "Explore circles",
+      "dismiss": "Close this tip"
+    },
+    "globalPosts": "Show posts from other cities",
+    "empty": {
+      "title": "It is quiet here",
+      "body": "Posts from people in your city will show up here.",
+      "action": "Write the first post"
+    }
+  },
+  "posts": {
+    "title": "Post",
+    "anonymousAuthor": "Anonymous",
+    "newHere": "New here",
+    "onlyYouSeeName": "only you see your name",
+    "options": "Options",
+    "delete": "Delete post",
+    "deleteTitle": "Delete this post?",
+    "deleteBody": "It will disappear for everyone.",
+    "deleteComment": "Delete comment",
+    "report": "Report",
+    "reportTitle": "Why are you reporting this?",
+    "reportedTitle": "Report sent",
+    "reportedBody": "Thank you. Our team will take a look.",
+    "like": "Like",
+    "unlike": "Remove like",
+    "seeLikes": "See who liked this",
+    "likesTitle": "Likes",
+    "noLikes": "No likes yet.",
+    "comments": "Comments",
+    "noComments": "No comments yet. Say something.",
+    "commentPlaceholder": "Write a comment",
+    "commentAnonymously": "Comment anonymously",
+    "sendComment": "Send comment",
+    "share": "Share",
+    "shareEmpty": "Have a look at this post on Gatherly.",
+    "global": "Shown in other cities too",
+    "writePrompt": "Write a post…",
+    "emptyCircle": "No posts in this circle yet.",
+    "showMore": "Show more posts",
+    "sort": {
+      "recommended": "Recommended",
+      "latest": "Latest"
+    },
+    "time": {
+      "now": "Just now",
+      "minutes": "{{count}}m",
+      "hours": "{{count}}h",
+      "days": "{{count}}d"
+    },
+    "poll": {
+      "percent": "{{percent}}%",
+      "votes_one": "{{count}} vote",
+      "votes": "{{count}} votes",
+      "multiple": "Choose any"
+    },
+    "guidelines": {
+      "link": "Community guidelines",
+      "title": "Community guidelines",
+      "body": "Be kind. No harassment, hate or threats. No nudity. No scams or spam. Do not share other people’s private details. Posts that break these rules are removed."
+    },
+    "compose": {
+      "title": "New post",
+      "post": "Post",
+      "placeholder": "What is on your mind?",
+      "count": "{{count}} / {{max}}",
+      "addPicture": "Add a picture",
+      "changePicture": "Change picture",
+      "removePicture": "Remove picture",
+      "addPoll": "Add a poll",
+      "removePoll": "Remove poll",
+      "addOption": "Add an option",
+      "option": "Option {{number}}",
+      "multipleChoice": "People can choose more than one",
+      "postTo": "Post to",
+      "activityFeed": "Activity feed",
+      "anonymous": "Post anonymously",
+      "anonymousHint": "Other people will not see your name or photo.",
+      "global": "Show in other cities",
+      "globalHint": "People who switch on posts from other cities will see it.",
+      "empty": "Write something, add a picture or add a poll.",
+      "tooLong": "A post can be up to 5000 characters.",
+      "pollNeedsTwo": "A poll needs at least two options.",
+      "pollDuplicates": "Each poll option must be different."
+    }
+  },
+  "plans": {
+    "title": "Plan",
+    "skillExchange": "Skill exchange",
+    "listTitle": "Plans",
+    "showMore": "Show more plans",
+    "makeInCircle": "Make a plan in this circle",
+    "anyDay": "Any day",
+    "friendsOnly": "Friends only",
+    "firstTimers": "First-timers welcome",
+    "joinedCount": "{{count}} in",
+    "bringing_one": "Bringing {{count}} friend",
+    "bringing": "Bringing {{count}} friends",
+    "exactPlace": "The exact place is shared with the people who are let in.",
+    "madeBy": "Made by",
+    "comingWith": "Coming with them",
+    "whoIsIn": "Who is in",
+    "askToJoin": "Ask to join",
+    "requestSent": "Request sent",
+    "youAreIn": "You are in",
+    "leave": "Leave plan",
+    "declined": "This plan is not taking you this time.",
+    "over": "This plan is over.",
+    "cancelled": "This plan was cancelled.",
+    "cancel": "Cancel plan",
+    "cancelTitle": "Cancel this plan?",
+    "cancelBody": "It will disappear for everyone.",
+    "keep": "Keep it",
+    "seeRequests_one": "{{count}} person wants to join",
+    "seeRequests": "{{count}} people want to join",
+    "requestsTitle": "Join requests",
+    "noRequests": "No one is waiting.",
+    "taggedYou": "{{person}} says you are coming",
+    "taggedHint": "Your name shows on the plan only if you accept.",
+    "shareMessage": "Want to come? {{title}} (on Gatherly)",
+    "mode": {
+      "TEACH": "Teach",
+      "LEARN": "Learn",
+      "PRACTICE": "Practise"
+    },
+    "activity": {
+      "coffee": "Coffee and chats",
+      "food": "Food run",
+      "sports": "Sports",
+      "games": "Game night",
+      "walk": "Walk and explore",
+      "custom": "Something else",
+      "cinema": "Cinema",
+      "work_study": "Work or study together",
+      "badminton": "Badminton",
+      "padel": "Padel",
+      "cricket": "Cricket",
+      "football": "Football",
+      "gym": "Gym",
+      "book_club": "Book club"
+    },
+    "suggestion": {
+      "coffee": "Chai this week?",
+      "food": "Try a new place to eat",
+      "sports": "A game this week",
+      "games": "Board games night",
+      "walk": "An evening walk",
+      "custom": "Something fun this week",
+      "cinema": "A film this week",
+      "work_study": "Work together for an afternoon",
+      "badminton": "Badminton this week",
+      "padel": "Padel this week",
+      "cricket": "Cricket this week",
+      "football": "Football this week",
+      "gym": "Gym together",
+      "book_club": "Read and talk"
+    },
+    "empty": {
+      "title": "Be the first to make a plan",
+      "body": "Nobody in your city has posted one yet. Start from one of these, or make your own.",
+      "action": "Make a plan"
+    },
+    "create": {
+      "title": "Make a plan",
+      "skillExchangeTitle": "Skill exchange",
+      "stepOf": "Step {{current}} of {{total}}",
+      "activityTitle": "What do you feel like doing?",
+      "customLabel": "What is it?",
+      "moreActivities": "More activities",
+      "makeSkillExchange": "Make a skill exchange instead",
+      "skillTitle": "Which skill?",
+      "searchSkills": "Search skills",
+      "showMoreSkills": "Show more skills",
+      "switchToPlan": "Switch to a regular plan",
+      "detailsTitle": "The details",
+      "titleLabel": "Title",
+      "titleCount": "{{count}} of {{max}} characters",
+      "dayLabel": "When?",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "areaLabel": "Where, roughly? (optional)",
+      "areaHint": "An area is enough. Keep the exact place for the people you let in.",
+      "friendsCount": "Friends you are bringing",
+      "fewer": "One friend fewer",
+      "more": "One friend more",
+      "tagLabel": "Tag friends",
+      "tagPlaceholder": "Choose from your connections",
+      "taggedCount_one": "{{count}} friend tagged",
+      "taggedCount": "{{count}} friends tagged",
+      "noFriendsTitle": "No connections yet",
+      "noFriendsBody": "Add friends from your profile first, then you can tag them.",
+      "friendsOnly": "Friends only",
+      "friendsOnlyHint": "Only your connections will see this plan. They get a notification.",
+      "firstTimers": "First-timers welcome",
+      "firstTimersHint": "Say that people who have never joined a plan are welcome.",
+      "addCover": "Add a cover picture (optional)",
+      "changeCover": "Change cover picture",
+      "removeCover": "Remove cover picture",
+      "previewTitle": "Look right?",
+      "friendsOnlyNote": "Only your connections will see it.",
+      "lifetime": "Plans stay up for 7 days.",
+      "postPlan": "Post plan",
+      "postSkillExchange": "Post skill exchange",
+      "activityRequired": "Choose what you want to do.",
+      "customRequired": "Say what the activity is.",
+      "modeRequired": "Choose teach, learn or practise.",
+      "skillRequired": "Choose a skill.",
+      "titleRequired": "Give your plan a title of at least 3 characters."
+    }
+  },
+  "search": {
+    "open": "Search",
+    "placeholder": "Search plans and circles",
+    "clear": "Clear search",
+    "hint": "Search your city for plans and circles, or start from a topic.",
+    "nothing": "Nothing found for “{{query}}”.",
+    "moreCircles": "Show more circles",
+    "tabs": {
+      "all": "All",
+      "plans": "Plans",
+      "circles": "Circles"
+    },
+    "topics": {
+      "coffee": "Coffee",
+      "boardGames": "Board games",
+      "art": "Art",
+      "sports": "Sports"
+    }
+  },
+  "saved": {
+    "title": "Saved",
+    "add": "Save",
+    "remove": "Remove from saved",
+    "tabs": {
+      "circles": "Circles",
+      "plans": "Plans",
+      "people": "People"
+    },
+    "empty": {
+      "circles": "Circles you save will show up here.",
+      "plans": "Plans you save will show up here.",
+      "people": "People you save will show up here."
+    }
+  },
+  "myContent": {
+    "title": "My content",
+    "tabs": {
+      "posts": "Posts",
+      "plans": "Plans",
+      "circles": "Circles"
+    },
+    "empty": {
+      "posts": "You have not posted anything yet.",
+      "plans": "You have not made a plan yet.",
+      "circles": "You have not joined or started a circle yet."
+    }
+  },
+  "activity": {
+    "title": "Your activity",
+    "tabs": {
+      "liked": "Liked posts",
+      "plans": "Plans you asked to join"
+    },
+    "empty": {
+      "liked": "Posts you like will show up here.",
+      "plans": "Plans you ask to join will show up here."
+    }
   }
 }

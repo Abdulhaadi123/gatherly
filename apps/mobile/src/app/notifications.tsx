@@ -41,14 +41,20 @@ export default function NotificationsScreen() {
   const markRead = useMarkRead();
   const items = flattenPages(list.data);
 
+  /** Names the server sends along (a circle, a person) fill the blanks in the translated text. */
+  const params = (n: NotificationItem) => ({
+    name: typeof n.data?.name === 'string' ? n.data.name : '',
+    person: typeof n.data?.person === 'string' ? n.data.person : '',
+  });
+
   const text = (n: NotificationItem) => ({
     title: i18n.exists(`notifications.types.${n.type}.title`)
-      ? t(`notifications.types.${n.type}.title`)
+      ? t(`notifications.types.${n.type}.title`, params(n))
       : (n.title ?? t('notifications.generic')),
     body:
       n.body ??
       (i18n.exists(`notifications.types.${n.type}.body`)
-        ? t(`notifications.types.${n.type}.body`)
+        ? t(`notifications.types.${n.type}.body`, params(n))
         : null),
   });
 

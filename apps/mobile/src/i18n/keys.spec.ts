@@ -8,6 +8,8 @@ import {
   NOTIFICATION_SWITCHES,
   PRIVACY_SWITCHES,
 } from '../features/settings/switches';
+import { CIRCLE_CATEGORIES, categoryLabelKey } from '../features/circles/categories';
+import { ACTIVITIES, SKILL_MODES } from '../features/plans/logic';
 import ar from './locales/ar.json';
 import en from './locales/en.json';
 
@@ -90,6 +92,46 @@ describe('translations used by the screens', () => {
         `connections.empty.${t}`,
       ]),
       ...['EMAIL', 'GOOGLE', 'APPLE'].map((p) => `settings.providers.${p}`),
+      ...CIRCLE_CATEGORIES.map(categoryLabelKey),
+      ...['morning', 'afternoon', 'evening'].map((p) => `home.greeting.${p}`),
+      ...['all', 'plans', 'circles'].map((k) => `search.tabs.${k}`),
+      ...['coffee', 'boardGames', 'art', 'sports'].map((k) => `search.topics.${k}`),
+      ...['circles', 'plans', 'people'].flatMap((k) => [`saved.tabs.${k}`, `saved.empty.${k}`]),
+      ...['posts', 'plans', 'circles'].flatMap((k) => [
+        `myContent.tabs.${k}`,
+        `myContent.empty.${k}`,
+      ]),
+      ...['liked', 'plans'].flatMap((k) => [`activity.tabs.${k}`, `activity.empty.${k}`]),
+      ...ACTIVITIES.flatMap((a) => [`plans.activity.${a}`, `plans.suggestion.${a}`]),
+      ...SKILL_MODES.map((m) => `plans.mode.${m}`),
+      ...[
+        'plan_tagged',
+        'friend_plan',
+        'plan_join_request',
+        'plan_request_accepted',
+        'plan_tag_accepted',
+      ].map((n) => `notifications.types.${n}.title`),
+      ...['post_comment', 'post_comment_anonymous'].map((n) => `notifications.types.${n}.title`),
+      ...['plans', 'events', 'circles', 'thrift'].map((k) => `discover.tabs.${k}`),
+      ...['events', 'thrift'].flatMap((k) => [
+        `discover.soon.${k}.title`,
+        `discover.soon.${k}.body`,
+      ]),
+      ...['plan', 'event', 'circle', 'post', 'sell'].flatMap((k) => [
+        `createMenu.${k}.title`,
+        `createMenu.${k}.body`,
+      ]),
+      ...['main', 'posts', 'events', 'about'].map((k) => `circles.tabs.${k}`),
+      ...['posts', 'events'].flatMap((k) => [`circles.soon.${k}.title`, `circles.soon.${k}.body`]),
+      ...['PENDING', 'REJECTED'].map(() => 'circles.pendingBanner'),
+      ...[
+        'circle_join_request',
+        'circle_request_accepted',
+        'circle_request_declined',
+        'circle_invite',
+        'circle_approved',
+        'circle_rejected',
+      ].map((n) => `notifications.types.${n}.title`),
       ...[
         'profile_approved',
         'profile_changes_requested',

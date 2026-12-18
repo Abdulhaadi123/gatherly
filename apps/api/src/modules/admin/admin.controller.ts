@@ -14,10 +14,15 @@ import { z } from 'zod';
 import { Client, type ClientInfo } from '../../common/http/client-info.decorator.js';
 import { ZodBody, ZodQuery, ZodResponse } from '../../common/zod/zod-http.js';
 import { meSchema } from '../profile/profile.schemas.js';
+import { AdminCirclesService } from './admin-circles.service.js';
+import { AdminModerationService } from './admin-moderation.service.js';
 import { AdminQueuesService } from './admin-queues.service.js';
 import { AdminUsersService } from './admin-users.service.js';
 import { AdminRoles, AdminRoute, CurrentAdmin, type CurrentAdminInfo } from './admin.decorators.js';
 import {
+  adminCircleListQuerySchema,
+  adminCirclePageSchema,
+  adminCircleResultSchema,
   adminReportListQuerySchema,
   adminReportPageSchema,
   adminRequestListQuerySchema,
@@ -27,10 +32,12 @@ import {
   adminUserPageSchema,
   auditPageSchema,
   auditQuerySchema,
+  circleDecisionSchema,
   decisionSchema,
   optionalReasonSchema,
   reasonSchema,
   resolveReportSchema,
+  takeDownSchema,
 } from './admin.schemas.js';
 import { AuditService } from './audit.service.js';
 
@@ -150,7 +157,25 @@ export class AdminUsersController {
 @AdminRoute('queues')
 @Controller('admin')
 export class AdminQueuesController {
-  constructor(private readonly queues: AdminQueuesService) {}
+  constructor(
+    private readonly queues: AdminQueuesService,
+    private readonly moderation: AdminModerationService,
+  ) {}
+
+  @AdminRoles('ADMIN', 'MODERATOR')
+  @Post('reports/:id/take-down')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Remove the reported post, comment or plan and close its reports' })
+  @ZodBody(takeDownSchema)
+  @ZodResponse(200, z.object({ id: z.uuid(), status: z.literal('ACTIONED') }))
+  takeDown(
+    @CurrentAdmin() admin: CurrentAdminInfo,
+    @Client() client: ClientInfo,
+    @Param('id', { schema: uuid }) id: string,
+    @Body({ schema: takeDownSchema }) body: z.infer<typeof takeDownSchema>,
+  ) {
+    return this.moderation.takeDown(actor(admin, client), id, body.resolution);
+  }
 
   @AdminRoles('ADMIN', 'SUPPORT')
   @Get('change-requests')
@@ -205,6 +230,56 @@ export class AdminQueuesController {
     @Body({ schema: resolveReportSchema }) body: z.infer<typeof resolveReportSchema>,
   ) {
     return this.queues.resolveReport(actor(admin, client), id, body.status, body.resolution);
+  }
+}
+
+@AdminRoute('circles')
+@Controller('admin/circles')
+export class AdminCirclesController {
+  constructor(private readonly circles: AdminCirclesService) {}
+
+  @AdminRoles('ADMIN', 'MODERATOR')
+  @Get()
+  @ApiOperation({ summary: 'Circles waiting for review (or by status)' })
+  @ZodQuery(adminCircleListQuerySchema)
+  @ZodResponse(200, adminCirclePageSchema)
+  list(
+    @Query({ schema: adminCircleListQuerySchema })
+    query: z.infer<typeof adminCircleListQuerySchema>,
+  ) {
+    return this.circles.list(query);
+  }
+
+  @AdminRoles('ADMIN', 'MODERATOR')
+  @Patch(':id')
+  @ApiOperation({ summary: 'Approve (it goes live) or reject a waiting circle' })
+  @ZodBody(circleDecisionSchema)
+  @ZodResponse(200, adminCircleResultSchema)
+  decide(
+    @CurrentAdmin() admin: CurrentAdminInfo,
+    @Client() client: ClientInfo,
+    @Param('id', { schema: uuid }) id: string,
+    @Body({ schema: circleDecisionSchema }) body: z.infer<typeof circleDecisionSchema>,
+  ) {
+    return this.circles.decide(actor(admin, client), id, body.decision, {
+      reason: body.reason,
+      requiresApproval: body.requiresApproval,
+    });
+  }
+
+  @AdminRoles('ADMIN', 'MODERATOR')
+  @Post(':id/archive')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Take a live circle down' })
+  @ZodBody(optionalReasonSchema)
+  @ZodResponse(200, adminCircleResultSchema)
+  archive(
+    @CurrentAdmin() admin: CurrentAdminInfo,
+    @Client() client: ClientInfo,
+    @Param('id', { schema: uuid }) id: string,
+    @Body({ schema: optionalReasonSchema }) body: z.infer<typeof optionalReasonSchema>,
+  ) {
+    return this.circles.archive(actor(admin, client), id, body.reason);
   }
 }
 

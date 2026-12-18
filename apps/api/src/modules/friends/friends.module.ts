@@ -11,6 +11,6 @@ import { ReportsService } from './reports.service.js';
   imports: [DirectoryModule, NotificationsModule],
   controllers: [FriendsController],
   providers: [ConnectionsService, BlocksService, FriendCodesService, ReportsService],
-  exports: [ConnectionsService, BlocksService],
+  exports: [ConnectionsService, BlocksService, ReportsService],
 })
 export class FriendsModule {}

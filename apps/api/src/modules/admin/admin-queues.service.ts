@@ -2,6 +2,7 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { cursorArgs, toPage } from '../../common/pagination/pagination.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { AdminModerationService } from './admin-moderation.service.js';
 import { AuditService } from './audit.service.js';
 
 interface Actor {
@@ -20,6 +21,7 @@ export class AdminQueuesService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
+    private readonly moderation: AdminModerationService,
   ) {}
 
   // ── Name and gender requests ────────────────────────────────────────────────────
@@ -119,8 +121,10 @@ export class AdminQueuesService {
         })
       ).map((u) => [u.id, u.displayName]),
     );
+    const content = await this.moderation.contentFor(rows);
     return toPage(rows, query.limit, (r) => ({
       id: r.id,
+      content: content.get(r.targetId) ?? null,
       targetType: r.targetType,
       targetId: r.targetId,
       targetName: names.get(r.targetId) ?? null,

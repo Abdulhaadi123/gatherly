@@ -17,6 +17,7 @@ export interface AdminSection {
 export const LIVE_NAV: ReadonlyArray<{ href: string; label: string; roles: readonly AdminRole[] }> =
   [
     { href: '/users', label: 'People', roles: ['ADMIN', 'MODERATOR', 'SUPPORT'] },
+    { href: '/circles', label: 'Circles', roles: ['ADMIN', 'MODERATOR'] },
     { href: '/requests', label: 'Change requests', roles: ['ADMIN', 'SUPPORT'] },
     { href: '/reports', label: 'Reports', roles: ['ADMIN', 'MODERATOR'] },
     { href: '/audit', label: 'Audit log', roles: ['ADMIN'] },
@@ -27,17 +28,6 @@ export function canSee(role: AdminRole, allowed: readonly AdminRole[]): boolean 
 }
 
 export const ADMIN_SECTIONS: AdminSection[] = [
-  {
-    slug: 'circles',
-    label: 'Circles',
-    phase: 2,
-    summary: 'Community approval and content moderation.',
-    features: [
-      'Circle creation approval queue',
-      'Post and comment moderation',
-      'Reports queue with take-down actions',
-    ],
-  },
   {
     slug: 'events',
     label: 'Events',

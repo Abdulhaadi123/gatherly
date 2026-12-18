@@ -1,0 +1,435 @@
+import { randomUUID } from 'node:crypto';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { seedReferenceData } from '../src/seed/seed.js';
+import { type TestUser, activeUser, signUp } from './support/helpers.js';
+import { type TestContext, createTestContext } from './support/test-app.js';
+
+let ctx: TestContext;
+let cities: Array<{ id: string }>;
+let skills: Array<{ id: string }>;
+
+beforeAll(async () => {
+  ctx = await createTestContext();
+  await seedReferenceData(ctx.prisma);
+  cities = (await ctx.http().get('/v1/cities').expect(200)).body;
+  skills = (await ctx.http().get('/v1/skills').expect(200)).body;
+});
+afterAll(async () => {
+  await ctx.close();
+});
+beforeEach(async () => {
+  await ctx.prisma.plan.deleteMany();
+});
+
+const api = (u: TestUser) => ({
+  get: (path: string) => ctx.http().get(`/v1${path}`).set(u.auth),
+  post: (path: string, body: object = {}) => ctx.http().post(`/v1${path}`).set(u.auth).send(body),
+  del: (path: string) => ctx.http().delete(`/v1${path}`).set(u.auth),
+});
+
+async function person(name: string, cityIndex = 0): Promise<TestUser> {
+  const user = await activeUser(ctx, name);
+  await ctx.prisma.user.update({ where: { id: user.id }, data: { cityId: cities[cityIndex]!.id } });
+  return user;
+}
+
+const befriend = (a: TestUser, b: TestUser) =>
+  ctx.prisma.connection.create({
+    data: { requesterId: a.id, addresseeId: b.id, status: 'ACCEPTED' },
+  });
+
+const coffee = {
+  kind: 'REGULAR',
+  activity: 'coffee',
+  title: 'Chai after work',
+  friendsOnly: false,
+};
+
+async function make(author: TestUser, input: object = {}) {
+  const res = await api(author).post('/plans', { ...coffee, ...input });
+  expect(res.status, JSON.stringify(res.body)).toBe(201);
+  return res.body as { id: string };
+}
+
+async function listIds(viewer: TestUser, query = ''): Promise<string[]> {
+  const res = await api(viewer).get(`/plans${query}`).expect(200);
+  return res.body.items.map((p: { id: string }) => p.id);
+}
+
+async function notes(user: TestUser) {
+  return (await api(user).get('/notifications').expect(200)).body.items as Array<{
+    type: string;
+    data: Record<string, string>;
+  }>;
+}
+
+const dayFromToday = (offset: number) =>
+  new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+
+describe('posting a plan', () => {
+  it('lives for seven days and shows its author everything they chose', async () => {
+    const author = await person('Planner');
+    const res = await api(author)
+      .post('/plans', {
+        ...coffee,
+        friendsCount: 2,
+        firstTimersWelcome: true,
+        day: dayFromToday(3),
+        area: 'Cantt',
+      })
+      .expect(201);
+    expect(res.body).toMatchObject({
+      kind: 'REGULAR',
+      activity: 'coffee',
+      title: 'Chai after work',
+      friendsCount: 2,
+      friendsOnly: false,
+      firstTimersWelcome: true,
+      day: dayFromToday(3),
+      area: 'Cantt',
+      status: 'ACTIVE',
+      myStatus: 'author',
+      joinedCount: 0,
+      author: { id: author.id },
+    });
+    const days = (Date.parse(res.body.expiresAt) - Date.parse(res.body.createdAt)) / 86_400_000;
+    expect(days).toBeGreaterThan(6.99);
+    expect(days).toBeLessThan(7.01);
+  });
+
+  it('is friends-only unless the author says otherwise', async () => {
+    const author = await person('Default');
+    const res = await api(author)
+      .post('/plans', { kind: 'REGULAR', activity: 'walk', title: 'Evening walk' })
+      .expect(201);
+    expect(res.body.friendsOnly).toBe(true);
+  });
+
+  it('checks the form: title, activity, "something else", day, friends', async () => {
+    const author = await person('Strict');
+    const status = async (input: object) =>
+      (await api(author).post('/plans', { ...coffee, ...input })).status;
+    expect(await status({ title: 'ab' })).toBe(400);
+    expect(await status({ title: 'x'.repeat(201) })).toBe(400);
+    expect(await status({ activity: 'skydiving' })).toBe(400);
+    expect(await status({ activity: 'custom' })).toBe(400);
+    expect(await status({ activity: 'custom', activityCustom: 'Kite flying' })).toBe(201);
+    expect(await status({ day: dayFromToday(30) })).toBe(400);
+    expect(await status({ day: dayFromToday(-5) })).toBe(400);
+    expect(await status({ friendsCount: 50 })).toBe(400);
+  });
+
+  it('takes a skill exchange with a skill and a mode', async () => {
+    const author = await person('Teacher');
+    const res = await api(author)
+      .post('/plans', {
+        kind: 'SKILL_EXCHANGE',
+        skillId: skills[0]!.id,
+        skillMode: 'TEACH',
+        title: 'Camera basics in the park',
+      })
+      .expect(201);
+    expect(res.body).toMatchObject({
+      kind: 'SKILL_EXCHANGE',
+      activity: null,
+      skillMode: 'TEACH',
+      skill: { id: skills[0]!.id },
+    });
+    const unknown = await api(author).post('/plans', {
+      kind: 'SKILL_EXCHANGE',
+      skillId: randomUUID(),
+      skillMode: 'LEARN',
+      title: 'Anything',
+    });
+    expect(unknown.body.error.code).toBe('unknown_skill');
+  });
+
+  it('accepts a cover only from the author’s own upload', async () => {
+    const author = await person('Cover');
+    const other = await person('Other Cover');
+    const ticket = (
+      await api(author)
+        .post('/plans/cover-upload-url', { contentType: 'image/webp', sizeBytes: 4000 })
+        .expect(201)
+    ).body;
+    ctx.storage.simulateUpload(ticket.key, 4000, 'image/webp');
+    const stolen = await api(other).post('/plans', { ...coffee, coverKey: ticket.key });
+    expect(stolen.body.error.code).toBe('invalid_photo_key');
+    const ok = await api(author)
+      .post('/plans', { ...coffee, coverKey: ticket.key })
+      .expect(201);
+    expect(ok.body.coverUrl).toContain('http');
+  });
+
+  it('needs a city, sign-in and an approved profile', async () => {
+    const homeless = await activeUser(ctx, 'No City');
+    expect((await api(homeless).post('/plans', coffee)).body.error.code).toBe('city_required');
+    expect((await ctx.http().get('/v1/plans')).status).toBe(401);
+    expect((await api(await signUp(ctx)).get('/plans')).status).toBe(403);
+  });
+});
+
+describe('who sees a plan', () => {
+  it('a public plan is for the city; a friends-only plan is for connections and tagged friends', async () => {
+    const author = await person('Host');
+    const friend = await person('Friend');
+    const stranger = await person('Stranger');
+    const faraway = await person('Faraway', 1);
+    await befriend(friend, author);
+
+    const open = await make(author);
+    const closed = await make(author, { friendsOnly: true, title: 'Just us' });
+
+    expect(await listIds(author)).toEqual([closed.id, open.id]);
+    expect(await listIds(friend)).toEqual([closed.id, open.id]);
+    expect(await listIds(stranger)).toEqual([open.id]);
+    expect(await listIds(faraway)).toEqual([]);
+
+    // Opening it directly follows the same rule, and says nothing about why.
+    await api(friend).get(`/plans/${closed.id}`).expect(200);
+    const hidden = await api(stranger).get(`/plans/${closed.id}`);
+    expect(hidden.body.error.code).toBe('plan_not_found');
+    expect((await api(stranger).post(`/plans/${closed.id}/join`)).status).toBe(404);
+  });
+
+  it('plans of people behind a block, cancelled plans and expired plans are gone', async () => {
+    const viewer = await person('Viewer');
+    const blocked = await person('Blocked');
+    const author = await person('Author');
+    await make(blocked);
+    await ctx.prisma.block.create({ data: { blockerId: viewer.id, blockedId: blocked.id } });
+    const cancelled = await make(author);
+    await api(author).del(`/plans/${cancelled.id}`).expect(204);
+    const old = await make(author);
+    await ctx.prisma.plan.update({
+      where: { id: old.id },
+      data: { expiresAt: new Date(Date.now() - 1000) },
+    });
+
+    expect(await listIds(viewer)).toEqual([]);
+    expect((await api(viewer).get(`/plans/${cancelled.id}`)).status).toBe(404);
+    expect((await api(viewer).get(`/plans/${old.id}`).expect(200)).body.status).toBe('EXPIRED');
+    expect((await api(viewer).post(`/plans/${old.id}/join`)).body.error.code).toBe('plan_over');
+  });
+
+  it('only the author can cancel', async () => {
+    const author = await person('Mine');
+    const other = await person('Not Mine');
+    const plan = await make(author);
+    expect((await api(other).del(`/plans/${plan.id}`)).status).toBe(404);
+  });
+
+  it('pages newest first and searches by title', async () => {
+    const author = await person('Busy');
+    const made: string[] = [];
+    for (let i = 0; i < 5; i++) made.push((await make(author, { title: `Meetup ${i}` })).id);
+    const padel = await make(author, { title: 'Padel on Friday' });
+
+    const seen: string[] = [];
+    let cursor: string | null = null;
+    for (let guard = 0; guard < 10; guard++) {
+      const page: { items: Array<{ id: string }>; nextCursor: string | null } = (
+        await api(author)
+          .get(`/plans?limit=2${cursor ? `&cursor=${cursor}` : ''}`)
+          .expect(200)
+      ).body;
+      seen.push(...page.items.map((p) => p.id));
+      cursor = page.nextCursor;
+      if (!cursor) break;
+    }
+    expect(seen).toEqual([padel.id, ...made.toReversed()]);
+    expect(await listIds(author, '?q=padel')).toEqual([padel.id]);
+  });
+
+  it('answers a page with the same number of queries whether it has 2 plans or 12', async () => {
+    const author = await person('Counter');
+    for (let i = 0; i < 2; i++) await make(author);
+    const small = await ctx.countQueries(() => api(author).get('/plans').expect(200));
+    for (let i = 0; i < 10; i++) await make(author);
+    const large = await ctx.countQueries(() => api(author).get('/plans').expect(200));
+    expect(large).toBe(small);
+  });
+});
+
+describe('joining', () => {
+  it('asks the author, who lets the person in; only people who are in see the list', async () => {
+    const author = await person('Organiser');
+    const guest = await person('Guest');
+    const onlooker = await person('Onlooker');
+    const plan = await make(author);
+
+    expect((await api(guest).post(`/plans/${plan.id}/join`).expect(200)).body).toEqual({
+      myStatus: 'requested',
+    });
+    expect((await api(guest).post(`/plans/${plan.id}/join`).expect(200)).body).toEqual({
+      myStatus: 'requested',
+    });
+    expect((await api(author).get(`/plans/${plan.id}`).expect(200)).body.pendingRequests).toBe(1);
+    expect((await api(onlooker).get(`/plans/${plan.id}`).expect(200)).body.pendingRequests).toBe(0);
+
+    const waiting = (await api(author).get(`/plans/${plan.id}/requests`).expect(200)).body;
+    expect(waiting.items.map((r: { user: { id: string } }) => r.user.id)).toEqual([guest.id]);
+    expect((await api(guest).get(`/plans/${plan.id}/requests`)).body.error.code).toBe(
+      'not_plan_author',
+    );
+
+    await api(author)
+      .post(`/plans/${plan.id}/requests/${guest.id}`, { decision: 'accept' })
+      .expect(200);
+    const inside = (await api(guest).get(`/plans/${plan.id}`).expect(200)).body;
+    expect(inside).toMatchObject({ myStatus: 'joined', joinedCount: 1 });
+    expect(inside.participants.map((p: { id: string }) => p.id)).toEqual([guest.id]);
+    const outside = (await api(onlooker).get(`/plans/${plan.id}`).expect(200)).body;
+    expect(outside).toMatchObject({ joinedCount: 1, participants: [] });
+    expect((await notes(guest)).map((n) => n.type)).toContain('plan_request_accepted');
+  });
+
+  it('a request can be taken back, and asking again does not notify the author again', async () => {
+    const author = await person('Calm');
+    const guest = await person('Restless');
+    const plan = await make(author);
+    for (let i = 0; i < 3; i++) {
+      await api(guest).post(`/plans/${plan.id}/join`).expect(200);
+      expect((await api(guest).del(`/plans/${plan.id}/participation`).expect(200)).body).toEqual({
+        myStatus: 'none',
+      });
+    }
+    expect((await notes(author)).filter((n) => n.type === 'plan_join_request')).toHaveLength(1);
+  });
+
+  it('a no from the author stays a no, and is not announced', async () => {
+    const author = await person('Picky');
+    const guest = await person('Turned Down');
+    const plan = await make(author);
+    await api(guest).post(`/plans/${plan.id}/join`).expect(200);
+    await api(author)
+      .post(`/plans/${plan.id}/requests/${guest.id}`, { decision: 'decline' })
+      .expect(200);
+    expect(await notes(guest)).toEqual([]);
+    expect((await api(guest).del(`/plans/${plan.id}/participation`).expect(200)).body).toEqual({
+      myStatus: 'declined',
+    });
+    expect((await api(guest).post(`/plans/${plan.id}/join`).expect(200)).body).toEqual({
+      myStatus: 'declined',
+    });
+    const again = await api(author).post(`/plans/${plan.id}/requests/${guest.id}`, {
+      decision: 'accept',
+    });
+    expect(again.body.error.code).toBe('request_not_found');
+  });
+});
+
+describe('friends on a plan', () => {
+  it('can only tag connections', async () => {
+    const author = await person('Tagger');
+    const stranger = await person('Not A Friend');
+    const res = await api(author).post('/plans', { ...coffee, taggedFriendIds: [stranger.id] });
+    expect(res.body.error.code).toBe('can_only_tag_friends');
+  });
+
+  it('a tagged friend is asked first, and their name appears only after they accept', async () => {
+    const author = await person('With');
+    const yes = await person('Says Yes');
+    const no = await person('Says No');
+    const viewer = await person('Sees');
+    await befriend(author, yes);
+    await befriend(no, author);
+    const plan = await make(author, { taggedFriendIds: [yes.id, no.id] });
+
+    expect((await api(viewer).get(`/plans/${plan.id}`).expect(200)).body.withFriends).toEqual([]);
+    expect((await api(yes).get(`/plans/${plan.id}`).expect(200)).body.taggedMe).toBe(true);
+    expect((await notes(yes)).map((n) => n.type)).toEqual(['plan_tagged']);
+
+    await api(yes).post(`/plans/${plan.id}/tag`, { decision: 'accept' }).expect(200);
+    await api(no).post(`/plans/${plan.id}/tag`, { decision: 'decline' }).expect(200);
+    const seen = (await api(viewer).get(`/plans/${plan.id}`).expect(200)).body;
+    expect(seen.withFriends.map((p: { id: string }) => p.id)).toEqual([yes.id]);
+    expect((await notes(author)).map((n) => n.type)).toEqual(['plan_tag_accepted']);
+
+    const twice = await api(yes).post(`/plans/${plan.id}/tag`, { decision: 'decline' });
+    expect(twice.body.error.code).toBe('request_not_found');
+    const notTagged = await api(viewer).post(`/plans/${plan.id}/tag`, { decision: 'accept' });
+    expect(notTagged.status).toBe(404);
+  });
+
+  it('a friends-only plan notifies the author’s connections once each, and nobody else', async () => {
+    const author = await person('Announcer');
+    const tagged = await person('Tagged Friend');
+    const friend = await person('Plain Friend');
+    const stranger = await person('Uninvolved');
+    await befriend(author, tagged);
+    await befriend(friend, author);
+    const plan = await make(author, { friendsOnly: true, taggedFriendIds: [tagged.id] });
+
+    expect((await notes(friend)).map((n) => [n.type, n.data.route])).toEqual([
+      ['friend_plan', `/plans/${plan.id}`],
+    ]);
+    expect((await notes(tagged)).map((n) => n.type)).toEqual(['plan_tagged']);
+    expect(await notes(stranger)).toEqual([]);
+  });
+});
+
+describe('plans inside a circle', () => {
+  async function circleOf(owner: TestUser, requiresApproval: boolean): Promise<string> {
+    const circle = await ctx.prisma.community.create({
+      data: {
+        name: `Circle ${randomUUID().slice(0, 8)}`,
+        description: 'Test circle',
+        category: 'SOCIAL',
+        coverKey: 'covers/test.jpg',
+        status: 'APPROVED',
+        requiresApproval,
+        cityId: cities[0]!.id,
+        createdById: owner.id,
+        memberCount: 1,
+        members: { create: { userId: owner.id, role: 'OWNER', status: 'ACTIVE' } },
+      },
+    });
+    return circle.id;
+  }
+
+  it('are made by members, listed in the circle and kept out of the city list', async () => {
+    const owner = await person('Circle Owner');
+    const outsider = await person('Outsider');
+    const circleId = await circleOf(owner, false);
+    const plan = await make(owner, { circleId, friendsOnly: true });
+
+    expect(await listIds(owner)).toEqual([]);
+    expect(await listIds(outsider, `?circleId=${circleId}`)).toEqual([plan.id]);
+    expect((await api(owner).get(`/plans/${plan.id}`).expect(200)).body).toMatchObject({
+      friendsOnly: false,
+      circle: { id: circleId },
+    });
+    const refused = await api(outsider).post('/plans', { ...coffee, circleId });
+    expect(refused.body.error.code).toBe('not_a_member');
+  });
+
+  it('stay with the members of a circle that asks people to request to join', async () => {
+    const owner = await person('Closed Owner');
+    const outsider = await person('Peeker');
+    const circleId = await circleOf(owner, true);
+    const plan = await make(owner, { circleId });
+    expect((await api(outsider).get(`/plans?circleId=${circleId}`)).body.error.code).toBe(
+      'members_only',
+    );
+    expect((await api(outsider).get(`/plans/${plan.id}`)).status).toBe(404);
+  });
+});
+
+describe('reporting a plan', () => {
+  it('goes to the moderators’ queue once, and not for your own plan', async () => {
+    const author = await person('Dodgy');
+    const reporter = await person('Watchful');
+    const plan = await make(author);
+    await api(reporter).post(`/plans/${plan.id}/report`, { reason: 'scam' }).expect(201);
+    expect(
+      (await api(reporter).post(`/plans/${plan.id}/report`, { reason: 'scam' })).body.error.code,
+    ).toBe('already_reported');
+    expect(
+      (await api(author).post(`/plans/${plan.id}/report`, { reason: 'spam' })).body.error.code,
+    ).toBe('cannot_report_self');
+    expect(
+      await ctx.prisma.report.count({ where: { targetType: 'PLAN', targetId: plan.id } }),
+    ).toBe(1);
+  });
+});

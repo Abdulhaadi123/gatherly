@@ -111,6 +111,64 @@ export async function decideRequestAction(
   return { done: 'Done.' };
 }
 
+export async function decideCircleAction(
+  id: string,
+  decision: 'approve' | 'reject',
+  _prev: FormState,
+  data: FormData,
+): Promise<FormState> {
+  const reason = text(data, 'reason');
+  const result = await attempt((api) =>
+    api.PATCH('/v1/admin/circles/{id}', {
+      params: { path: { id } },
+      body: {
+        decision,
+        reason: reason || undefined,
+        // Only the approve form has the box; a ticked box means "people must ask to join".
+        requiresApproval:
+          decision === 'approve' ? data.get('requiresApproval') === 'on' : undefined,
+      },
+    }),
+  );
+  if (!result.ok) return { error: result.message };
+  revalidatePath('/circles');
+  return { done: 'Done.' };
+}
+
+export async function archiveCircleAction(
+  id: string,
+  _prev: FormState,
+  data: FormData,
+): Promise<FormState> {
+  const reason = text(data, 'reason');
+  const result = await attempt((api) =>
+    api.POST('/v1/admin/circles/{id}/archive', {
+      params: { path: { id } },
+      body: { reason: reason || undefined },
+    }),
+  );
+  if (!result.ok) return { error: result.message };
+  revalidatePath('/circles');
+  return { done: 'Done.' };
+}
+
+export async function takeDownReportAction(
+  id: string,
+  _prev: FormState,
+  data: FormData,
+): Promise<FormState> {
+  const resolution = text(data, 'resolution');
+  const result = await attempt((api) =>
+    api.POST('/v1/admin/reports/{id}/take-down', {
+      params: { path: { id } },
+      body: { resolution: resolution || undefined },
+    }),
+  );
+  if (!result.ok) return { error: result.message };
+  revalidatePath('/reports');
+  return { done: 'Taken down.' };
+}
+
 export async function resolveReportAction(
   id: string,
   status: 'REVIEWING' | 'ACTIONED' | 'DISMISSED',

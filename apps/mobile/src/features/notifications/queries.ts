@@ -36,6 +36,8 @@ const SAFE_ROUTES = [
   /^\/profile(\/edit)?$/,
   /^\/connections(\/requests)?$/,
   /^\/users\/[0-9a-f-]{36}$/,
+  /^\/circles\/(mine|[0-9a-f-]{36})$/,
+  /^\/(posts|plans)\/[0-9a-f-]{36}$/,
 ];
 export function routeFromNotification(data: Record<string, unknown> | null): string | null {
   const route = data?.route;

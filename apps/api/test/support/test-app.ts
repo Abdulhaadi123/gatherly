@@ -38,6 +38,8 @@ export interface TestContext {
    * per-route rate limits do not interfere between tests; pass `ip` to simulate one client repeatedly.
    */
   http(ip?: string): HttpClient;
+  /** Runs `work` and returns how many database queries it caused (for "no N+1" checks). */
+  countQueries(work: () => Promise<unknown>): Promise<number>;
   close(): Promise<void>;
 }
 
@@ -52,6 +54,11 @@ export async function createTestContext(): Promise<TestContext> {
     adapter:
       // talk at once. Requests still run concurrently in the app; their queries just take turns.
       new PrismaPg({ connectionString: db.url, max: 1 }),
+    log: [{ emit: 'event', level: 'query' }],
+  });
+  let queryCount = 0;
+  prisma.$on('query', () => {
+    queryCount++;
   });
   const redis = new FakeRedis();
 
@@ -84,6 +91,11 @@ export async function createTestContext(): Promise<TestContext> {
         patch: make('patch'),
         delete: make('delete'),
       };
+    },
+    async countQueries(work) {
+      const before = queryCount;
+      await work();
+      return queryCount - before;
     },
     async close() {
       await app.close();

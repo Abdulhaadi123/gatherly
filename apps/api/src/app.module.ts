@@ -15,7 +15,11 @@ import { StorageModule } from './infrastructure/storage/storage.module.js';
 import { AccountModule } from './modules/account/account.module.js';
 import { AdminModule } from './modules/admin/admin.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { CirclesModule } from './modules/circles/circles.module.js';
 import { FriendsModule } from './modules/friends/friends.module.js';
+import { PlansModule } from './modules/plans/plans.module.js';
+import { PostsModule } from './modules/posts/posts.module.js';
+import { SavedModule } from './modules/saved/saved.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { ProfileModule } from './modules/profile/profile.module.js';
 import { ReferenceDataModule } from './modules/reference-data/reference-data.module.js';
@@ -54,6 +58,10 @@ import { UsersModule } from './modules/users/users.module.js';
     ProfileModule,
     UsersModule,
     FriendsModule,
+    CirclesModule,
+    PostsModule,
+    PlansModule,
+    SavedModule,
     NotificationsModule,
     ReferenceDataModule,
     HealthModule,

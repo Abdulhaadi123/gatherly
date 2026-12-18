@@ -79,6 +79,10 @@ for (const [name, bio] of [
 }
 
 const devStorage = new DevStorage(devPublicUrl(PORT));
+const { seedDemoCircles } = await import('./demo-circles.js');
+await seedDemoCircles(prisma, devStorage, demoHash);
+const { seedDemoFeed } = await import('./demo-feed.js');
+await seedDemoFeed(prisma);
 
 const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
   .overrideProvider(PrismaService)
@@ -116,6 +120,8 @@ Gatherly dev stack is running (nothing is saved when it stops).
   API            http://localhost:${PORT}        docs: http://localhost:${PORT}/docs
   Admin sign-in  ${ADMIN_EMAIL} / ${ADMIN_PASSWORD}   (then set up two-factor)
   Demo people    sara@demo.local, bilal@demo.local, hira@demo.local  (same password), waiting for approval
+  Demo circles   five live circles in Multan and Lahore (owner: host@demo.local)
+  Try the app as member@demo.local (approved, joined nothing; same password)
   Mobile app     set EXPO_PUBLIC_API_URL to this machine, e.g. http://10.0.2.2:${PORT} on the Android emulator
 `);
 

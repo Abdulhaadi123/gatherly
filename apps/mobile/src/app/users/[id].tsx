@@ -19,6 +19,7 @@ import {
   useRemoveConnection,
 } from '@/features/friends/queries';
 import { ProfileAbout, ProfileHero } from '@/features/profile/components';
+import { SaveButton } from '@/features/saved/SaveButton';
 import { useTheme } from '@/theme/theme';
 
 /** Someone else's profile, with Connect / Block / Report. */
@@ -91,6 +92,17 @@ export default function PublicProfileScreen() {
           >
             <Ionicons name="arrow-back" size={22} color={colors.text} />
           </Pressable>
+          {data ? (
+            <SaveButton
+              kind="person"
+              targetId={data.id}
+              style={[
+                styles.round,
+                shadow.card,
+                { top: insets.top + 8, end: 76, backgroundColor: colors.surface },
+              ]}
+            />
+          ) : null}
           {data ? (
             <Pressable
               accessibilityRole="button"

@@ -5,12 +5,14 @@ import { type PickedFile, readLocalFile } from './upload';
  * Opens the photo library, lets the person crop to a square, and returns the chosen file (or null if
  * they backed out). Used by the profile photo grid and by the sign-up photo step.
  */
-export async function pickPhoto(): Promise<(PickedFile & { sizeBytes: number }) | null> {
+export async function pickPhoto(
+  aspect: [number, number] = [1, 1],
+): Promise<(PickedFile & { sizeBytes: number }) | null> {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
     quality: 0.85,
     allowsEditing: true,
-    aspect: [1, 1],
+    aspect,
   });
   const asset = result.assets?.[0];
   if (result.canceled || !asset) return null;

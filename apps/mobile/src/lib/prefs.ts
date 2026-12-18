@@ -6,10 +6,19 @@ export interface Prefs {
   /** Chosen app language; null = follow the phone. */
   language: 'en' | 'ar' | null;
   darkMode: DarkModePref;
+  /** Home: also show global posts from other cities. */
+  globalPosts: boolean;
+  /** Home: the "find a circle" card was closed. */
+  exploreDismissed: boolean;
 }
 
 const KEY = 'gatherly.prefs.v1';
-const DEFAULTS: Prefs = { language: null, darkMode: 'system' };
+const DEFAULTS: Prefs = {
+  language: null,
+  darkMode: 'system',
+  globalPosts: false,
+  exploreDismissed: false,
+};
 
 /** Reads stored prefs defensively: a corrupt value falls back to defaults instead of crashing the app. */
 export function parsePrefs(raw: string | null): Prefs {
@@ -19,6 +28,8 @@ export function parsePrefs(raw: string | null): Prefs {
     return {
       language: value.language === 'en' || value.language === 'ar' ? value.language : null,
       darkMode: value.darkMode === 'light' || value.darkMode === 'dark' ? value.darkMode : 'system',
+      globalPosts: value.globalPosts === true,
+      exploreDismissed: value.exploreDismissed === true,
     };
   } catch {
     return DEFAULTS;
@@ -28,7 +39,7 @@ export function parsePrefs(raw: string | null): Prefs {
 let current: Prefs = DEFAULTS;
 const listeners = new Set<() => void>();
 
-/** Local, non-secret preferences that must work before sign-in (language and dark mode). */
+/** Local, non-secret preferences of this phone: language, dark mode and small Home choices. */
 export const prefs = {
   get: (): Prefs => current,
   subscribe(listener: () => void) {

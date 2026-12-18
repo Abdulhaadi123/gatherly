@@ -108,9 +108,21 @@ export const adminReportSchema = z.object({
   status: z.enum(['OPEN', 'REVIEWING', 'ACTIONED', 'DISMISSED']),
   resolution: z.string().nullable(),
   reporter: z.object({ id: z.uuid(), displayName: z.string() }),
+  /** The reported post, comment or plan. Null for reports about a person. */
+  content: z
+    .object({
+      text: z.string(),
+      author: z.object({ id: z.uuid(), displayName: z.string() }),
+      anonymous: z.boolean(),
+      removed: z.boolean(),
+    })
+    .nullable(),
   createdAt: z.iso.datetime(),
 });
 export const adminReportPageSchema = pageSchema(adminReportSchema);
+export const takeDownSchema = z.object({
+  resolution: z.string().trim().max(500).optional(),
+});
 export const resolveReportSchema = z.object({
   status: z.enum(['REVIEWING', 'ACTIONED', 'DISMISSED']),
   resolution: z.string().trim().max(500).optional(),
@@ -134,3 +146,37 @@ export const auditEntrySchema = z.object({
   createdAt: z.iso.datetime(),
 });
 export const auditPageSchema = pageSchema(auditEntrySchema);
+
+// ── Circles ─────────────────────────────────────────────────────────────────────────
+export const adminCircleListQuerySchema = z.object({
+  status: z.enum(['PENDING', 'APPROVED', 'REJECTED', 'ARCHIVED']).default('PENDING'),
+  cursor: z.uuid().optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+});
+export const adminCircleSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  description: z.string(),
+  category: z.string(),
+  skill: z.string().nullable(),
+  city: z.string(),
+  coverUrl: z.string(),
+  showCreator: z.boolean(),
+  requiresApproval: z.boolean(),
+  status: z.enum(['PENDING', 'APPROVED', 'REJECTED', 'ARCHIVED']),
+  memberCount: z.number().int(),
+  reviewNote: z.string().nullable(),
+  createdBy: z.object({ id: z.uuid(), displayName: z.string(), email: z.string() }),
+  createdAt: z.iso.datetime(),
+});
+export const adminCirclePageSchema = pageSchema(adminCircleSchema);
+export const circleDecisionSchema = z.object({
+  decision: z.enum(['approve', 'reject']),
+  reason: z.string().trim().max(500).optional(),
+  /** On approval: people must ask to join instead of joining straight away. */
+  requiresApproval: z.boolean().optional(),
+});
+export const adminCircleResultSchema = z.object({
+  id: z.uuid(),
+  status: z.enum(['PENDING', 'APPROVED', 'REJECTED', 'ARCHIVED']),
+});

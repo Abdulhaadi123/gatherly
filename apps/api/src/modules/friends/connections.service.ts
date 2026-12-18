@@ -30,6 +30,55 @@ export class ConnectionsService {
     private readonly notifications: NotificationsService,
   ) {}
 
+  /** Which of `ids` are accepted connections of `me`. One query, however many ids. */
+  async friendsAmong(me: string, ids: string[]): Promise<string[]> {
+    if (ids.length === 0) return [];
+    const rows = await this.prisma.connection.findMany({
+      where: {
+        status: 'ACCEPTED',
+        OR: [
+          { requesterId: me, addresseeId: { in: ids } },
+          { addresseeId: me, requesterId: { in: ids } },
+        ],
+      },
+      select: { requesterId: true, addresseeId: true },
+    });
+    return rows.map((c) => (c.requesterId === me ? c.addresseeId : c.requesterId));
+  }
+
+  /**
+   * A filter for queries over people (or over things with an author): accepted connections of `me`.
+   * Other modules use this instead of reading the connections table.
+   */
+  friendOf(me: string): Prisma.UserWhereInput {
+    return {
+      OR: [
+        { connectionsSent: { some: { addresseeId: me, status: 'ACCEPTED' } } },
+        { connectionsReceived: { some: { requesterId: me, status: 'ACCEPTED' } } },
+      ],
+    };
+  }
+
+  /** The user ids of up to `max` accepted connections of `me`. */
+  async friendIds(me: string, max: number): Promise<string[]> {
+    const rows = await this.prisma.connection.findMany({
+      where: { status: 'ACCEPTED', OR: [{ requesterId: me }, { addresseeId: me }] },
+      select: { requesterId: true, addresseeId: true },
+      take: max,
+    });
+    return rows.map((c) => (c.requesterId === me ? c.addresseeId : c.requesterId));
+  }
+
+  /** The user ids of my accepted connections, a page at a time. */
+  async friendIdsPage(me: string, query: CursorQuery) {
+    const rows = await this.prisma.connection.findMany({
+      where: { status: 'ACCEPTED', OR: [{ requesterId: me }, { addresseeId: me }] },
+      select: { id: true, requesterId: true, addresseeId: true },
+      ...cursorArgs(query),
+    });
+    return toPage(rows, query.limit, (c) => (c.requesterId === me ? c.addresseeId : c.requesterId));
+  }
+
   /** How `me` relates to `other`, for profile screens ("Connect", "Request sent", "Friends"). */
   async relationship(me: string, other: string): Promise<Relationship> {
     const row = await this.findPair(me, other);

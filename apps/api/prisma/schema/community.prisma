@@ -53,6 +53,8 @@ model Community {
   cityId      String            @db.Uuid
   createdById String            @db.Uuid
   reviewedById String?          @db.Uuid
+  /// Why an admin turned the circle down (shown to the creator).
+  reviewNote  String?
   memberCount Int               @default(0)
   createdAt   DateTime          @default(now()) @db.Timestamptz(3)
   approvedAt  DateTime?         @db.Timestamptz(3)
@@ -75,6 +77,9 @@ model Community {
 
   @@index([cityId, status, category])
   @@index([status, createdAt])
+  /// Discover: a city's circles, biggest first (and the same across all cities).
+  @@index([cityId, status, memberCount(sort: Desc), id(sort: Desc)], map: "communities_city_discover")
+  @@index([status, memberCount(sort: Desc), id(sort: Desc)], map: "communities_discover")
   @@map("communities")
 }
 
@@ -91,6 +96,8 @@ model CommunityMember {
 
   @@id([communityId, userId])
   @@index([userId, status])
+  /// The People list of a circle, in joining order.
+  @@index([communityId, status, joinedAt], map: "community_members_roster")
   @@map("community_members")
 }
 

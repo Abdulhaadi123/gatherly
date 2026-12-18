@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { type CursorQuery, toPage } from '../../common/pagination/pagination.js';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { UserSummaryService } from '../directory/user-summary.service.js';
 
@@ -21,6 +22,17 @@ export class BlocksService {
       },
     });
     return count > 0;
+  }
+
+  /**
+   * A filter for queries over people (or over things with an author): leaves out anyone who blocked the
+   * viewer or whom the viewer blocked. Other modules use this instead of reading the blocks table.
+   */
+  visibleTo(viewerId: string): Prisma.UserWhereInput {
+    return {
+      blocksReceived: { none: { blockerId: viewerId } },
+      blocksMade: { none: { blockedId: viewerId } },
+    };
   }
 
   async block(blockerId: string, blockedId: string): Promise<void> {

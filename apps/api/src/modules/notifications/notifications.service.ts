@@ -35,6 +35,48 @@ export class NotificationsService {
     }
   }
 
+  /** One insert for the same notification to many people. Never fails the action that caused it. */
+  async notifyManySafely(userIds: string[], input: NotifyInput): Promise<void> {
+    if (userIds.length === 0) return;
+    try {
+      await this.prisma.notification.createMany({
+        data: userIds.map((userId) => ({
+          userId,
+          type: input.type,
+          title: input.title,
+          body: input.body,
+          data: (input.data ?? undefined) as Prisma.InputJsonValue | undefined,
+        })),
+      });
+    } catch (error) {
+      this.logger.error(
+        `Could not notify ${userIds.length} people (${input.type}): ${String(error)}`,
+      );
+    }
+  }
+
+  /** As `notifySafely`, unless a notification with the same `key` reached this person within `withinMs`. */
+  async notifyOnceSafely(
+    userId: string,
+    input: NotifyInput,
+    once: { key: string; withinMs: number },
+  ): Promise<void> {
+    try {
+      const recent = await this.prisma.notification.count({
+        where: {
+          userId,
+          type: input.type,
+          createdAt: { gt: new Date(Date.now() - once.withinMs) },
+          data: { path: ['key'], equals: once.key },
+        },
+      });
+      if (recent > 0) return;
+      await this.notify(userId, { ...input, data: { ...input.data, key: once.key } });
+    } catch (error) {
+      this.logger.error(`Could not notify ${userId} (${input.type}): ${String(error)}`);
+    }
+  }
+
   async list(userId: string, query: CursorQuery) {
     // Matches the (userId, createdAt DESC) index; the id breaks ties so paging is stable.
     const rows = await this.prisma.notification.findMany({

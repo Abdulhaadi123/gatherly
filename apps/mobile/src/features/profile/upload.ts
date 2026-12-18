@@ -1,3 +1,5 @@
+import { ApiError } from '@gatherly/api-client';
+
 export interface UploadTicket {
   url: string;
   fields: Record<string, string>;
@@ -45,6 +47,24 @@ export async function buildUploadForm(
     file.name,
   );
   return form;
+}
+
+/** Sends a picked picture to the signed storage slot. Throws `upload_failed` when storage refuses it. */
+export async function sendToStorage(
+  ticket: UploadTicket,
+  file: PickedFile,
+  contentType: string,
+): Promise<void> {
+  const response = await fetch(ticket.url, {
+    method: 'POST',
+    body: await buildUploadForm(ticket, { ...file, mimeType: contentType }),
+  });
+  if (!response.ok)
+    throw new ApiError(
+      response.status,
+      'upload_failed',
+      'The picture could not be uploaded. Try again.',
+    );
 }
 
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp'] as const;

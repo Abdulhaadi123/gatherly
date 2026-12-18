@@ -3,7 +3,15 @@ import { hash } from '@node-rs/argon2';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { totpCode } from '../src/common/crypto/totp.js';
 import type { AdminRole } from '../src/generated/prisma/enums.js';
-import { type TestUser, activeUser, completeOnboarding, signUp } from './support/helpers.js';
+import {
+  ADMIN_PASSWORD,
+  type TestAdmin,
+  type TestUser,
+  activeUser,
+  completeOnboarding,
+  createAdmin,
+  signUp,
+} from './support/helpers.js';
 import { type TestContext, createTestContext } from './support/test-app.js';
 
 let ctx: TestContext;
@@ -14,58 +22,7 @@ afterAll(async () => {
   await ctx.close();
 });
 
-const ADMIN_PASSWORD = 'admin-Passphrase-2026';
-
-interface TestAdmin {
-  id: string;
-  email: string;
-  token: string;
-  auth: { Authorization: string };
-  secret: string;
-}
-
-/** An admin with two-factor already set up, signed in. `role` picks what they may do. */
-async function adminWith(role: AdminRole): Promise<TestAdmin> {
-  const email = `admin-${randomUUID().slice(0, 8)}@example.com`;
-  const row = await ctx.prisma.adminUser.create({
-    data: {
-      email,
-      displayName: `Admin ${role}`,
-      role,
-      passwordHash: await hash(ADMIN_PASSWORD, { memoryCost: 1024, timeCost: 1, parallelism: 1 }),
-    },
-  });
-
-  const first = (
-    await ctx
-      .http()
-      .post('/v1/admin/auth/login')
-      .send({ email, password: ADMIN_PASSWORD })
-      .expect(200)
-  ).body;
-  const setup = (
-    await ctx
-      .http()
-      .post('/v1/admin/auth/2fa/setup')
-      .set('Authorization', `Bearer ${first.token}`)
-      .expect(200)
-  ).body;
-  const done = (
-    await ctx
-      .http()
-      .post('/v1/admin/auth/2fa/confirm')
-      .set('Authorization', `Bearer ${first.token}`)
-      .send({ code: totpCode(setup.secret, Date.now()) })
-      .expect(200)
-  ).body;
-  return {
-    id: row.id,
-    email,
-    token: done.token,
-    auth: { Authorization: `Bearer ${done.token}` },
-    secret: setup.secret,
-  };
-}
+const adminWith = (role: AdminRole) => createAdmin(ctx, role);
 
 const admin = (a: TestAdmin) => ({
   get: (path: string) => ctx.http().get(`/v1/admin${path}`).set(a.auth),

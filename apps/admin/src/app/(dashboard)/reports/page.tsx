@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ResolutionForm } from '@/components/forms';
 import { Badge, Card, Empty, NextPage, PageTitle, dateTime } from '@/components/ui';
-import { resolveReportAction } from '@/lib/actions';
+import { resolveReportAction, takeDownReportAction } from '@/lib/actions';
 import { call } from '@/lib/api';
 
 export const metadata: Metadata = { title: 'Reports' };
@@ -21,7 +21,8 @@ export default async function ReportsPage({ searchParams }: PageProps<'/reports'
     <div className="mx-auto max-w-4xl">
       <PageTitle title="Reports" />
       <p className="mb-4 text-sm text-muted">
-        Mark a report as reviewed, then suspend or ban from the person&apos;s page if needed.
+        Read what was reported, then take it down or dismiss the report. Suspend or ban from the
+        person&apos;s page if needed.
       </p>
       <div className="mb-5 flex flex-wrap gap-2">
         {STATUSES.map((s) => (
@@ -56,6 +57,21 @@ export default async function ReportsPage({ searchParams }: PageProps<'/reports'
                 </p>
                 <Badge value={r.status} />
               </div>
+              {r.content ? (
+                <div className="mt-3 rounded-2xl border border-border bg-background p-3">
+                  <p className="whitespace-pre-wrap text-sm">
+                    {r.content.text || 'No text (a picture or a poll).'}
+                  </p>
+                  <p className="mt-2 text-xs text-muted">
+                    By{' '}
+                    <Link href={`/users/${r.content.author.id}`} className="hover:underline">
+                      {r.content.author.displayName}
+                    </Link>
+                    {r.content.anonymous ? ' · posted anonymously' : ''}
+                    {r.content.removed ? ' · already removed' : ''}
+                  </p>
+                </div>
+              ) : null}
               {r.details ? <p className="mt-2 text-sm">&ldquo;{r.details}&rdquo;</p> : null}
               <p className="mt-1 text-xs text-muted">
                 by {r.reporter.displayName} · {dateTime(r.createdAt)}
@@ -67,6 +83,13 @@ export default async function ReportsPage({ searchParams }: PageProps<'/reports'
                     <ResolutionForm
                       action={resolveReportAction.bind(null, r.id, 'REVIEWING')}
                       label="Start review"
+                      danger
+                    />
+                  ) : null}
+                  {r.content && !r.content.removed ? (
+                    <ResolutionForm
+                      action={takeDownReportAction.bind(null, r.id)}
+                      label="Take it down"
                       danger
                     />
                   ) : null}

@@ -4,11 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/theme';
 import { AppText } from './ui/AppText';
 
-type Section = 'home' | 'discover' | 'meet' | 'chat' | 'profile';
+type Section = 'meet' | 'chat' | 'profile';
 
 const ICON: Record<Section, keyof typeof Ionicons.glyphMap> = {
-  home: 'home-outline',
-  discover: 'compass-outline',
   meet: 'people-outline',
   chat: 'chatbubble-ellipses-outline',
   profile: 'person-circle-outline',

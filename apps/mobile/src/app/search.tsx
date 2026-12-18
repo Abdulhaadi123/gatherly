@@ -1,0 +1,233 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  I18nManager,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
+import { AppText } from '@/components/ui/AppText';
+import { Chip } from '@/components/ui/Chip';
+import { CircleTile } from '@/features/circles/components';
+import { PlanCard } from '@/features/plans/PlanCard';
+import { useMe } from '@/features/profile/queries';
+import { api, request } from '@/lib/api';
+import { flattenPages, pagedQuery } from '@/lib/paging';
+import { useTheme } from '@/theme/theme';
+
+type Tab = 'all' | 'plans' | 'circles';
+const TABS: Tab[] = ['all', 'plans', 'circles'];
+const TOPICS = ['coffee', 'boardGames', 'art', 'sports'] as const;
+const MIN_QUERY = 2;
+const GAP = 14;
+
+/** The text once the person has stopped typing for a moment, so each letter is not a request. */
+function useSettled(value: string, delayMs = 350): string {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), delayMs);
+    return () => clearTimeout(timer);
+  }, [value, delayMs]);
+  return settled;
+}
+
+/** Search the person's own city for plans and circles. */
+export default function SearchScreen() {
+  const { colors, layout, radius, fontFamily } = useTheme();
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const cityId = useMe().data?.city?.id;
+  const [text, setText] = useState('');
+  const [tab, setTab] = useState<Tab>('all');
+  const q = useSettled(text.trim());
+  const enabled = q.length >= MIN_QUERY && Boolean(cityId);
+
+  const plans = useInfiniteQuery({
+    ...pagedQuery(['plans', 'list', 'search', q], (cursor) =>
+      request(() => api.GET('/v1/plans', { params: { query: { q, cursor, limit: 20 } } })),
+    ),
+    enabled,
+  });
+  const circles = useInfiniteQuery({
+    ...pagedQuery(['circles', 'search', q, cityId], (cursor) =>
+      request(() =>
+        api.GET('/v1/circles', {
+          params: { query: { q, cityId, includeJoined: true, cursor, limit: 20 } },
+        }),
+      ),
+    ),
+    enabled,
+  });
+
+  const foundPlans = flattenPages(plans.data);
+  const foundCircles = flattenPages(circles.data);
+  const showPlans = tab !== 'circles';
+  const showCircles = tab !== 'plans';
+  const loading = enabled && ((showPlans && plans.isPending) || (showCircles && circles.isPending));
+  const nothing =
+    enabled &&
+    !loading &&
+    (!showPlans || foundPlans.length === 0) &&
+    (!showCircles || foundCircles.length === 0);
+  const tileWidth = Math.floor((width - layout.screenPadding * 2 - GAP) / 2);
+  const size = layout.minTouchTarget + 4;
+
+  return (
+    <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
+      <View style={[styles.bar, { paddingHorizontal: layout.screenPadding }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('common.back')}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
+          style={[
+            styles.round,
+            { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.surface },
+          ]}
+        >
+          <Ionicons
+            name={I18nManager.isRTL ? 'arrow-forward' : 'arrow-back'}
+            size={22}
+            color={colors.text}
+          />
+        </Pressable>
+        <View
+          style={[
+            styles.field,
+            {
+              height: size,
+              borderRadius: radius.pill,
+              borderColor: colors.border,
+              backgroundColor: colors.surface,
+            },
+          ]}
+        >
+          <Ionicons name="search" size={20} color={colors.textSecondary} />
+          <TextInput
+            value={text}
+            onChangeText={setText}
+            autoFocus
+            returnKeyType="search"
+            maxLength={60}
+            placeholder={t('search.placeholder')}
+            placeholderTextColor={colors.textSecondary}
+            accessibilityLabel={t('search.placeholder')}
+            style={[
+              styles.input,
+              {
+                color: colors.text,
+                fontFamily: fontFamily.regular,
+                textAlign: I18nManager.isRTL ? 'right' : 'left',
+              },
+            ]}
+          />
+          {text ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('search.clear')}
+              onPress={() => setText('')}
+              hitSlop={10}
+            >
+              <Ionicons name="close-circle" size={20} color={colors.textSecondary} />
+            </Pressable>
+          ) : null}
+        </View>
+      </View>
+
+      <View style={[styles.tabs, { paddingHorizontal: layout.screenPadding }]}>
+        {TABS.map((key) => (
+          <Chip
+            key={key}
+            label={t(`search.tabs.${key}`)}
+            selected={tab === key}
+            onPress={() => setTab(key)}
+          />
+        ))}
+      </View>
+
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          { paddingHorizontal: layout.screenPadding, paddingBottom: insets.bottom + 24 },
+        ]}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
+        {!enabled ? (
+          <>
+            <AppText color="textSecondary">{t('search.hint')}</AppText>
+            <View style={styles.topics}>
+              {TOPICS.map((topic) => (
+                <Chip
+                  key={topic}
+                  label={t(`search.topics.${topic}`)}
+                  onPress={() => setText(t(`search.topics.${topic}`))}
+                />
+              ))}
+            </View>
+          </>
+        ) : null}
+        {loading ? <ActivityIndicator color={colors.primary} style={styles.message} /> : null}
+        {nothing ? (
+          <AppText color="textSecondary" align="center" style={styles.message}>
+            {t('search.nothing', { query: q })}
+          </AppText>
+        ) : null}
+
+        {enabled && showPlans && foundPlans.length > 0 ? (
+          <>
+            <AppText variant="heading">{t('search.tabs.plans')}</AppText>
+            {foundPlans.map((plan) => (
+              <PlanCard key={plan.id} plan={plan} />
+            ))}
+            {plans.hasNextPage ? (
+              <Chip label={t('plans.showMore')} onPress={() => void plans.fetchNextPage()} />
+            ) : null}
+          </>
+        ) : null}
+
+        {enabled && showCircles && foundCircles.length > 0 ? (
+          <>
+            <AppText variant="heading">{t('search.tabs.circles')}</AppText>
+            <View style={styles.grid}>
+              {foundCircles.map((circle) => (
+                <CircleTile key={circle.id} circle={circle} width={tileWidth} />
+              ))}
+            </View>
+            {circles.hasNextPage ? (
+              <Chip label={t('search.moreCircles')} onPress={() => void circles.fetchNextPage()} />
+            ) : null}
+          </>
+        ) : null}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
+  round: { alignItems: 'center', justifyContent: 'center' },
+  field: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+  },
+  input: { flex: 1, fontSize: 15, paddingVertical: 0 },
+  tabs: { flexDirection: 'row', gap: 8, paddingBottom: 10 },
+  content: { gap: 14, paddingTop: 4 },
+  topics: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  message: { marginTop: 36 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: GAP, rowGap: 22 },
+});

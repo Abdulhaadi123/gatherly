@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { type Href, router } from 'expo-router';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +7,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Notice } from '@/components/ui/Notice';
+import { ListRow, RowGroup } from '@/components/ui/rows';
 import { ProfileAbout, ProfileHero } from '@/features/profile/components';
 import { useMe } from '@/features/profile/queries';
 import { useTheme } from '@/theme/theme';
@@ -147,6 +148,25 @@ export default function ProfileScreen() {
             </Card>
           </Pressable>
         ) : null}
+
+        <RowGroup>
+          <ListRow
+            icon="bookmark-outline"
+            title={t('saved.title')}
+            onPress={() => router.push('/saved' as Href)}
+          />
+          <ListRow
+            icon="albums-outline"
+            title={t('myContent.title')}
+            onPress={() => router.push('/my-content' as Href)}
+          />
+          <ListRow
+            icon="time-outline"
+            title={t('activity.title')}
+            onPress={() => router.push('/activity' as Href)}
+            last
+          />
+        </RowGroup>
 
         <ProfileAbout
           bio={data.bio}

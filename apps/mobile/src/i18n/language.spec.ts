@@ -40,9 +40,23 @@ function keysOf(obj: Record<string, unknown>, prefix = ''): string[] {
   );
 }
 
+/** Plural forms differ by language (English has one/other, Arabic six), so they are compared by their base key. */
+const PLURAL = /_(zero|one|two|few|many|other)$/;
+const baseKeys = (obj: Record<string, unknown>) => [
+  ...new Set(keysOf(obj).map((k) => k.replace(PLURAL, ''))),
+];
+
 describe('translations', () => {
   it('Arabic has exactly the same keys as English (no missing or stray strings)', () => {
-    expect(keysOf(ar).sort()).toEqual(keysOf(en).sort());
+    expect(baseKeys(ar).sort()).toEqual(baseKeys(en).sort());
+  });
+
+  it('every plural text also has a plain fallback, so no language ever shows a raw key', () => {
+    for (const locale of [en, ar]) {
+      const all = new Set(keysOf(locale));
+      const lonely = [...all].filter((k) => PLURAL.test(k) && !all.has(k.replace(PLURAL, '')));
+      expect(lonely).toEqual([]);
+    }
   });
 
   it('has no empty strings', () => {

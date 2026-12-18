@@ -27,6 +27,23 @@ function Feedback({ state }: { state: FormState }) {
 
 type Action = (prev: FormState, data: FormData) => Promise<FormState>;
 
+/** Approve a circle, with the choice of letting people in at once or only after the owner agrees. */
+export function ApproveCircleForm({ action }: { action: Action }) {
+  const [state, formAction, pending] = useActionState(action, {});
+  return (
+    <form action={formAction} className="flex flex-col gap-2">
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="requiresApproval" />
+        People must ask to join (the owner decides)
+      </label>
+      <button type="submit" disabled={pending} className={primary}>
+        {pending ? 'Working…' : 'Approve and publish'}
+      </button>
+      <Feedback state={state} />
+    </form>
+  );
+}
+
 /** One button with an optional reason box. Used for approve / ban / suspend / reject ... */
 export function ReasonForm({
   action,
