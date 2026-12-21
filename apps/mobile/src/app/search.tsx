@@ -23,9 +23,15 @@ import { api, request } from '@/lib/api';
 import { flattenPages, pagedQuery } from '@/lib/paging';
 import { useTheme } from '@/theme/theme';
 
-type Tab = 'all' | 'plans' | 'circles';
-const TABS: Tab[] = ['all', 'plans', 'circles'];
+type Tab = 'all' | 'plans' | 'events' | 'circles';
+const TABS: Tab[] = ['all', 'plans', 'events', 'circles'];
 const TOPICS = ['coffee', 'boardGames', 'art', 'sports'] as const;
+const TOPIC_TILE = {
+  coffee: 'tilePeach',
+  boardGames: 'tileLavender',
+  art: 'tilePink',
+  sports: 'tileMint',
+} as const;
 const MIN_QUERY = 2;
 const GAP = 14;
 
@@ -73,42 +79,32 @@ export default function SearchScreen() {
 
   const foundPlans = flattenPages(plans.data);
   const foundCircles = flattenPages(circles.data);
-  const showPlans = tab !== 'circles';
-  const showCircles = tab !== 'plans';
-  const loading = enabled && ((showPlans && plans.isPending) || (showCircles && circles.isPending));
+  const showPlans = tab === 'all' || tab === 'plans';
+  const showCircles = tab === 'all' || tab === 'circles';
+  const loading =
+    enabled &&
+    tab !== 'events' &&
+    ((showPlans && plans.isPending) || (showCircles && circles.isPending));
   const nothing =
     enabled &&
+    tab !== 'events' &&
     !loading &&
     (!showPlans || foundPlans.length === 0) &&
     (!showCircles || foundCircles.length === 0);
   const tileWidth = Math.floor((width - layout.screenPadding * 2 - GAP) / 2);
   const size = layout.minTouchTarget + 4;
+  const cancel = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)'));
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       <View style={[styles.bar, { paddingHorizontal: layout.screenPadding }]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('common.back')}
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
-          style={[
-            styles.round,
-            { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.surface },
-          ]}
-        >
-          <Ionicons
-            name={I18nManager.isRTL ? 'arrow-forward' : 'arrow-back'}
-            size={22}
-            color={colors.text}
-          />
-        </Pressable>
         <View
           style={[
             styles.field,
             {
               height: size,
               borderRadius: radius.pill,
-              borderColor: colors.border,
+              borderColor: colors.primary,
               backgroundColor: colors.surface,
             },
           ]}
@@ -143,11 +139,17 @@ export default function SearchScreen() {
             </Pressable>
           ) : null}
         </View>
+        <Pressable accessibilityRole="button" onPress={cancel} hitSlop={8}>
+          <AppText variant="bodyStrong" color="primary">
+            {t('common.cancel')}
+          </AppText>
+        </Pressable>
       </View>
 
       <View style={[styles.tabs, { paddingHorizontal: layout.screenPadding }]}>
         {TABS.map((key) => (
           <Chip
+            soft
             key={key}
             label={t(`search.tabs.${key}`)}
             selected={tab === key}
@@ -164,18 +166,33 @@ export default function SearchScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
-        {!enabled ? (
+        {tab === 'events' ? (
+          <AppText color="textSecondary" align="center" style={styles.message}>
+            {t('search.eventsSoon')}
+          </AppText>
+        ) : !enabled ? (
           <>
-            <AppText color="textSecondary">{t('search.hint')}</AppText>
+            <AppText variant="label" color="textSecondary">
+              {t('search.explore')}
+            </AppText>
             <View style={styles.topics}>
               {TOPICS.map((topic) => (
-                <Chip
+                <Pressable
                   key={topic}
-                  label={t(`search.topics.${topic}`)}
+                  accessibilityRole="button"
                   onPress={() => setText(t(`search.topics.${topic}`))}
-                />
+                  style={[
+                    styles.topic,
+                    { backgroundColor: colors[TOPIC_TILE[topic]], borderRadius: radius.pill },
+                  ]}
+                >
+                  <AppText variant="bodyStrong" style={{ color: colors.text }}>
+                    {t(`search.topics.${topic}`)}
+                  </AppText>
+                </Pressable>
               ))}
             </View>
+            <AppText color="textSecondary">{t('search.hint')}</AppText>
           </>
         ) : null}
         {loading ? <ActivityIndicator color={colors.primary} style={styles.message} /> : null}
@@ -224,13 +241,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    borderWidth: 1,
+    borderWidth: 1.5,
     paddingHorizontal: 14,
   },
   input: { flex: 1, fontSize: 15, paddingVertical: 0 },
   tabs: { flexDirection: 'row', gap: 8, paddingBottom: 10 },
   content: { gap: 14, paddingTop: 4 },
-  topics: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  topics: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  topic: { paddingHorizontal: 18, paddingVertical: 12 },
   message: { marginTop: 36 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: GAP, rowGap: 22 },
 });

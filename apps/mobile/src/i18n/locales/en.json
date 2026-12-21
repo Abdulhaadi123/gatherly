@@ -1061,7 +1061,8 @@
     "tabs": {
       "all": "All",
       "plans": "Plans",
-      "circles": "Circles"
+      "circles": "Circles",
+      "events": "Events"
     },
     "topics": {
       "coffee": "Coffee",
@@ -1072,7 +1073,9 @@
     "within": {
       "plans": "Search plans",
       "circles": "Search circles"
-    }
+    },
+    "explore": "Explore topics",
+    "eventsSoon": "Events are coming soon. Plans and circles are ready to search."
   },
   "saved": {
     "title": "Saved",

@@ -116,9 +116,8 @@ export default function CircleScreen() {
             style={{ height: COVER_HEIGHT + insets.top, backgroundColor: colors.surfaceMuted }}
             contentFit="cover"
           />
-          {/* Two veils, darker at the bottom, under the name. */}
-          <View style={[styles.veil, { height: '65%' }]} />
-          <View style={[styles.veil, { height: '35%' }]} />
+          {/* Darkens towards the bottom, so the name stays readable on any picture. */}
+          <View style={[StyleSheet.absoluteFill, styles.shade]} />
           <View style={[styles.heroText, { paddingHorizontal: layout.screenPadding }]}>
             <AppText variant="display" accessibilityRole="header" style={styles.onCover}>
               {data.name}
@@ -322,7 +321,7 @@ function MainTab({ data }: { data: CircleDetail }) {
       <View
         style={[styles.aboutCard, { backgroundColor: colors.primarySoft, borderRadius: radius.lg }]}
       >
-        <AppText variant="display" color="primary">
+        <AppText variant="display" color="primary" style={styles.quote}>
           “
         </AppText>
         <AppText variant="bodyStrong" color="textSecondary">
@@ -503,7 +502,11 @@ const styles = StyleSheet.create({
   round: { alignItems: 'center', justifyContent: 'center' },
   body: { paddingTop: 18, gap: 14 },
   hero: { borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden' },
-  veil: { position: 'absolute', start: 0, end: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.28)' },
+  shade: {
+    experimental_backgroundImage:
+      'linear-gradient(to bottom, rgba(0,0,0,0) 30%, rgba(0,0,0,0.72) 100%)',
+  },
+  quote: { fontSize: 56, lineHeight: 60 },
   heroText: { position: 'absolute', start: 0, end: 0, bottom: 16, gap: 4 },
   heroLine: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   onCover: { color: ON_COVER },

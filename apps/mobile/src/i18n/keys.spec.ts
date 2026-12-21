@@ -94,7 +94,9 @@ describe('translations used by the screens', () => {
       ...['EMAIL', 'GOOGLE', 'APPLE'].map((p) => `settings.providers.${p}`),
       ...CIRCLE_CATEGORIES.map(categoryLabelKey),
       ...['morning', 'afternoon', 'evening'].map((p) => `home.greeting.${p}`),
-      ...['all', 'plans', 'circles'].map((k) => `search.tabs.${k}`),
+      ...['all', 'plans', 'events', 'circles'].map((k) => `search.tabs.${k}`),
+      'search.explore',
+      'search.eventsSoon',
       ...['coffee', 'boardGames', 'art', 'sports'].map((k) => `search.topics.${k}`),
       ...['all', 'circles', 'events', 'plans', 'people'].flatMap((k) => [
         `saved.tabs.${k}`,
