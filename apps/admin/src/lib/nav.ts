@@ -20,6 +20,7 @@ export const LIVE_NAV: ReadonlyArray<{ href: string; label: string; roles: reado
     { href: '/circles', label: 'Circles', roles: ['ADMIN', 'MODERATOR'] },
     { href: '/requests', label: 'Change requests', roles: ['ADMIN', 'SUPPORT'] },
     { href: '/reports', label: 'Reports', roles: ['ADMIN', 'MODERATOR'] },
+    { href: '/payments', label: 'Payments', roles: ['ADMIN', 'FINANCE'] },
     { href: '/audit', label: 'Audit log', roles: ['ADMIN'] },
   ];
 
@@ -38,18 +39,6 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       'Hostless auto-generated events',
       'User tiers (Tier 1 only events)',
       'Host ratings and top-host ranking',
-    ],
-  },
-  {
-    slug: 'payments',
-    label: 'Payments',
-    phase: 3,
-    summary: 'Ticket payment verification, refunds and host payouts.',
-    features: [
-      'Ticket payment verification',
-      'Refund requests',
-      'Host payout accounts and payouts (85% host share)',
-      'Ledger and reconciliation',
     ],
   },
   {

@@ -9,6 +9,7 @@ import { SavedService } from './saved.service.js';
 import {
   type SavedKind,
   savedCirclePageSchema,
+  savedEventPageSchema,
   savedKindSchema,
   savedPersonPageSchema,
   savedPlanPageSchema,
@@ -48,6 +49,14 @@ export class SavedController {
   @ZodResponse(200, savedPlanPageSchema)
   plans(@CurrentUser() user: AuthUser, @Query({ schema: cursorQuerySchema }) query: Query_) {
     return this.saved.savedPlans(user.id, query);
+  }
+
+  @Get('events')
+  @ApiOperation({ summary: 'Events I saved, newest first' })
+  @ZodQuery(cursorQuerySchema)
+  @ZodResponse(200, savedEventPageSchema)
+  events(@CurrentUser() user: AuthUser, @Query({ schema: cursorQuerySchema }) query: Query_) {
+    return this.saved.savedEvents(user.id, query);
   }
 
   @Get('people')

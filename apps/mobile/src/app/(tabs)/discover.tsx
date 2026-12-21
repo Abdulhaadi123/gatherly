@@ -24,6 +24,7 @@ import {
   categoryLabelKey,
 } from '@/features/circles/categories';
 import { CircleTile } from '@/features/circles/components';
+import { CityEvents } from '@/features/events/EventList';
 import { CityPlans } from '@/features/plans/PlanLists';
 import { useDiscoverCircles, useMyCircles } from '@/features/circles/queries';
 import { flattenPages } from '@/lib/paging';
@@ -89,6 +90,23 @@ export default function DiscoverScreen() {
           </Pressable>
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel={t('events.tickets')}
+            onPress={() => router.push('/tickets' as Href)}
+            style={[
+              styles.round,
+              shadow.card,
+              {
+                width: bell,
+                height: bell,
+                borderRadius: bell / 2,
+                backgroundColor: colors.surface,
+              },
+            ]}
+          >
+            <Ionicons name="ticket-outline" size={22} color={colors.text} />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
             accessibilityLabel={t('header.notifications')}
             onPress={() => router.push('/notifications')}
             style={[
@@ -118,7 +136,7 @@ export default function DiscoverScreen() {
             inset={layout.screenPadding}
           />
         </View>
-        {tab === 'plans' || tab === 'circles' ? (
+        {tab !== 'thrift' ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t(`search.within.${tab}`)}
@@ -238,6 +256,8 @@ export default function DiscoverScreen() {
         />
       ) : tab === 'plans' ? (
         <CityPlans header={header} />
+      ) : tab === 'events' ? (
+        <CityEvents header={header} />
       ) : (
         <View style={styles.flex}>
           {header}

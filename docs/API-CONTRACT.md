@@ -54,18 +54,20 @@ and devices only; everything else answers `403 profile_pending_approval`.
 Search has no endpoint of its own: `GET /circles` and `GET /plans` take `q` (part of a name) and `topic`
 (`coffee`, `boardGames`, `art`, `sports`: the search shortcuts). Features of the circle photo gallery arrive with events.
 
-## Phase 3: events, tickets, payments
+## Phase 3: events, tickets, payments (built)
 
-| Area     | Endpoints                                                                                                                                                                               |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Events   | `GET /events` (city, category, upcoming/past), `POST /events`, `POST /events/:id/duplicate`, `GET /events/:id`, `PATCH /events/:id`, `POST /events/:id/cancel`, `GET /events/top-hosts` |
-| Co-hosts | `POST /events/:id/co-hosts`, `PATCH /events/:id/co-hosts/:userId`                                                                                                                       |
-| Tickets  | `POST /events/:id/registrations` (idempotent), `GET /registrations` (Going/Hosting/Past), `PATCH /registrations/:id` (approve, decline, cancel), `GET /events/:id/registrations` (host) |
-| Payments | `POST /registrations/:id/payment` (proof or gateway), `GET /payments/:id`, `POST /payments/webhook/:provider`                                                                           |
-| Payout   | `PUT /me/payout-account`, `GET /me/earnings`, `GET /me/payouts`                                                                                                                         |
-| Refunds  | `POST /payments/:id/refund-request`                                                                                                                                                     |
-| After    | `GET/POST /events/:id/photos`, `POST /events/:id/review`                                                                                                                                |
-| Admin    | `GET/PATCH /admin/payments`, `GET/PATCH /admin/refunds`, `GET/POST /admin/payouts`, `PATCH /admin/events/:id/featured`, `POST /admin/events/hostless`                                   |
+| Area     | Endpoints                                                                                                                                                                                                                                                       |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Events   | `GET/POST /events`, `GET /events/hosting`, `GET /events/top-hosts`, `POST /events/cover-upload-url`, `GET/PATCH/DELETE /events/:id`, `POST /events/:id/co-host`, `POST /events/:id/report`                                                                      |
+| Seats    | `POST/DELETE /events/:id/registration`, `GET /events/:id/attendees`, `POST /events/:id/attendees/:registrationId`                                                                                                                                               |
+| Reviews  | `GET /events/:id/reviews`, `POST /events/:id/review`                                                                                                                                                                                                            |
+| Payments | `GET /payments/instructions`, `POST /payments/proof-upload-url`, `POST /events/:id/payment`, `POST /events/:id/refund`                                                                                                                                          |
+| Host     | `GET/PUT /me/payout-account`, `GET /me/earnings`                                                                                                                                                                                                                |
+| Saved    | `GET /saved/events`, `PUT/DELETE /saved/event/:id`                                                                                                                                                                                                              |
+| Admin    | `GET /admin/payments`, `POST /admin/payments/:id/verify\|reject`, `GET /admin/refunds`, `POST /admin/refunds/:id/approve\|reject\|paid`, `GET /admin/payouts/due`, `POST /admin/payouts`, `PATCH /admin/events/:id/featured`, `PUT /admin/payment-instructions` |
+
+Registration is idempotent by nature (one row per person per event), so it takes no `Idempotency-Key`; sending a
+receipt again while one is being checked returns the first.
 
 ## Phase 4: chat and notifications
 

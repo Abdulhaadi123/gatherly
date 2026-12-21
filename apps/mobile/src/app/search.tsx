@@ -17,6 +17,8 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Chip } from '@/components/ui/Chip';
 import { CircleTile } from '@/features/circles/components';
+import { EventCard } from '@/features/events/EventCard';
+import { useEvents } from '@/features/events/queries';
 import { PlanCard } from '@/features/plans/PlanCard';
 import { useMe } from '@/features/profile/queries';
 import { api, request } from '@/lib/api';
@@ -77,20 +79,24 @@ export default function SearchScreen() {
     enabled,
   });
 
+  const events = useEvents({ q, topic }, enabled);
+  const foundEvents = flattenPages(events.data);
   const foundPlans = flattenPages(plans.data);
   const foundCircles = flattenPages(circles.data);
   const showPlans = tab === 'all' || tab === 'plans';
   const showCircles = tab === 'all' || tab === 'circles';
+  const showEvents = tab === 'all' || tab === 'events';
   const loading =
     enabled &&
-    tab !== 'events' &&
-    ((showPlans && plans.isPending) || (showCircles && circles.isPending));
+    ((showPlans && plans.isPending) ||
+      (showCircles && circles.isPending) ||
+      (showEvents && events.isPending));
   const nothing =
     enabled &&
-    tab !== 'events' &&
     !loading &&
     (!showPlans || foundPlans.length === 0) &&
-    (!showCircles || foundCircles.length === 0);
+    (!showCircles || foundCircles.length === 0) &&
+    (!showEvents || foundEvents.length === 0);
   const tileWidth = Math.floor((width - layout.screenPadding * 2 - GAP) / 2);
   const size = layout.minTouchTarget + 4;
   const cancel = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)'));
@@ -166,11 +172,7 @@ export default function SearchScreen() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
-        {tab === 'events' ? (
-          <AppText color="textSecondary" align="center" style={styles.message}>
-            {t('search.eventsSoon')}
-          </AppText>
-        ) : !enabled ? (
+        {!enabled ? (
           <>
             <AppText variant="label" color="textSecondary">
               {t('search.explore')}
@@ -210,6 +212,18 @@ export default function SearchScreen() {
             ))}
             {plans.hasNextPage ? (
               <Chip label={t('plans.showMore')} onPress={() => void plans.fetchNextPage()} />
+            ) : null}
+          </>
+        ) : null}
+
+        {enabled && showEvents && foundEvents.length > 0 ? (
+          <>
+            <AppText variant="heading">{t('search.tabs.events')}</AppText>
+            {foundEvents.map((event) => (
+              <EventCard key={event.id} event={event} />
+            ))}
+            {events.hasNextPage ? (
+              <Chip label={t('events.showMore')} onPress={() => void events.fetchNextPage()} />
             ) : null}
           </>
         ) : null}

@@ -4,6 +4,7 @@ import type { SavedTarget } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { CirclesService } from '../circles/circles.service.js';
 import { UserSummaryService } from '../directory/user-summary.service.js';
+import { EventsService } from '../events/events.service.js';
 import { BlocksService } from '../friends/blocks.service.js';
 import { PlansService } from '../plans/plans.service.js';
 import type { SavedKind } from './saved.schemas.js';
@@ -12,6 +13,7 @@ const TARGET: Record<SavedKind, SavedTarget> = {
   circle: 'COMMUNITY',
   plan: 'PLAN',
   person: 'USER',
+  event: 'EVENT',
 };
 
 /**
@@ -24,6 +26,7 @@ export class SavedService {
     private readonly prisma: PrismaService,
     private readonly circles: CirclesService,
     private readonly plans: PlansService,
+    private readonly events: EventsService,
     private readonly summaries: UserSummaryService,
     private readonly blocks: BlocksService,
   ) {}
@@ -67,6 +70,11 @@ export class SavedService {
     return { ...page, items: await this.plans.visibleByIds(userId, page.items) };
   }
 
+  async savedEvents(userId: string, query: CursorQuery) {
+    const page = await this.page(userId, 'event', query);
+    return { ...page, items: await this.events.visibleByIds(userId, page.items) };
+  }
+
   async savedPeople(userId: string, query: CursorQuery) {
     const page = await this.page(userId, 'person', query);
     const visible = await this.visiblePeople(userId, page.items);
@@ -104,6 +112,8 @@ export class SavedService {
       await this.circles.detail(userId, targetId);
     } else if (kind === 'plan') {
       await this.plans.assertVisible(userId, targetId);
+    } else if (kind === 'event') {
+      await this.events.assertVisible(userId, targetId);
     } else if ((await this.visiblePeople(userId, [targetId])).length === 0 || targetId === userId) {
       throw new NotFoundException({ code: 'user_not_found', message: 'User not found.' });
     }

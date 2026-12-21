@@ -162,6 +162,13 @@ function Navigator() {
         <Stack.Screen name="plans/[id]/index" />
         <Stack.Screen name="plans/[id]/requests" />
         <Stack.Screen name="search" />
+        <Stack.Screen name="events/new" />
+        <Stack.Screen name="events/[id]/index" />
+        <Stack.Screen name="events/[id]/pay" />
+        <Stack.Screen name="events/[id]/refund" />
+        <Stack.Screen name="events/[id]/guests" />
+        <Stack.Screen name="tickets" />
+        <Stack.Screen name="payout-account" />
         <Stack.Screen name="saved" />
         <Stack.Screen name="my-content" />
         <Stack.Screen name="activity" />

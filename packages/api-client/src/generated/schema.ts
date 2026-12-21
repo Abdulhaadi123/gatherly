@@ -564,6 +564,193 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Receipts waiting to be checked (or by status) */
+        get: operations["AdminPaymentsController_payments_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/payments/{id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The money arrived: confirm the seat */
+        post: operations["AdminPaymentsController_verify_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/payments/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The receipt does not check out */
+        post: operations["AdminPaymentsController_reject_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Refund requests */
+        get: operations["AdminPaymentsController_refunds_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/refunds/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Agree to a refund */
+        post: operations["AdminPaymentsController_approve_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/refunds/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refuse a refund */
+        post: operations["AdminPaymentsController_refuse_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/refunds/{id}/paid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The refund has been sent */
+        post: operations["AdminPaymentsController_refunded_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/payouts/due": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hosts who can be paid now */
+        get: operations["AdminPaymentsController_due_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that a host was paid */
+        post: operations["AdminPaymentsController_pay_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/events/{id}/featured": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Feature an event, or stop featuring it */
+        patch: operations["AdminPaymentsController_feature_v1"];
+        trace?: never;
+    };
+    "/v1/admin/payment-instructions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Where buyers are told to send money */
+        put: operations["AdminPaymentsController_instructions_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/notifications": {
         parameters: {
             query?: never;
@@ -1666,6 +1853,317 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Events in my city, of one circle, or the ones I am going to */
+        get: operations["EventsController_list_v1"];
+        put?: never;
+        /** Publish an event */
+        post: operations["EventsController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/hosting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Events I host or co-host */
+        get: operations["EventsController_hosting_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/top-hosts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Best-rated hosts in my city */
+        get: operations["EventsController_topHosts_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/cover-upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A signed slot to upload the cover picture of an event */
+        post: operations["EventsController_coverTicket_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One event */
+        get: operations["EventsController_detail_v1"];
+        put?: never;
+        post?: never;
+        /** Cancel my event; paid tickets get refund requests */
+        delete: operations["EventsController_cancel_v1"];
+        options?: never;
+        head?: never;
+        /** Change my event before it starts */
+        patch: operations["EventsController_update_v1"];
+        trace?: never;
+    };
+    "/v1/events/{eventId}/registration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** RSVP or ask for a ticket (repeating it changes nothing) */
+        post: operations["EventsController_register_v1"];
+        /** Take my request back or give up my free seat */
+        delete: operations["EventsController_leave_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/attendees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who asked, who has to pay, who is coming (hosts only) */
+        get: operations["EventsController_attendees_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/attendees/{registrationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept or decline a request (hosts only) */
+        post: operations["EventsController_decide_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/co-host": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept or decline being a co-host */
+        post: operations["EventsController_coHost_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What people said about the host */
+        get: operations["EventsController_hostReviews_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rate the host of an event I attended */
+        post: operations["EventsController_review_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report an event to the moderators */
+        post: operations["EventsController_report_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/payments/instructions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where to send the money for a ticket */
+        get: operations["PaymentsController_instructions_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/payments/proof-upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A signed slot to upload the picture of a receipt */
+        post: operations["PaymentsController_proofTicket_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the receipt for my ticket (repeating it changes nothing) */
+        post: operations["PaymentsController_submit_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask for my ticket money back */
+        post: operations["PaymentsController_refund_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/payout-account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where my earnings are sent (only the last 4 digits come back) */
+        get: operations["PaymentsController_payoutAccount_v1"];
+        /** Set where my earnings are sent */
+        put: operations["PaymentsController_setPayoutAccount_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What I am owed and what was sent */
+        get: operations["PaymentsController_earnings_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/saved/summary": {
         parameters: {
             query?: never;
@@ -1709,6 +2207,23 @@ export interface paths {
         };
         /** Plans I saved, newest first */
         get: operations["SavedController_plans_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/saved/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Events I saved, newest first */
+        get: operations["SavedController_events_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3127,6 +3642,363 @@ export interface operations {
                             createdAt: string;
                         }[];
                         nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_payments_v1: {
+        parameters: {
+            query?: {
+                status?: "SUBMITTED" | "VERIFIED" | "FAILED" | "REFUNDED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            status: string;
+                            amountMinor: number;
+                            reference: string | null;
+                            proofUrl: string | null;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                email: string;
+                            };
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            } | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_verify_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        status: string;
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_reject_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        status: string;
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_refunds_v1: {
+        parameters: {
+            query?: {
+                status?: "OPEN" | "APPROVED" | "REJECTED" | "PAID";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            status: string;
+                            reason: string;
+                            amountMinor: number;
+                            accountDetails: string | null;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                email: string;
+                            };
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            } | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_approve_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        status: string;
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_refuse_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        status: string;
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_refunded_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        status: string;
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_due_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            host: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                email: string;
+                            };
+                            availableMinor: number;
+                            account: {
+                                method: string;
+                                accountTitle: string;
+                                accountNumber: string;
+                            } | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_pay_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    hostId: string;
+                    reference: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        amountMinor: number;
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_feature_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    featured: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        ok: true;
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_instructions_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    instructions: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        ok: true;
                     };
                 };
             };
@@ -6967,6 +7839,1126 @@ export interface operations {
             };
         };
     };
+    EventsController_list_v1: {
+        parameters: {
+            query?: {
+                when?: "upcoming" | "past";
+                category?: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
+                circleId?: string;
+                going?: string;
+                /** @description Part of an event title */
+                q?: string;
+                /** @description A search shortcut: also find events of that kind */
+                topic?: "coffee" | "boardGames" | "art" | "sports";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            /** @enum {string} */
+                            category: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
+                            coverUrl: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            area: string;
+                            city: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                nameAr: string | null;
+                            };
+                            circle: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            } | null;
+                            host: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            } | null;
+                            /** @enum {string} */
+                            audience: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
+                            isPaid: boolean;
+                            fromPriceMinor: number | null;
+                            capacity: number | null;
+                            attendeeCount: number;
+                            isFeatured: boolean;
+                            /** @enum {string} */
+                            status: "PUBLISHED" | "CANCELLED" | "ENDED";
+                            /** @enum {string} */
+                            myStatus: "host" | "cohost" | "none" | "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                    description: string;
+                    /** @enum {string} */
+                    category: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
+                    /** Format: uuid */
+                    skillId?: string;
+                    /** Format: uuid */
+                    circleId?: string;
+                    /** Format: date-time */
+                    startsAt: string;
+                    /** Format: date-time */
+                    endsAt: string;
+                    area: string;
+                    venue: string;
+                    coverKey: string;
+                    /**
+                     * @default EVERYONE
+                     * @enum {string}
+                     */
+                    audience?: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
+                    /** @default 4 */
+                    registrationClosesHoursBefore?: number;
+                    capacity?: number;
+                    /** @default false */
+                    requiresApproval?: boolean;
+                    /** @default [] */
+                    ticketTypes?: {
+                        name: string;
+                        priceMinor: number;
+                        quantity?: number;
+                    }[];
+                    /** @default [] */
+                    coHostIds?: string[];
+                    /** Format: uuid */
+                    duplicatedFromId?: string;
+                    /** @enum {boolean} */
+                    conductAccepted: true;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                        /** @enum {string} */
+                        category: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
+                        coverUrl: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        /** Format: date-time */
+                        endsAt: string;
+                        area: string;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        };
+                        circle: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                        } | null;
+                        host: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        } | null;
+                        /** @enum {string} */
+                        audience: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
+                        isPaid: boolean;
+                        fromPriceMinor: number | null;
+                        capacity: number | null;
+                        attendeeCount: number;
+                        isFeatured: boolean;
+                        /** @enum {string} */
+                        status: "PUBLISHED" | "CANCELLED" | "ENDED";
+                        /** @enum {string} */
+                        myStatus: "host" | "cohost" | "none" | "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                        description: string;
+                        venue: string | null;
+                        skill: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        } | null;
+                        coHosts: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        }[];
+                        ticketTypes: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            priceMinor: number;
+                            left: number | null;
+                        }[];
+                        requiresApproval: boolean;
+                        /** Format: date-time */
+                        registrationClosesAt: string;
+                        registrationOpen: boolean;
+                        hostRating: {
+                            average: number | null;
+                            count: number;
+                        };
+                        myRegistration: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                            /** Format: uuid */
+                            ticketTypeId: string | null;
+                            priceMinor: number | null;
+                            /** Format: date-time */
+                            paymentDueAt: string | null;
+                            payment: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "PENDING" | "SUBMITTED" | "VERIFIED" | "FAILED" | "REFUNDED" | "PARTIALLY_REFUNDED";
+                            } | null;
+                        } | null;
+                        coHostInvite: boolean;
+                        pendingRequests: number;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_hosting_v1: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            /** @enum {string} */
+                            category: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
+                            coverUrl: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            area: string;
+                            city: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                nameAr: string | null;
+                            };
+                            circle: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            } | null;
+                            host: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            } | null;
+                            /** @enum {string} */
+                            audience: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
+                            isPaid: boolean;
+                            fromPriceMinor: number | null;
+                            capacity: number | null;
+                            attendeeCount: number;
+                            isFeatured: boolean;
+                            /** @enum {string} */
+                            status: "PUBLISHED" | "CANCELLED" | "ENDED";
+                            /** @enum {string} */
+                            myStatus: "host" | "cohost" | "none" | "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_topHosts_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            average: number;
+                            count: number;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    EventsController_coverTicket_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    contentType: "image/jpeg" | "image/png" | "image/webp";
+                    sizeBytes: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        url: string;
+                        fields: {
+                            [key: string]: string;
+                        };
+                        key: string;
+                        expiresInSeconds: number;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_detail_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                        /** @enum {string} */
+                        category: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
+                        coverUrl: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        /** Format: date-time */
+                        endsAt: string;
+                        area: string;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        };
+                        circle: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                        } | null;
+                        host: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        } | null;
+                        /** @enum {string} */
+                        audience: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
+                        isPaid: boolean;
+                        fromPriceMinor: number | null;
+                        capacity: number | null;
+                        attendeeCount: number;
+                        isFeatured: boolean;
+                        /** @enum {string} */
+                        status: "PUBLISHED" | "CANCELLED" | "ENDED";
+                        /** @enum {string} */
+                        myStatus: "host" | "cohost" | "none" | "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                        description: string;
+                        venue: string | null;
+                        skill: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        } | null;
+                        coHosts: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        }[];
+                        ticketTypes: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            priceMinor: number;
+                            left: number | null;
+                        }[];
+                        requiresApproval: boolean;
+                        /** Format: date-time */
+                        registrationClosesAt: string;
+                        registrationOpen: boolean;
+                        hostRating: {
+                            average: number | null;
+                            count: number;
+                        };
+                        myRegistration: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                            /** Format: uuid */
+                            ticketTypeId: string | null;
+                            priceMinor: number | null;
+                            /** Format: date-time */
+                            paymentDueAt: string | null;
+                            payment: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "PENDING" | "SUBMITTED" | "VERIFIED" | "FAILED" | "REFUNDED" | "PARTIALLY_REFUNDED";
+                            } | null;
+                        } | null;
+                        coHostInvite: boolean;
+                        pendingRequests: number;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_cancel_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    description?: string;
+                    area?: string;
+                    venue?: string;
+                    coverKey?: string;
+                    /** Format: date-time */
+                    startsAt?: string;
+                    /** Format: date-time */
+                    endsAt?: string;
+                    capacity?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                        /** @enum {string} */
+                        category: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
+                        coverUrl: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        /** Format: date-time */
+                        endsAt: string;
+                        area: string;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        };
+                        circle: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                        } | null;
+                        host: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        } | null;
+                        /** @enum {string} */
+                        audience: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
+                        isPaid: boolean;
+                        fromPriceMinor: number | null;
+                        capacity: number | null;
+                        attendeeCount: number;
+                        isFeatured: boolean;
+                        /** @enum {string} */
+                        status: "PUBLISHED" | "CANCELLED" | "ENDED";
+                        /** @enum {string} */
+                        myStatus: "host" | "cohost" | "none" | "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                        description: string;
+                        venue: string | null;
+                        skill: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        } | null;
+                        coHosts: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        }[];
+                        ticketTypes: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            priceMinor: number;
+                            left: number | null;
+                        }[];
+                        requiresApproval: boolean;
+                        /** Format: date-time */
+                        registrationClosesAt: string;
+                        registrationOpen: boolean;
+                        hostRating: {
+                            average: number | null;
+                            count: number;
+                        };
+                        myRegistration: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                            /** Format: uuid */
+                            ticketTypeId: string | null;
+                            priceMinor: number | null;
+                            /** Format: date-time */
+                            paymentDueAt: string | null;
+                            payment: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "PENDING" | "SUBMITTED" | "VERIFIED" | "FAILED" | "REFUNDED" | "PARTIALLY_REFUNDED";
+                            } | null;
+                        } | null;
+                        coHostInvite: boolean;
+                        pendingRequests: number;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_register_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    ticketTypeId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                    };
+                };
+            };
+        };
+    };
+    EventsController_leave_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                    };
+                };
+            };
+        };
+    };
+    EventsController_attendees_v1: {
+        parameters: {
+            query?: {
+                status?: "requested" | "payment_pending" | "confirmed";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            registrationId: string;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            /** @enum {string} */
+                            status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                            /** Format: date-time */
+                            requestedAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_decide_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+                registrationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "accept" | "decline";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                    };
+                };
+            };
+        };
+    };
+    EventsController_coHost_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "accept" | "decline";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsController_hostReviews_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            rating: number;
+                            body: string | null;
+                            author: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            } | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_review_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    rating: number;
+                    body?: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsController_report_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    reason: "spam" | "harassment" | "fake_profile" | "inappropriate_photos" | "underage" | "scam" | "other";
+                    details?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        ok: true;
+                    };
+                };
+            };
+        };
+    };
+    PaymentsController_instructions_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        instructions: string;
+                    };
+                };
+            };
+        };
+    };
+    PaymentsController_proofTicket_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    contentType: "image/jpeg" | "image/png" | "image/webp";
+                    sizeBytes: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        url: string;
+                        fields: {
+                            [key: string]: string;
+                        };
+                        key: string;
+                        expiresInSeconds: number;
+                    };
+                };
+            };
+        };
+    };
+    PaymentsController_submit_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reference: string;
+                    proofKey: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "SUBMITTED" | "VERIFIED";
+                    };
+                };
+            };
+        };
+    };
+    PaymentsController_refund_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                    accountDetails: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "OPEN";
+                    };
+                };
+            };
+        };
+    };
+    PaymentsController_payoutAccount_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        account: {
+                            /** @enum {string} */
+                            method: "BANK" | "WALLET";
+                            accountTitle: string;
+                            last4: string;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    PaymentsController_setPayoutAccount_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    method: "BANK" | "WALLET";
+                    accountTitle: string;
+                    accountNumber: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        account: {
+                            /** @enum {string} */
+                            method: "BANK" | "WALLET";
+                            accountTitle: string;
+                            last4: string;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    PaymentsController_earnings_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        balanceMinor: number;
+                        availableMinor: number;
+                        paidOutMinor: number;
+                    };
+                };
+            };
+        };
+    };
     SavedController_summary_v1: {
         parameters: {
             query?: never;
@@ -7116,6 +9108,76 @@ export interface operations {
             };
         };
     };
+    SavedController_events_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            /** @enum {string} */
+                            category: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
+                            coverUrl: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            area: string;
+                            city: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                nameAr: string | null;
+                            };
+                            circle: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            } | null;
+                            host: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            } | null;
+                            /** @enum {string} */
+                            audience: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
+                            isPaid: boolean;
+                            fromPriceMinor: number | null;
+                            capacity: number | null;
+                            attendeeCount: number;
+                            isFeatured: boolean;
+                            /** @enum {string} */
+                            status: "PUBLISHED" | "CANCELLED" | "ENDED";
+                            /** @enum {string} */
+                            myStatus: "host" | "cohost" | "none" | "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
     SavedController_people_v1: {
         parameters: {
             query?: {
@@ -7156,7 +9218,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "circle" | "plan" | "person";
+                kind: "circle" | "plan" | "person" | "event";
                 targetId: string;
             };
             cookie?: never;
@@ -7181,7 +9243,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "circle" | "plan" | "person";
+                kind: "circle" | "plan" | "person" | "event";
                 targetId: string;
             };
             cookie?: never;
@@ -7206,7 +9268,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                kind: "circle" | "plan" | "person";
+                kind: "circle" | "plan" | "person" | "event";
                 targetId: string;
             };
             cookie?: never;

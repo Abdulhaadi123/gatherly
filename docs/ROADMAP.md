@@ -128,6 +128,12 @@ Still open:
 - **Admin**: payment verification, refunds, payouts, featured events, hostless events
 - Scale: seat guard in one conditional UPDATE, idempotency keys, spike test with 500 simultaneous requests
 
+### Phase 3 status (2026-12-22)
+
+Built and tested: events, co-hosts (accepting), free and paid seats, manual payment verification, ledger, refunds,
+payouts, host ratings, admin Payments page. Still open: photo wall, hostless events and tiers, event editing and
+duplication screens, "Ask someone to come", admin event list, a payment gateway (ADR 0005 step B).
+
 ## Phase 4: Chat and notifications (parallel with Phase 3)
 
 - **Tabs**: People, Circles, Events; empty states "Find groups" and "Explore events"; New message (search

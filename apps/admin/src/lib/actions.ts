@@ -186,3 +186,76 @@ export async function resolveReportAction(
   revalidatePath('/reports');
   return { done: 'Done.' };
 }
+
+// ── Payments ──────────────────────────────────────────────────────────────────────────
+const paid = (result: { ok: boolean; message?: string }): FormState => {
+  if (!result.ok) return { error: result.message ?? 'That did not work.' };
+  revalidatePath('/payments');
+  return { done: 'Done.' };
+};
+
+export async function verifyPaymentAction(id: string): Promise<FormState> {
+  return paid(
+    await attempt((api) =>
+      api.POST('/v1/admin/payments/{id}/verify', { params: { path: { id } } }),
+    ),
+  );
+}
+
+export async function rejectPaymentAction(
+  id: string,
+  _prev: FormState,
+  data: FormData,
+): Promise<FormState> {
+  return paid(
+    await attempt((api) =>
+      api.POST('/v1/admin/payments/{id}/reject', {
+        params: { path: { id } },
+        body: { reason: text(data, 'reason') || undefined },
+      }),
+    ),
+  );
+}
+
+export async function refundAction(
+  id: string,
+  step: 'approve' | 'reject' | 'paid',
+): Promise<FormState> {
+  const params = { params: { path: { id } } };
+  return paid(
+    await attempt((api) =>
+      step === 'approve'
+        ? api.POST('/v1/admin/refunds/{id}/approve', params)
+        : step === 'reject'
+          ? api.POST('/v1/admin/refunds/{id}/reject', params)
+          : api.POST('/v1/admin/refunds/{id}/paid', params),
+    ),
+  );
+}
+
+export async function payOutAction(
+  hostId: string,
+  _prev: FormState,
+  data: FormData,
+): Promise<FormState> {
+  return paid(
+    await attempt((api) =>
+      api.POST('/v1/admin/payouts', {
+        body: { hostId, reference: text(data, 'reference') },
+      }),
+    ),
+  );
+}
+
+export async function paymentInstructionsAction(
+  _prev: FormState,
+  data: FormData,
+): Promise<FormState> {
+  return paid(
+    await attempt((api) =>
+      api.PUT('/v1/admin/payment-instructions', {
+        body: { instructions: text(data, 'instructions') },
+      }),
+    ),
+  );
+}

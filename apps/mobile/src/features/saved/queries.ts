@@ -4,7 +4,7 @@ import { pagedQuery } from '@/lib/paging';
 
 const PAGE = 20;
 
-export type SavedKind = 'circle' | 'plan' | 'person';
+export type SavedKind = 'circle' | 'plan' | 'person' | 'event';
 
 const stateKey = (kind: SavedKind, targetId: string) => ['saved', 'state', kind, targetId] as const;
 
@@ -45,6 +45,13 @@ export const useSavedPlans = () =>
   useInfiniteQuery(
     pagedQuery(['saved', 'list', 'plans'], (cursor) =>
       request(() => api.GET('/v1/saved/plans', { params: { query: { cursor, limit: PAGE } } })),
+    ),
+  );
+
+export const useSavedEvents = () =>
+  useInfiniteQuery(
+    pagedQuery(['saved', 'list', 'events'], (cursor) =>
+      request(() => api.GET('/v1/saved/events', { params: { query: { cursor, limit: PAGE } } })),
     ),
   );
 

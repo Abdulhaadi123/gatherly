@@ -24,3 +24,8 @@ confirmed for the launch country before choosing B.
 ## What does not depend on the decision
 
 Registration flow, ledger, 85/15 split (setting `platform_fee_bps`), host payout accounts, refunds, admin queues.
+
+## Built (2026-12-22)
+
+The first half of option C is built: manual bank or wallet transfer with a receipt, checked by finance. **The
+business still has to confirm this choice**, and which gateway (if any) comes later.

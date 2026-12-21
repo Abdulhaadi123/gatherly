@@ -149,6 +149,8 @@ model Registration {
   requestedAt  DateTime           @default(now()) @db.Timestamptz(3)
   approvedAt   DateTime?          @db.Timestamptz(3)
   confirmedAt  DateTime?          @db.Timestamptz(3)
+  /// A seat held for an unpaid ticket is given up after this moment, if someone else needs it.
+  paymentDueAt DateTime?          @db.Timestamptz(3)
   cancelledAt  DateTime?          @db.Timestamptz(3)
 
   event      Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)

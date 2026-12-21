@@ -122,7 +122,26 @@
     "plan_not_found": "لم تعد هذه الخطة موجودة.",
     "plan_over": "انتهت هذه الخطة.",
     "can_only_tag_friends": "يمكنك الإشارة إلى معارفك فقط.",
-    "not_plan_author": "صاحب هذه الخطة فقط يمكنه فعل ذلك."
+    "not_plan_author": "صاحب هذه الخطة فقط يمكنه فعل ذلك.",
+    "event_not_found": "لم تعد هذه الفعالية موجودة.",
+    "event_full": "اكتملت المقاعد.",
+    "ticket_sold_out": "نفدت هذه التذاكر.",
+    "registration_closed": "أُغلق التسجيل.",
+    "event_not_for_you": "هذه الفعالية غير متاحة لملفك.",
+    "own_event": "أنت تستضيف هذه الفعالية.",
+    "payment_under_review": "نتحقق من دفعتك.",
+    "use_refund": "هذه التذكرة مدفوعة، اطلب استرداد المبلغ.",
+    "reference_used": "استُخدم رقم العملية هذا من قبل.",
+    "nothing_to_pay": "لا يوجد ما ينتظر الدفع.",
+    "payout_account_required": "أضف أولاً حساب استلام أرباحك.",
+    "capacity_below_seats": "عدد الحاجزين أكبر من ذلك.",
+    "cannot_review": "يمكنك التقييم بعد حضور الفعالية.",
+    "already_reviewed": "سبق أن قيّمت.",
+    "ticket_type_required": "اختر تذكرة.",
+    "refund_already_requested": "طلب الاسترداد قيد المعالجة.",
+    "payment_not_found": "لا توجد دفعة مؤكدة لاستردادها.",
+    "not_event_host": "المضيفون فقط يمكنهم ذلك.",
+    "can_only_invite_friends": "يمكنك دعوة أصدقائك فقط للمشاركة في الاستضافة."
   },
   "welcome": {
     "title": "تعرّف على الناس في الواقع، لا عبر الإنترنت فقط.",
@@ -413,6 +432,27 @@
       },
       "post_reply_anonymous": {
         "title": "رد أحدهم على تعليقك"
+      },
+      "event_cohost_invite": {
+        "title": "{{person}} يدعوك لاستضافة {{name}}"
+      },
+      "event_changed": {
+        "title": "تغيّر موعد أو مكان {{name}}"
+      },
+      "event_cancelled": {
+        "title": "أُلغيت {{name}}"
+      },
+      "event_join_request": {
+        "title": "{{person}} يريد حضور {{name}}"
+      },
+      "event_approved_pay": {
+        "title": "قُبلت في {{name}}. ادفع لتأكيد مقعدك."
+      },
+      "event_confirmed": {
+        "title": "تأكد مقعدك في {{name}}"
+      },
+      "event_payment_rejected": {
+        "title": "تعذر تأكيد دفعتك لـ {{name}}"
       }
     },
     "preferences": "إعدادات الإشعارات",
@@ -421,7 +461,8 @@
       "plan": "خطة",
       "post": "منشور",
       "connection": "تواصل",
-      "account": "الحساب"
+      "account": "الحساب",
+      "event": "فعالية"
     }
   },
   "settings": {
@@ -596,10 +637,6 @@
       "thrift": "المستعمل"
     },
     "soon": {
-      "events": {
-        "title": "الفعاليات قادمة قريبًا",
-        "body": "ستظهر هنا الفعاليات التي يمكنك الانضمام إليها."
-      },
       "thrift": {
         "title": "المستعمل قادم قريبًا",
         "body": "ستظهر هنا الأغراض التي يبيعها أشخاص قريبون منك."
@@ -1092,8 +1129,7 @@
       "plans": "ابحث في الخطط",
       "circles": "ابحث في الدوائر"
     },
-    "explore": "استكشف المواضيع",
-    "eventsSoon": "الفعاليات قادمة قريباً. يمكنك الآن البحث في الخطط والدوائر."
+    "explore": "استكشف المواضيع"
   },
   "saved": {
     "title": "المحفوظات",
@@ -1163,6 +1199,224 @@
       "circles": "دوائر",
       "people": "أشخاص",
       "photos": "صور"
+    }
+  },
+  "events": {
+    "title": "فعالية",
+    "free": "مجاناً",
+    "from": "من {{price}}",
+    "going_one": "مشارك واحد",
+    "going": "{{count}} مشاركين",
+    "topHosts": "أعلى المضيفين تقييماً",
+    "showMore": "المزيد من الفعاليات",
+    "tickets": "التذاكر",
+    "hostedBy": "المضيف",
+    "until": "حتى",
+    "venueHidden": "يظهر المكان الدقيق بعد تأكيد مقعدك.",
+    "places_one": "مقعد واحد",
+    "places": "{{count}} مقاعد",
+    "noLimit": "لا حد للمقاعد",
+    "coHosts": "المضيفون المشاركون",
+    "about": "عن الفعالية",
+    "postedIn": "منشورة في {{name}}",
+    "closes": "يُغلق التسجيل {{time}}",
+    "share": "تريد الحضور؟ {{title}} (على Gatherly)",
+    "guests": "قائمة الضيوف",
+    "requestsWaiting_one": "شخص واحد ينتظر",
+    "requestsWaiting": "{{count}} أشخاص ينتظرون",
+    "cancelEvent": "إلغاء الفعالية",
+    "cancelTitle": "إلغاء هذه الفعالية؟",
+    "cancelBody": "سيُبلّغ الجميع وتُرد قيمة التذاكر.",
+    "keep": "إبقاؤها",
+    "coHostAsked": "دُعيت للمشاركة في استضافة الفعالية.",
+    "accept": "قبول",
+    "decline": "رفض",
+    "rateHost": "كيف كان المضيف؟",
+    "stars_one": "نجمة واحدة",
+    "stars": "{{count}} نجوم",
+    "rated": "شكراً على تقييمك.",
+    "over": "انتهت هذه الفعالية.",
+    "askRefund": "اطلب استرداد المبلغ",
+    "cancelledNote": "أُلغيت هذه الفعالية.",
+    "youAreGoing": "أنت مشارك.",
+    "giveUp": "التخلي عن مقعدي",
+    "requestSent": "أُرسل طلبك وسيرد المضيف.",
+    "takeBack": "سحب الطلب",
+    "checking": "نتحقق من دفعتك.",
+    "receiptRejected": "تعذر تأكيد الإيصال، أرسله مجدداً.",
+    "pay": "ادفع {{price}}",
+    "declined": "لم يتمكن المضيف من منحك مقعداً.",
+    "refunded": "رُد المبلغ إليك.",
+    "closed": "أُغلق التسجيل.",
+    "left_one": "بقي واحد",
+    "left": "بقي {{count}}",
+    "full": "مكتمل",
+    "requestTicket": "اطلب تذكرة",
+    "askToJoin": "اطلب الانضمام",
+    "rsvp": "سأحضر",
+    "noGuests": "لا أحد بعد.",
+    "owed": "مستحقاتك",
+    "paidOut": "أُرسل إليك حتى الآن: {{amount}}",
+    "makeInCircle": "استضف فعالية في هذه الدائرة",
+    "status": {
+      "PUBLISHED": "متاحة",
+      "CANCELLED": "ملغاة",
+      "ENDED": "انتهت"
+    },
+    "category": {
+      "SOCIAL": "اجتماعية",
+      "GAMES": "ألعاب",
+      "FOOD_DRINK": "طعام وشراب",
+      "ARTS_CRAFTS": "فنون وحرف",
+      "SPORTS": "رياضة",
+      "OUTDOORS": "في الهواء الطلق",
+      "LEARNING": "تعلّم",
+      "MUSIC": "موسيقى"
+    },
+    "audience": {
+      "EVERYONE": "الجميع",
+      "MEN_ONLY": "للرجال فقط",
+      "WOMEN_ONLY": "للنساء فقط"
+    },
+    "my": {
+      "host": "أنت المضيف",
+      "cohost": "مضيف مشارك",
+      "requested": "طلبت",
+      "payment_pending": "بانتظار الدفع",
+      "confirmed": "ستحضر",
+      "declined": "لم يُقبل",
+      "refunded": "مُسترد",
+      "attended": "حضرت",
+      "none": "غير مشارك",
+      "cancelled": "ملغى"
+    },
+    "view": {
+      "all": "الكل",
+      "going": "سأحضرها",
+      "past": "السابقة"
+    },
+    "empty": {
+      "all": "لا فعاليات قادمة بعد.",
+      "going": "تظهر هنا الفعاليات التي تسجل فيها.",
+      "past": "لا فعاليات سابقة."
+    },
+    "ticketTabs": {
+      "going": "سأحضر",
+      "hosting": "أستضيف",
+      "past": "السابقة"
+    },
+    "ticketEmpty": {
+      "going": "تظهر هنا الفعاليات التي تسجل فيها.",
+      "hosting": "تظهر هنا الفعاليات التي تستضيفها.",
+      "past": "تظهر هنا الفعاليات التي حضرتها."
+    },
+    "guestTabs": {
+      "requested": "طلبات",
+      "payment_pending": "بانتظار الدفع",
+      "confirmed": "مؤكدون"
+    },
+    "payment": {
+      "title": "ادفع ثمن تذكرتك",
+      "sendTo": "حوّل المبلغ إلى",
+      "notSetUp": "لم تُضف بيانات الدفع بعد، حاول لاحقاً.",
+      "reference": "رقم العملية",
+      "referenceHint": "مطبوع على إيصال البنك أو المحفظة.",
+      "addProof": "أضف صورة الإيصال",
+      "changeProof": "غيّر الصورة",
+      "send": "أرسل للتحقق",
+      "checkNote": "يُراجع كل إيصال يدوياً، ويتأكد مقعدك عند المطابقة.",
+      "sentTitle": "أُرسل الإيصال",
+      "sentBody": "سنبلغك عند التحقق منه.",
+      "referenceRequired": "أدخل رقم العملية.",
+      "proofRequired": "أضف صورة الإيصال."
+    },
+    "refund": {
+      "intro": "أخبرنا بالسبب وأين نرد المبلغ.",
+      "reason": "السبب",
+      "account": "حساب الاسترداد",
+      "accountHint": "البنك أو المحفظة واسم الحساب ورقمه، ويُحفظ مشفراً.",
+      "send": "أرسل الطلب",
+      "required": "اذكر السبب وحساب الاسترداد.",
+      "sentTitle": "أُرسل الطلب",
+      "sentBody": "سيراجعه فريقنا."
+    },
+    "payoutAccount": {
+      "title": "حساب الأرباح",
+      "intro": "حيث نرسل حصتك بعد الفعالية. تحصل على 85% من كل تذكرة.",
+      "current": "الحالي: {{title}} وينتهي بـ {{last4}}",
+      "method": {
+        "BANK": "بنك",
+        "WALLET": "محفظة"
+      },
+      "accountTitle": "اسم صاحب الحساب",
+      "number": "رقم الحساب أو الآيبان",
+      "invalid": "أدخل الاسم والرقم."
+    },
+    "create": {
+      "title": "استضف فعالية",
+      "stepOf": "الخطوة {{current}} من {{total}}",
+      "steps": {
+        "basics": {
+          "title": "ما هي الفعالية؟",
+          "subtitle": "صورة واسم وما سيحدث."
+        },
+        "when": {
+          "title": "متى وأين؟",
+          "subtitle": "المكان الدقيق يبقى خاصاً."
+        },
+        "rules": {
+          "title": "من يمكنه الحضور؟",
+          "subtitle": "حدد المقاعد، والتذاكر إن شئت."
+        }
+      },
+      "addCover": "أضف صورة الغلاف",
+      "changeCover": "غيّر صورة الغلاف",
+      "name": "اسم الفعالية",
+      "description": "ماذا سيحدث؟",
+      "noBank": "لا تكتب بيانات بنكية هنا.",
+      "category": "الفئة",
+      "day": "اليوم",
+      "chooseDay": "اختر يوماً",
+      "time": "وقت البدء",
+      "length": "المدة",
+      "area": "المنطقة",
+      "areaHint": "يراها الجميع.",
+      "venue": "المكان الدقيق",
+      "venueHint": "يراه أصحاب المقاعد المؤكدة فقط.",
+      "who": "متاحة لـ",
+      "whoFixed": "لا يمكن تغيير هذا لاحقاً.",
+      "capacity": "عدد المقاعد (اختياري)",
+      "capacityHint": "اتركه فارغاً بلا حد.",
+      "cutoff": "يُغلق التسجيل قبل البدء بـ",
+      "approval": "وافق على الأشخاص قبل انضمامهم",
+      "approvalHint": "ترد على كل طلب.",
+      "tickets": "التذاكر",
+      "ticketLabel": "اسم التذكرة",
+      "price": "السعر (روبية)",
+      "quantity": "الكمية (اختياري)",
+      "removeTicket": "إزالة التذكرة",
+      "addTicket": "أضف تذكرة مدفوعة",
+      "standard": "تذكرة عادية",
+      "conduct": "ألتزم بقواعد المضيفين وأرد المبالغ إن لم تُقم الفعالية.",
+      "publish": "انشر الفعالية",
+      "payoutTitle": "مطلوب حساب أرباح",
+      "payoutBody": "أضف حساب استلام أرباحك قبل بيع التذاكر.",
+      "coverRequired": "أضف صورة الغلاف.",
+      "titleRequired": "أعط الفعالية اسماً.",
+      "descriptionRequired": "اذكر ما سيحدث (10 أحرف على الأقل).",
+      "categoryRequired": "اختر فئة.",
+      "timeRequired": "اختر اليوم والوقت.",
+      "timePast": "اختر وقتاً قادماً.",
+      "areaRequired": "أضف المنطقة.",
+      "venueRequired": "أضف المكان الدقيق.",
+      "capacityInvalid": "أدخل عدداً صحيحاً أكبر من صفر.",
+      "ticketName": "سمِّ كل تذكرة.",
+      "ticketPrice": "أقل سعر للتذكرة 300 روبية.",
+      "conductRequired": "وافق على قواعد المضيفين.",
+      "ticketsHint": "اتركها فارغة لفعالية مجانية. أقل سعر {{price}} روبية.",
+      "minutes": "{{count}} دقيقة",
+      "hours_one": "ساعة واحدة",
+      "hours": "{{count}} ساعات"
     }
   }
 }

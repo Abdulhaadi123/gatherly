@@ -7,6 +7,8 @@ import { AdminAuthService } from './admin-auth.service.js';
 import { AdminAccountController, AdminLoginController } from './admin-auth.controller.js';
 import { AdminCirclesService } from './admin-circles.service.js';
 import { AdminModerationService } from './admin-moderation.service.js';
+import { AdminPaymentsController } from './admin-payments.controller.js';
+import { AdminPaymentsService } from './admin-payments.service.js';
 import { AdminQueuesService } from './admin-queues.service.js';
 import { AdminTokenService } from './admin-token.service.js';
 import { AdminUsersService } from './admin-users.service.js';
@@ -29,6 +31,7 @@ import { AuditService } from './audit.service.js';
     AdminQueuesController,
     AdminCirclesController,
     AdminAuditController,
+    AdminPaymentsController,
   ],
   providers: [
     AdminGuard,
@@ -38,6 +41,7 @@ import { AuditService } from './audit.service.js';
     AdminQueuesService,
     AdminModerationService,
     AdminCirclesService,
+    AdminPaymentsService,
     AuditService,
   ],
 })

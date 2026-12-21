@@ -16,7 +16,9 @@ import { AccountModule } from './modules/account/account.module.js';
 import { AdminModule } from './modules/admin/admin.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { CirclesModule } from './modules/circles/circles.module.js';
+import { EventsModule } from './modules/events/events.module.js';
 import { FriendsModule } from './modules/friends/friends.module.js';
+import { PaymentsModule } from './modules/payments/payments.module.js';
 import { PlansModule } from './modules/plans/plans.module.js';
 import { PostsModule } from './modules/posts/posts.module.js';
 import { SavedModule } from './modules/saved/saved.module.js';
@@ -61,6 +63,8 @@ import { UsersModule } from './modules/users/users.module.js';
     CirclesModule,
     PostsModule,
     PlansModule,
+    EventsModule,
+    PaymentsModule,
     SavedModule,
     NotificationsModule,
     ReferenceDataModule,

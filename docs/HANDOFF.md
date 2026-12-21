@@ -1,6 +1,6 @@
 # Gatherly: complete project handoff
 
-Snapshot date: **2026-12-21**. Written so that another developer or AI assistant can continue the work with no
+Snapshot date: **2026-12-22**. Written so that another developer or AI assistant can continue the work with no
 other context. If this file and the code disagree, the code is right: fix this file.
 
 Read order: this file, then `CLAUDE.md`, `docs/ENGINEERING-RULES.md`, `docs/ROADMAP.md`.
@@ -12,12 +12,13 @@ Read order: this file, then `CLAUDE.md`, `docs/ENGINEERING-RULES.md`, `docs/ROAD
 | Phase 0 (foundation)                                                                   | Done                                                                                                                 |
 | Phase 1 (accounts, profile, friends, notifications, admin base)                        | Done, run on an Android emulator                                                                                     |
 | Phase 2 (circles, plans, feed, posts, search, saved, my content, activity, moderation) | **Built, tested, run on an Android emulator** and compared screen by screen with the live reference app (2026-12-21) |
-| Phases 3 to 9                                                                          | Not started                                                                                                          |
-| Automated checks on 2026-12-21                                                         | `format:check`, `lint`, `typecheck`, unit tests, 234 API e2e tests, `build`, API contract drift: all pass            |
+| Phase 3 (events, tickets, manual payments, refunds, payouts)                           | **Built and tested; main screens seen on the emulator (2026-12-22).** Left: see section 14                           |
+| Phases 4 to 9                                                                          | Not started                                                                                                          |
+| Automated checks on 2026-12-21                                                         | `format:check`, `lint`, `typecheck`, unit tests, 252 API e2e tests, `build`, API contract drift: all pass            |
 | Deployment                                                                             | Nothing is deployed anywhere                                                                                         |
 | Repository                                                                             | `https://github.com/Abdulhaadi123/gatherly` (**public**), branch `main`, first pushed 2026-12-18                     |
 
-**Immediately next:** start Phase 3 (events, tickets, payments). The reference comparison of Phase 2 is done; what still differs is listed in `docs/UI-REFERENCE.md` ("Matched against the live reference").
+**Immediately next:** finish the Phase 3 leftovers (section 8, "Events and payments"), then Phase 4 (chat). Reference differences for Phase 2 are in `docs/UI-REFERENCE.md`.
 
 ## 2. The product
 
@@ -277,6 +278,26 @@ football, gym, book_club` (more). `custom` needs its own words (60).
   Plans carry `interestedCount` (in or asked), counted with one grouped query per page.
   **Not built:** the weekly "plans to start a conversation on" progress card (needs chat, Phase 4).
 
+### Events and payments (`modules/events`, `modules/payments`, `admin-payments.*`)
+
+- Event: title 3 to 200, description 10 to 5,000 (bank details refused), one of 8 categories, cover, start and end
+  (at most 7 days), public `area` and private `venue`, audience (Everyone, Men only, Women only; never changes),
+  registration closes N hours before (default 4), optional capacity and approval, up to 5 co-hosts (connections),
+  up to 5 ticket types (at least Rs 300). Paid events need a payout account first.
+- The venue is returned only to the hosts and to confirmed seats. Cancelled events stay visible to those involved.
+  `ENDED` is computed when read.
+- One registration per person per event, so repeating a request changes nothing. Seats are taken by one conditional
+  `UPDATE` (`seats.ts`). An unpaid seat is held 24 hours and given up lazily when someone else needs it.
+- Payment is manual (ADR 0005): transfer, then transaction number and receipt picture; finance verifies. Everything
+  that changes one person's seat takes the row lock (`lockRegistration`). The ledger splits the price into the host
+  share and the platform fee (`app_settings.platform_fee_bps`, default 1500).
+- Cancelling an event (host or moderator) opens a refund for every verified payment. Refunds: open, approved, paid
+  (paid reverses the ledger entries and frees the seat). Payouts only include ended events with no open refund.
+- After the event, confirmed attendees rate the host once; `GET /events/top-hosts` ranks the city's hosts.
+- **Not built:** photo wall after an event, hostless (auto) events and user tiers, "Ask someone to come", editing or
+  duplicating an event and inviting co-hosts from the app (the API supports them), an admin list of events (featuring
+  is API only), payment gateway, refunding a seat a second time (a refunded person cannot register again).
+
 ### Saved (`modules/saved`)
 
 `GET /saved/summary` returns how many bookmarks the person has (the number on the Saved screen).
@@ -294,7 +315,7 @@ again when read. Idempotent.
   transaction. Other report targets answer `cannot_take_down`.
 - Change requests (ADMIN, SUPPORT). Audit log (ADMIN).
 
-## 9. Endpoints (125 operations; `packages/api-client/openapi.json` is authoritative)
+## 9. Endpoints (160 operations; `packages/api-client/openapi.json` is authoritative)
 
 - **auth**: `POST /auth/email/register|login|verify|resend`, `POST /auth/refresh|logout|logout-all`,
   `POST /auth/password/forgot|reset|change`, `GET /auth/methods`
@@ -351,6 +372,7 @@ photos, posts, images, likes, comments, polls, votes), `plans`, `events`, `chat`
 | 0007_plans                  | Partial indexes for city plans and circle plans                        |
 | 0008_comment_likes          | `comment_likes`, `comments.likeCount`, thread indexes                  |
 | 0009_plan_skips             | `plan_skips` (plans swiped past in the deck)                           |
+| 0010_payment_due            | `registrations.paymentDueAt`                                           |
 
 Change the database only with a **new** migration (never edit an applied one), and add a test to
 `test/migrations.e2e-spec.ts` when it adds a rule. Production applies them with `pnpm --filter @gatherly/api db:deploy`.
@@ -401,11 +423,11 @@ Sections for later phases show a placeholder (`[section]`).
 
 ## 13. Tests, review and docs
 
-| Suite                                                    | Count on 2026-12-21 |
+| Suite                                                    | Count on 2026-12-22 |
 | -------------------------------------------------------- | ------------------- |
-| API e2e (13 files, real HTTP, real migrations on PGlite) | 234                 |
+| API e2e (14 files, real HTTP, real migrations on PGlite) | 252                 |
 | API unit (10 files)                                      | 77                  |
-| Mobile unit (19 files)                                   | 133                 |
+| Mobile unit (20 files)                                   | 138                 |
 | Admin / api-client                                       | 5 / 7               |
 
 Phase 2 e2e files: `circles`, `posts` (includes replies and comment likes), `plans` (includes the deck), `saved`, `moderation`. Helpers:
@@ -448,6 +470,15 @@ Comments with Like and Reply, a reply thread opening and a reply being sent; the
 right (asks to join), the Skip button, the empty state; the circle page (cover, facts, About card, Run by, Events tab);
 search (Cancel, tinted tabs, topic chips, a topic search); My content, Saved and Your activity; the plan wizard,
 post composer and circle wizard first steps.
+
+### Seen working on the emulator on 2026-12-22 (Phase 3)
+
+Discover > Events; an event page; RSVP on a free event (the exact place appears); asking for a paid ticket and the
+payment screen; Tickets (Going). **Not yet seen on a device:** publishing from the event wizard (needs picking a
+picture), sending a receipt, the guest list, refund and payout account screens, the admin Payments page.
+
+Before real money: set "Where buyers pay" on the admin Payments page; until then the app will not let anyone send
+a receipt.
 
 ### Emulator tips
 

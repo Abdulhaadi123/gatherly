@@ -18,7 +18,7 @@ interface CreateOption {
 
 const OPTIONS: CreateOption[] = [
   { key: 'plan', icon: 'people-outline', tile: 'tilePeach', route: '/plans/new' },
-  { key: 'event', icon: 'calendar-outline', tile: 'tileLavender' },
+  { key: 'event', icon: 'calendar-outline', tile: 'tileLavender', route: '/events/new' },
   { key: 'circle', icon: 'chatbubbles-outline', tile: 'tileMint', route: '/circles/new' },
   { key: 'post', icon: 'create-outline', tile: 'tileBlue', route: '/posts/new' },
   { key: 'sell', icon: 'pricetag-outline', tile: 'tilePink' },

@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
+import { type Href, router } from 'expo-router';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +11,7 @@ import { Chip } from '@/components/ui/Chip';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { CircleTile } from '@/features/circles/components';
 import { useMyCircles } from '@/features/circles/queries';
+import { useEvents } from '@/features/events/queries';
 import { useFriends } from '@/features/friends/queries';
 import { PlanCard } from '@/features/plans/PlanCard';
 import { PostCard } from '@/features/posts/PostCard';
@@ -37,13 +38,18 @@ const useJoinedPlans = () =>
 const count = (query: { data?: { pages: { items: unknown[] }[] }; hasNextPage: boolean }) =>
   `${flattenPages(query.data).length}${query.hasNextPage ? '+' : ''}`;
 
-/** How much there is of each thing. Events and photos arrive with Phase 3. */
+/** How much there is of each thing: events are the ones attended. Photos come later. */
 function ActivityStats({ circles }: { circles: ReturnType<typeof useMyCircles> }) {
   const { colors, layout, radius } = useTheme();
   const { t } = useTranslation();
   const people = useFriends();
+  const events = useEvents({ going: true, when: 'past' });
   const stats = [
-    { key: 'events', value: '0' },
+    {
+      key: 'events',
+      value: count(events),
+      onPress: () => router.push('/tickets?tab=past' as Href),
+    },
     { key: 'circles', value: count(circles) },
     { key: 'people', value: count(people), onPress: () => router.push('/connections') },
     { key: 'photos', value: '0' },

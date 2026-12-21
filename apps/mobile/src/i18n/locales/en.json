@@ -122,7 +122,26 @@
     "plan_not_found": "This plan is no longer here.",
     "plan_over": "This plan is over.",
     "can_only_tag_friends": "You can only tag people you are connected with.",
-    "not_plan_author": "Only the person who made this plan can do that."
+    "not_plan_author": "Only the person who made this plan can do that.",
+    "event_not_found": "This event is no longer here.",
+    "event_full": "Every seat is taken.",
+    "ticket_sold_out": "This ticket is sold out.",
+    "registration_closed": "Registration is closed.",
+    "event_not_for_you": "This event is not open to your profile.",
+    "own_event": "You are hosting this event.",
+    "payment_under_review": "We are checking your payment.",
+    "use_refund": "This ticket is paid. Ask for a refund instead.",
+    "reference_used": "This transaction number was already used.",
+    "nothing_to_pay": "There is nothing waiting for payment.",
+    "payout_account_required": "Add where we should send your earnings first.",
+    "capacity_below_seats": "More people than that already have a seat.",
+    "cannot_review": "You can rate the host after an event you attended.",
+    "already_reviewed": "You already rated this.",
+    "ticket_type_required": "Choose a ticket.",
+    "refund_already_requested": "Your refund is already being handled.",
+    "payment_not_found": "There is no confirmed payment to refund.",
+    "not_event_host": "Only the hosts can do that.",
+    "can_only_invite_friends": "You can only ask connections to co-host."
   },
   "welcome": {
     "title": "Meet people in real life, not just online.",
@@ -413,6 +432,27 @@
       },
       "post_reply_anonymous": {
         "title": "Someone replied to your comment"
+      },
+      "event_cohost_invite": {
+        "title": "{{person}} asks you to co-host {{name}}"
+      },
+      "event_changed": {
+        "title": "{{name}} has a new time or place"
+      },
+      "event_cancelled": {
+        "title": "{{name}} was cancelled"
+      },
+      "event_join_request": {
+        "title": "{{person}} wants to come to {{name}}"
+      },
+      "event_approved_pay": {
+        "title": "You are in for {{name}}. Pay to confirm your seat."
+      },
+      "event_confirmed": {
+        "title": "Your seat for {{name}} is confirmed"
+      },
+      "event_payment_rejected": {
+        "title": "We could not confirm your payment for {{name}}"
       }
     },
     "preferences": "Notification settings",
@@ -421,7 +461,8 @@
       "plan": "Plan",
       "post": "Post",
       "connection": "Connection",
-      "account": "Account"
+      "account": "Account",
+      "event": "Event"
     }
   },
   "settings": {
@@ -596,10 +637,6 @@
       "thrift": "Thrift"
     },
     "soon": {
-      "events": {
-        "title": "Events are on the way",
-        "body": "Hosted events you can join will show up here."
-      },
       "thrift": {
         "title": "Thrift is on the way",
         "body": "Things people near you are selling will show up here."
@@ -1074,8 +1111,7 @@
       "plans": "Search plans",
       "circles": "Search circles"
     },
-    "explore": "Explore topics",
-    "eventsSoon": "Events are coming soon. Plans and circles are ready to search."
+    "explore": "Explore topics"
   },
   "saved": {
     "title": "Saved",
@@ -1145,6 +1181,224 @@
       "circles": "Circles",
       "people": "People",
       "photos": "Photos"
+    }
+  },
+  "events": {
+    "title": "Event",
+    "free": "Free",
+    "from": "From {{price}}",
+    "going_one": "{{count}} going",
+    "going": "{{count}} going",
+    "topHosts": "Top-rated hosts",
+    "showMore": "Show more events",
+    "tickets": "Tickets",
+    "hostedBy": "Hosted by",
+    "until": "Until",
+    "venueHidden": "The exact place is shown once your seat is confirmed.",
+    "places_one": "{{count}} place",
+    "places": "{{count}} places",
+    "noLimit": "No limit on places",
+    "coHosts": "Co-hosts",
+    "about": "About this event",
+    "postedIn": "Posted in {{name}}",
+    "closes": "Registration closes {{time}}",
+    "share": "Want to come? {{title}} (on Gatherly)",
+    "guests": "Guest list",
+    "requestsWaiting_one": "{{count}} person is waiting",
+    "requestsWaiting": "{{count}} people are waiting",
+    "cancelEvent": "Cancel event",
+    "cancelTitle": "Cancel this event?",
+    "cancelBody": "Everyone is told, and paid tickets are refunded.",
+    "keep": "Keep it",
+    "coHostAsked": "You are asked to co-host this event.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "rateHost": "How was the host?",
+    "stars_one": "{{count}} star",
+    "stars": "{{count}} stars",
+    "rated": "Thank you for rating.",
+    "over": "This event is over.",
+    "askRefund": "Ask for a refund",
+    "cancelledNote": "This event was cancelled.",
+    "youAreGoing": "You are going.",
+    "giveUp": "Give up my seat",
+    "requestSent": "Request sent. The host will answer.",
+    "takeBack": "Take back request",
+    "checking": "We are checking your payment.",
+    "receiptRejected": "Your receipt could not be confirmed. Send it again.",
+    "pay": "Pay {{price}}",
+    "declined": "The host could not give you a seat.",
+    "refunded": "Your money was refunded.",
+    "closed": "Registration is closed.",
+    "left_one": "{{count}} left",
+    "left": "{{count}} left",
+    "full": "Full",
+    "requestTicket": "Request ticket",
+    "askToJoin": "Ask to join",
+    "rsvp": "I am going",
+    "noGuests": "No one here yet.",
+    "owed": "Owed to you",
+    "paidOut": "Sent to you so far: {{amount}}",
+    "makeInCircle": "Host an event in this circle",
+    "status": {
+      "PUBLISHED": "Open",
+      "CANCELLED": "Cancelled",
+      "ENDED": "Ended"
+    },
+    "category": {
+      "SOCIAL": "Social",
+      "GAMES": "Games",
+      "FOOD_DRINK": "Food and drink",
+      "ARTS_CRAFTS": "Arts and crafts",
+      "SPORTS": "Sports",
+      "OUTDOORS": "Outdoors",
+      "LEARNING": "Learning",
+      "MUSIC": "Music"
+    },
+    "audience": {
+      "EVERYONE": "Everyone",
+      "MEN_ONLY": "Men only",
+      "WOMEN_ONLY": "Women only"
+    },
+    "my": {
+      "host": "You host",
+      "cohost": "You co-host",
+      "requested": "Requested",
+      "payment_pending": "To pay",
+      "confirmed": "Going",
+      "declined": "Not accepted",
+      "refunded": "Refunded",
+      "attended": "Attended",
+      "none": "Not going",
+      "cancelled": "Cancelled"
+    },
+    "view": {
+      "all": "All",
+      "going": "Going",
+      "past": "Past"
+    },
+    "empty": {
+      "all": "No events coming up yet.",
+      "going": "Events you sign up for show up here.",
+      "past": "No past events."
+    },
+    "ticketTabs": {
+      "going": "Going",
+      "hosting": "Hosting",
+      "past": "Past"
+    },
+    "ticketEmpty": {
+      "going": "Events you sign up for show up here.",
+      "hosting": "Events you host show up here.",
+      "past": "Events you went to show up here."
+    },
+    "guestTabs": {
+      "requested": "Asking",
+      "payment_pending": "To pay",
+      "confirmed": "Going"
+    },
+    "payment": {
+      "title": "Pay for your ticket",
+      "sendTo": "Send the money to",
+      "notSetUp": "Payment details are not set up yet. Try again later.",
+      "reference": "Transaction number",
+      "referenceHint": "Printed on your bank or wallet receipt.",
+      "addProof": "Add a picture of the receipt",
+      "changeProof": "Change the picture",
+      "send": "Send for checking",
+      "checkNote": "A person checks every receipt. Your seat is confirmed once it matches.",
+      "sentTitle": "Receipt sent",
+      "sentBody": "We will tell you once it is checked.",
+      "referenceRequired": "Enter the transaction number.",
+      "proofRequired": "Add a picture of the receipt."
+    },
+    "refund": {
+      "intro": "Tell us why, and where to send the money back.",
+      "reason": "Why?",
+      "account": "Send it back to",
+      "accountHint": "Bank or wallet, account name and number. Stored encrypted.",
+      "send": "Send request",
+      "required": "Say why, and where to send the money.",
+      "sentTitle": "Request sent",
+      "sentBody": "Our team will look at it."
+    },
+    "payoutAccount": {
+      "title": "Payout account",
+      "intro": "Where we send your share after an event. You get 85% of each ticket.",
+      "current": "Now: {{title}}, ending {{last4}}",
+      "method": {
+        "BANK": "Bank",
+        "WALLET": "Mobile wallet"
+      },
+      "accountTitle": "Account holder's name",
+      "number": "Account number or IBAN",
+      "invalid": "Enter the name and number."
+    },
+    "create": {
+      "title": "Host an event",
+      "stepOf": "Step {{current}} of {{total}}",
+      "steps": {
+        "basics": {
+          "title": "What is it?",
+          "subtitle": "A picture, a name and what will happen."
+        },
+        "when": {
+          "title": "When and where?",
+          "subtitle": "The exact place stays private."
+        },
+        "rules": {
+          "title": "Who can come?",
+          "subtitle": "Set the places and, if you like, tickets."
+        }
+      },
+      "addCover": "Add a cover picture",
+      "changeCover": "Change cover picture",
+      "name": "Event name",
+      "description": "What will happen?",
+      "noBank": "Do not write bank details here.",
+      "category": "Category",
+      "day": "Day",
+      "chooseDay": "Choose a day",
+      "time": "Start time",
+      "length": "How long?",
+      "area": "Area",
+      "areaHint": "Everyone can see this.",
+      "venue": "Exact place",
+      "venueHint": "Only people with a confirmed seat see this.",
+      "who": "Open to",
+      "whoFixed": "This cannot be changed later.",
+      "capacity": "Places (optional)",
+      "capacityHint": "Leave empty for no limit.",
+      "cutoff": "Registration closes before the start by",
+      "approval": "Approve people before they join",
+      "approvalHint": "You answer each request.",
+      "tickets": "Tickets",
+      "ticketLabel": "Ticket name",
+      "price": "Price (Rs)",
+      "quantity": "How many (optional)",
+      "removeTicket": "Remove ticket",
+      "addTicket": "Add a paid ticket",
+      "standard": "Standard ticket",
+      "conduct": "I will follow the host code of conduct and refund people if the event does not happen.",
+      "publish": "Publish event",
+      "payoutTitle": "Payout account needed",
+      "payoutBody": "Add where we should send your earnings before selling tickets.",
+      "coverRequired": "Add a cover picture.",
+      "titleRequired": "Give the event a name.",
+      "descriptionRequired": "Say what will happen (at least 10 characters).",
+      "categoryRequired": "Choose a category.",
+      "timeRequired": "Choose the day and time.",
+      "timePast": "Choose a time in the future.",
+      "areaRequired": "Add the area.",
+      "venueRequired": "Add the exact place.",
+      "capacityInvalid": "Use a whole number above zero.",
+      "ticketName": "Name every ticket.",
+      "ticketPrice": "A ticket costs at least Rs 300.",
+      "conductRequired": "Accept the host code of conduct.",
+      "ticketsHint": "Leave empty for a free event. A ticket costs at least Rs {{price}}.",
+      "minutes": "{{count}} min",
+      "hours_one": "{{count}} hour",
+      "hours": "{{count}} hours"
     }
   }
 }

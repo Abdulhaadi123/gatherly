@@ -7,18 +7,21 @@ import { reportContent } from './queries';
 
 interface ReportSheetProps {
   visible: boolean;
-  target: { postId: string; commentId?: string };
+  /** A post or a comment to report. Anything else passes `send` instead. */
+  target?: { postId: string; commentId?: string };
+  send?: (reason: ReportReason) => Promise<unknown>;
   onClose: () => void;
 }
 
-/** Pick a reason, send the report, say what happened. Used for posts and comments. */
-export function ReportSheet({ visible, target, onClose }: ReportSheetProps) {
+/** Pick a reason, send the report, say what happened. */
+export function ReportSheet({ visible, target, send: sendReport, onClose }: ReportSheetProps) {
   const { t } = useTranslation();
   if (!visible) return null;
 
   const send = async (reason: ReportReason) => {
     try {
-      await reportContent(target, reason);
+      if (sendReport) await sendReport(reason);
+      else if (target) await reportContent(target, reason);
       Alert.alert(t('posts.reportedTitle'), t('posts.reportedBody'));
     } catch (e) {
       Alert.alert(t(errorKey(e)));

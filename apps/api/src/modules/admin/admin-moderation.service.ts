@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Injectable } from '@nestjs/comm
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { AuditService } from './audit.service.js';
+import { openRefunds } from '../events/cancel-event.js';
 import { removeReplies } from '../posts/comment-thread.js';
 
 interface Actor {
@@ -36,7 +37,9 @@ export class AdminModerationService {
       reports.filter((r) => r.targetType === type).map((r) => r.targetId);
     const [postIds, commentIds, planIds] = [idsOf('POST'), idsOf('COMMENT'), idsOf('PLAN')];
 
-    const [posts, comments, plans] = await Promise.all([
+    const eventIds = idsOf('EVENT');
+
+    const [posts, comments, plans, events] = await Promise.all([
       postIds.length === 0
         ? []
         : this.prisma.post.findMany({
@@ -55,6 +58,12 @@ export class AdminModerationService {
             where: { id: { in: planIds } },
             select: { id: true, title: true, status: true, author },
           }),
+      eventIds.length === 0
+        ? []
+        : this.prisma.event.findMany({
+            where: { id: { in: eventIds } },
+            select: { id: true, title: true, status: true, host: author },
+          }),
     ]);
 
     const found = new Map<string, ReportedContent>();
@@ -72,6 +81,14 @@ export class AdminModerationService {
         anonymous: false,
         removed: row.status === 'CANCELLED',
       });
+    for (const row of events)
+      if (row.host)
+        found.set(row.id, {
+          text: row.title,
+          author: row.host,
+          anonymous: false,
+          removed: row.status === 'CANCELLED',
+        });
     return found;
   }
 
@@ -140,6 +157,14 @@ export class AdminModerationService {
           });
           await removeReplies(tx, id, postId);
         }
+        return;
+      }
+      case 'EVENT': {
+        const stopped = await tx.event.updateMany({
+          where: { id, status: 'PUBLISHED' },
+          data: { status: 'CANCELLED' },
+        });
+        if (stopped.count === 1) await openRefunds(tx, id);
         return;
       }
       case 'PLAN':

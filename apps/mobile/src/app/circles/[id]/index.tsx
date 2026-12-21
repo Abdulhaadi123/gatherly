@@ -32,6 +32,8 @@ import {
 import { PersonRow } from '@/features/friends/components';
 import { CirclePlans } from '@/features/plans/PlanLists';
 import { SaveButton } from '@/features/saved/SaveButton';
+import { EventCard } from '@/features/events/EventCard';
+import { useEvents } from '@/features/events/queries';
 import { CirclePosts } from '@/features/posts/CirclePosts';
 import { cityName } from '@/lib/city';
 import { flattenPages } from '@/lib/paging';
@@ -268,7 +270,7 @@ export default function CircleScreen() {
           {tab === 'posts' && data.status === 'APPROVED' ? (
             <CirclePosts circleId={data.id} canPost={isMember} />
           ) : null}
-          {tab === 'events' ? <EventsTab /> : null}
+          {tab === 'events' ? <EventsTab circleId={data.id} canPost={isMember} /> : null}
           {tab === 'voice' || (tab === 'posts' && data.status !== 'APPROVED') ? (
             <View style={styles.soon}>
               <AppText variant="heading" align="center">
@@ -362,22 +364,44 @@ function MainTab({ data }: { data: CircleDetail }) {
   );
 }
 
-/** Events arrive with Phase 3; until then a circle truthfully has none. */
-function EventsTab() {
+/** The circle's events, what is coming and what has been. */
+function EventsTab({ circleId, canPost }: { circleId: string; canPost: boolean }) {
   const { t } = useTranslation();
+  const upcoming = useEvents({ circleId });
+  const past = useEvents({ circleId, when: 'past' });
+  const lists = { upcoming, past };
+
   return (
     <View style={styles.section}>
-      {(['upcoming', 'past'] as const).map((when) => (
-        <View key={when} style={styles.section}>
-          <View style={styles.countRow}>
-            <AppText variant="heading" style={styles.flex}>
-              {t(`circles.events.${when}`)}
-            </AppText>
-            <AppText color="textSecondary">0</AppText>
+      {(['upcoming', 'past'] as const).map((when) => {
+        const items = flattenPages(lists[when].data);
+        return (
+          <View key={when} style={styles.section}>
+            <View style={styles.countRow}>
+              <AppText variant="heading" style={styles.flex}>
+                {t(`circles.events.${when}`)}
+              </AppText>
+              <AppText color="textSecondary">
+                {items.length}
+                {lists[when].hasNextPage ? '+' : ''}
+              </AppText>
+            </View>
+            {items.length === 0 ? (
+              <AppText color="textSecondary">{t(`circles.events.${when}Empty`)}</AppText>
+            ) : null}
+            {items.map((event) => (
+              <EventCard key={event.id} event={event} />
+            ))}
           </View>
-          <AppText color="textSecondary">{t(`circles.events.${when}Empty`)}</AppText>
-        </View>
-      ))}
+        );
+      })}
+      {canPost ? (
+        <Button
+          variant="secondary"
+          label={t('events.makeInCircle')}
+          onPress={() => router.push(`/events/new?circleId=${circleId}` as Href)}
+        />
+      ) : null}
     </View>
   );
 }

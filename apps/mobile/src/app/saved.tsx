@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { PagedList } from '@/components/PagedList';
+import { EventCard } from '@/features/events/EventCard';
 import { AppText } from '@/components/ui/AppText';
 import { Chip } from '@/components/ui/Chip';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
@@ -12,6 +13,7 @@ import { PlanCard } from '@/features/plans/PlanCard';
 import { AllSaved } from '@/features/saved/AllSaved';
 import {
   useSavedCircles,
+  useSavedEvents,
   useSavedPeople,
   useSavedPlans,
   useSavedSummary,
@@ -31,6 +33,7 @@ export default function SavedScreen() {
   const circles = useSavedCircles();
   const plans = useSavedPlans();
   const people = useSavedPeople();
+  const events = useSavedEvents();
   const summary = useSavedSummary();
 
   return (
@@ -82,9 +85,12 @@ export default function SavedScreen() {
       {tab === 'all' ? (
         <AllSaved onSeeAll={setTab} />
       ) : tab === 'events' ? (
-        <AppText color="textSecondary" align="center" style={styles.soon}>
-          {t('saved.empty.events')}
-        </AppText>
+        <PagedList
+          query={events}
+          keyOf={(event) => event.id}
+          emptyText={t('saved.empty.events')}
+          render={(event) => <EventCard event={event} />}
+        />
       ) : tab === 'circles' ? (
         <PagedList
           query={circles}
@@ -119,5 +125,4 @@ const styles = StyleSheet.create({
   intro: { padding: 18, gap: 8 },
   stats: { flexDirection: 'row', gap: 10, marginTop: 4 },
   stat: { flex: 1, padding: 12, borderWidth: 1, borderRadius: 14, gap: 2 },
-  soon: { marginTop: 40, paddingHorizontal: 24 },
 });

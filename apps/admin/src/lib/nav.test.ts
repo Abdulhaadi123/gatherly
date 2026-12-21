@@ -16,7 +16,7 @@ describe('ADMIN_SECTIONS', () => {
   });
 
   it('finds a section by slug and returns undefined for unknown ones', () => {
-    expect(findSection('payments')?.label).toBe('Payments');
+    expect(findSection('events')?.label).toBe('Events');
     expect(findSection('nope')).toBeUndefined();
     expect(findSection('users')).toBeUndefined(); // a real page now, not a placeholder
   });

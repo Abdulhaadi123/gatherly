@@ -39,7 +39,7 @@ const HUB = [
   { key: 'feedPosts', icon: 'newspaper-outline' },
 ] as const;
 
-/** The kinds of things a person makes, each opening its own list. Events arrive with Phase 3. */
+/** The kinds of things a person makes, each opening its own list. */
 function ContentHub() {
   const { colors, layout, radius, shadow } = useTheme();
   const { t } = useTranslation();
@@ -61,15 +61,16 @@ function ContentHub() {
           <AppText color="textSecondary">{t('myContent.introBody')}</AppText>
         </View>
         {HUB.map(({ key, icon }) => {
-          const soon = key === 'events';
           return (
             <Pressable
               key={key}
               accessibilityRole="button"
-              accessibilityState={{ disabled: soon }}
-              disabled={soon}
-              onPress={() => router.push(`/my-content?tab=${key}` as Href)}
-              style={[styles.kind, surface, shadow.card, { opacity: soon ? 0.55 : 1 }]}
+              onPress={() =>
+                router.push(
+                  (key === 'events' ? '/tickets?tab=hosting' : `/my-content?tab=${key}`) as Href,
+                )
+              }
+              style={[styles.kind, surface, shadow.card]}
             >
               <View style={[styles.kindIcon, { backgroundColor: colors.primarySoft }]}>
                 <Ionicons name={icon} size={22} color={colors.primary} />
@@ -78,7 +79,7 @@ function ContentHub() {
                 <AppText variant="heading">{t(`myContent.tabs.${key}`)}</AppText>
                 <AppText color="textSecondary">{t(`myContent.about.${key}`)}</AppText>
                 <AppText variant="label" color="primary">
-                  {soon ? t('createMenu.soon') : t('myContent.manage')}
+                  {t('myContent.manage')}
                 </AppText>
               </View>
               <Ionicons

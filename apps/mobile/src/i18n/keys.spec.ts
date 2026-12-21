@@ -12,6 +12,7 @@ import { CIRCLE_CATEGORIES, categoryLabelKey } from '../features/circles/categor
 import { ACTIVITIES, SKILL_MODES } from '../features/plans/logic';
 import ar from './locales/ar.json';
 import en from './locales/en.json';
+import { AUDIENCES, EVENT_CATEGORIES } from '@/features/events/logic';
 
 const SRC = fileURLToPath(new URL('..', import.meta.url));
 
@@ -96,7 +97,6 @@ describe('translations used by the screens', () => {
       ...['morning', 'afternoon', 'evening'].map((p) => `home.greeting.${p}`),
       ...['all', 'plans', 'events', 'circles'].map((k) => `search.tabs.${k}`),
       'search.explore',
-      'search.eventsSoon',
       ...['coffee', 'boardGames', 'art', 'sports'].map((k) => `search.topics.${k}`),
       ...['all', 'circles', 'events', 'plans', 'people'].flatMap((k) => [
         `saved.tabs.${k}`,
@@ -123,16 +123,67 @@ describe('translations used by the screens', () => {
         (n) => `notifications.types.${n}.title`,
       ),
       ...['plans', 'events', 'circles', 'thrift'].map((k) => `discover.tabs.${k}`),
-      ...['events', 'thrift'].flatMap((k) => [
-        `discover.soon.${k}.title`,
-        `discover.soon.${k}.body`,
+      ...['thrift'].flatMap((k) => [`discover.soon.${k}.title`, `discover.soon.${k}.body`]),
+      ...EVENT_CATEGORIES.map((k) => `events.category.${k}`),
+      ...AUDIENCES.map((k) => `events.audience.${k}`),
+      ...['PUBLISHED', 'CANCELLED', 'ENDED'].map((k) => `events.status.${k}`),
+      ...[
+        'none',
+        'host',
+        'cohost',
+        'requested',
+        'payment_pending',
+        'confirmed',
+        'declined',
+        'cancelled',
+        'refunded',
+        'attended',
+      ].map((k) => `events.my.${k}`),
+      ...['all', 'going', 'past'].flatMap((k) => [`events.view.${k}`, `events.empty.${k}`]),
+      ...['going', 'hosting', 'past'].flatMap((k) => [
+        `events.ticketTabs.${k}`,
+        `events.ticketEmpty.${k}`,
       ]),
+      ...['requested', 'payment_pending', 'confirmed'].map((k) => `events.guestTabs.${k}`),
+      ...['BANK', 'WALLET'].map((k) => `events.payoutAccount.method.${k}`),
+      ...['basics', 'when', 'rules'].flatMap((k) => [
+        `events.create.steps.${k}.title`,
+        `events.create.steps.${k}.subtitle`,
+      ]),
+      ...[
+        'coverRequired',
+        'titleRequired',
+        'descriptionRequired',
+        'categoryRequired',
+        'timeRequired',
+        'timePast',
+        'areaRequired',
+        'venueRequired',
+        'capacityInvalid',
+        'ticketName',
+        'ticketPrice',
+        'conductRequired',
+      ].map((k) => `events.create.${k}`),
+      ...['referenceRequired', 'proofRequired'].map((k) => `events.payment.${k}`),
+      'events.refund.required',
+      'events.payoutAccount.invalid',
+      ...[
+        'event_cohost_invite',
+        'event_changed',
+        'event_cancelled',
+        'event_join_request',
+        'event_approved_pay',
+        'event_confirmed',
+        'event_payment_rejected',
+      ].map((n) => `notifications.types.${n}.title`),
       ...['plan', 'event', 'circle', 'post', 'sell'].flatMap((k) => [
         `createMenu.${k}.title`,
         `createMenu.${k}.body`,
       ]),
       ...['main', 'posts', 'events', 'voice', 'about'].map((k) => `circles.tabs.${k}`),
-      ...['circle', 'plan', 'post', 'connection', 'account'].map((k) => `notifications.tags.${k}`),
+      ...['circle', 'plan', 'post', 'event', 'connection', 'account'].map(
+        (k) => `notifications.tags.${k}`,
+      ),
       ...['upcoming', 'past'].flatMap((k) => [`circles.events.${k}`, `circles.events.${k}Empty`]),
       ...['plans', 'circles'].map((k) => `search.within.${k}`),
       ...ACTIVITIES.flatMap((k) =>

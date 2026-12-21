@@ -229,3 +229,72 @@ export function TwoFactorSetup() {
     </div>
   );
 }
+
+/** A single button for a decision that needs no words. Asks first: it moves money. */
+export function ConfirmForm({
+  action,
+  label,
+  confirm,
+  danger = false,
+}: {
+  action: Action;
+  label: string;
+  confirm: string;
+  danger?: boolean;
+}) {
+  const [state, formAction, pending] = useActionState(action, {});
+  return (
+    <form
+      action={formAction}
+      className="flex flex-col gap-2"
+      onSubmit={(event) => {
+        if (!window.confirm(confirm)) event.preventDefault();
+      }}
+    >
+      <button
+        type="submit"
+        disabled={pending}
+        className={danger ? `${primary} !bg-danger` : primary}
+      >
+        {pending ? 'Working…' : label}
+      </button>
+      <Feedback state={state} />
+    </form>
+  );
+}
+
+/** One required line of text and a button: a transfer's reference, or the payment details. */
+export function TextActionForm({
+  action,
+  name,
+  label,
+  placeholder,
+  multiline = false,
+}: {
+  action: Action;
+  name: string;
+  label: string;
+  placeholder: string;
+  multiline?: boolean;
+}) {
+  const [state, formAction, pending] = useActionState(action, {});
+  return (
+    <form action={formAction} className="flex flex-col gap-2">
+      {multiline ? (
+        <textarea
+          name={name}
+          rows={4}
+          maxLength={1000}
+          className={input}
+          placeholder={placeholder}
+        />
+      ) : (
+        <input name={name} required maxLength={60} className={input} placeholder={placeholder} />
+      )}
+      <button type="submit" disabled={pending} className={primary}>
+        {pending ? 'Working…' : label}
+      </button>
+      <Feedback state={state} />
+    </form>
+  );
+}
