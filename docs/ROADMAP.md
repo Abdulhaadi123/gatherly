@@ -93,9 +93,9 @@ and these items that need a real environment or a later phase:
 - **Saved** `[SavedItem]` (All, Community, Event, Plans, Users), My content (manage and delete), Your activity
 - **Admin**: circle approval queue, reports queue, post moderation
 
-### Phase 2 status (2026-12-18)
+### Phase 2 status (2026-12-21)
 
-Built and tested: circles, posts (polls, anonymity, comments, likes, reports), plans and skill exchange, Home feed,
+Built and tested: circles, posts (polls, anonymity, comments with replies and likes, reports), plans and skill exchange (Plans shown as a swipe deck), Home feed,
 search, saved, my content, your activity, circle approval and content take-down. Run on an Android emulator.
 
 Still open:
@@ -103,8 +103,7 @@ Still open:
 - GIF comments (needs a provider). Link previews, the events strip and event search come with Phase 3.
 - The circle photo gallery and Voice room tabs wait for events (Phase 3) and Phase 7.
 - Editing a circle, post or plan; managing circle members and admins (the reference screens were not studied).
-- Comparing the circle page, create forms, post detail, search, saved, my content and activity with the reference
-  (no captures of them; see `UI-REFERENCE.md`).
+- The plan deck's weekly progress card needs chat (Phase 4). Other reference differences: `UI-REFERENCE.md`.
 
 ## Phase 3: Events, tickets, payments
 

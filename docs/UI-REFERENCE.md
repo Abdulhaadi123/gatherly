@@ -116,10 +116,8 @@ Notes:
 
 ## Phase 2 screens (built 2026-12-16 to 18, compared 2026-12-18)
 
-The live reference could not be opened: its test profile was rejected. The comparison used the captures taken on
-2026-12-15 (home, create menu, Discover plans, events and circles, notifications, profile, settings), so only those
-screens are compared. **The circle page, the create forms, post detail, search, saved, my content and your activity
-have no capture**: they follow the written study (`circle-space-detailed-report.md`) and have not been compared.
+First pass (2026-12-18) used the captures of 2026-12-15 (home, create menu, Discover, notifications, profile,
+settings). The second pass (2026-12-21) used the live reference and is described in the next section.
 
 Changed to match:
 
@@ -145,6 +143,39 @@ Still different:
 - "Your activity" has no events or photos yet (Phase 3).
 - The plan page says the exact place is shared with accepted people; the plan chat comes in Phase 4.
 - The Meet emblem, the gradient on the create button, names and wording are deliberately our own.
+
+## Matched against the live reference (2026-12-21)
+
+The owner signed in to the reference app and the screens were looked at (view only: nothing was joined, liked,
+posted or sent). Captures stay in the git-ignored `design-reference/phase2/`. Changed to match, with our own wording:
+
+- Every screen header: a round back button and a left-aligned title (a cross for the create-post screen).
+- Home and circle posts: sorts are tinted when chosen and plain otherwise; circle posts use a segmented Latest / Default.
+- Post card: a bordered round "..." button, a sentence-case "New here" tag, a long relative time ("1 day ago"), an
+  "n likes" line, then Like, comment count and share under a divider.
+- Post page: comments sit under a "Comments" heading with the Anonymous switch beside it; each comment has Like,
+  Reply and its age; replies open under their comment; the bottom bar has picture, text and a send button.
+- Circle page: a cover with the name, skill and member count on a gradient and round bottom corners; a full-width
+  "Join circle"; Main tab with place and "Since" chips, a tinted About card and "Run by"; Events tab with
+  upcoming and past counts; About tab with a People button.
+- Discover: the tab row ends in a round button (the filter mark; ours opens search for that tab). **Plans is a deck
+  of cards** (Open plan tag, author, day, title, place, "n interested", Skip and "I'm in").
+- Search: a purple-outlined field with Cancel, tinted tabs (All, Plans, Events, Circles), "Explore topics" and
+  coloured topic chips. Events says they are coming.
+- My content: an intro card and four cards (Plans, Events, Circle posts, Feed posts) that open the lists.
+- Saved: an intro card with the number of saved items and the current view, tinted filters, an empty state with a button.
+- Your activity: a "Private" tag and four counters (events, circles, people, photos).
+- Create plan: step label with the progress bar, a heading and subtitle per step, activity tiles with a line each, a
+  dashed "Something else", a suggested title, day tiles and a stacked Continue / Cancel footer.
+- Create post: a cross, a card with the writing area, picture and poll tools and a Post button.
+- Create circle: named progress steps (Basics, Category, Finish), a heading, placeholders and counters.
+
+Still different (deliberate or not yet possible):
+
+- GIF comments (needs a provider). The plan deck's weekly "start conversations" card (needs chat, Phase 4).
+- Profile counters and completion ring; Home events section; Discover ticket button; photos in Your activity (Phase 3).
+- The plan wizard has no "private plan group" note: that group is Phase 4.
+- Pastel tints, artwork, names and wording are our own.
 
 ## About `design-reference/`
 

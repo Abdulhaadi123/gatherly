@@ -1,23 +1,23 @@
 # Gatherly: complete project handoff
 
-Snapshot date: **2026-12-18**. Written so that another developer or AI assistant can continue the work with no
+Snapshot date: **2026-12-21**. Written so that another developer or AI assistant can continue the work with no
 other context. If this file and the code disagree, the code is right: fix this file.
 
 Read order: this file, then `CLAUDE.md`, `docs/ENGINEERING-RULES.md`, `docs/ROADMAP.md`.
 
 ## 1. Where things stand (short version)
 
-| Item                                                                                   | State                                                                                                             |
-| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Phase 0 (foundation)                                                                   | Done                                                                                                              |
-| Phase 1 (accounts, profile, friends, notifications, admin base)                        | Done, run on an Android emulator                                                                                  |
-| Phase 2 (circles, plans, feed, posts, search, saved, my content, activity, moderation) | **Built, tested, run on an Android emulator** and matched to the reference captures where they exist (2026-12-18) |
-| Phases 3 to 9                                                                          | Not started                                                                                                       |
-| Automated checks on 2026-12-18                                                         | `format:check`, `lint`, `typecheck`, unit tests, 224 API e2e tests, `build`, API contract drift: all pass         |
-| Deployment                                                                             | Nothing is deployed anywhere                                                                                      |
-| Repository                                                                             | `https://github.com/Abdulhaadi123/gatherly` (**public**), branch `main`, first pushed 2026-12-18                  |
+| Item                                                                                   | State                                                                                                                |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Phase 0 (foundation)                                                                   | Done                                                                                                                 |
+| Phase 1 (accounts, profile, friends, notifications, admin base)                        | Done, run on an Android emulator                                                                                     |
+| Phase 2 (circles, plans, feed, posts, search, saved, my content, activity, moderation) | **Built, tested, run on an Android emulator** and compared screen by screen with the live reference app (2026-12-21) |
+| Phases 3 to 9                                                                          | Not started                                                                                                          |
+| Automated checks on 2026-12-21                                                         | `format:check`, `lint`, `typecheck`, unit tests, 234 API e2e tests, `build`, API contract drift: all pass            |
+| Deployment                                                                             | Nothing is deployed anywhere                                                                                         |
+| Repository                                                                             | `https://github.com/Abdulhaadi123/gatherly` (**public**), branch `main`, first pushed 2026-12-18                     |
 
-**Immediately next:** compare the screens that have no capture (section 14), then start Phase 3.
+**Immediately next:** start Phase 3 (events, tickets, payments). The reference comparison of Phase 2 is done; what still differs is listed in `docs/UI-REFERENCE.md` ("Matched against the live reference").
 
 ## 2. The product
 
@@ -236,6 +236,14 @@ TRAVEL_OUTDOORS, WELLNESS, OTHER`), skill or explicit "no specific skill" (`skil
   optionally multiple choice), optional anonymity. Needs text, picture or poll. Either activity feed or one circle
   (members only). `isGlobal` applies to the activity feed only.
 - Comment: up to 2,000 characters, optional picture, optional anonymity. Oldest first. **No GIF comments** (needs a provider).
+- Replies: one level deep. `GET /posts/:id/comments` lists the post's own comments, each with `replyCount`;
+  `?parentId=` lists the replies to one comment. Answering a reply joins its thread. Removing a comment (by its
+  author or a moderator) removes its replies too and lowers the post's count by all of them (`comment-thread.ts`).
+  A block hides named replies and their counts; anonymous ones stay.
+- Comment likes: `PUT|DELETE /posts/:id/comments/:commentId/like`, idempotent, counter kept in the same transaction
+  (`comments.likeCount`, table `comment_likes`). A comment the viewer may not see answers `comment_not_found`.
+- Notifications: the person answered gets `post_reply` (or `post_reply_anonymous`); the post author hears once, so
+  not twice when the answer was to them.
 - Activity feed = posts of my city, plus global posts when the switch is on (or when I have no city).
   `latest` = newest first. `recommended` = most liked of the last 30 days, then older ones newest first.
 - Circle posts: members read and write; an open circle can be read before joining; a request-to-join circle keeps
@@ -263,8 +271,15 @@ football, gym, book_club` (more). `custom` needs its own words (60).
 - A tagged friend accepts or declines showing their name.
 - Notifications: tagged people; on a friends-only plan also the author's connections (up to 500); join request to the
   author at most once a day per person; acceptance to the requester.
+- The deck (Discover > Plans shows one card at a time): `GET /plans/deck` = my city's plans I may see that are not mine,
+  not asked for and not skipped. `PUT /plans/:id/skip` swipes past a plan (idempotent, stored in `plan_skips`);
+  `DELETE /plans/skips` brings them back. The page also says `hasSkipped`. Swiping right calls the normal join.
+  Plans carry `interestedCount` (in or asked), counted with one grouped query per page.
+  **Not built:** the weekly "plans to start a conversation on" progress card (needs chat, Phase 4).
 
 ### Saved (`modules/saved`)
+
+`GET /saved/summary` returns how many bookmarks the person has (the number on the Saved screen).
 
 Bookmarks for `circle`, `plan`, `person`. Saving needs the thing to be visible now; the lists filter visibility
 again when read. Idempotent.
@@ -279,7 +294,7 @@ again when read. Idempotent.
   transaction. Other report targets answer `cannot_take_down`.
 - Change requests (ADMIN, SUPPORT). Audit log (ADMIN).
 
-## 9. Endpoints (119 operations; `packages/api-client/openapi.json` is authoritative)
+## 9. Endpoints (125 operations; `packages/api-client/openapi.json` is authoritative)
 
 - **auth**: `POST /auth/email/register|login|verify|resend`, `POST /auth/refresh|logout|logout-all`,
   `POST /auth/password/forgot|reset|change`, `GET /auth/methods`
@@ -315,7 +330,7 @@ Search has no endpoint of its own: the app calls `GET /circles` and `GET /plans`
 
 Notification types: `profile_approved, profile_changes_requested, connection_request, connection_accepted,
 circle_approved, circle_rejected, circle_invite, circle_join_request, circle_request_accepted,
-circle_request_declined, post_comment, post_comment_anonymous, plan_tagged, plan_tag_accepted, friend_plan,
+circle_request_declined, post_comment, post_comment_anonymous, post_reply, post_reply_anonymous, plan_tagged, plan_tag_accepted, friend_plan,
 plan_join_request, plan_request_accepted`. Each carries `data.route`; the app follows only allow-listed routes.
 
 ## 10. Database
@@ -334,6 +349,8 @@ photos, posts, images, likes, comments, polls, votes), `plans`, `events`, `chat`
 | 0005_circles                | `reviewNote`, discover and roster indexes, unique circle name per city |
 | 0006_feed                   | Partial indexes for latest, global and top feeds                       |
 | 0007_plans                  | Partial indexes for city plans and circle plans                        |
+| 0008_comment_likes          | `comment_likes`, `comments.likeCount`, thread indexes                  |
+| 0009_plan_skips             | `plan_skips` (plans swiped past in the deck)                           |
 
 Change the database only with a **new** migration (never edit an applied one), and add a test to
 `test/migrations.e2e-spec.ts` when it adds a rule. Production applies them with `pnpm --filter @gatherly/api db:deploy`.
@@ -384,14 +401,14 @@ Sections for later phases show a placeholder (`[section]`).
 
 ## 13. Tests, review and docs
 
-| Suite                                                    | Count on 2026-12-18 |
+| Suite                                                    | Count on 2026-12-21 |
 | -------------------------------------------------------- | ------------------- |
-| API e2e (13 files, real HTTP, real migrations on PGlite) | 224                 |
+| API e2e (13 files, real HTTP, real migrations on PGlite) | 234                 |
 | API unit (10 files)                                      | 77                  |
-| Mobile unit (19 files)                                   | 129                 |
+| Mobile unit (19 files)                                   | 133                 |
 | Admin / api-client                                       | 5 / 7               |
 
-Phase 2 e2e files: `circles` (25), `posts` (28), `plans` (21), `saved` (8), `moderation` (6). Helpers:
+Phase 2 e2e files: `circles`, `posts` (includes replies and comment likes), `plans` (includes the deck), `saved`, `moderation`. Helpers:
 `activeUser`, `signUp`, `createAdmin` in `test/support/helpers.ts`; `ctx.countQueries(fn)` in `test-app.ts` guards
 against N+1. Call `seedReferenceData` in specs that need cities or skills; display names need 2+ characters. PGlite
 serves one connection, so true parallel races are covered by constraints and conditional updates, not by timing.
@@ -419,14 +436,23 @@ friend on a plan; the share sheet; a real phone; iOS.
 
 ### C. Then
 
-1. Compare with the reference the screens that have no capture: circle page, create forms, post detail, search,
-   saved, my content, activity. Needs an approved reference account signed in by the owner (view only). The test
-   profile used before was rejected ("use your real name and picture"). Details: `docs/UI-REFERENCE.md`.
+1. Remaining reference differences (`docs/UI-REFERENCE.md`): GIF comments, the plan deck's weekly progress card,
+   profile counters, the Home events section, Discover's ticket button (Phase 3).
 2. CI on GitHub passed for the first push (commit `7681814`, including the Docker images job). Dependabot has 11 pull
    requests open: review them before merging any.
 3. Phase 3: events, tickets, payments (`docs/ROADMAP.md`). Decide the payment method first (ADR 0005).
 
+### Seen working on the emulator on 2026-12-21
+
+Comments with Like and Reply, a reply thread opening and a reply being sent; the plan deck: swipe left (skip), swipe
+right (asks to join), the Skip button, the empty state; the circle page (cover, facts, About card, Run by, Events tab);
+search (Cancel, tinted tabs, topic chips, a topic search); My content, Saved and Your activity; the plan wizard,
+post composer and circle wizard first steps.
+
 ### Emulator tips
+
+- Start Expo **without** `CI=1`, or file changes are not picked up. If Expo Go says "Failed to download remote
+  update", reopen `exp://127.0.0.1:8081` once the first bundle has finished.
 
 - Expo Go's floating "Tools" button covers the top right bell: drag it aside.
 - After restarting the dev stack, sign in again. Cities and skills are HTTP-cached for an hour, so old ids cause
