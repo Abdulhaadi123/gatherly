@@ -6,6 +6,8 @@ import { UploadsModule } from '../uploads/uploads.module.js';
 import { AdminAuthService } from './admin-auth.service.js';
 import { AdminAccountController, AdminLoginController } from './admin-auth.controller.js';
 import { AdminCirclesService } from './admin-circles.service.js';
+import { AdminEventsController } from './admin-events.controller.js';
+import { AdminEventsService } from './admin-events.service.js';
 import { AdminModerationService } from './admin-moderation.service.js';
 import { AdminPaymentsController } from './admin-payments.controller.js';
 import { AdminPaymentsService } from './admin-payments.service.js';
@@ -32,6 +34,7 @@ import { AuditService } from './audit.service.js';
     AdminCirclesController,
     AdminAuditController,
     AdminPaymentsController,
+    AdminEventsController,
   ],
   providers: [
     AdminGuard,
@@ -42,6 +45,7 @@ import { AuditService } from './audit.service.js';
     AdminModerationService,
     AdminCirclesService,
     AdminPaymentsService,
+    AdminEventsService,
     AuditService,
   ],
 })

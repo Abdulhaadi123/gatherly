@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { errorKey } from '@/features/auth/errors';
+import { HomeEvents } from '@/features/events/HomeEvents';
 import { firstName, partOfDay } from '@/features/home/greeting';
 import { useUnreadCount } from '@/features/notifications/queries';
 import { PostCard } from '@/features/posts/PostCard';
@@ -133,6 +134,8 @@ export default function HomeScreen() {
           </Pressable>
         </Card>
       )}
+
+      <HomeEvents />
 
       <View style={styles.sorts}>
         <Chip

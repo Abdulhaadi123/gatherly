@@ -8,12 +8,12 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "turbo run dev --parallel",
-    "dev:api": "pnpm --filter @gatherly/api dev",
-    "dev:admin": "pnpm --filter @gatherly/admin dev",
-    "dev:stack": "pnpm --filter @gatherly/api dev:stack",
-    "dev:mobile": "pnpm --filter @gatherly/mobile start",
-    "build": "turbo run build",
+    "dev": "node init && turbo run dev --parallel",
+    "dev:api": "node init && pnpm --filter @gatherly/api dev",
+    "dev:admin": "node init && pnpm --filter @gatherly/admin dev",
+    "dev:stack": "node init && pnpm --filter @gatherly/api dev:stack",
+    "dev:mobile": "node init && pnpm --filter @gatherly/mobile start",
+    "build": "node init && turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",

@@ -72,6 +72,14 @@ export const envSchema = z
       message: 'must be 32 bytes encoded as base64 (openssl rand -base64 32)',
     }),
 
+    // Live chat signals. "redis" is required when more than one instance runs.
+    REALTIME_BUS: z.enum(['memory', 'redis']).default('memory'),
+
+    // ── Push notifications ─────────────────────────────────────────────────────
+    // "expo" sends through Expo's push service (needs a development or store build of the app).
+    PUSH_PROVIDER: z.enum(['log', 'expo']).default('log'),
+    EXPO_ACCESS_TOKEN: z.string().min(1).optional(),
+
     // ── Email ───────────────────────────────────────────────────────────────────
     MAIL_DRIVER: z.enum(['log', 'smtp']).default('log'),
     MAIL_FROM: z.string().min(3).default('Gatherly <no-reply@gatherly.invalid>'),

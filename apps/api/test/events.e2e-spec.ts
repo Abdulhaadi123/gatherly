@@ -139,6 +139,21 @@ describe('hosting', () => {
     });
   });
 
+  it("duplicates an earlier event of mine, picture and all, but not someone else's", async () => {
+    const { user, id } = await host('Repeat Host');
+    const other = await person('Copy Cat');
+    const again = async (who: TestUser) =>
+      api(who).post('/events', {
+        ...(await input(who)),
+        coverKey: undefined,
+        duplicatedFromId: id,
+      });
+    expect((await again(user)).status).toBe(201);
+    expect((await again(other)).status).toBe(404);
+    const bare = await api(user).post('/events', { ...(await input(user)), coverKey: undefined });
+    expect(bare.status).toBe(400);
+  });
+
   it('refuses bank details, past times and an unaccepted code of conduct', async () => {
     const user = await person('Careless Host');
     for (const extra of [
@@ -435,6 +450,11 @@ describe('paid tickets', () => {
       'DEBIT 85000 REFUND',
     ]);
     expect((await detail(buyer, event.id)).myStatus).toBe('refunded');
+    // The buyer heard about both steps.
+    const notes = (await api(buyer).get('/notifications').expect(200)).body.items;
+    expect(notes.map((n: { type: string }) => n.type)).toEqual(
+      expect.arrayContaining(['event_refund_approved', 'event_refund_sent']),
+    );
   });
 });
 
@@ -455,6 +475,101 @@ describe('after the event', () => {
     expect(top[0]).toMatchObject({ user: { id: user.id }, average: 4 });
     expect(await ids(guest, '?when=past')).toContain(id);
     expect(await ids(guest)).toEqual([]);
+  });
+});
+
+describe('the photo wall, invitations and the events desk', () => {
+  const wall = async (who: TestUser, id: string) =>
+    (await api(who).get(`/events/${id}/photos`).expect(200)).body.items as Array<{
+      id: string;
+      canRemove: boolean;
+    }>;
+  const addPhoto = async (who: TestUser, id: string) => {
+    const key = await picture(who, '/events/photo-upload-url');
+    return api(who).post(`/events/${id}/photos`, { key });
+  };
+
+  it('takes pictures from people who were there, once it has started', async () => {
+    const { user, id } = await host('Photo Host');
+    const [guest, other] = [await person('Photo Guest'), await person('Photo Stranger')];
+    await register(guest, id).expect(200);
+    expect((await addPhoto(guest, id)).body.error.code).toBe('cannot_add_photo');
+    await finish(id);
+    expect((await addPhoto(other, id)).status).toBe(403);
+    expect((await addPhoto(guest, id)).status).toBe(204);
+
+    const [mine] = await wall(guest, id);
+    expect(mine?.canRemove).toBe(true);
+    expect((await wall(other, id))[0]?.canRemove).toBe(false);
+    expect((await api(other).del(`/events/${id}/photos/${mine!.id}`)).status).toBe(404);
+    await api(user).del(`/events/${id}/photos/${mine!.id}`).expect(204);
+    expect(await wall(guest, id)).toEqual([]);
+  });
+
+  it('asks connections along, once a day, and nobody else', async () => {
+    const { id } = await host('Inviting Host');
+    const [me, friend, stranger] = [
+      await person('Inviter'),
+      await person('Invited Friend'),
+      await person('Not A Friend'),
+    ];
+    await ctx.prisma.connection.create({
+      data: { requesterId: me.id, addresseeId: friend.id, status: 'ACCEPTED' },
+    });
+    const ask = (userIds: string[]) => api(me).post(`/events/${id}/invites`, { userIds });
+    expect((await ask([stranger.id])).body.error.code).toBe('can_only_invite_friends');
+    expect((await ask([friend.id, stranger.id]).expect(200)).body).toEqual({ invited: 1 });
+    await ask([friend.id]).expect(200);
+    const notes = (await api(friend).get('/notifications').expect(200)).body.items;
+    expect(notes.filter((n: { type: string }) => n.type === 'event_invite')).toHaveLength(1);
+  });
+
+  it("lists one host's events wherever they are", async () => {
+    const { user, id } = await host('Far Host');
+    const viewer = await person('Far Viewer');
+    await ctx.prisma.user.update({ where: { id: viewer.id }, data: { cityId: cities[1]!.id } });
+    expect(await ids(viewer)).toEqual([]);
+    expect(await ids(viewer, `?hostId=${user.id}`)).toEqual([id]);
+  });
+
+  it('lets moderators feature and cancel, and lets a refunded person ask again', async () => {
+    const event = await paidEvent('Desk Host');
+    const buyer = await person('Desk Buyer');
+    await register(buyer, event.id, { ticketTypeId: event.type }).expect(200);
+    const sent = await sendReceipt(buyer, event.id, 'TRX-6001');
+    await desk(finance).post(`/payments/${sent.body.id}/verify`).expect(200);
+
+    const listed = (await desk(moderator).get('/events').expect(200)).body.items;
+    expect(listed.find((e: { id: string }) => e.id === event.id)).toMatchObject({
+      isPaid: true,
+      attendeeCount: 1,
+      openReports: 0,
+    });
+    await ctx
+      .http()
+      .patch(`/v1/admin/events/${event.id}/featured`)
+      .set(moderator.auth)
+      .send({ featured: true })
+      .expect(200);
+    expect((await detail(buyer, event.id)).isFeatured).toBe(true);
+    expect((await desk(finance).get('/events')).status).toBe(403);
+
+    await api(buyer)
+      .post(`/events/${event.id}/refund`, {
+        reason: 'Plans changed',
+        accountDetails: 'Easypaisa 0300 1112223',
+      })
+      .expect(200);
+    const open = (await desk(finance).get('/refunds').expect(200)).body.items;
+    const mine = open.find((r: { user: { id: string } }) => r.user.id === buyer.id);
+    await desk(finance).post(`/refunds/${mine.id}/approve`).expect(200);
+    await desk(finance).post(`/refunds/${mine.id}/paid`).expect(200);
+    const again = await register(buyer, event.id, { ticketTypeId: event.type }).expect(200);
+    expect(again.body.status).toBe('payment_pending');
+
+    await desk(moderator).post(`/events/${event.id}/cancel`, { reason: 'unsafe' }).expect(200);
+    expect((await detail(buyer, event.id)).status).toBe('CANCELLED');
+    expect((await desk(moderator).post(`/events/${event.id}/cancel`)).status).toBe(404);
   });
 });
 

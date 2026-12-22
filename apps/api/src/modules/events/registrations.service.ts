@@ -59,7 +59,9 @@ export class RegistrationsService {
       select: { id: true, status: true },
     });
     // A "no" stays a no; anything still live is simply reported back.
-    if (existing && existing.status !== 'CANCELLED') return this.result(existing);
+    // Someone whose money was returned may ask again; that payment stays in the books.
+    const gone = existing?.status === 'CANCELLED' || existing?.status === 'REFUNDED';
+    if (existing && !gone) return this.result(existing);
 
     const closesAt = event.startsAt.getTime() - event.registrationClosesHoursBefore * 3_600_000;
     if (event.status !== 'PUBLISHED' || event.over || closesAt <= Date.now()) throw over();
@@ -97,7 +99,7 @@ export class RegistrationsService {
         if (!existing)
           return tx.registration.create({ data: { eventId, userId, ...data }, select });
         const revived = await tx.registration.updateMany({
-          where: { id: existing.id, status: 'CANCELLED' },
+          where: { id: existing.id, status: { in: ['CANCELLED', 'REFUNDED'] } },
           data,
         });
         // Another tap got there first: undo the seat by rolling back.

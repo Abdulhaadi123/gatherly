@@ -19,6 +19,9 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
         idleTimeoutMillis: 30_000,
         connectionTimeoutMillis: 5_000,
       }),
+      // A transaction waits for a connection as long as any other query does. Prisma's own 2 seconds
+      // would turn a rush for tickets into errors instead of a short queue.
+      transactionOptions: { maxWait: 5_000 },
     });
   }
 

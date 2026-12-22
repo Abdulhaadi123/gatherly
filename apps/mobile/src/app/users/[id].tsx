@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { ChoiceSheet } from '@/components/ui/ChoiceSheet';
 import { Notice } from '@/components/ui/Notice';
 import { errorKey } from '@/features/auth/errors';
+import { useOpenChat } from '@/features/chat/queries';
 import { RelationshipAction } from '@/features/friends/components';
 import {
   REPORT_REASONS,
@@ -30,6 +31,7 @@ export default function PublicProfileScreen() {
   const insets = useSafeAreaInsets();
   const profile = usePublicProfile(id);
   const block = useBlock();
+  const openChat = useOpenChat();
   const remove = useRemoveConnection();
   const [reporting, setReporting] = useState(false);
   const [notice, setNotice] = useState<{ tone: 'success' | 'error'; message: string } | null>(null);
@@ -156,6 +158,15 @@ export default function PublicProfileScreen() {
               </View>
 
               <RelationshipAction userId={data.id} relationship={data.relationship} />
+              {data.relationship.state === 'connected' ? (
+                <Button
+                  icon="chatbubble-ellipses-outline"
+                  variant="secondary"
+                  label={t('chat.message')}
+                  loading={openChat.isPending}
+                  onPress={() => openChat.mutate({ kind: 'direct', refId: data.id })}
+                />
+              ) : null}
               <ProfileAbout
                 bio={data.bio}
                 university={data.university}

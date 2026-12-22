@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Card } from '@/components/ui/Card';
 import { useTheme } from '@/theme/theme';
+import { mediaSource } from '@/lib/media';
 
 /** Rounded tag ("Photography", "Coffee"). */
 export function Tag({ label }: { label: string }) {
@@ -33,7 +34,7 @@ export function ProfileHero({
     <View style={[styles.hero, { backgroundColor: colors.primarySoft }]}>
       {uri ? (
         <Image
-          source={{ uri }}
+          source={mediaSource(uri)}
           style={StyleSheet.absoluteFill}
           contentFit="cover"
           transition={200}

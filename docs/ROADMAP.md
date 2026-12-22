@@ -130,9 +130,8 @@ Still open:
 
 ### Phase 3 status (2026-12-22)
 
-Built and tested: events, co-hosts (accepting), free and paid seats, manual payment verification, ledger, refunds,
-payouts, host ratings, admin Payments page. Still open: photo wall, hostless events and tiers, event editing and
-duplication screens, "Ask someone to come", admin event list, a payment gateway (ADR 0005 step B).
+Built and tested, including photo wall, invites, duplicate and edit, co-hosts and the admin events page. Manual
+payments (ADR 0005). Not built: hostless events, user tiers, payment gateway, reporting a single event photo.
 
 ## Phase 4: Chat and notifications (parallel with Phase 3)
 
@@ -145,6 +144,13 @@ duplication screens, "Ask someone to come", admin event list, a payment gateway 
 - Read receipts, active status, block and report from chat, system messages
 - **Push**: every category toggleable; in-app notifications; email (upcoming events, plan replies)
 - Scale: WebSocket gateway with Redis pub/sub, push through a queue in batches, 1,000+ live connections test
+
+### Phase 4 status (2026-12-22)
+
+Built and tested: the three lists, direct, group, circle, event and plan chats, live updates over `/ws`, text, photo,
+camera, poll, voice note, `@all`, replies, reactions, read receipts, mute, report, and push sending. Not done: GIFs
+(needs a Giphy key), delivery of push to a real phone (needs Firebase and a development build), the "Introduce
+yourself" hint if the reference shows more than the captures did, the plan deck's weekly progress card.
 
 ### Soft launch (end of month 6)
 

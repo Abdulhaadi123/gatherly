@@ -28,6 +28,7 @@ export const DURATIONS = [60, 90, 120, 180] as const;
 export const CUTOFF_HOURS = [0, 2, 4, 12, 24] as const;
 export const MIN_PRICE_RUPEES = 300;
 export const MAX_TICKETS = 5;
+export const MAX_CO_HOSTS = 5;
 export const DAYS_AHEAD = 30;
 export const WIZARD_STEPS = 3;
 
@@ -62,6 +63,10 @@ export interface EventDraft {
   cutoffHours: number;
   tickets: TicketDraft[];
   conductAccepted: boolean;
+  coHostIds: string[];
+  circleId: string | null;
+  /** Set when copying an earlier event; its picture is used unless a new one is chosen. */
+  from: { id: string; coverUrl: string } | null;
 }
 
 export const emptyDraft = (): EventDraft => ({
@@ -80,6 +85,9 @@ export const emptyDraft = (): EventDraft => ({
   cutoffHours: 4,
   tickets: [],
   conductAccepted: false,
+  coHostIds: [],
+  circleId: null,
+  from: null,
 });
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -117,7 +125,7 @@ const wholeNumber = (value: string) => (/^\d+$/.test(value.trim()) ? Number(valu
 /** The i18n key of what is missing on a step, or null. The server checks all of it again. */
 export function stepError(step: number, draft: EventDraft, now = new Date()): string | null {
   if (step === 0) {
-    if (!draft.cover) return 'events.create.coverRequired';
+    if (!draft.cover && !draft.from) return 'events.create.coverRequired';
     if (draft.title.trim().length < 3) return 'events.create.titleRequired';
     if (draft.description.trim().length < 10) return 'events.create.descriptionRequired';
     if (!draft.category) return 'events.create.categoryRequired';
@@ -144,14 +152,15 @@ export function stepError(step: number, draft: EventDraft, now = new Date()): st
 }
 
 /** The request body. Only call once every step has passed. */
-export function toRequest(draft: EventDraft, coverKey: string, circleId?: string) {
+export function toRequest(draft: EventDraft, coverKey: string | undefined) {
   const when = schedule(draft);
   if (!when || !draft.category) throw new Error('the draft is not complete');
   return {
     title: draft.title.trim(),
     description: draft.description.trim(),
     category: draft.category,
-    circleId,
+    circleId: draft.circleId ?? undefined,
+    duplicatedFromId: draft.from?.id,
     startsAt: when.start.toISOString(),
     endsAt: when.end.toISOString(),
     area: draft.area.trim(),
@@ -166,7 +175,98 @@ export function toRequest(draft: EventDraft, coverKey: string, circleId?: string
       priceMinor: Number(t.price) * 100,
       quantity: t.quantity.trim() ? Number(t.quantity) : undefined,
     })),
-    coHostIds: [],
+    coHostIds: draft.coHostIds,
     conductAccepted: true as const,
+  };
+}
+
+/** The parts of an existing event a form starts from. */
+export interface ExistingEvent {
+  id: string;
+  title: string;
+  description: string;
+  category: EventCategory;
+  coverUrl: string;
+  area: string;
+  venue: string | null;
+  audience: Audience;
+  capacity: number | null;
+  requiresApproval: boolean;
+  startsAt: string;
+  endsAt: string;
+  registrationClosesAt: string;
+  circle: { id: string } | null;
+  ticketTypes: { name: string; priceMinor: number }[];
+}
+
+const clock = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const dayOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+/** What an event already says, as form values. */
+function filled(event: ExistingEvent): EventDraft {
+  const start = new Date(event.startsAt);
+  const end = new Date(event.endsAt);
+  return {
+    ...emptyDraft(),
+    title: event.title,
+    description: event.description,
+    category: event.category,
+    area: event.area,
+    venue: event.venue ?? '',
+    audience: event.audience,
+    capacity: event.capacity === null ? '' : String(event.capacity),
+    requiresApproval: event.requiresApproval,
+    time: clock(start),
+    durationMinutes: Math.round((end.getTime() - start.getTime()) / 60_000),
+    cutoffHours: Math.round(
+      (start.getTime() - new Date(event.registrationClosesAt).getTime()) / 3_600_000,
+    ),
+    circleId: event.circle?.id ?? null,
+  };
+}
+
+/** A new event starting from an earlier one: everything but the day. */
+export function copyOf(event: ExistingEvent): EventDraft {
+  return {
+    ...filled(event),
+    tickets: event.ticketTypes.map((t) => ({
+      name: t.name,
+      price: String(t.priceMinor / 100),
+      quantity: '',
+    })),
+    from: { id: event.id, coverUrl: event.coverUrl },
+  };
+}
+
+/** The form for changing an event: as `copyOf`, with its day kept. */
+export function editDraft(event: ExistingEvent): EventDraft {
+  return {
+    ...filled(event),
+    day: dayOf(new Date(event.startsAt)),
+    from: { id: event.id, coverUrl: event.coverUrl },
+  };
+}
+
+/** Only what was actually changed, so unchanged times do not notify everyone. */
+export function changesTo(event: ExistingEvent, draft: EventDraft) {
+  const was = editDraft(event);
+  const when = schedule(draft);
+  const moved =
+    draft.day !== was.day ||
+    draft.time !== was.time ||
+    draft.durationMinutes !== was.durationMinutes;
+  return {
+    ...(draft.title.trim() !== was.title ? { title: draft.title.trim() } : {}),
+    ...(draft.description.trim() !== was.description
+      ? { description: draft.description.trim() }
+      : {}),
+    ...(draft.area.trim() !== was.area ? { area: draft.area.trim() } : {}),
+    ...(draft.venue.trim() !== was.venue ? { venue: draft.venue.trim() } : {}),
+    ...(draft.capacity.trim() !== was.capacity && draft.capacity.trim()
+      ? { capacity: Number(draft.capacity) }
+      : {}),
+    ...(moved && when
+      ? { startsAt: when.start.toISOString(), endsAt: when.end.toISOString() }
+      : {}),
   };
 }

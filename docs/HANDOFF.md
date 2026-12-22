@@ -7,18 +7,21 @@ Read order: this file, then `CLAUDE.md`, `docs/ENGINEERING-RULES.md`, `docs/ROAD
 
 ## 1. Where things stand (short version)
 
-| Item                                                                                   | State                                                                                                                |
-| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Phase 0 (foundation)                                                                   | Done                                                                                                                 |
-| Phase 1 (accounts, profile, friends, notifications, admin base)                        | Done, run on an Android emulator                                                                                     |
-| Phase 2 (circles, plans, feed, posts, search, saved, my content, activity, moderation) | **Built, tested, run on an Android emulator** and compared screen by screen with the live reference app (2026-12-21) |
-| Phase 3 (events, tickets, manual payments, refunds, payouts)                           | **Built and tested; main screens seen on the emulator (2026-12-22).** Left: see section 14                           |
-| Phases 4 to 9                                                                          | Not started                                                                                                          |
-| Automated checks on 2026-12-21                                                         | `format:check`, `lint`, `typecheck`, unit tests, 252 API e2e tests, `build`, API contract drift: all pass            |
-| Deployment                                                                             | Nothing is deployed anywhere                                                                                         |
-| Repository                                                                             | `https://github.com/Abdulhaadi123/gatherly` (**public**), branch `main`, first pushed 2026-12-18                     |
+| Item                                                                                   | State                                                                                                                            |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Phase 0 (foundation)                                                                   | Done                                                                                                                             |
+| Phase 1 (accounts, profile, friends, notifications, admin base)                        | Done, run on an Android emulator                                                                                                 |
+| Phase 2 (circles, plans, feed, posts, search, saved, my content, activity, moderation) | Done, run on an Android emulator and compared with the live reference app (2026-12-21)                                           |
+| Phase 3 (events, tickets, manual payments, refunds, payouts)                           | Done, main flows run on the emulator (2026-12-22)                                                                                |
+| Phase 4 (chat, live updates, push)                                                     | **Built and tested, run on the emulator** (2026-12-22). Push is not proven on a phone: it needs Firebase and a development build |
+| Phases 5 to 9                                                                          | Not started                                                                                                                      |
+| Automated checks on 2026-12-22                                                         | `pnpm verify` and API contract drift pass (counts in section 13)                                                                 |
+| Deployment                                                                             | Nothing is deployed anywhere                                                                                                     |
+| Repository                                                                             | `https://github.com/Abdulhaadi123/gatherly` (**public**), branch `main`, first pushed 2026-12-18                                 |
 
-**Immediately next:** finish the Phase 3 leftovers (section 8, "Events and payments"), then Phase 4 (chat). Reference differences for Phase 2 are in `docs/UI-REFERENCE.md`.
+**Immediately next:** the owner decides about committing and pushing the work after `daecafd`, then Phase 5 (Meet).
+Phase 3 and 4 were compared with older captures of the reference app: the installed copy asks for an update, so
+compare again once it is updated. Open differences are in `docs/UI-REFERENCE.md`.
 
 ## 2. The product
 
@@ -194,7 +197,10 @@ notifyManySafely / notifyOnceSafely`, `ImageUploadsService.createTicket / verify
   pending-circle cap and poll votes; admin decisions use conditional `updateMany`.
 - Uploads are two steps: ask for a signed ticket, send bytes straight to storage, then name the key when creating.
   Keys live under `users/{userId}/{folder}/`; the server re-checks ownership, type (JPEG, PNG, WebP) and size
-  (10 MB), and deletes a bad file.
+  (10 MB), and deletes a bad file. The phone shrinks a picture to 1920 px on its longer side before sending
+  (`features/profile/photo-size.ts`).
+- Signed picture links stay the same for half of `MEDIA_URL_TTL_SECONDS`, and the app caches a picture by its path
+  (`lib/media.ts`, every upload has a new random name). Use `mediaSource(url)` for every picture from the server.
 - Rate limits: a global limit plus `@Throttle` per write route. Redis storage in production.
 
 ## 8. Business rules by module
@@ -294,9 +300,26 @@ football, gym, book_club` (more). `custom` needs its own words (60).
 - Cancelling an event (host or moderator) opens a refund for every verified payment. Refunds: open, approved, paid
   (paid reverses the ledger entries and frees the seat). Payouts only include ended events with no open refund.
 - After the event, confirmed attendees rate the host once; `GET /events/top-hosts` ranks the city's hosts.
-- **Not built:** photo wall after an event, hostless (auto) events and user tiers, "Ask someone to come", editing or
-  duplicating an event and inviting co-hosts from the app (the API supports them), an admin list of events (featuring
-  is API only), payment gateway, refunding a seat a second time (a refunded person cannot register again).
+- Extras: photo wall after an event (people who went), circle gallery, "ask someone to come" (invite), editing and
+  duplicating an event, co-host invites, admin events page (feature or cancel). A refunded person may ask again.
+- Refund decisions notify the buyer (`event_refund_approved | rejected | sent`).
+- **Not built:** hostless (auto) events and user tiers, payment gateway, reporting a single event photo.
+
+### Chat and push (`modules/chat`, `modules/push`, Phase 4)
+
+- Five kinds: `direct` (between connections), `group` (name up to 60, at most 50 people, admins add and remove),
+  `circle`, `event` (hosts and confirmed seats) and `plan` (author and people who are in). `chat-access.service.ts`
+  is the only place that decides who is in which chat: circle, event and plan chats follow the circle, seat or plan,
+  so leaving takes the chat away at once. A direct chat closes when blocked or no longer connected.
+- Messages: text (4,000), photo, voice note (5 minutes), poll (2 to 6 options), `@all`, reply, delete your own,
+  8 fixed reactions, report, read receipts, mute for some hours or until turned on again. Circle admins and event
+  hosts carry a badge (`senderRole`). The unread badge counts no further than 100 per chat.
+- Live: WebSocket `/ws`. The first message is `{type:'auth', token}`; then `subscribe`, `unsubscribe`, `typing`.
+  The server sends ids only (`message`, `changed`, `typing`, `read`, `inbox`) and the app re-reads over REST, so
+  blocking and visibility rules have one home. `REALTIME_BUS=redis` is needed with more than one API instance.
+- Push: `PUSH_PROVIDER=log` (default) or `expo` (`EXPO_ACCESS_TOKEN` optional). Texts per type in English and Arabic
+  (`push.templates.ts`), the person's switches are honoured, dead tokens are deleted, and sending never blocks a request.
+- **Not built:** GIFs (needs a Giphy key), voice chat and games inside chat (Phase 7).
 
 ### Saved (`modules/saved`)
 
@@ -315,7 +338,7 @@ again when read. Idempotent.
   transaction. Other report targets answer `cannot_take_down`.
 - Change requests (ADMIN, SUPPORT). Audit log (ADMIN).
 
-## 9. Endpoints (160 operations; `packages/api-client/openapi.json` is authoritative)
+## 9. Endpoints (187 operations; `packages/api-client/openapi.json` is authoritative)
 
 - **auth**: `POST /auth/email/register|login|verify|resend`, `POST /auth/refresh|logout|logout-all`,
   `POST /auth/password/forgot|reset|change`, `GET /auth/methods`
@@ -344,15 +367,15 @@ again when read. Idempotent.
   `GET /admin/change-requests`, `PATCH /admin/change-requests/{id}`, `GET /admin/reports`,
   `PATCH /admin/reports/{id}`, `POST /admin/reports/{id}/take-down`, `GET /admin/circles`,
   `PATCH /admin/circles/{id}`, `POST /admin/circles/{id}/archive`, `GET /admin/audit-logs`
+- **events, payments, chat**: listed in `docs/API-CONTRACT.md` (also `/saved/events`, `/me/payout-account`,
+  `/me/earnings`, admin `/admin/events|payments|refunds|payouts|payment-instructions`)
 - **other**: `GET /health/live|ready`, `GET /meta/app-config`
 
 Search has no endpoint of its own: the app calls `GET /circles` and `GET /plans` with `q` and, for a topic shortcut,
 `topic` (`coffee`, `boardGames`, `art`, `sports`).
 
-Notification types: `profile_approved, profile_changes_requested, connection_request, connection_accepted,
-circle_approved, circle_rejected, circle_invite, circle_join_request, circle_request_accepted,
-circle_request_declined, post_comment, post_comment_anonymous, post_reply, post_reply_anonymous, plan_tagged, plan_tag_accepted, friend_plan,
-plan_join_request, plan_request_accepted`. Each carries `data.route`; the app follows only allow-listed routes.
+Notification types: the keys under `notifications.types` in the app's `en.json`; add a push template and an English
+and Arabic title with every new one. Each carries `data.route`; the app follows only allow-listed routes.
 
 ## 10. Database
 
@@ -373,6 +396,7 @@ photos, posts, images, likes, comments, polls, votes), `plans`, `events`, `chat`
 | 0008_comment_likes          | `comment_likes`, `comments.likeCount`, thread indexes                  |
 | 0009_plan_skips             | `plan_skips` (plans swiped past in the deck)                           |
 | 0010_payment_due            | `registrations.paymentDueAt`                                           |
+| 0011_chat_rooms             | One chat per circle, event and plan; index for unread counts           |
 
 Change the database only with a **new** migration (never edit an applied one), and add a test to
 `test/migrations.e2e-spec.ts` when it adds a rule. Production applies them with `pnpm --filter @gatherly/api db:deploy`.
@@ -383,7 +407,7 @@ Change the database only with a **new** migration (never edit an applied one), a
 
 - `app/_layout.tsx` decides the area from the sign-in state (`features/auth/auth-gate.ts`): `auth`, `onboarding`,
   `pending`, `app`. Every route is registered there inside `Stack.Protected`; a new screen must be added to it.
-- Tabs: Home, Discover, Meet (raised middle button), Chat, Profile. **Meet and Chat are "coming soon".**
+- Tabs: Home, Discover, Meet (raised middle button), Chat, Profile. **Meet is "coming soon"** (Phase 5).
 - Tokens in secure storage; one refresh at a time (`session-manager.ts`). Call the API with
   `request(() => api.GET('/v1/...'))` (`lib/api.ts`), which throws `ApiError` with a stable `code`.
 - Server state is React Query; lists use `pagedQuery` + `flattenPages` (`lib/paging.ts`) and `FlatList`.
@@ -407,10 +431,13 @@ Change the database only with a **new** migration (never edit an applied one), a
 | `saved`                                                                                                      | All (newest of each), circles, plans, people                                                                                                                       |
 | `my-content`                                                                                                 | Plans, circle posts, feed posts (anonymous too)                                                                                                                    |
 | `activity`                                                                                                   | My circles, liked posts, plans I asked to join or am in                                                                                                            |
+| `(tabs)/chat`, `chats/new`, `chats/new-group`, `chats/[id]`, `chats/[id]/info`                               | People, Circles and Events lists; a conversation; its details, mute and members                                                                                    |
+| `events/new`, `events/[id]/*`, `tickets`, `payout-account`                                                   | Event wizard, event page (guest list, edit, pay, refund), tickets (All, Plans, Events), payout account                                                             |
 
-The "+" menu (`components/CreateButton.tsx`): Plan, Community and Post work; Event and Sell something show "soon".
+The "+" menu (`components/CreateButton.tsx`): Plan, Community, Post and Event work; Sell something shows "soon".
 
-Feature folders: `auth, circles, friends, home, notifications, onboarding, plans, posts, profile, saved, settings`.
+Feature folders: `auth, chat, circles, events, friends, home, notifications, onboarding, plans, posts, profile, saved,
+settings`.
 Shared pieces worth reusing: `PagedList`, `WizardFrame`, `FormScreen`, `ui/*`, `ui/ZoomableImage`,
 `features/posts/ReportSheet`, `features/saved/SaveButton`, `features/profile/upload.ts` (`sendToStorage`).
 
@@ -418,17 +445,23 @@ Shared pieces worth reusing: `PagedList`, `WizardFrame`, `FormScreen`, `ui/*`, `
 
 Next.js, port 3001. The admin token is an `httpOnly`, `SameSite=Strict` cookie; changes are server actions in
 `lib/actions.ts`; role checks happen in the API. Pages: overview, users, user detail, change requests, **circles**
-(review queue, approve, reject, archive), reports (shows the content, **Take it down**), audit log, login, 2FA setup.
-Sections for later phases show a placeholder (`[section]`).
+(review queue, approve, reject, archive), **events** (feature, cancel), **payments** (receipts, refunds, payouts,
+"Where buyers pay"), reports (shows the content, **Take it down**), audit log, login, 2FA setup. Sections for later
+phases show a placeholder (`[section]`). Every route folder under `(dashboard)` needs its own `loading.tsx`
+(`export { PageLoading as default } from '@/components/ui';`): one shared file does not cover navigation in
+Next.js 16.
 
 ## 13. Tests, review and docs
 
 | Suite                                                    | Count on 2026-12-22 |
 | -------------------------------------------------------- | ------------------- |
-| API e2e (14 files, real HTTP, real migrations on PGlite) | 252                 |
-| API unit (10 files)                                      | 77                  |
-| Mobile unit (20 files)                                   | 138                 |
+| API e2e (16 files, real HTTP, real migrations on PGlite) | 271                 |
+| API unit                                                 | 78 (11 files)       |
+| Mobile unit                                              | 149 (23 files)      |
 | Admin / api-client                                       | 5 / 7               |
+
+`test/spike.e2e-spec.ts` sends 500 seat requests at once for 100 seats. PGlite has one connection, so it proves no
+overselling and no errors, not timing: that needs the staging load test in `docs/SCALABILITY.md`.
 
 Phase 2 e2e files: `circles`, `posts` (includes replies and comment likes), `plans` (includes the deck), `saved`, `moderation`. Helpers:
 `activeUser`, `signUp`, `createAdmin` in `test/support/helpers.ts`; `ctx.countQueries(fn)` in `test-app.ts` guards
@@ -480,6 +513,16 @@ picture), sending a receipt, the guest list, refund and payout account screens, 
 Before real money: set "Where buyers pay" on the admin Payments page; until then the app will not let anyone send
 a receipt.
 
+### Seen working on the emulator on 2026-12-22 (Phase 3 rest and Phase 4)
+
+Publishing an event from the wizard; editing it; guest list; receipt, admin verify, venue appearing; refund asked,
+approved and sent; Tickets filters; the admin pages. Chat: the three lists, live messages, poll vote, seen, active
+now, reactions, reply, delete, info screens, voice note, photo and camera, a large photo arriving shrunk, circle
+admin badge, "Stay on topic".
+
+**Not yet seen on a device:** pictures on posts and comments, event photo wall, invites and duplicating, a rejected
+receipt, payouts (needs a finished event), push delivery, a real phone, iOS.
+
 ### Emulator tips
 
 - Start Expo **without** `CI=1`, or file changes are not picked up. If Expo Go says "Failed to download remote
@@ -496,18 +539,18 @@ a receipt.
   stale id.
 - Admin overview has no "circles waiting" counter; Next.js in development reports "uncached data outside Suspense"
   on dashboard pages.
-- No GIF comments. No link previews or events strip on Home, no event search (Phase 3).
-- The plan page says the exact place is shared with accepted people, but the **plan group chat does not exist yet**
-  (Phase 4). Either change the text or build the chat.
+- No GIF comments or chat GIFs, no link previews.
+
 - No way yet to edit a circle, post or plan; no way to remove or ban a circle member or appoint circle admins.
 - Circle photo gallery stays empty until events. Voice room is Phase 7.
-- "Your activity" has no events or photos yet. The profile has no meetup, plan and community counters.
+- "Your activity" has no photos yet. The profile has no meetup, plan and community counters.
 - Share sends text only (no deep links yet).
-- Push notifications are not sent (Phase 4). Face check is "coming soon" (Phase 6). No Apple sign-in yet.
+- Push is built but never delivered to a phone: it needs a Firebase project and a development build. Face check is "coming soon" (Phase 6). No Apple sign-in yet.
 - Arabic strings are a first draft; an Arabic font is not chosen; dark colours are a first pass.
 - No CAPTCHA, no admin password reset (re-run `admin:create`), no server-side image re-encoding or moderation.
 - Logo, icons and splash are placeholders.
-- Open decisions: payment method (ADR 0005), chat build or buy (ADR 0006), voice provider (ADR 0007), final name.
+- Open decisions: voice provider (ADR 0007), final name. To be confirmed by the owner: manual payments (ADR 0005)
+  and chat built in house (ADR 0006).
 
 ## 16. Infrastructure to request before staging
 
@@ -520,7 +563,7 @@ a receipt.
 | SMTP (SES, Resend or other)                                                  | `SMTP_URL`, `MAIL_FROM`                                                               |
 | Apple Developer account, Google Play Console, Expo account                   | store releases and builds                                                             |
 | Firebase project and Apple APNs key                                          | push (Phase 4)                                                                        |
-| Payment gateway (Safepay, JazzCash, Easypaisa)                               | tickets (Phase 3)                                                                     |
+| Payment gateway (Safepay, JazzCash, Easypaisa)                               | automatic ticket payments (manual works today)                                        |
 | Giphy key; LiveKit or Agora account                                          | GIFs; voice rooms (Phase 7)                                                           |
 
 PostgreSQL and Redis can start as Docker containers on the same server if budget is tight. Keep both private.
@@ -542,3 +585,6 @@ secrets or the sample `ENCRYPTION_KEY`.
 | 2026-12-16 to 18 | Phase 2 built: circles, posts and feed, plans and skill exchange, saved, search, my content, activity, admin circle queue and moderation, with tests |
 | 2026-12-18       | All checks pass; Phase 2 committed and the repository pushed for the first time                                                                      |
 | 2026-12-18       | Emulator run of Phase 2; four bugs found and fixed (see the review log)                                                                              |
+| 2026-12-21       | Phase 2 matched to the live reference app                                                                                                            |
+| Commit `daecafd` | Phase 3: events, tickets and manual payments                                                                                                         |
+| 2026-12-22       | Phase 3 extras, Phase 4 chat and push, reference matching, full test pass and optimizations (not yet committed)                                      |

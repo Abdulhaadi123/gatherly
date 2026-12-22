@@ -8,6 +8,7 @@ import { PagedList } from '@/components/PagedList';
 import { AppText } from '@/components/ui/AppText';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { PlanCard } from '@/features/plans/PlanCard';
+import { useMyPlans } from '@/features/plans/queries';
 import { PostCard } from '@/features/posts/PostCard';
 import { api, request } from '@/lib/api';
 import { pagedQuery } from '@/lib/paging';
@@ -23,12 +24,6 @@ const useMyPosts = (where: 'feed' | 'circle') =>
       request(() =>
         api.GET('/v1/posts/mine', { params: { query: { in: where, cursor, limit: 20 } } }),
       ),
-    ),
-  );
-const useMyPlans = () =>
-  useInfiniteQuery(
-    pagedQuery(['plans', 'list', 'mine'], (cursor) =>
-      request(() => api.GET('/v1/plans/mine', { params: { query: { cursor, limit: 20 } } })),
     ),
   );
 

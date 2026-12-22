@@ -717,6 +717,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/payment-instructions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Where buyers are told to send money */
+        put: operations["AdminPaymentsController_instructions_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Events, upcoming or past */
+        get: operations["AdminEventsController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/events/{id}/featured": {
         parameters: {
             query?: never;
@@ -731,10 +765,10 @@ export interface paths {
         options?: never;
         head?: never;
         /** Feature an event, or stop featuring it */
-        patch: operations["AdminPaymentsController_feature_v1"];
+        patch: operations["AdminEventsController_feature_v1"];
         trace?: never;
     };
-    "/v1/admin/payment-instructions": {
+    "/v1/admin/events/{id}/cancel": {
         parameters: {
             query?: never;
             header?: never;
@@ -742,9 +776,9 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Where buyers are told to send money */
-        put: operations["AdminPaymentsController_instructions_v1"];
-        post?: never;
+        put?: never;
+        /** Cancel an event; paid tickets get refund requests */
+        post: operations["AdminEventsController_cancel_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1922,6 +1956,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/events/photo-upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A signed slot to upload a picture for a photo wall */
+        post: operations["EventsController_photoTicket_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/circle/{circleId}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pictures from the events of a circle, newest first */
+        get: operations["EventsController_circlePhotos_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/events/{eventId}": {
         parameters: {
             query?: never;
@@ -2004,6 +2072,58 @@ export interface paths {
         put?: never;
         /** Accept or decline being a co-host */
         post: operations["EventsController_coHost_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The photo wall of an event, newest first */
+        get: operations["EventsController_wall_v1"];
+        put?: never;
+        /** Add an uploaded picture to the wall (attendees only) */
+        post: operations["EventsController_addPhoto_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/photos/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a picture I added, or any picture of my event */
+        delete: operations["EventsController_removePhoto_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask connections to come */
+        post: operations["EventsController_invite_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2158,6 +2278,265 @@ export interface paths {
         get: operations["PaymentsController_earnings_v1"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My chats of one tab, most recently active first */
+        get: operations["ChatController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many chats have something new */
+        get: operations["ChatController_unread_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The chat with a person, or of a circle, event or plan */
+        post: operations["ChatController_open_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a group of connections */
+        post: operations["ChatController_createGroup_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/media-upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A signed slot to upload a picture or voice note */
+        post: operations["ChatController_mediaTicket_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One chat: its name, what I may do, and who has seen it */
+        get: operations["ChatController_detail_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Rename a group (admins) */
+        patch: operations["ChatController_rename_v1"];
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who is in the chat */
+        get: operations["ChatController_members_v1"];
+        put?: never;
+        /** Add connections to a group (admins) */
+        post: operations["ChatController_addMembers_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/members/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove someone (admins), or leave the group */
+        delete: operations["ChatController_removeMember_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/mute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Silence this chat for a while, or turn it back on */
+        put: operations["ChatController_mute_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** I have seen everything up to this message */
+        put: operations["ChatController_read_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Messages, newest first; older with `before`, newer with `after` */
+        get: operations["ChatController_history_v1"];
+        put?: never;
+        /** Send a message */
+        post: operations["ChatController_send_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/messages/{messageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One message, as it is now */
+        get: operations["ChatController_one_v1"];
+        put?: never;
+        post?: never;
+        /** Remove my message (or any, as an admin of the chat) */
+        delete: operations["ChatController_remove_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/messages/{messageId}/reactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or take back a reaction */
+        put: operations["ChatController_react_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/messages/{messageId}/vote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set my vote in a poll */
+        put: operations["ChatController_vote_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/messages/{messageId}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report a message to the moderators */
+        post: operations["ChatController_report_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3944,7 +4323,82 @@ export interface operations {
             };
         };
     };
-    AdminPaymentsController_feature_v1: {
+    AdminPaymentsController_instructions_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    instructions: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        ok: true;
+                    };
+                };
+            };
+        };
+    };
+    AdminEventsController_list_v1: {
+        parameters: {
+            query?: {
+                when?: "upcoming" | "past";
+                q?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            host: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                email: string;
+                            } | null;
+                            city: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            status: string;
+                            isPaid: boolean;
+                            isFeatured: boolean;
+                            attendeeCount: number;
+                            openReports: number;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminEventsController_feature_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -3975,17 +4429,19 @@ export interface operations {
             };
         };
     };
-    AdminPaymentsController_instructions_v1: {
+    AdminEventsController_cancel_v1: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                id: string;
+            };
             cookie?: never;
         };
         requestBody: {
             content: {
                 "application/json": {
-                    instructions: string;
+                    reason?: string;
                 };
             };
         };
@@ -7845,6 +8301,7 @@ export interface operations {
                 when?: "upcoming" | "past";
                 category?: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
                 circleId?: string;
+                hostId?: string;
                 going?: string;
                 /** @description Part of an event title */
                 q?: string;
@@ -7940,7 +8397,7 @@ export interface operations {
                     endsAt: string;
                     area: string;
                     venue: string;
-                    coverKey: string;
+                    coverKey?: string;
                     /**
                      * @default EVERYONE
                      * @enum {string}
@@ -8044,6 +8501,7 @@ export interface operations {
                         /** Format: date-time */
                         registrationClosesAt: string;
                         registrationOpen: boolean;
+                        started: boolean;
                         hostRating: {
                             average: number | null;
                             count: number;
@@ -8210,6 +8668,88 @@ export interface operations {
             };
         };
     };
+    EventsController_photoTicket_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    contentType: "image/jpeg" | "image/png" | "image/webp";
+                    sizeBytes: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        url: string;
+                        fields: {
+                            [key: string]: string;
+                        };
+                        key: string;
+                        expiresInSeconds: number;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_circlePhotos_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                circleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            eventId: string;
+                            url: string;
+                            author: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            } | null;
+                            canRemove: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
     EventsController_detail_v1: {
         parameters: {
             query?: never;
@@ -8298,6 +8838,7 @@ export interface operations {
                         /** Format: date-time */
                         registrationClosesAt: string;
                         registrationOpen: boolean;
+                        started: boolean;
                         hostRating: {
                             average: number | null;
                             count: number;
@@ -8448,6 +8989,7 @@ export interface operations {
                         /** Format: date-time */
                         registrationClosesAt: string;
                         registrationOpen: boolean;
+                        started: boolean;
                         hostRating: {
                             average: number | null;
                             count: number;
@@ -8640,6 +9182,128 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    EventsController_wall_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            eventId: string;
+                            url: string;
+                            author: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            } | null;
+                            canRemove: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_addPhoto_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    key: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsController_removePhoto_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsController_invite_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    userIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        invited: number;
+                    };
+                };
             };
         };
     };
@@ -8954,6 +9618,844 @@ export interface operations {
                         balanceMinor: number;
                         availableMinor: number;
                         paidOutMinor: number;
+                    };
+                };
+            };
+        };
+    };
+    ChatController_list_v1: {
+        parameters: {
+            query?: {
+                tab?: "people" | "circles" | "events";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** @enum {string} */
+                            kind: "direct" | "group" | "circle" | "event" | "plan";
+                            /** Format: uuid */
+                            conversationId: string | null;
+                            /** Format: uuid */
+                            refId: string;
+                            title: string;
+                            imageUrl: string | null;
+                            lastMessage: {
+                                kind: string;
+                                text: string;
+                                senderName: string | null;
+                                isMine: boolean;
+                                /** Format: date-time */
+                                at: string;
+                            } | null;
+                            unread: number;
+                            muted: boolean;
+                            activeNow: boolean;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    ChatController_unread_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        count: number;
+                    };
+                };
+            };
+        };
+    };
+    ChatController_open_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    kind: "direct" | "circle" | "event" | "plan";
+                    /** Format: uuid */
+                    refId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        conversationId: string;
+                    };
+                };
+            };
+        };
+    };
+    ChatController_createGroup_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                    memberIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        conversationId: string;
+                    };
+                };
+            };
+        };
+    };
+    ChatController_mediaTicket_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    contentType: "image/jpeg" | "image/png" | "image/webp" | "audio/mp4" | "audio/m4a" | "audio/aac" | "audio/mpeg" | "audio/webm";
+                    sizeBytes: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        url: string;
+                        fields: {
+                            [key: string]: string;
+                        };
+                        key: string;
+                        expiresInSeconds: number;
+                    };
+                };
+            };
+        };
+    };
+    ChatController_detail_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        conversationId: string;
+                        /** @enum {string} */
+                        kind: "direct" | "group" | "circle" | "event" | "plan";
+                        /** Format: uuid */
+                        refId: string;
+                        title: string;
+                        imageUrl: string | null;
+                        memberCount: number;
+                        isAdmin: boolean;
+                        canSend: boolean;
+                        /** @enum {string|null} */
+                        closedReason: "blocked" | "not_connected" | "closed" | null;
+                        muted: boolean;
+                        activeNow: boolean;
+                        /** Format: uuid */
+                        seenMessageId: string | null;
+                    };
+                };
+            };
+        };
+    };
+    ChatController_rename_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_members_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            isAdmin: boolean;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    ChatController_addMembers_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    userIds: string[];
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_removeMember_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_mute_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    hours: number | null;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_read_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    messageId: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_history_v1: {
+        parameters: {
+            query?: {
+                before?: string;
+                after?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            conversationId: string;
+                            /** @enum {string} */
+                            kind: "TEXT" | "IMAGE" | "GIF" | "VOICE" | "POLL" | "GAME" | "SYSTEM";
+                            body: string;
+                            mediaUrl: string | null;
+                            durationMs: number | null;
+                            sender: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            } | null;
+                            /** @enum {string|null} */
+                            senderRole: "admin" | "host" | null;
+                            isMine: boolean;
+                            deleted: boolean;
+                            mentionsAll: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                            replyTo: {
+                                /** Format: uuid */
+                                id: string;
+                                text: string;
+                                senderName: string | null;
+                            } | null;
+                            reactions: {
+                                emoji: string;
+                                count: number;
+                                mine: boolean;
+                            }[];
+                            poll: {
+                                allowMultiple: boolean;
+                                totalVotes: number;
+                                options: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    text: string;
+                                    voteCount: number;
+                                    votedByMe: boolean;
+                                }[];
+                            } | null;
+                            system: {
+                                event: string;
+                                actorName: string | null;
+                                targetName: string | null;
+                            } | null;
+                        }[];
+                        hasMore: boolean;
+                    };
+                };
+            };
+        };
+    };
+    ChatController_send_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default TEXT
+                     * @enum {string}
+                     */
+                    kind?: "TEXT" | "IMAGE" | "VOICE" | "POLL";
+                    /** @default  */
+                    body?: string;
+                    mediaKey?: string;
+                    durationMs?: number;
+                    poll?: {
+                        options: string[];
+                        /** @default false */
+                        allowMultiple?: boolean;
+                    };
+                    /** Format: uuid */
+                    replyToId?: string;
+                    /** Format: uuid */
+                    clientId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        conversationId: string;
+                        /** @enum {string} */
+                        kind: "TEXT" | "IMAGE" | "GIF" | "VOICE" | "POLL" | "GAME" | "SYSTEM";
+                        body: string;
+                        mediaUrl: string | null;
+                        durationMs: number | null;
+                        sender: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        } | null;
+                        /** @enum {string|null} */
+                        senderRole: "admin" | "host" | null;
+                        isMine: boolean;
+                        deleted: boolean;
+                        mentionsAll: boolean;
+                        /** Format: date-time */
+                        createdAt: string;
+                        replyTo: {
+                            /** Format: uuid */
+                            id: string;
+                            text: string;
+                            senderName: string | null;
+                        } | null;
+                        reactions: {
+                            emoji: string;
+                            count: number;
+                            mine: boolean;
+                        }[];
+                        poll: {
+                            allowMultiple: boolean;
+                            totalVotes: number;
+                            options: {
+                                /** Format: uuid */
+                                id: string;
+                                text: string;
+                                voteCount: number;
+                                votedByMe: boolean;
+                            }[];
+                        } | null;
+                        system: {
+                            event: string;
+                            actorName: string | null;
+                            targetName: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    ChatController_one_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        conversationId: string;
+                        /** @enum {string} */
+                        kind: "TEXT" | "IMAGE" | "GIF" | "VOICE" | "POLL" | "GAME" | "SYSTEM";
+                        body: string;
+                        mediaUrl: string | null;
+                        durationMs: number | null;
+                        sender: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        } | null;
+                        /** @enum {string|null} */
+                        senderRole: "admin" | "host" | null;
+                        isMine: boolean;
+                        deleted: boolean;
+                        mentionsAll: boolean;
+                        /** Format: date-time */
+                        createdAt: string;
+                        replyTo: {
+                            /** Format: uuid */
+                            id: string;
+                            text: string;
+                            senderName: string | null;
+                        } | null;
+                        reactions: {
+                            emoji: string;
+                            count: number;
+                            mine: boolean;
+                        }[];
+                        poll: {
+                            allowMultiple: boolean;
+                            totalVotes: number;
+                            options: {
+                                /** Format: uuid */
+                                id: string;
+                                text: string;
+                                voteCount: number;
+                                votedByMe: boolean;
+                            }[];
+                        } | null;
+                        system: {
+                            event: string;
+                            actorName: string | null;
+                            targetName: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    ChatController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_react_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    emoji: "👍" | "❤️" | "😂" | "😮" | "😢" | "🙏" | "🔥" | "🎉";
+                    on: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        conversationId: string;
+                        /** @enum {string} */
+                        kind: "TEXT" | "IMAGE" | "GIF" | "VOICE" | "POLL" | "GAME" | "SYSTEM";
+                        body: string;
+                        mediaUrl: string | null;
+                        durationMs: number | null;
+                        sender: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        } | null;
+                        /** @enum {string|null} */
+                        senderRole: "admin" | "host" | null;
+                        isMine: boolean;
+                        deleted: boolean;
+                        mentionsAll: boolean;
+                        /** Format: date-time */
+                        createdAt: string;
+                        replyTo: {
+                            /** Format: uuid */
+                            id: string;
+                            text: string;
+                            senderName: string | null;
+                        } | null;
+                        reactions: {
+                            emoji: string;
+                            count: number;
+                            mine: boolean;
+                        }[];
+                        poll: {
+                            allowMultiple: boolean;
+                            totalVotes: number;
+                            options: {
+                                /** Format: uuid */
+                                id: string;
+                                text: string;
+                                voteCount: number;
+                                votedByMe: boolean;
+                            }[];
+                        } | null;
+                        system: {
+                            event: string;
+                            actorName: string | null;
+                            targetName: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    ChatController_vote_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    optionIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        conversationId: string;
+                        /** @enum {string} */
+                        kind: "TEXT" | "IMAGE" | "GIF" | "VOICE" | "POLL" | "GAME" | "SYSTEM";
+                        body: string;
+                        mediaUrl: string | null;
+                        durationMs: number | null;
+                        sender: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        } | null;
+                        /** @enum {string|null} */
+                        senderRole: "admin" | "host" | null;
+                        isMine: boolean;
+                        deleted: boolean;
+                        mentionsAll: boolean;
+                        /** Format: date-time */
+                        createdAt: string;
+                        replyTo: {
+                            /** Format: uuid */
+                            id: string;
+                            text: string;
+                            senderName: string | null;
+                        } | null;
+                        reactions: {
+                            emoji: string;
+                            count: number;
+                            mine: boolean;
+                        }[];
+                        poll: {
+                            allowMultiple: boolean;
+                            totalVotes: number;
+                            options: {
+                                /** Format: uuid */
+                                id: string;
+                                text: string;
+                                voteCount: number;
+                                votedByMe: boolean;
+                            }[];
+                        } | null;
+                        system: {
+                            event: string;
+                            actorName: string | null;
+                            targetName: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    ChatController_report_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    reason: "spam" | "harassment" | "fake_profile" | "inappropriate_photos" | "underage" | "scam" | "other";
+                    details?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        ok: true;
                     };
                 };
             };

@@ -66,7 +66,8 @@ export const createEventSchema = z
     area,
     /** The exact place, shown only to people with a confirmed seat. */
     venue,
-    coverKey,
+    /** Left out when duplicating: the earlier event's picture is used. */
+    coverKey: coverKey.optional(),
     audience: audienceSchema.default('EVERYONE'),
     registrationClosesHoursBefore: z.number().int().min(0).max(72).default(4),
     capacity: capacity.optional(),
@@ -76,6 +77,10 @@ export const createEventSchema = z
     coHostIds: z.array(z.uuid()).max(MAX_CO_HOSTS).default([]),
     duplicatedFromId: z.uuid().optional(),
     conductAccepted: z.literal(true, 'Accept the host code of conduct'),
+  })
+  .refine((e) => e.coverKey || e.duplicatedFromId, {
+    message: 'Add a cover picture',
+    path: ['coverKey'],
   })
   .refine(startsBeforeItEnds, {
     message: `End after the start, and within ${MAX_EVENT_DAYS} days`,
@@ -98,6 +103,8 @@ export const eventListQuerySchema = z.object({
   when: z.enum(['upcoming', 'past']).default('upcoming'),
   category: eventCategorySchema.optional(),
   circleId: z.uuid().optional(),
+  /** Only this person's events, wherever they are (the host's earlier ones on an event page). */
+  hostId: z.uuid().optional(),
   /** Only events I have asked for or hold a seat at. */
   going: z.stringbool().optional(),
   q: z.string().trim().min(2).max(60).optional().describe('Part of an event title'),
@@ -116,6 +123,16 @@ export type EventPageQuery = z.infer<typeof eventPageQuerySchema>;
 export const eventCoverUploadSchema = z.object({
   contentType: z.enum(ALLOWED_IMAGE_TYPES),
   sizeBytes: z.number().int().positive(),
+});
+
+export const PHOTO_FOLDER = 'event-photos';
+export const MAX_PHOTOS_PER_PERSON = 20;
+
+export const addEventPhotoSchema = z.object({ key: z.string().min(10).max(300) });
+
+export const eventInviteSchema = z.object({
+  /** Connections to ask along. */
+  userIds: z.array(z.uuid()).min(1).max(10),
 });
 
 export const registerSchema = z.object({
@@ -212,6 +229,8 @@ export const eventDetailSchema = eventCardSchema.extend({
   requiresApproval: z.boolean(),
   registrationClosesAt: z.iso.datetime(),
   registrationOpen: z.boolean(),
+  /** The start time has passed: the server's clock, not the phone's. */
+  started: z.boolean(),
   hostRating: z.object({ average: z.number().nullable(), count: z.number().int() }),
   myRegistration: myRegistrationSchema.nullable(),
   /** I was asked to co-host and have not answered. */
@@ -249,6 +268,19 @@ export const eventReviewSchema = z.object({
   createdAt: z.iso.datetime(),
 });
 export const eventReviewPageSchema = pageSchema(eventReviewSchema);
+
+export const eventPhotoSchema = z.object({
+  id: z.uuid(),
+  eventId: z.uuid(),
+  url: z.string(),
+  author: userSummarySchema.nullable(),
+  /** I added it, or I run the event: I may remove it. */
+  canRemove: z.boolean(),
+  createdAt: z.iso.datetime(),
+});
+export const eventPhotoPageSchema = pageSchema(eventPhotoSchema);
+
+export const inviteResultSchema = z.object({ invited: z.number().int() });
 
 export const topHostsSchema = z.object({
   items: z.array(

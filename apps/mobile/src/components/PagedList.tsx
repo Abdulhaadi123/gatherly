@@ -1,4 +1,3 @@
-import type { UseInfiniteQueryResult } from '@tanstack/react-query';
 import { type ReactElement } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,8 +8,21 @@ import { errorKey } from '@/features/auth/errors';
 import { flattenPages } from '@/lib/paging';
 import { useTheme } from '@/theme/theme';
 
+/** What the list needs to know. A cursor-paged query is one; several merged can be one too. */
+export interface PagedSource<T> {
+  data: { pages: { items: T[] }[] } | undefined;
+  error: unknown;
+  isPending: boolean;
+  isError: boolean;
+  isRefetching: boolean;
+  isFetchingNextPage: boolean;
+  hasNextPage: boolean;
+  refetch: () => unknown;
+  fetchNextPage: () => unknown;
+}
+
 interface PagedListProps<T> {
-  query: UseInfiniteQueryResult<{ pages: { items: T[] }[] }>;
+  query: PagedSource<T>;
   keyOf: (item: T) => string;
   render: (item: T) => ReactElement;
   /** Shown when the list loaded and is empty. */

@@ -10,6 +10,8 @@ export interface Prefs {
   globalPosts: boolean;
   /** Home: the "find a circle" card was closed. */
   exploreDismissed: boolean;
+  /** Circle chats whose "stay on topic" note was read. */
+  topicNotes: string[];
 }
 
 const KEY = 'gatherly.prefs.v1';
@@ -18,6 +20,7 @@ const DEFAULTS: Prefs = {
   darkMode: 'system',
   globalPosts: false,
   exploreDismissed: false,
+  topicNotes: [],
 };
 
 /** Reads stored prefs defensively: a corrupt value falls back to defaults instead of crashing the app. */
@@ -30,6 +33,9 @@ export function parsePrefs(raw: string | null): Prefs {
       darkMode: value.darkMode === 'light' || value.darkMode === 'dark' ? value.darkMode : 'system',
       globalPosts: value.globalPosts === true,
       exploreDismissed: value.exploreDismissed === true,
+      topicNotes: Array.isArray(value.topicNotes)
+        ? value.topicNotes.filter((id) => typeof id === 'string').slice(-100)
+        : [],
     };
   } catch {
     return DEFAULTS;

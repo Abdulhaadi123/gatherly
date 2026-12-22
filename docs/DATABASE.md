@@ -85,4 +85,5 @@ pnpm db:migrate               # create and apply a migration from schema changes
 pnpm --filter @gatherly/api db:deploy   # apply pending migrations (staging, production)
 ```
 
-Without Docker, `pnpm test:e2e` still verifies all migrations on PGlite. Phase 3 added migration `0010_payment_due`.
+Without Docker, `pnpm test:e2e` still verifies all migrations on PGlite. Phase 3 added migration `0010_payment_due`; Phase 4 added
+`0011_chat_rooms` (one chat per circle, event and plan; `(conversationId, createdAt)` for unread counts).

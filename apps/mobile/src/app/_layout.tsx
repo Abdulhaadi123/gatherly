@@ -167,7 +167,12 @@ function Navigator() {
         <Stack.Screen name="events/[id]/pay" />
         <Stack.Screen name="events/[id]/refund" />
         <Stack.Screen name="events/[id]/guests" />
+        <Stack.Screen name="events/[id]/edit" />
         <Stack.Screen name="tickets" />
+        <Stack.Screen name="chats/new" />
+        <Stack.Screen name="chats/new-group" />
+        <Stack.Screen name="chats/[id]/index" />
+        <Stack.Screen name="chats/[id]/info" />
         <Stack.Screen name="payout-account" />
         <Stack.Screen name="saved" />
         <Stack.Screen name="my-content" />

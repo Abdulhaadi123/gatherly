@@ -68,9 +68,15 @@ export class S3Storage extends ObjectStorage {
     }
   }
 
+  /**
+   * The link for a file stays the same for half its life, so a browser or a phone can cache what it
+   * points to. It is good for at least that long after it is handed out.
+   */
   async createDownloadUrl(key: string): Promise<string> {
+    const step = Math.floor(this.mediaTtl / 2) * 1000;
     return getSignedUrl(this.client, new GetObjectCommand({ Bucket: this.bucket, Key: key }), {
       expiresIn: this.mediaTtl,
+      signingDate: new Date(Math.floor(Date.now() / step) * step),
     });
   }
 

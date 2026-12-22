@@ -16,6 +16,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
 import { cityName } from '@/lib/city';
 import { useTheme } from '@/theme/theme';
+import { mediaSource } from '@/lib/media';
 import { parseDay, swipeChoice, type SwipeChoice } from './logic';
 import { openPlan, planIcon, useWhat } from './PlanCard';
 import type { Plan } from './queries';
@@ -118,7 +119,7 @@ function SwipeCard({ plan, onChoose }: { plan: Plan; onChoose: (choice: SwipeCho
           {plan.coverUrl ? (
             <>
               <Image
-                source={{ uri: plan.coverUrl }}
+                source={mediaSource(plan.coverUrl)}
                 style={StyleSheet.absoluteFill}
                 contentFit="cover"
                 blurRadius={6}

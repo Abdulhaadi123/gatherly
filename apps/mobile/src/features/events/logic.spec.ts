@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { dayChoices, emptyDraft, parseTime, rupees, schedule, stepError, toRequest } from './logic';
+import {
+  changesTo,
+  copyOf,
+  dayChoices,
+  editDraft,
+  emptyDraft,
+  type ExistingEvent,
+  parseTime,
+  rupees,
+  schedule,
+  stepError,
+  toRequest,
+} from './logic';
 
 const now = new Date(2026, 11, 30, 10, 0);
 const complete = () => ({
@@ -46,5 +58,47 @@ describe('event draft', () => {
 
   it('writes money in rupees', () => {
     expect(rupees(150_000)).toBe('Rs 1,500');
+  });
+});
+
+const existing: ExistingEvent = {
+  id: 'e1',
+  title: 'Book club',
+  description: 'Chapter one and two.',
+  category: 'LEARNING',
+  coverUrl: 'https://example.test/c.jpg',
+  area: 'Cantt',
+  venue: 'Library room 2',
+  audience: 'EVERYONE',
+  capacity: 12,
+  requiresApproval: false,
+  startsAt: new Date(2027, 0, 9, 17, 0).toISOString(),
+  endsAt: new Date(2027, 0, 9, 19, 0).toISOString(),
+  registrationClosesAt: new Date(2027, 0, 9, 13, 0).toISOString(),
+  circle: null,
+  ticketTypes: [{ name: 'Standard', priceMinor: 50_000 }],
+};
+
+describe('copying and changing an event', () => {
+  it('copies everything but the day, keeping the picture', () => {
+    const copy = copyOf(existing);
+    expect(copy.day).toBeNull();
+    expect([copy.time, copy.durationMinutes, copy.cutoffHours]).toEqual(['17:00', 120, 4]);
+    expect(copy.tickets).toEqual([{ name: 'Standard', price: '500', quantity: '' }]);
+    expect(stepError(0, copy)).toBeNull();
+    expect(toRequest({ ...copy, day: '2027-02-01' }, undefined).duplicatedFromId).toBe('e1');
+  });
+
+  it('sends only what was changed', () => {
+    const form = editDraft(existing);
+    expect(changesTo(existing, form)).toEqual({});
+    expect(changesTo(existing, { ...form, title: ' New name ', capacity: '20' })).toEqual({
+      title: 'New name',
+      capacity: 20,
+    });
+    expect(Object.keys(changesTo(existing, { ...form, time: '18:00' }))).toEqual([
+      'startsAt',
+      'endsAt',
+    ]);
   });
 });

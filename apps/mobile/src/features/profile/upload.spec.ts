@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { buildUploadForm, normalizeImageType } from './upload';
+import { describe, expect, it, vi } from 'vitest';
+import { buildUploadForm, normalizeImageType, sendToStorage } from './upload';
 
 describe('buildUploadForm', () => {
   const read = async () =>
@@ -52,5 +52,32 @@ describe('normalizeImageType', () => {
   it('rejects types the server would refuse', () => {
     expect(normalizeImageType('image/heic', 'file:///a.heic')).toBeNull();
     expect(normalizeImageType('application/pdf', 'file:///a.pdf')).toBeNull();
+  });
+});
+
+describe('sendToStorage', () => {
+  it('reports a dropped connection as a network error', async () => {
+    vi.stubGlobal(
+      'XMLHttpRequest',
+      class {
+        response = new Blob(['x']);
+        onload = () => {};
+        onerror = () => {};
+        responseType = '';
+        open() {}
+        send() {
+          this.onload();
+        }
+      },
+    );
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Network request failed')));
+    await expect(
+      sendToStorage(
+        { url: 'https://storage.test/upload', fields: {} },
+        { uri: 'file:///voice.m4a', name: 'voice.m4a', mimeType: 'audio/mp4' },
+        'audio/mp4',
+      ),
+    ).rejects.toMatchObject({ status: 0, code: 'network_error' });
+    vi.unstubAllGlobals();
   });
 });

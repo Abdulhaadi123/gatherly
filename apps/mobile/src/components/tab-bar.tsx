@@ -6,6 +6,7 @@ import { Pressable, type PressableProps, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/theme';
+import { mediaSource } from '@/lib/media';
 import { AppText } from './ui/AppText';
 
 type IconName = keyof typeof Ionicons.glyphMap;
@@ -69,7 +70,7 @@ export function TabButton({
     >
       {avatarUri ? (
         <Image
-          source={{ uri: avatarUri }}
+          source={mediaSource(avatarUri)}
           style={[styles.avatar, { borderColor: isFocused ? colors.primary : colors.border }]}
           contentFit="cover"
         />

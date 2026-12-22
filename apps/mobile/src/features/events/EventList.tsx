@@ -1,9 +1,11 @@
+import { router } from 'expo-router';
 import { type ReactElement, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
   RefreshControl,
   ScrollView,
+  Share,
   StyleSheet,
   View,
 } from 'react-native';
@@ -16,12 +18,13 @@ import { Chip } from '@/components/ui/Chip';
 import { errorKey } from '@/features/auth/errors';
 import { flattenPages } from '@/lib/paging';
 import { useTheme } from '@/theme/theme';
-import { EventCard } from './EventCard';
+import { EventCard, useEventTime } from './EventCard';
 import { EVENT_CATEGORIES, type EventCategory } from './logic';
 import { useEvents, useTopHosts } from './queries';
 
 type View_ = 'all' | 'going' | 'past';
 const VIEWS: View_[] = ['all', 'going', 'past'];
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** The Events tab of Discover: well-rated hosts, then what is coming up in my city. */
 export function CityEvents({ header }: { header: ReactElement }) {
@@ -36,6 +39,22 @@ export function CityEvents({ header }: { header: ReactElement }) {
     category,
   });
   const hosts = useTopHosts().data?.items ?? [];
+  const soon = useEvents();
+  const time = useEventTime();
+
+  /** A short list of the next seven days, to send to a friend or a group. */
+  function shareWeek() {
+    const until = Date.now() + WEEK_MS;
+    const lines = flattenPages(soon.data)
+      .filter((event) => new Date(event.startsAt).getTime() < until)
+      .slice(0, 10)
+      .map((event) => `• ${event.title} (${time(event.startsAt)})`);
+    void Share.share({
+      message: lines.length
+        ? [t('events.weekShare'), ...lines].join('\n')
+        : t('events.weekShareNone'),
+    });
+  }
   const pad = { paddingHorizontal: layout.screenPadding };
 
   return (
@@ -110,6 +129,22 @@ export function CityEvents({ header }: { header: ReactElement }) {
               />
             ))}
           </ScrollView>
+          <View style={[styles.links, pad]}>
+            <Button
+              compact
+              variant="secondary"
+              icon="people-outline"
+              label={t('events.browseCircles')}
+              onPress={() => router.setParams({ tab: 'circles' })}
+            />
+            <Button
+              compact
+              variant="secondary"
+              icon="share-social-outline"
+              label={t('events.shareWeekAction')}
+              onPress={shareWeek}
+            />
+          </View>
         </View>
       }
       renderItem={({ item }) => (
@@ -143,6 +178,7 @@ export function CityEvents({ header }: { header: ReactElement }) {
 const styles = StyleSheet.create({
   head: { gap: 12 },
   row: { flexDirection: 'row', gap: 10 },
+  links: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   host: { alignItems: 'center', width: 92, gap: 4 },
   spinner: { margin: 28 },
   empty: { alignItems: 'center', gap: 12, paddingTop: 24 },

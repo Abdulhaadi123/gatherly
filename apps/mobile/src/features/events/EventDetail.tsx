@@ -7,6 +7,7 @@ import {
   Alert,
   I18nManager,
   Pressable,
+  RefreshControl,
   ScrollView,
   Share,
   StyleSheet,
@@ -21,11 +22,14 @@ import { Card } from '@/components/ui/Card';
 import { Notice } from '@/components/ui/Notice';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { errorKey } from '@/features/auth/errors';
+import { useOpenChat } from '@/features/chat/queries';
 import { ReportSheet } from '@/features/posts/ReportSheet';
 import { SaveButton } from '@/features/saved/SaveButton';
 import { cityName } from '@/lib/city';
 import { useTheme } from '@/theme/theme';
+import { mediaSource } from '@/lib/media';
 import { useEventTime } from './EventCard';
+import { EventExtras } from './EventExtras';
 import { rupees } from './logic';
 import {
   type EventDetail as Event,
@@ -60,14 +64,29 @@ export function EventDetail({ eventId }: { eventId: string }) {
       </View>
     );
   }
-  return <Loaded event={event.data} />;
+  return (
+    <Loaded
+      event={event.data}
+      refreshing={event.isRefetching}
+      onRefresh={() => void event.refetch()}
+    />
+  );
 }
 
-function Loaded({ event }: { event: Event }) {
+function Loaded({
+  event,
+  refreshing,
+  onRefresh,
+}: {
+  event: Event;
+  refreshing: boolean;
+  onRefresh: () => void;
+}) {
   const { colors, layout, radius } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const time = useEventTime();
+  const openChat = useOpenChat();
   const [reporting, setReporting] = useState(false);
   const hosts = event.myStatus === 'host' || event.myStatus === 'cohost';
 
@@ -118,13 +137,21 @@ function Loaded({ event }: { event: Event }) {
         }
       />
       <ScrollView
+        // A payment being checked or a refund decided changes this page from outside.
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primary}
+          />
+        }
         contentContainerStyle={[
           styles.content,
           { paddingHorizontal: layout.screenPadding, paddingBottom: 24 },
         ]}
       >
         <Image
-          source={{ uri: event.coverUrl }}
+          source={mediaSource(event.coverUrl)}
           style={[styles.cover, { borderRadius: radius.lg, backgroundColor: colors.surfaceMuted }]}
           contentFit="cover"
         />
@@ -202,6 +229,17 @@ function Loaded({ event }: { event: Event }) {
         <AppText variant="caption" color="textSecondary">
           {t('events.closes', { time: time(event.registrationClosesAt) })}
         </AppText>
+        {hosts || event.myStatus === 'confirmed' || event.myStatus === 'attended' ? (
+          <Button
+            icon="chatbubbles-outline"
+            variant="tonal"
+            label={t('chat.eventChat')}
+            loading={openChat.isPending}
+            onPress={() => openChat.mutate({ kind: 'event', refId: event.id })}
+          />
+        ) : null}
+        <EventExtras event={event} />
+        {event.myStatus === 'host' ? <HostTools event={event} /> : null}
       </ScrollView>
 
       <View
@@ -226,39 +264,53 @@ function Loaded({ event }: { event: Event }) {
   );
 }
 
+/** The one thing a host does most, kept within reach. */
 function HostActions({ event }: { event: Event }) {
   const { t } = useTranslation();
+
+  return (
+    <Button
+      label={
+        event.pendingRequests > 0
+          ? t('events.requestsWaiting', { count: event.pendingRequests })
+          : t('events.guests')
+      }
+      onPress={() => router.push(`/events/${event.id}/guests` as Href)}
+    />
+  );
+}
+
+/** Changing or calling off the event: rare, so at the end of the page rather than over it. */
+function HostTools({ event }: { event: Event }) {
+  const { t } = useTranslation();
   const cancel = useCancelEvent(event.id);
-  const open = event.status === 'PUBLISHED';
+  if (event.status !== 'PUBLISHED') return null;
 
   return (
     <>
-      <Button
-        label={
-          event.pendingRequests > 0
-            ? t('events.requestsWaiting', { count: event.pendingRequests })
-            : t('events.guests')
-        }
-        onPress={() => router.push(`/events/${event.id}/guests` as Href)}
-      />
-      {open && event.myStatus === 'host' ? (
+      {!event.started ? (
         <Button
           variant="secondary"
-          label={t('events.cancelEvent')}
-          loading={cancel.isPending}
-          onPress={() =>
-            Alert.alert(t('events.cancelTitle'), t('events.cancelBody'), [
-              { text: t('events.keep'), style: 'cancel' },
-              {
-                text: t('events.cancelEvent'),
-                style: 'destructive',
-                onPress: () =>
-                  cancel.mutate(undefined, { onError: (e) => Alert.alert(t(errorKey(e))) }),
-              },
-            ])
-          }
+          label={t('events.edit.title')}
+          onPress={() => router.push(`/events/${event.id}/edit` as Href)}
         />
       ) : null}
+      <Button
+        variant="secondary"
+        label={t('events.cancelEvent')}
+        loading={cancel.isPending}
+        onPress={() =>
+          Alert.alert(t('events.cancelTitle'), t('events.cancelBody'), [
+            { text: t('events.keep'), style: 'cancel' },
+            {
+              text: t('events.cancelEvent'),
+              style: 'destructive',
+              onPress: () =>
+                cancel.mutate(undefined, { onError: (e) => Alert.alert(t(errorKey(e))) }),
+            },
+          ])
+        }
+      />
     </>
   );
 }
@@ -272,7 +324,9 @@ function GuestActions({ event }: { event: Event }) {
   const rate = useRateHost(event.id);
   const [chosen, setChosen] = useState<string | undefined>(event.ticketTypes[0]?.id);
   const seat = event.myRegistration;
-  const status = seat && seat.status !== 'cancelled' ? seat.status : null;
+  // A cancelled or refunded seat may be asked for again.
+  const status =
+    seat && seat.status !== 'cancelled' && seat.status !== 'refunded' ? seat.status : null;
   const fail = (e: Error) => Alert.alert(t(errorKey(e)));
   const leaveButton = (label: string) => (
     <Button
@@ -383,8 +437,6 @@ function GuestActions({ event }: { event: Event }) {
       );
     case 'declined':
       return <>{note(t('events.declined'))}</>;
-    case 'refunded':
-      return <>{note(t('events.refunded'))}</>;
     default:
       break;
   }

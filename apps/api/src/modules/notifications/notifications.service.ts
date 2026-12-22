@@ -2,17 +2,22 @@ import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { type CursorQuery, cursorArgs, toPage } from '../../common/pagination/pagination.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
+import { PushService } from '../push/push.service.js';
+import { categoryOf, pushText } from '../push/push.templates.js';
 import type { NotifyInput } from './notifications.schemas.js';
 
 @Injectable()
 export class NotificationsService {
   private readonly logger = new Logger(NotificationsService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly push: PushService,
+  ) {}
 
   /**
-   * Creates an in-app notification. Other modules call this and never touch the table.
-   * Phase 4 adds push delivery here (queued, in batches, honouring the user's switches).
+   * Creates an in-app notification and sends it to the person's phones (honouring their switches).
+   * Other modules call this and never touch the table.
    */
   async notify(userId: string, input: NotifyInput): Promise<void> {
     await this.prisma.notification.create({
@@ -24,6 +29,7 @@ export class NotificationsService {
         data: (input.data ?? undefined) as Prisma.InputJsonValue | undefined,
       },
     });
+    this.sendPush([userId], input);
   }
 
   /** Same, but a failure here must never fail the action that caused it (e.g. accepting a friend). */
@@ -48,6 +54,7 @@ export class NotificationsService {
           data: (input.data ?? undefined) as Prisma.InputJsonValue | undefined,
         })),
       });
+      this.sendPush(userIds, input);
     } catch (error) {
       this.logger.error(
         `Could not notify ${userIds.length} people (${input.type}): ${String(error)}`,
@@ -75,6 +82,20 @@ export class NotificationsService {
     } catch (error) {
       this.logger.error(`Could not notify ${userId} (${input.type}): ${String(error)}`);
     }
+  }
+
+  private sendPush(userIds: string[], input: NotifyInput): void {
+    const data = input.data ?? {};
+    const route = typeof data.route === 'string' ? data.route : '/notifications';
+    this.push.send({
+      userIds,
+      category: categoryOf(input.type),
+      content: (language) => ({
+        title: input.title ?? 'Gatherly',
+        body: input.body ?? pushText(input.type, data, language),
+      }),
+      data: { route },
+    });
   }
 
   async list(userId: string, query: CursorQuery) {

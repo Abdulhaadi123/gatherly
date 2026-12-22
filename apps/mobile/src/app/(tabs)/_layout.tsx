@@ -1,5 +1,8 @@
 import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
 import { MeetButton, TabBarContainer, TabButton, useTabLabels } from '@/components/tab-bar';
+import { useQueryClient } from '@tanstack/react-query';
+import { useLive } from '@/features/chat/live';
+import { useUnreadChats } from '@/features/chat/queries';
 import { useMe } from '@/features/profile/queries';
 
 /**
@@ -8,6 +11,14 @@ import { useMe } from '@/features/profile/queries';
  */
 export default function TabsLayout() {
   const label = useTabLabels();
+  const client = useQueryClient();
+  const unreadChats = useUnreadChats().data?.count ?? 0;
+  // Keeps the list and the badge current while any tab is open.
+  useLive((event) => {
+    if (event.type !== 'inbox' && event.type !== 'resync') return;
+    void client.invalidateQueries({ queryKey: ['chats', 'list'] });
+    void client.invalidateQueries({ queryKey: ['chats', 'unread'] });
+  });
   const photos = useMe().data?.photos;
   const myPhoto = (photos?.find((p) => p.isMain) ?? photos?.[0])?.url;
 
@@ -30,6 +41,7 @@ export default function TabsLayout() {
               label={label.chat}
               icon="chatbubble-ellipses-outline"
               iconActive="chatbubble-ellipses"
+              badge={unreadChats}
             />
           </TabTrigger>
           <TabTrigger name="profile" href="/profile" asChild>

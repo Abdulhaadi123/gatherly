@@ -6,10 +6,10 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
-    "build": "prisma generate && nest build",
-    "dev": "prisma generate && nest start --watch",
-    "start": "nest start",
-    "start:prod": "node dist/main.js",
+    "build": "node init && prisma generate && nest build",
+    "dev": "node init && prisma generate && nest start --watch",
+    "start": "node init && nest start",
+    "start:prod": "node init && node dist/main.js",
     "lint": "oxlint --type-aware src/ test/",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
@@ -23,7 +23,7 @@
     "db:validate": "prisma validate",
     "db:seed": "pnpm build && node dist/scripts/seed.js",
     "admin:create": "pnpm build && node dist/scripts/create-admin.js",
-    "dev:stack": "pnpm build && node dist/dev/dev-stack.js"
+    "dev:stack": "node init && pnpm build && node dist/dev/dev-stack.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1189.0",
@@ -49,6 +49,7 @@
     "pino-http": "^11.0.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
+    "ws": "8.23.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -63,6 +64,7 @@
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.0.0",
+    "@types/ws": "8.18.2",
     "@vitest/coverage-v8": "^4.1.2",
     "oxlint": "^1.58.0",
     "oxlint-tsgolint": "^7.0.2001",

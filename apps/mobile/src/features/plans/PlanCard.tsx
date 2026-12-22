@@ -8,6 +8,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Card } from '@/components/ui/Card';
 import { cityName } from '@/lib/city';
 import { useTheme } from '@/theme/theme';
+import { mediaSource } from '@/lib/media';
 import { ACTIVITY_ICON, parseDay } from './logic';
 import type { Plan } from './queries';
 
@@ -62,7 +63,7 @@ export function PlanCard({ plan }: { plan: Plan }) {
         <View style={styles.top}>
           {plan.coverUrl ? (
             <Image
-              source={{ uri: plan.coverUrl }}
+              source={mediaSource(plan.coverUrl)}
               style={[
                 styles.cover,
                 { borderRadius: radius.md, backgroundColor: colors.surfaceMuted },

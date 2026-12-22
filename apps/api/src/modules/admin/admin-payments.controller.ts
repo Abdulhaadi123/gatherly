@@ -5,7 +5,6 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  Patch,
   Post,
   Put,
   Query,
@@ -24,7 +23,6 @@ import {
   adminPayoutSchema,
   adminRefundListQuerySchema,
   adminRefundPageSchema,
-  featuredSchema,
   instructionsSchema,
 } from './admin-payments.schemas.js';
 import { AdminPaymentsService } from './admin-payments.service.js';
@@ -153,20 +151,6 @@ export class AdminPaymentsController {
     @Body({ schema: adminPayoutSchema }) body: z.infer<typeof adminPayoutSchema>,
   ) {
     return this.finance.payOut(actor(admin, client), body.hostId, body.reference);
-  }
-
-  @AdminRoles('ADMIN', 'MODERATOR')
-  @Patch('events/:id/featured')
-  @ApiOperation({ summary: 'Feature an event, or stop featuring it' })
-  @ZodBody(featuredSchema)
-  @ZodResponse(200, adminOkSchema)
-  feature(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
-    @Param('id', { schema: uuid }) id: string,
-    @Body({ schema: featuredSchema }) body: z.infer<typeof featuredSchema>,
-  ) {
-    return this.finance.feature(actor(admin, client), id, body.featured);
   }
 
   @AdminRoles('ADMIN')
