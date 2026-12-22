@@ -3,6 +3,7 @@ import { Image } from 'expo-image';
 import { type Href, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   BackHandler,
   KeyboardAvoidingView,
@@ -28,39 +29,51 @@ import { TextField } from '@/components/ui/TextField';
 import { WizardFooter } from '@/components/ui/WizardFooter';
 import { RowGroup, SwitchRow } from '@/components/ui/rows';
 import { errorKey } from '@/features/auth/errors';
+import { useMyCircles } from '@/features/circles/queries';
+import { useFriends } from '@/features/friends/queries';
 import { pickPhoto } from '@/features/profile/pick-photo';
+import { flattenPages } from '@/lib/paging';
 import { useTheme } from '@/theme/theme';
+import { mediaSource } from '@/lib/media';
 import {
   AUDIENCES,
   CUTOFF_HOURS,
-  DURATIONS,
   EVENT_CATEGORIES,
   type EventDraft,
+  MAX_CO_HOSTS,
   MAX_TICKETS,
   MIN_PRICE_RUPEES,
-  TIME_CHOICES,
   type TicketDraft,
   WIZARD_STEPS,
-  dayChoices,
+  copyOf,
   emptyDraft,
-  schedule,
   stepError,
 } from './logic';
-import { useCreateEvent, usePayoutAccount } from './queries';
+import { useCreateEvent, useEvent, useHostedEvents, usePayoutAccount } from './queries';
+import { WhenFields } from './WhenFields';
 
 const STEPS = ['basics', 'when', 'rules'] as const;
+const NO_CIRCLE = 'NONE';
 
 /** Three steps to publish an event: what, when and where, then who may come and for how much. */
-export function EventWizard({ circleId }: { circleId?: string }) {
-  const { t, i18n } = useTranslation();
+function Wizard({ initial }: { initial: EventDraft }) {
+  const { t } = useTranslation();
   const { colors, layout, radius } = useTheme();
   const insets = useSafeAreaInsets();
   const create = useCreateEvent();
   const payout = usePayoutAccount();
-  const [draft, setDraft] = useState<EventDraft>(emptyDraft);
+  const [draft, setDraft] = useState<EventDraft>(initial);
   const [step, setStep] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
-  const [picking, setPicking] = useState<'day' | 'time' | null>(null);
+  const [sheet, setSheet] = useState<'copy' | 'circle' | 'hosts' | null>(null);
+  const past = flattenPages(useHostedEvents().data);
+  const circles = flattenPages(useMyCircles().data)
+    .filter((c) => c.status === 'APPROVED' && c.myStatus !== 'none' && c.myStatus !== 'requested')
+    .map((c) => ({ id: c.id, label: c.name }));
+  const friends = flattenPages(useFriends().data).map((c) => ({
+    id: c.user.id,
+    label: c.user.displayName,
+  }));
   const patch = (changes: Partial<EventDraft>) => {
     setDraft((d) => ({ ...d, ...changes }));
     setProblem(null);
@@ -100,13 +113,10 @@ export function EventWizard({ circleId }: { circleId?: string }) {
       ]);
       return;
     }
-    create.mutate(
-      { draft, circleId },
-      {
-        onSuccess: (event) => router.replace(`/events/${event.id}` as Href),
-        onError: (e) => setProblem(errorKey(e)),
-      },
-    );
+    create.mutate(draft, {
+      onSuccess: (event) => router.replace(`/events/${event.id}` as Href),
+      onError: (e) => setProblem(errorKey(e)),
+    });
   }
 
   async function chooseCover() {
@@ -118,15 +128,6 @@ export function EventWizard({ circleId }: { circleId?: string }) {
     }
   }
 
-  const dayLabel = (day: string) => {
-    const [y = 0, m = 1, d = 1] = day.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString(i18n.language, {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-    });
-  };
-  const planned = schedule(draft);
   const name = STEPS[step] ?? 'basics';
 
   return (
@@ -150,6 +151,14 @@ export function EventWizard({ circleId }: { circleId?: string }) {
 
         {step === 0 ? (
           <>
+            {!draft.from && past.length > 0 ? (
+              <Button
+                variant="tonal"
+                icon="copy-outline"
+                label={t('events.create.duplicate')}
+                onPress={() => setSheet('copy')}
+              />
+            ) : null}
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t(
@@ -165,9 +174,9 @@ export function EventWizard({ circleId }: { circleId?: string }) {
                 },
               ]}
             >
-              {draft.cover ? (
+              {draft.cover || draft.from ? (
                 <Image
-                  source={{ uri: draft.cover.uri }}
+                  source={mediaSource(draft.cover?.uri ?? draft.from?.coverUrl)}
                   style={StyleSheet.absoluteFill}
                   contentFit="cover"
                 />
@@ -208,34 +217,7 @@ export function EventWizard({ circleId }: { circleId?: string }) {
 
         {step === 1 ? (
           <>
-            <SelectField
-              label={t('events.create.day')}
-              value={draft.day ? dayLabel(draft.day) : null}
-              placeholder={t('events.create.chooseDay')}
-              onPress={() => setPicking('day')}
-            />
-            <SelectField
-              label={t('events.create.time')}
-              value={draft.time}
-              placeholder={t('events.create.time')}
-              onPress={() => setPicking('time')}
-            />
-            <AppText variant="bodyStrong">{t('events.create.length')}</AppText>
-            <View style={styles.chips}>
-              {DURATIONS.map((minutes) => (
-                <Chip
-                  key={minutes}
-                  label={t('events.create.minutes', { count: minutes })}
-                  selected={draft.durationMinutes === minutes}
-                  onPress={() => patch({ durationMinutes: minutes })}
-                />
-              ))}
-            </View>
-            {planned ? (
-              <Notice
-                message={`${planned.start.toLocaleString(i18n.language)} → ${planned.end.toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' })}`}
-              />
-            ) : null}
+            <WhenFields draft={draft} patch={patch} />
             <TextField
               label={t('events.create.area')}
               value={draft.area}
@@ -351,6 +333,27 @@ export function EventWizard({ circleId }: { circleId?: string }) {
               />
             ) : null}
 
+            <SelectField
+              label={t('events.create.circle')}
+              value={circles.find((c) => c.id === draft.circleId)?.label ?? null}
+              placeholder={t('events.create.noCircle')}
+              onPress={() => setSheet('circle')}
+            />
+            <SelectField
+              label={t('events.create.coHosts')}
+              value={
+                draft.coHostIds.length > 0
+                  ? t('events.create.coHostCount', { count: draft.coHostIds.length })
+                  : null
+              }
+              placeholder={t('events.create.coHostsHint')}
+              onPress={() =>
+                friends.length > 0
+                  ? setSheet('hosts')
+                  : Alert.alert(t('plans.create.noFriendsTitle'), t('plans.create.noFriendsBody'))
+              }
+            />
+
             <Checkbox
               checked={draft.conductAccepted}
               onChange={(conductAccepted) => patch({ conductAccepted })}
@@ -374,18 +377,38 @@ export function EventWizard({ circleId }: { circleId?: string }) {
       />
 
       <ChoiceSheet
-        visible={picking !== null}
-        title={t(picking === 'time' ? 'events.create.time' : 'events.create.day')}
+        visible={sheet !== null}
+        title={t(
+          sheet === 'copy'
+            ? 'events.create.duplicate'
+            : sheet === 'circle'
+              ? 'events.create.circle'
+              : 'events.create.coHosts',
+        )}
         options={
-          picking === 'time'
-            ? TIME_CHOICES.map((time) => ({ id: time, label: time }))
-            : dayChoices(new Date()).map((day) => ({ id: day, label: dayLabel(day) }))
+          sheet === 'copy'
+            ? past.map((e) => ({ id: e.id, label: e.title }))
+            : sheet === 'circle'
+              ? [{ id: NO_CIRCLE, label: t('events.create.noCircle') }, ...circles]
+              : friends
         }
-        selected={[picking === 'time' ? draft.time : (draft.day ?? '')]}
-        onChange={([picked]) =>
-          picked && patch(picking === 'time' ? { time: picked } : { day: picked })
+        selected={
+          sheet === 'circle'
+            ? [draft.circleId ?? NO_CIRCLE]
+            : sheet === 'copy'
+              ? []
+              : draft.coHostIds
         }
-        onClose={() => setPicking(null)}
+        max={sheet === 'hosts' ? MAX_CO_HOSTS : 1}
+        onChange={(picked) => {
+          if (sheet === 'hosts') patch({ coHostIds: picked });
+          if (sheet === 'circle')
+            patch({ circleId: picked[0] === NO_CIRCLE ? null : (picked[0] ?? null) });
+          // A fresh form filled from the chosen event.
+          if (sheet === 'copy' && picked[0])
+            router.replace(`/events/new?from=${picked[0]}` as Href);
+        }}
+        onClose={() => setSheet(null)}
       />
     </KeyboardAvoidingView>
   );
@@ -394,6 +417,7 @@ export function EventWizard({ circleId }: { circleId?: string }) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
+  loading: { alignItems: 'center', justifyContent: 'center', padding: 24 },
   content: { gap: 14, paddingBottom: 24 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cover: {
@@ -407,3 +431,26 @@ const styles = StyleSheet.create({
   },
   ticket: { gap: 10 },
 });
+
+/** A new event: blank, inside a circle, or copied from an earlier one of mine. */
+export function EventWizard({ circleId, from }: { circleId?: string; from?: string }) {
+  if (from) return <CopyWizard key={from} eventId={from} />;
+  return <Wizard initial={{ ...emptyDraft(), circleId: circleId ?? null }} />;
+}
+
+/** Waits for the earlier event, then starts the form from it. */
+function CopyWizard({ eventId }: { eventId: string }) {
+  const { colors } = useTheme();
+  const { t } = useTranslation();
+  const event = useEvent(eventId);
+  if (event.data) return <Wizard initial={copyOf(event.data)} />;
+  return (
+    <View style={[styles.root, styles.loading, { backgroundColor: colors.background }]}>
+      {event.isError ? (
+        <Notice tone="error" message={t(errorKey(event.error))} />
+      ) : (
+        <ActivityIndicator color={colors.primary} />
+      )}
+    </View>
+  );
+}

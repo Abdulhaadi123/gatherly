@@ -41,6 +41,7 @@ const TAG_ICONS: Record<NotificationTag, keyof typeof Ionicons.glyphMap> = {
   plan: 'calendar-outline',
   post: 'chatbubble-outline',
   event: 'ticket-outline',
+  chat: 'chatbubbles-outline',
   connection: 'people-outline',
   account: 'notifications-outline',
 };

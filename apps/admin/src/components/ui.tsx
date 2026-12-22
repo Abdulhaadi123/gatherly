@@ -69,3 +69,11 @@ export function NextPage({ href, show }: { href: string; show: boolean }) {
 export function dateTime(iso: string): string {
   return new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 }
+
+/**
+ * Shown while a page's live data loads. Each route folder has its own `loading.tsx` that exports this:
+ * a boundary shared by several routes is already open when moving between them, so it would not show.
+ */
+export function PageLoading() {
+  return <div className="mx-auto max-w-4xl text-muted">Loading…</div>;
+}

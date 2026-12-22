@@ -37,7 +37,7 @@ const SAFE_ROUTES = [
   /^\/connections(\/requests)?$/,
   /^\/users\/[0-9a-f-]{36}$/,
   /^\/circles\/(mine|[0-9a-f-]{36})$/,
-  /^\/(posts|plans|events)\/[0-9a-f-]{36}$/,
+  /^\/(posts|plans|events|chats)\/[0-9a-f-]{36}$/,
 ];
 export function routeFromNotification(data: Record<string, unknown> | null): string | null {
   const route = data?.route;
@@ -46,7 +46,8 @@ export function routeFromNotification(data: Record<string, unknown> | null): str
     : null;
 }
 
-export type NotificationTag = 'circle' | 'plan' | 'post' | 'event' | 'connection' | 'account';
+export type NotificationTag =
+  'circle' | 'plan' | 'post' | 'event' | 'chat' | 'connection' | 'account';
 
 /** The small label on a notification that says what it is about. */
 export function tagOfNotification(type: string): NotificationTag {
@@ -54,6 +55,7 @@ export function tagOfNotification(type: string): NotificationTag {
   if (type.startsWith('plan_') || type === 'friend_plan') return 'plan';
   if (type.startsWith('post_')) return 'post';
   if (type.startsWith('event_')) return 'event';
+  if (type.startsWith('chat_')) return 'chat';
   if (type.startsWith('connection_')) return 'connection';
   return 'account';
 }

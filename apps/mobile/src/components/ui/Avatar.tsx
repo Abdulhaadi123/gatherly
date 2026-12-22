@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/theme';
+import { mediaSource } from '@/lib/media';
 import { AppText } from './AppText';
 
 interface AvatarProps {
@@ -29,7 +30,7 @@ export function Avatar({ uri, name, size = 44 }: AvatarProps) {
     >
       {uri ? (
         <Image
-          source={{ uri }}
+          source={mediaSource(uri)}
           style={{ width: size, height: size }}
           contentFit="cover"
           transition={150}
@@ -39,7 +40,11 @@ export function Avatar({ uri, name, size = 44 }: AvatarProps) {
         <AppText
           variant="bodyStrong"
           color="primary"
-          style={{ fontSize: Math.max(12, size * 0.36) }}
+          // The line has to grow with the letters, or large initials are cut off.
+          style={{
+            fontSize: Math.max(12, size * 0.36),
+            lineHeight: Math.max(16, size * 0.46),
+          }}
         >
           {initials || '?'}
         </AppText>

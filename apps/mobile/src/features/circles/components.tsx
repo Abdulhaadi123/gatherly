@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { errorKey } from '@/features/auth/errors';
 import { cityName } from '@/lib/city';
 import { useTheme } from '@/theme/theme';
+import { mediaSource } from '@/lib/media';
 import { CATEGORY_ICON, type CircleCategory } from './categories';
 import { type CircleCard, useJoinCircle, useLeaveCircle } from './queries';
 
@@ -161,7 +162,7 @@ export function CircleTile({ circle, width }: { circle: CircleCard; width: numbe
       >
         <View>
           <Image
-            source={{ uri: circle.coverUrl }}
+            source={mediaSource(circle.coverUrl)}
             style={{
               width: '100%',
               height: Math.round(width * 0.58),

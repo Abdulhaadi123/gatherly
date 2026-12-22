@@ -9,6 +9,7 @@ import { errorKey } from '@/features/auth/errors';
 import { pickPhoto } from '@/features/profile/pick-photo';
 import { type Me, useRemovePhoto, useUploadPhoto } from '@/features/profile/queries';
 import { useTheme } from '@/theme/theme';
+import { mediaSource } from '@/lib/media';
 
 interface PhotoStepProps {
   photos: Me['photos'];
@@ -67,7 +68,7 @@ export function PhotoStep({ photos, error }: PhotoStepProps) {
         {current ? (
           <>
             <Image
-              source={{ uri: current.url }}
+              source={mediaSource(current.url)}
               style={StyleSheet.absoluteFill}
               contentFit="cover"
               transition={150}

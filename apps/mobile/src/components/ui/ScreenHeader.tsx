@@ -12,6 +12,8 @@ interface ScreenHeaderProps {
   hideBack?: boolean;
   right?: ReactNode;
   onBack?: () => void;
+  /** Makes the title a button, such as a chat's name opening what it belongs to. */
+  onTitlePress?: () => void;
   /** A cross instead of the arrow, for a sheet-like screen that is dismissed. */
   close?: boolean;
 }
@@ -23,6 +25,7 @@ export function ScreenHeader({
   close = false,
   right,
   onBack,
+  onTitlePress,
 }: ScreenHeaderProps) {
   const { colors, layout, shadow } = useTheme();
   const { t } = useTranslation();
@@ -55,9 +58,11 @@ export function ScreenHeader({
           />
         </Pressable>
       )}
-      <AppText variant="title" style={styles.title} numberOfLines={1} accessibilityRole="header">
-        {title}
-      </AppText>
+      <Pressable style={styles.title} disabled={!onTitlePress} onPress={onTitlePress}>
+        <AppText variant="title" numberOfLines={1} accessibilityRole="header">
+          {title}
+        </AppText>
+      </Pressable>
       {right}
     </View>
   );

@@ -97,6 +97,7 @@ model Message {
   poll      Poll?
 
   @@index([conversationId, id(sort: Desc)])
+  @@index([conversationId, createdAt])
   @@index([senderId, createdAt])
   @@map("messages")
 }

@@ -14,6 +14,7 @@ import { useMyCircles } from '@/features/circles/queries';
 import { useEvents } from '@/features/events/queries';
 import { useFriends } from '@/features/friends/queries';
 import { PlanCard } from '@/features/plans/PlanCard';
+import { useJoinedPlans } from '@/features/plans/queries';
 import { PostCard } from '@/features/posts/PostCard';
 import { api, request } from '@/lib/api';
 import { flattenPages, pagedQuery } from '@/lib/paging';
@@ -26,12 +27,6 @@ const useLikedPosts = () =>
   useInfiniteQuery(
     pagedQuery(['posts', 'feed', 'liked'], (cursor) =>
       request(() => api.GET('/v1/posts/liked', { params: { query: { cursor, limit: 20 } } })),
-    ),
-  );
-const useJoinedPlans = () =>
-  useInfiniteQuery(
-    pagedQuery(['plans', 'list', 'joined'], (cursor) =>
-      request(() => api.GET('/v1/plans/joined', { params: { query: { cursor, limit: 20 } } })),
     ),
   );
 

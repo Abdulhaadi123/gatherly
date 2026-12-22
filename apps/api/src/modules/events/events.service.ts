@@ -120,13 +120,7 @@ export class EventsService {
         code: 'can_only_invite_friends',
         message: 'You can only ask people you are connected with to co-host.',
       });
-    if (input.duplicatedFromId) {
-      const own = await this.prisma.event.count({
-        where: { id: input.duplicatedFromId, hostId: userId },
-      });
-      if (own === 0) throw notFound();
-    }
-    const coverKey = await this.verifyCover(userId, input.coverKey, input.duplicatedFromId);
+    const coverKey = await this.coverFor(userId, input.coverKey, input.duplicatedFromId);
 
     const { id } = await this.prisma.event.create({
       data: {
@@ -232,6 +226,39 @@ export class EventsService {
     });
   }
 
+  /** "Ask someone to come": each connection hears about it at most once a day. */
+  async invite(userId: string, eventId: string, userIds: string[]): Promise<{ invited: number }> {
+    const event = await this.assertVisible(userId, eventId);
+    if (event.status !== 'PUBLISHED' || event.over)
+      throw new ConflictException({
+        code: 'registration_closed',
+        message: 'Registration is closed.',
+      });
+    const friends = await this.connections.friendsAmong(userId, [...new Set(userIds)]);
+    if (friends.length === 0)
+      throw new BadRequestException({
+        code: 'can_only_invite_friends',
+        message: 'You can only ask people you are connected with.',
+      });
+    const { displayName } = await this.prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { displayName: true },
+    });
+    await Promise.all(
+      friends.map((friendId) =>
+        this.notifications.notifyOnceSafely(
+          friendId,
+          {
+            type: 'event_invite',
+            data: { route: `/events/${eventId}`, person: displayName, name: event.title },
+          },
+          { key: `event_invite:${eventId}:${userId}`, withinMs: 86_400_000 },
+        ),
+      ),
+    );
+    return { invited: friends.length };
+  }
+
   async answerCoHost(
     userId: string,
     eventId: string,
@@ -272,6 +299,8 @@ export class EventsService {
     if (query.circleId) {
       await this.circles.postAccess(viewerId, query.circleId);
       scope.push({ communityId: query.circleId });
+    } else if (query.hostId) {
+      scope.push({ hostId: query.hostId });
     } else if (!query.going) {
       const { cityId } = await this.prisma.user.findUniqueOrThrow({
         where: { id: viewerId },
@@ -398,6 +427,7 @@ export class EventsService {
       requiresApproval: more.requiresApproval,
       registrationClosesAt: closesAt.toISOString(),
       registrationOpen: card.status === 'PUBLISHED' && closesAt.getTime() > Date.now(),
+      started: row.startsAt.getTime() <= Date.now(),
       hostRating: rating,
       myRegistration: mine
         ? {
@@ -487,14 +517,18 @@ export class EventsService {
     return rows.map((r) => r.userId);
   }
 
-  /** A duplicated event may reuse the old cover; anything else must be a fresh upload of the host's. */
-  private async verifyCover(userId: string, key: string, duplicatedFromId?: string) {
-    if (duplicatedFromId) {
-      const same = await this.prisma.event.count({
-        where: { id: duplicatedFromId, coverKey: key },
-      });
-      if (same > 0) return key;
-    }
+  /** A fresh upload of the host's, or (duplicating) the picture of their earlier event. */
+  private async coverFor(userId: string, key?: string, duplicatedFromId?: string) {
+    const earlier = duplicatedFromId
+      ? await this.prisma.event.findFirst({
+          where: { id: duplicatedFromId, hostId: userId },
+          select: { coverKey: true },
+        })
+      : null;
+    if (duplicatedFromId && !earlier) throw notFound();
+    if (!key && earlier) return earlier.coverKey;
+    if (!key)
+      throw new BadRequestException({ code: 'photo_not_uploaded', message: 'Add a cover.' });
     return this.uploads.verify(userId, COVER_FOLDER, key);
   }
 

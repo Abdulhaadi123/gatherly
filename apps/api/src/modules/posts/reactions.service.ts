@@ -1,9 +1,10 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import type { CursorQuery } from '../../common/pagination/pagination.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { UserSummaryService } from '../directory/user-summary.service.js';
 import { BlocksService } from '../friends/blocks.service.js';
 import { visibleComment } from './comment-thread.js';
+import { castVote } from './poll-vote.js';
 import { postSelect, toPoll } from './posts.mapper.js';
 import { PostsService } from './posts.service.js';
 import type { PollResponse } from './posts.schemas.js';
@@ -121,37 +122,7 @@ export class ReactionsService {
       });
       if (!poll)
         throw new NotFoundException({ code: 'poll_not_found', message: 'This post has no poll.' });
-      const valid = new Set(poll.options.map((o) => o.id));
-      if (chosen.some((id) => !valid.has(id)) || (!poll.allowMultiple && chosen.length > 1))
-        throw new BadRequestException({
-          code: 'invalid_vote',
-          message: 'Choose from the options of this poll.',
-        });
-
-      // Votes on one poll take turns, so "what did I vote before" and the counters always agree.
-      await tx.$queryRaw`SELECT 1 FROM "polls" WHERE "id" = ${poll.id}::uuid FOR UPDATE`;
-      const mine = await tx.pollVote.findMany({
-        where: { userId, option: { pollId: poll.id } },
-        select: { optionId: true },
-      });
-      const before = new Set(mine.map((v) => v.optionId));
-      const removed = [...before].filter((id) => !chosen.includes(id));
-      const added = chosen.filter((id) => !before.has(id));
-
-      if (removed.length > 0) {
-        await tx.pollVote.deleteMany({ where: { userId, optionId: { in: removed } } });
-        await tx.pollOption.updateMany({
-          where: { id: { in: removed } },
-          data: { voteCount: { decrement: 1 } },
-        });
-      }
-      if (added.length > 0) {
-        await tx.pollVote.createMany({ data: added.map((optionId) => ({ optionId, userId })) });
-        await tx.pollOption.updateMany({
-          where: { id: { in: added } },
-          data: { voteCount: { increment: 1 } },
-        });
-      }
+      await castVote(tx, userId, poll, chosen);
 
       const fresh = await tx.poll.findUniqueOrThrow({
         where: { id: poll.id },

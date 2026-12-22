@@ -10,6 +10,7 @@ describe('parsePrefs', () => {
     expect(parsePrefs('{"language":"ar","darkMode":"dark","globalPosts":true}')).toEqual({
       globalPosts: true,
       exploreDismissed: false,
+      topicNotes: [],
       language: 'ar',
       darkMode: 'dark',
     });
@@ -21,6 +22,7 @@ describe('parsePrefs', () => {
       darkMode: 'system',
       globalPosts: false,
       exploreDismissed: false,
+      topicNotes: [],
     };
     expect(parsePrefs(null)).toEqual(defaults);
     expect(parsePrefs('not json')).toEqual(defaults);

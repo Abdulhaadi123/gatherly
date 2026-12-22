@@ -32,7 +32,8 @@ export function PayScreen({ eventId }: { eventId: string }) {
 
   async function choose() {
     try {
-      const file = await pickPhoto([3, 4]);
+      // Whole, never cropped: the transaction number can sit anywhere on a receipt.
+      const file = await pickPhoto(null);
       if (file) setProof(file);
     } catch (e) {
       Alert.alert(t(errorKey(e)));

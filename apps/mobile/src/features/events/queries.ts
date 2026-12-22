@@ -9,7 +9,7 @@ import {
 } from '@/features/profile/upload';
 import { api, request } from '@/lib/api';
 import { pagedQuery } from '@/lib/paging';
-import { type EventCategory, type EventDraft, toRequest } from './logic';
+import { type changesTo, type EventCategory, type EventDraft, toRequest } from './logic';
 
 const PAGE = 20;
 type Picture = PickedFile & { sizeBytes: number };
@@ -18,6 +18,7 @@ export interface EventFilters {
   when?: 'upcoming' | 'past';
   category?: EventCategory;
   circleId?: string;
+  hostId?: string;
   going?: boolean;
   q?: string;
   topic?: 'coffee' | 'boardGames' | 'art' | 'sports';
@@ -49,12 +50,13 @@ export const useEvents = (filters: EventFilters = {}, enabled = true) =>
     enabled,
   });
 
-export const useHostedEvents = () =>
-  useInfiniteQuery(
-    pagedQuery(['events', 'hosting'], (cursor) =>
+export const useHostedEvents = (enabled = true) =>
+  useInfiniteQuery({
+    ...pagedQuery(['events', 'hosting'], (cursor) =>
       request(() => api.GET('/v1/events/hosting', { params: { query: { cursor, limit: PAGE } } })),
     ),
-  );
+    enabled,
+  });
 
 export const useEvent = (eventId: string) =>
   useQuery({ queryKey: ['events', 'detail', eventId], queryFn: () => fetchEvent(eventId) });
@@ -127,15 +129,78 @@ async function upload(
   return ticket.key;
 }
 
+const uploadCover = (file: Picture) =>
+  upload((body) => request(() => api.POST('/v1/events/cover-upload-url', { body })), file);
+
 export const useCreateEvent = () =>
-  useEventMutation(async ({ draft, circleId }: { draft: EventDraft; circleId?: string }) => {
-    if (!draft.cover) throw new Error('the cover is missing');
-    const coverKey = await upload(
-      (body) => request(() => api.POST('/v1/events/cover-upload-url', { body })),
-      draft.cover,
-    );
-    return request(() => api.POST('/v1/events', { body: toRequest(draft, coverKey, circleId) }));
+  useEventMutation(async (draft: EventDraft) => {
+    // A copied event keeps the earlier picture unless a new one was chosen.
+    const coverKey = draft.cover ? await uploadCover(draft.cover) : undefined;
+    return request(() => api.POST('/v1/events', { body: toRequest(draft, coverKey) }));
   });
+
+export const useUpdateEvent = (eventId: string) =>
+  useEventMutation(async (v: { changes: ReturnType<typeof changesTo>; cover: Picture | null }) => {
+    const coverKey = v.cover ? await uploadCover(v.cover) : undefined;
+    return request(() =>
+      api.PATCH('/v1/events/{eventId}', {
+        params: { path: { eventId } },
+        body: { ...v.changes, coverKey },
+      }),
+    );
+  });
+
+export const useInvite = (eventId: string) =>
+  useMutation({
+    mutationFn: (userIds: string[]) =>
+      request(() =>
+        api.POST('/v1/events/{eventId}/invites', {
+          params: { path: { eventId } },
+          body: { userIds },
+        }),
+      ),
+  });
+
+const fetchWall = (eventId: string, cursor?: string) =>
+  request(() =>
+    api.GET('/v1/events/{eventId}/photos', {
+      params: { path: { eventId }, query: { cursor, limit: PAGE } },
+    }),
+  );
+export type EventPhoto = Awaited<ReturnType<typeof fetchWall>>['items'][number];
+
+export const useEventPhotos = (eventId: string) =>
+  useInfiniteQuery(pagedQuery(['events', 'photos', eventId], (c) => fetchWall(eventId, c)));
+
+export const useCirclePhotos = (circleId: string) =>
+  useInfiniteQuery(
+    pagedQuery(['events', 'circle-photos', circleId], (cursor) =>
+      request(() =>
+        api.GET('/v1/events/circle/{circleId}/photos', {
+          params: { path: { circleId }, query: { cursor, limit: PAGE } },
+        }),
+      ),
+    ),
+  );
+
+export const useAddPhoto = () =>
+  useEventMutation(async (v: { eventId: string; picture: Picture }) => {
+    const key = await upload(
+      (body) => request(() => api.POST('/v1/events/photo-upload-url', { body })),
+      v.picture,
+    );
+    return request(() =>
+      api.POST('/v1/events/{eventId}/photos', {
+        params: { path: { eventId: v.eventId } },
+        body: { key },
+      }),
+    );
+  });
+
+export const useRemovePhoto = () =>
+  useEventMutation((v: { eventId: string; photoId: string }) =>
+    request(() => api.DELETE('/v1/events/{eventId}/photos/{photoId}', { params: { path: v } })),
+  );
 
 export const useRegister = (eventId: string) =>
   useEventMutation((ticketTypeId: string | undefined) =>

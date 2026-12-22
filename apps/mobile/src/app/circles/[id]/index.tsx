@@ -32,6 +32,8 @@ import {
 import { PersonRow } from '@/features/friends/components';
 import { CirclePlans } from '@/features/plans/PlanLists';
 import { SaveButton } from '@/features/saved/SaveButton';
+import { useOpenChat } from '@/features/chat/queries';
+import { CircleGallery } from '@/features/events/CircleGallery';
 import { EventCard } from '@/features/events/EventCard';
 import { useEvents } from '@/features/events/queries';
 import { CirclePosts } from '@/features/posts/CirclePosts';
@@ -39,6 +41,7 @@ import { cityName } from '@/lib/city';
 import { flattenPages } from '@/lib/paging';
 import { i18n } from '@/i18n';
 import { useTheme } from '@/theme/theme';
+import { mediaSource } from '@/lib/media';
 
 type Tab = 'main' | 'posts' | 'events' | 'voice' | 'about';
 const TABS: Tab[] = ['main', 'posts', 'events', 'voice', 'about'];
@@ -56,6 +59,7 @@ export default function CircleScreen() {
   const leave = useLeaveCircle();
   const [tab, setTab] = useState<Tab>('main');
   const [welcome, setWelcome] = useState(false);
+  const openChat = useOpenChat();
   const data = circle.data;
   const round = layout.minTouchTarget + 4;
 
@@ -114,7 +118,7 @@ export default function CircleScreen() {
       >
         <View style={styles.hero}>
           <Image
-            source={{ uri: data.coverUrl }}
+            source={mediaSource(data.coverUrl)}
             style={{ height: COVER_HEIGHT + insets.top, backgroundColor: colors.surfaceMuted }}
             contentFit="cover"
           />
@@ -225,6 +229,15 @@ export default function CircleScreen() {
               onJoined={() => setWelcome(true)}
               onPressJoined={menu}
             />
+            {isMember && data.status === 'APPROVED' ? (
+              <Button
+                icon="chatbubbles-outline"
+                variant="tonal"
+                label={t('chat.circleChat')}
+                loading={openChat.isPending}
+                onPress={() => openChat.mutate({ kind: 'circle', refId: data.id })}
+              />
+            ) : null}
             {data.canInvite && data.status === 'APPROVED' ? (
               <Button
                 label={t('circles.inviteConnections')}
@@ -423,6 +436,7 @@ function AboutTab({ id, live }: { id: string; live: boolean }) {
           <AppText>{circle.data.description}</AppText>
         </>
       ) : null}
+      {live ? <CircleGallery circleId={id} /> : null}
       <View style={styles.peopleButton}>
         <Button
           label={t('circles.people')}

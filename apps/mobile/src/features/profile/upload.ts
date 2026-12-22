@@ -55,9 +55,10 @@ export async function sendToStorage(
   file: PickedFile,
   contentType: string,
 ): Promise<void> {
-  const response = await fetch(ticket.url, {
-    method: 'POST',
-    body: await buildUploadForm(ticket, { ...file, mimeType: contentType }),
+  const body = await buildUploadForm(ticket, { ...file, mimeType: contentType });
+  // A dropped connection is thrown as a bare TypeError; name it, so the person is told to check it.
+  const response = await fetch(ticket.url, { method: 'POST', body }).catch(() => {
+    throw new ApiError(0, 'network_error', 'The upload did not reach storage.');
   });
   if (!response.ok)
     throw new ApiError(

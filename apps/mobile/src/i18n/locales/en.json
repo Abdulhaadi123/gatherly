@@ -141,7 +141,16 @@
     "refund_already_requested": "Your refund is already being handled.",
     "payment_not_found": "There is no confirmed payment to refund.",
     "not_event_host": "Only the hosts can do that.",
-    "can_only_invite_friends": "You can only ask connections to co-host."
+    "can_only_invite_friends": "You can only ask connections to co-host.",
+    "cannot_add_photo": "People who were there can add pictures once the event has started.",
+    "photo_not_found": "This picture is no longer here.",
+    "chat_not_found": "This chat is not available.",
+    "message_not_found": "This message is no longer here.",
+    "cannot_send": "You cannot send messages in this chat.",
+    "not_connected": "You can message people you are connected with.",
+    "cannot_add_to_group": "You can add friends in your city.",
+    "group_full": "This group is full.",
+    "not_chat_admin": "Only a group admin can do that."
   },
   "welcome": {
     "title": "Meet people in real life, not just online.",
@@ -453,6 +462,21 @@
       },
       "event_payment_rejected": {
         "title": "We could not confirm your payment for {{name}}"
+      },
+      "event_invite": {
+        "title": "{{person}} invited you to {{name}}"
+      },
+      "chat_group_added": {
+        "title": "{{person}} added you to {{name}}"
+      },
+      "event_refund_approved": {
+        "title": "Your refund for {{name}} was approved"
+      },
+      "event_refund_rejected": {
+        "title": "Your refund for {{name}} was not approved"
+      },
+      "event_refund_sent": {
+        "title": "Your refund for {{name}} has been sent"
       }
     },
     "preferences": "Notification settings",
@@ -462,7 +486,8 @@
       "post": "Post",
       "connection": "Connection",
       "account": "Account",
-      "event": "Event"
+      "event": "Event",
+      "chat": "Chat"
     }
   },
   "settings": {
@@ -1090,9 +1115,9 @@
   },
   "search": {
     "open": "Search",
-    "placeholder": "Search plans and circles",
+    "placeholder": "Search plans, events and circles",
     "clear": "Clear search",
-    "hint": "Search your city for plans and circles, or start from a topic.",
+    "hint": "Search your city for plans, events and circles, or start from a topic.",
     "nothing": "Nothing found for “{{query}}”.",
     "moreCircles": "Show more circles",
     "tabs": {
@@ -1288,9 +1313,9 @@
       "past": "Past"
     },
     "ticketEmpty": {
-      "going": "Events you sign up for show up here.",
-      "hosting": "Events you host show up here.",
-      "past": "Events you went to show up here."
+      "going": "What you sign up for shows up here.",
+      "hosting": "What you host shows up here.",
+      "past": "What you went to shows up here."
     },
     "guestTabs": {
       "requested": "Asking",
@@ -1398,7 +1423,186 @@
       "ticketsHint": "Leave empty for a free event. A ticket costs at least Rs {{price}}.",
       "minutes": "{{count}} min",
       "hours_one": "{{count}} hour",
-      "hours": "{{count}} hours"
+      "hours": "{{count}} hours",
+      "duplicate": "Duplicate a past event",
+      "circle": "Post in a circle (optional)",
+      "noCircle": "No circle",
+      "coHosts": "Co-hosts (optional)",
+      "coHostsHint": "Choose from your connections",
+      "coHostCount_one": "{{count}} co-host",
+      "coHostCount": "{{count}} co-hosts"
+    },
+    "featured": "Featured",
+    "upcoming": "Upcoming events",
+    "mine": "My events",
+    "seeAll": "See all",
+    "moreFromHost": "More from this host",
+    "invite": {
+      "action": "Ask someone to come",
+      "sent": "Invitation sent."
+    },
+    "photos": {
+      "title": "Photos",
+      "add": "Add a picture",
+      "remove": "Remove picture",
+      "none": "Pictures from this circle's events will show up here.",
+      "submit": "Submit a picture",
+      "whichEvent": "Which event was it from?",
+      "attendFirst": "Come to one of this circle's events first, then add your pictures."
+    },
+    "rules": {
+      "link": "Event guidelines",
+      "body": "Be kind and on time. Meet in public places. Hosts refund paid tickets if an event does not happen. Report anything that feels unsafe."
+    },
+    "edit": {
+      "title": "Edit event",
+      "note": "People with a seat are told when the time or place changes. Who may come and the price cannot be changed."
+    },
+    "ticketKinds": {
+      "all": "All",
+      "plans": "Plans",
+      "events": "Events"
+    },
+    "browseCircles": "Browse circles",
+    "shareWeekAction": "Share this week",
+    "weekShare": "This week on Gatherly:",
+    "weekShareNone": "Nothing is planned on Gatherly this week. Host something!"
+  },
+  "chat": {
+    "newMessage": "New message",
+    "tabs": {
+      "people": "People",
+      "circles": "Circles",
+      "events": "Events"
+    },
+    "empty": {
+      "people": {
+        "title": "No chats yet",
+        "body": "Say hello to someone you are connected with.",
+        "action": "Start a chat"
+      },
+      "circles": {
+        "title": "No circle chats yet",
+        "body": "Join a circle to talk with its members.",
+        "action": "Find groups"
+      },
+      "events": {
+        "title": "No event chats yet",
+        "body": "Chats open for events you have a seat at.",
+        "action": "Explore events"
+      }
+    },
+    "preview": {
+      "system": "Group updated",
+      "none": "Say hello",
+      "media": "Picture or voice note",
+      "TEXT": "Message",
+      "IMAGE": "📷 Picture",
+      "VOICE": "🎤 Voice note",
+      "POLL": "📊 Poll",
+      "GIF": "GIF",
+      "GAME": "Game",
+      "SYSTEM": "Group updated"
+    },
+    "someone": "Someone",
+    "system": {
+      "group_created": "{{actor}} created the group",
+      "renamed": "{{actor}} renamed the group",
+      "member_added": "{{actor}} added {{target}}",
+      "member_removed": "{{actor}} removed {{target}}",
+      "member_left": "{{actor}} left"
+    },
+    "removed": "This message was removed",
+    "holdForOptions": "Hold for reactions and options",
+    "seen": "Seen",
+    "votes_one": "{{count}} vote",
+    "votes": "{{count}} votes",
+    "play": "Play voice note",
+    "pause": "Pause",
+    "record": "Record a voice note",
+    "discard": "Discard",
+    "send": "Send",
+    "micNeeded": "Allow the microphone to record a voice note.",
+    "placeholder": "Message",
+    "poll": {
+      "title": "New poll",
+      "ask": "Question",
+      "question": "Ask a question."
+    },
+    "typing": "{{name}} is typing…",
+    "activeNow": "Active now",
+    "members_one": "{{count}} person",
+    "members": "{{count}} people",
+    "delete": "Delete message",
+    "info": "Chat details",
+    "day": {
+      "today": "Today",
+      "yesterday": "Yesterday"
+    },
+    "introduce": "Introduce yourself to the group.",
+    "sayHello": "Say hello.",
+    "closed": {
+      "blocked": "You cannot send messages to this person.",
+      "not_connected": "Connect again to send messages.",
+      "closed": "This chat is closed."
+    },
+    "topic": {
+      "title": "Stay on topic in {{name}}",
+      "body": "Keep messages about what this circle is for, and be kind. Report anything that is not.",
+      "ok": "Got it"
+    },
+    "open": {
+      "direct": "View profile",
+      "circle": "Open circle",
+      "event": "Open event",
+      "plan": "Open plan"
+    },
+    "mute": "Mute notifications",
+    "unmute": "Turn notifications on",
+    "muteFor": "Mute for",
+    "muteHours": {
+      "8": "8 hours",
+      "168": "1 week",
+      "8760": "1 year"
+    },
+    "groupName": "Group name",
+    "viewProfile": "View profile",
+    "removeMember": "Remove from group",
+    "addPeople": "Add people",
+    "leave": "Leave group",
+    "leaveTitle": "Leave this group?",
+    "leaveBody": "You will stop receiving its messages.",
+    "search": "Search people, groups and events",
+    "newGroup": "New group",
+    "noFriends": "Add friends from your profile to message them.",
+    "groupsAndEvents": "Circles and events",
+    "kind": {
+      "circle": "Circle chat",
+      "event": "Event chat",
+      "plan": "Plan chat",
+      "direct": "Chat",
+      "group": "Group"
+    },
+    "group": {
+      "rule": "Friends in {{city}} can be added. {{count}} of {{max}} chosen.",
+      "nameRequired": "Give the group a name.",
+      "peopleRequired": "Choose at least one friend.",
+      "create": "Create group"
+    },
+    "message": "Message",
+    "planChat": "Plan chat",
+    "eventChat": "Event chat",
+    "circleChat": "Circle chat",
+    "attach": "Add to chat",
+    "attachments": {
+      "photo": "Photo",
+      "camera": "Camera",
+      "poll": "Poll"
+    },
+    "cameraNeeded": "Allow the camera to take a picture.",
+    "role": {
+      "admin": "Circle admin",
+      "host": "Host"
     }
   }
 }

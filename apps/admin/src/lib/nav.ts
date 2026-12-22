@@ -18,6 +18,7 @@ export const LIVE_NAV: ReadonlyArray<{ href: string; label: string; roles: reado
   [
     { href: '/users', label: 'People', roles: ['ADMIN', 'MODERATOR', 'SUPPORT'] },
     { href: '/circles', label: 'Circles', roles: ['ADMIN', 'MODERATOR'] },
+    { href: '/events', label: 'Events', roles: ['ADMIN', 'MODERATOR'] },
     { href: '/requests', label: 'Change requests', roles: ['ADMIN', 'SUPPORT'] },
     { href: '/reports', label: 'Reports', roles: ['ADMIN', 'MODERATOR'] },
     { href: '/payments', label: 'Payments', roles: ['ADMIN', 'FINANCE'] },
@@ -29,18 +30,6 @@ export function canSee(role: AdminRole, allowed: readonly AdminRole[]): boolean 
 }
 
 export const ADMIN_SECTIONS: AdminSection[] = [
-  {
-    slug: 'events',
-    label: 'Events',
-    phase: 3,
-    summary: 'Events, featured listings and host quality.',
-    features: [
-      'Featured events',
-      'Hostless auto-generated events',
-      'User tiers (Tier 1 only events)',
-      'Host ratings and top-host ranking',
-    ],
-  },
   {
     slug: 'verification',
     label: 'Verification',

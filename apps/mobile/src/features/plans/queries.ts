@@ -24,6 +24,19 @@ export const usePlans = (circleId?: string) =>
     pagedQuery(['plans', 'list', circleId ?? 'city'], (cursor) => fetchPlans(circleId, cursor)),
   );
 
+const myPlans = (path: '/v1/plans/mine' | '/v1/plans/joined', key: string) =>
+  pagedQuery(['plans', 'list', key], (cursor) =>
+    request(() => api.GET(path, { params: { query: { cursor, limit: PAGE } } })),
+  );
+
+/** Plans I made. */
+export const useMyPlans = (enabled = true) =>
+  useInfiniteQuery({ ...myPlans('/v1/plans/mine', 'mine'), enabled });
+
+/** Plans I asked to join or am in. */
+export const useJoinedPlans = (enabled = true) =>
+  useInfiniteQuery({ ...myPlans('/v1/plans/joined', 'joined'), enabled });
+
 const DECK_KEY = ['plans', 'deck'] as const;
 interface DeckData {
   pages: { items: Plan[]; hasSkipped: boolean }[];

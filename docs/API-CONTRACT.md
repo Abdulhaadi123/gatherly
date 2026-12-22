@@ -69,12 +69,17 @@ Search has no endpoint of its own: `GET /circles` and `GET /plans` take `q` (par
 Registration is idempotent by nature (one row per person per event), so it takes no `Idempotency-Key`; sending a
 receipt again while one is being checked returns the first.
 
-## Phase 4: chat and notifications
+## Phase 4: chat and notifications (built)
 
-REST: `GET /conversations`, `POST /conversations` (direct or group), `GET /conversations/:id/messages` (keyset),
-`POST /conversations/:id/messages`, `PUT /conversations/:id/read`, `POST /messages/:id/reactions`,
-`POST /conversations/:id/mute`, `POST /uploads/sign` (photo, voice).
-WebSocket `/ws`: `message.new`, `message.read`, `typing`, `presence`, `reaction`, `poll.vote`.
+| Area     | Endpoints                                                                                                                                 |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Lists    | `GET /chats?tab=people\|circles\|events`, `GET /chats/unread-count`, `POST /chats/open`, `POST /chats/groups`                             |
+| Chat     | `GET/PATCH /chats/:chatId`, `GET/POST /chats/:chatId/members`, `DELETE /chats/:chatId/members/:userId`, `PUT /chats/:chatId/mute\|read`   |
+| Messages | `GET/POST /chats/:chatId/messages` (keyset), `GET/DELETE .../messages/:messageId`, `PUT .../reactions`, `PUT .../vote`, `POST .../report` |
+| Uploads  | `POST /chats/media-upload-url` (photo, voice)                                                                                             |
+
+WebSocket `/ws`: send `auth`, `subscribe`, `unsubscribe`, `typing`; receive `ready`, `message`, `changed`, `typing`,
+`read`, `inbox`. Events carry ids only; content is read over REST.
 
 ## Phase 5 to 8 (outline)
 

@@ -1,10 +1,3 @@
-import { ComingSoon } from '@/components/ComingSoon';
-import { Screen } from '@/components/ui/Screen';
+import { ChatList } from '@/features/chat/ChatList';
 
-export default function ChatScreen() {
-  return (
-    <Screen>
-      <ComingSoon section="chat" phase={4} />
-    </Screen>
-  );
-}
+export default ChatList;

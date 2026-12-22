@@ -38,8 +38,9 @@ export class AdminModerationService {
     const [postIds, commentIds, planIds] = [idsOf('POST'), idsOf('COMMENT'), idsOf('PLAN')];
 
     const eventIds = idsOf('EVENT');
+    const messageIds = idsOf('MESSAGE');
 
-    const [posts, comments, plans, events] = await Promise.all([
+    const [posts, comments, plans, events, messages] = await Promise.all([
       postIds.length === 0
         ? []
         : this.prisma.post.findMany({
@@ -63,6 +64,12 @@ export class AdminModerationService {
         : this.prisma.event.findMany({
             where: { id: { in: eventIds } },
             select: { id: true, title: true, status: true, host: author },
+          }),
+      messageIds.length === 0
+        ? []
+        : this.prisma.message.findMany({
+            where: { id: { in: messageIds } },
+            select: { id: true, body: true, deletedAt: true, sender: author },
           }),
     ]);
 
@@ -88,6 +95,14 @@ export class AdminModerationService {
           author: row.host,
           anonymous: false,
           removed: row.status === 'CANCELLED',
+        });
+    for (const row of messages)
+      if (row.sender)
+        found.set(row.id, {
+          text: row.body ?? '(picture or voice note)',
+          author: row.sender,
+          anonymous: false,
+          removed: row.deletedAt !== null,
         });
     return found;
   }
@@ -167,6 +182,12 @@ export class AdminModerationService {
         if (stopped.count === 1) await openRefunds(tx, id);
         return;
       }
+      case 'MESSAGE':
+        await tx.message.updateMany({
+          where: { id, deletedAt: null },
+          data: { deletedAt: new Date() },
+        });
+        return;
       case 'PLAN':
         await tx.plan.updateMany({
           where: { id, status: 'ACTIVE' },

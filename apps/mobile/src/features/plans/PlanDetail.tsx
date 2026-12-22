@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   Alert,
   Pressable,
+  RefreshControl,
   ScrollView,
   Share,
   StyleSheet,
@@ -19,6 +20,7 @@ import { ChoiceSheet } from '@/components/ui/ChoiceSheet';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { ZoomableImage } from '@/components/ui/ZoomableImage';
 import { errorKey } from '@/features/auth/errors';
+import { useOpenChat } from '@/features/chat/queries';
 import { PersonRow } from '@/features/friends/components';
 import { REPORT_REASONS, type ReportReason } from '@/features/friends/queries';
 import { SaveButton } from '@/features/saved/SaveButton';
@@ -103,6 +105,14 @@ export function PlanDetail({ planId }: { planId: string }) {
         }
       />
       <ScrollView
+        // Being let in (or not) happens from the other person's phone.
+        refreshControl={
+          <RefreshControl
+            refreshing={query.isRefetching}
+            onRefresh={() => void query.refetch()}
+            tintColor={colors.primary}
+          />
+        }
         contentContainerStyle={[
           styles.content,
           { paddingHorizontal: layout.screenPadding, paddingBottom: insets.bottom + 32 },
@@ -201,6 +211,7 @@ function Actions({ plan, onCancelled }: { plan: Plan; onCancelled: () => void })
   const join = useJoinPlan();
   const leave = useLeavePlan();
   const cancel = useCancelPlan();
+  const openChat = useOpenChat();
   const answer = useAnswerTag(plan.id);
   const fail = { onError: (e: unknown) => Alert.alert(t(errorKey(e))) };
 
@@ -265,6 +276,16 @@ function Actions({ plan, onCancelled }: { plan: Plan; onCancelled: () => void })
             }
           />
         </>
+      ) : null}
+
+      {plan.myStatus === 'author' || plan.myStatus === 'joined' ? (
+        <Button
+          icon="chatbubbles-outline"
+          variant="tonal"
+          label={t('chat.planChat')}
+          loading={openChat.isPending}
+          onPress={() => openChat.mutate({ kind: 'plan', refId: plan.id })}
+        />
       ) : null}
 
       {plan.myStatus === 'none' ? (

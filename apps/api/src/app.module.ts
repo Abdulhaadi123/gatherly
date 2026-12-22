@@ -15,6 +15,7 @@ import { StorageModule } from './infrastructure/storage/storage.module.js';
 import { AccountModule } from './modules/account/account.module.js';
 import { AdminModule } from './modules/admin/admin.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { ChatModule } from './modules/chat/chat.module.js';
 import { CirclesModule } from './modules/circles/circles.module.js';
 import { EventsModule } from './modules/events/events.module.js';
 import { FriendsModule } from './modules/friends/friends.module.js';
@@ -65,6 +66,7 @@ import { UsersModule } from './modules/users/users.module.js';
     PlansModule,
     EventsModule,
     PaymentsModule,
+    ChatModule,
     SavedModule,
     NotificationsModule,
     ReferenceDataModule,

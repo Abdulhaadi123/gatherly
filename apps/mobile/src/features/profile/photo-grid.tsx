@@ -7,6 +7,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Notice } from '@/components/ui/Notice';
 import { errorKey } from '@/features/auth/errors';
 import { useTheme } from '@/theme/theme';
+import { mediaSource } from '@/lib/media';
 import { pickPhoto } from './pick-photo';
 import { type Me, useRemovePhoto, useSetMainPhoto, useUploadPhoto } from './queries';
 
@@ -77,7 +78,7 @@ export function PhotoGrid({ photos }: { photos: Me['photos'] }) {
               {photo ? (
                 <>
                   <Image
-                    source={{ uri: photo.url }}
+                    source={mediaSource(photo.url)}
                     style={StyleSheet.absoluteFill}
                     contentFit="cover"
                     transition={150}

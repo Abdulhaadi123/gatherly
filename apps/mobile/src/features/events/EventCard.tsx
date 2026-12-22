@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { cityName } from '@/lib/city';
 import { useTheme } from '@/theme/theme';
+import { mediaSource } from '@/lib/media';
 import { rupees } from './logic';
 import type { EventCard as Event } from './queries';
 
@@ -48,7 +49,7 @@ export function EventCard({ event }: { event: Event }) {
     >
       <View>
         <Image
-          source={{ uri: event.coverUrl }}
+          source={mediaSource(event.coverUrl)}
           style={[styles.cover, { backgroundColor: colors.surfaceMuted }]}
           contentFit="cover"
           recyclingKey={event.id}
@@ -58,6 +59,13 @@ export function EventCard({ event }: { event: Event }) {
             {price}
           </AppText>
         </View>
+        {event.isFeatured ? (
+          <View style={[styles.featured, { backgroundColor: colors.primary }]}>
+            <AppText variant="label" color="textOnPrimary">
+              {t('events.featured')}
+            </AppText>
+          </View>
+        ) : null}
         {event.status !== 'PUBLISHED' ? (
           <View style={[styles.state, { backgroundColor: colors.overlay }]}>
             <AppText variant="label" color="textOnPrimary">
@@ -105,6 +113,14 @@ const styles = StyleSheet.create({
     end: 10,
     paddingHorizontal: 12,
     paddingVertical: 6,
+    borderRadius: 999,
+  },
+  featured: {
+    position: 'absolute',
+    top: 10,
+    start: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: 999,
   },
   state: {

@@ -42,6 +42,8 @@ interface ListRowProps {
   destructive?: boolean;
   last?: boolean;
   right?: ReactNode;
+  /** Drawn before the text, such as a face. */
+  leading?: ReactNode;
 }
 
 /** A tappable row with an optional icon, subtitle, value and chevron. 56dp tall: easy to hit. */
@@ -54,6 +56,7 @@ export function ListRow({
   destructive = false,
   last = false,
   right,
+  leading,
 }: ListRowProps) {
   const { colors } = useTheme();
   const body = (
@@ -63,6 +66,7 @@ export function ListRow({
         !last && { borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth },
       ]}
     >
+      {leading}
       {icon ? (
         <Ionicons name={icon} size={22} color={destructive ? colors.danger : colors.text} />
       ) : null}

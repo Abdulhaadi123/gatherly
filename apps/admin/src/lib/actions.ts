@@ -259,3 +259,29 @@ export async function paymentInstructionsAction(
     ),
   );
 }
+
+// ── Events ────────────────────────────────────────────────────────────────────────────
+export async function featureEventAction(id: string, featured: boolean): Promise<FormState> {
+  const result = await attempt((api) =>
+    api.PATCH('/v1/admin/events/{id}/featured', { params: { path: { id } }, body: { featured } }),
+  );
+  if (!result.ok) return { error: result.message };
+  revalidatePath('/events');
+  return { done: 'Done.' };
+}
+
+export async function cancelEventAction(
+  id: string,
+  _prev: FormState,
+  data: FormData,
+): Promise<FormState> {
+  const result = await attempt((api) =>
+    api.POST('/v1/admin/events/{id}/cancel', {
+      params: { path: { id } },
+      body: { reason: text(data, 'reason') || undefined },
+    }),
+  );
+  if (!result.ok) return { error: result.message };
+  revalidatePath('/events');
+  return { done: 'Done.' };
+}

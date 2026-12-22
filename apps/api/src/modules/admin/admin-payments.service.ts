@@ -203,9 +203,9 @@ export class AdminPaymentsService {
     }));
   }
 
-  decideRefund(actor: Actor, refundId: string, decision: 'approve' | 'reject') {
+  async decideRefund(actor: Actor, refundId: string, decision: 'approve' | 'reject') {
     const status = decision === 'approve' ? ('APPROVED' as const) : ('REJECTED' as const);
-    return this.prisma.$transaction(async (tx) => {
+    await this.prisma.$transaction(async (tx) => {
       const moved = await tx.refundRequest.updateMany({
         where: { id: refundId, status: 'OPEN' },
         data: { status, handledById: actor.adminId, handledAt: new Date() },
@@ -221,8 +221,12 @@ export class AdminPaymentsService {
         },
         tx,
       );
-      return { id: refundId, status };
     });
+    await this.tellBuyer(
+      refundId,
+      decision === 'approve' ? 'event_refund_approved' : 'event_refund_rejected',
+    );
+    return { id: refundId, status };
   }
 
   /** The money has been sent back: reverse the sale and free the seat. */
@@ -266,7 +270,25 @@ export class AdminPaymentsService {
         tx,
       );
     });
+    await this.tellBuyer(refundId, 'event_refund_sent');
     return { id: refundId, status: 'PAID' };
+  }
+
+  /** Someone waiting for their money hears about every step, not only when they look. */
+  private async tellBuyer(refundId: string, type: string) {
+    const refund = await this.prisma.refundRequest.findUniqueOrThrow({
+      where: { id: refundId },
+      select: {
+        userId: true,
+        payment: { select: { event: { select: { id: true, title: true } } } },
+      },
+    });
+    const event = refund.payment.event;
+    if (!event) return;
+    await this.notifications.notifySafely(refund.userId, {
+      type,
+      data: { route: `/events/${event.id}`, name: event.title },
+    });
   }
 
   /** Hosts with money that can be sent now, with the account to send it to. */
@@ -350,23 +372,6 @@ export class AdminPaymentsService {
       );
       return { id: payout.id, amountMinor: availableMinor };
     });
-  }
-
-  async feature(actor: Actor, eventId: string, featured: boolean) {
-    const moved = await this.prisma.event.updateMany({
-      where: { id: eventId, status: 'PUBLISHED' },
-      data: { isFeatured: featured },
-    });
-    if (moved.count === 0)
-      throw new NotFoundException({ code: 'event_not_found', message: 'This event is not live.' });
-    await this.audit.entry({
-      adminId: actor.adminId,
-      action: featured ? 'event.feature' : 'event.unfeature',
-      entityType: 'event',
-      entityId: eventId,
-      ip: actor.ip,
-    });
-    return { ok: true as const };
   }
 
   async setInstructions(actor: Actor, instructions: string) {

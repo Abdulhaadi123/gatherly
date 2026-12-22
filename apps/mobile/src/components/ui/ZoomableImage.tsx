@@ -5,6 +5,7 @@ import { Modal, Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/theme';
+import { mediaSource } from '@/lib/media';
 
 interface ZoomableImageProps {
   uri: string;
@@ -28,7 +29,7 @@ export function ZoomableImage({ uri, aspectRatio = 4 / 3 }: ZoomableImageProps) 
         onPress={() => setOpen(true)}
       >
         <Image
-          source={{ uri }}
+          source={mediaSource(uri)}
           style={{
             width: '100%',
             aspectRatio,
@@ -41,7 +42,7 @@ export function ZoomableImage({ uri, aspectRatio = 4 / 3 }: ZoomableImageProps) 
       </Pressable>
       {open ? (
         <Modal visible animationType="fade" onRequestClose={() => setOpen(false)}>
-          <Image source={{ uri }} style={styles.full} contentFit="contain" />
+          <Image source={mediaSource(uri)} style={styles.full} contentFit="contain" />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t('common.close')}
