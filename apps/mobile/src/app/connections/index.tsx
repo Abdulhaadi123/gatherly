@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { AppText } from '@/components/ui/AppText';
+import { PagedList } from '@/components/PagedList';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
@@ -15,7 +15,6 @@ import {
   useRespond,
   useSentRequests,
 } from '@/features/friends/queries';
-import { flattenPages } from '@/lib/paging';
 import { useTheme } from '@/theme/theme';
 
 type Tab = 'friends' | 'requests' | 'sent';
@@ -32,9 +31,10 @@ export default function ConnectionsScreen({ initialTab = 'friends' }: { initialT
   const sent = useSentRequests();
   const respond = useRespond();
   const remove = useRemoveConnection();
+  const answering = respond.isPending ? respond.variables?.id : undefined;
+  const removing = remove.isPending ? remove.variables : undefined;
 
   const query = tab === 'friends' ? friends : tab === 'requests' ? incoming : sent;
-  const items = flattenPages(query.data);
 
   const actions = (item: ConnectionItem) => {
     if (tab === 'requests') {
@@ -42,18 +42,27 @@ export default function ConnectionsScreen({ initialTab = 'friends' }: { initialT
         <View style={styles.actions}>
           <Button
             label={t('friends.accept')}
+            loading={answering === item.id}
             onPress={() => respond.mutate({ id: item.id, action: 'accept' })}
           />
           <Button
             label={t('friends.decline')}
             variant="secondary"
+            disabled={answering === item.id}
             onPress={() => respond.mutate({ id: item.id, action: 'decline' })}
           />
         </View>
       );
     }
     const label = tab === 'sent' ? t('friends.cancel') : t('friends.remove');
-    return <Button label={label} variant="secondary" onPress={() => remove.mutate(item.id)} />;
+    return (
+      <Button
+        label={label}
+        variant="secondary"
+        loading={removing === item.id}
+        onPress={() => remove.mutate(item.id)}
+      />
+    );
   };
 
   return (
@@ -69,39 +78,13 @@ export default function ConnectionsScreen({ initialTab = 'friends' }: { initialT
           />
         ))}
       </View>
-      <FlatList
-        data={items}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={{
-          paddingHorizontal: layout.screenPadding,
-          paddingBottom: insets.bottom + 24,
-        }}
-        refreshControl={
-          <RefreshControl
-            refreshing={query.isRefetching && !query.isFetchingNextPage}
-            onRefresh={() => void query.refetch()}
-            tintColor={colors.primary}
-          />
-        }
-        onEndReached={() =>
-          query.hasNextPage && !query.isFetchingNextPage && void query.fetchNextPage()
-        }
-        onEndReachedThreshold={0.4}
-        renderItem={({ item }) => <PersonRow user={item.user}>{actions(item)}</PersonRow>}
-        ListFooterComponent={
-          query.isFetchingNextPage ? (
-            <ActivityIndicator color={colors.primary} style={{ margin: 16 }} />
-          ) : undefined
-        }
-        ListEmptyComponent={
-          query.isPending ? (
-            <ActivityIndicator color={colors.primary} style={{ margin: 32 }} />
-          ) : (
-            <AppText color="textSecondary" align="center" style={{ marginTop: 48 }}>
-              {t(`connections.empty.${tab}`)}
-            </AppText>
-          )
-        }
+      <PagedList
+        key={tab}
+        query={query}
+        gap={0}
+        keyOf={(item) => item.id}
+        render={(item) => <PersonRow user={item.user}>{actions(item)}</PersonRow>}
+        emptyText={t(`connections.empty.${tab}`)}
       />
     </View>
   );

@@ -7,14 +7,16 @@
 //  - Money: integer MINOR units (paisa) + ISO currency. Never floats.
 //  - "Counter" columns (likeCount, memberCount ...) are denormalised so hot
 //    lists never run COUNT(*). They change in the same transaction as the row
-//    they count, and a nightly job reconciles them.
+//    they count, so nothing has to reconcile them.
 //  - Soft delete (deletedAt) only where users can see or restore the data.
 //  - Phase tags in comments say which product phase first uses a table.
 
 generator client {
-  provider     = "prisma-client"
-  output       = "../../src/generated/prisma"
-  moduleFormat = "esm"
+  provider        = "prisma-client"
+  output          = "../../src/generated/prisma"
+  moduleFormat    = "esm"
+  // Relations come with their row in one statement instead of one more per relation.
+  previewFeatures = ["relationJoins"]
 }
 
 datasource db {

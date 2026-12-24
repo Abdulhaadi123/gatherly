@@ -1,0 +1,85 @@
+# Alert rules for Prometheus or Amazon Managed Prometheus. The API serves the numbers at /metrics
+# (Authorization: Bearer METRICS_TOKEN). Every alert names what to do in docs/RUNBOOK.md.
+#
+# "page" wakes somebody up: members cannot use the app. "ticket" can wait until the morning.
+groups:
+  - name: api
+    rules:
+      - alert: ApiDown
+        expr: sum(up{job="gatherly-api"}) < 1 or absent(up{job="gatherly-api"})
+        for: 2m
+        labels: { severity: page }
+        annotations:
+          { summary: 'No API instance answers', runbook: 'RUNBOOK.md#the-api-does-not-answer' }
+
+      - alert: ApiFailing
+        expr: |
+          sum(rate(http_request_duration_seconds_count{status=~"5.."}[5m]))
+            / sum(rate(http_request_duration_seconds_count[5m])) > 0.02
+        for: 5m
+        labels: { severity: page }
+        annotations: { summary: 'More than 2% of requests fail', runbook: 'RUNBOOK.md#many-errors' }
+
+      - alert: ApiSlow
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m]))) > 0.5
+        for: 10m
+        labels: { severity: ticket }
+        annotations: { summary: 'p95 above the promised 500 ms', runbook: 'RUNBOOK.md#slow' }
+
+      - alert: ApiInstanceBusy
+        expr: process_event_loop_delay_p99_seconds > 0.2
+        for: 5m
+        labels: { severity: ticket }
+        annotations: { summary: '{{ $labels.instance }} is out of CPU', runbook: 'RUNBOOK.md#slow' }
+
+      - alert: ApiMemoryGrows
+        expr: process_resident_memory_bytes > 0.85 * 1024 * 1024 * 1024
+        for: 15m
+        labels: { severity: ticket }
+        annotations:
+          { summary: '{{ $labels.instance }} is close to its 1 GB', runbook: 'RUNBOOK.md#slow' }
+
+      - alert: ApiTurningAway
+        expr: sum(rate(http_requests_shed_total[5m])) > 1
+        for: 3m
+        labels: { severity: page }
+        annotations:
+          {
+            summary: 'More requests than the instances can hold: people are told to come back',
+            runbook: 'RUNBOOK.md#too-many-people-at-once',
+          }
+
+  - name: database
+    rules:
+      - alert: DatabasePoolWaiting
+        expr: db_pool_waiting > 0
+        for: 2m
+        labels: { severity: page }
+        annotations:
+          {
+            summary: 'Requests queue for a database connection',
+            runbook: 'RUNBOOK.md#the-database-is-the-bottleneck',
+          }
+
+  - name: jobs
+    rules:
+      - alert: JobFailing
+        expr: sum by (job) (increase(job_runs_total{result="failed"}[1h])) > 3
+        labels: { severity: ticket }
+        annotations:
+          {
+            summary: '{{ $labels.job }} keeps failing',
+            runbook: 'RUNBOOK.md#a-background-job-fails',
+          }
+
+      - alert: JobSilent
+        # Campaigns look for work every minute, so silence means that no instance runs jobs.
+        expr: sum(increase(job_runs_total{job="BroadcastsService"}[15m])) == 0
+        for: 15m
+        labels: { severity: ticket }
+        annotations:
+          { summary: 'Background jobs do not run', runbook: 'RUNBOOK.md#a-background-job-fails' }
+
+  # Not from the API: database CPU above 80%, free storage below 20%, Redis memory above 75% and the
+  # load balancer's 5xx come from CloudWatch, and the daily backup reports its own exit code.

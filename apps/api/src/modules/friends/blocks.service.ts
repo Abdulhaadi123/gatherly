@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { type CursorQuery, toPage } from '../../common/pagination/pagination.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
+import { RealtimeBus } from '../../infrastructure/realtime/realtime.bus.js';
 import { UserSummaryService } from '../directory/user-summary.service.js';
 
 @Injectable()
@@ -9,6 +10,7 @@ export class BlocksService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly summaries: UserSummaryService,
+    private readonly bus: RealtimeBus,
   ) {}
 
   /** True if either person has blocked the other. Blocking is symmetric in what each side can see. */
@@ -64,10 +66,23 @@ export class BlocksService {
         },
       }),
     ]);
+    this.bus.publish({ block: { between: [blockerId, blockedId], on: true } });
   }
 
   async unblock(blockerId: string, blockedId: string): Promise<void> {
     await this.prisma.block.deleteMany({ where: { blockerId, blockedId } });
+    // The other one may have blocked them as well.
+    if (!(await this.isBlockedEitherWay(blockerId, blockedId)))
+      this.bus.publish({ block: { between: [blockerId, blockedId], on: false } });
+  }
+
+  /** Everyone this person does not see, and who does not see them, whoever of the two wanted it. */
+  async hiddenFrom(userId: string): Promise<string[]> {
+    const rows = await this.prisma.block.findMany({
+      where: { OR: [{ blockerId: userId }, { blockedId: userId }] },
+      select: { blockerId: true, blockedId: true },
+    });
+    return rows.map((r) => (r.blockerId === userId ? r.blockedId : r.blockerId));
   }
 
   async list(blockerId: string, query: CursorQuery) {

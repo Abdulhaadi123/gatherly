@@ -9,12 +9,12 @@ import { ChatController } from './chat.controller.js';
 import { ChatGateway } from './chat.gateway.js';
 import { ConversationsService } from './conversations.service.js';
 import { MessagesService } from './messages.service.js';
-import { RealtimeBus } from './realtime.bus.js';
 
-/** Chat: direct, group, circle, event and plan conversations, live over a WebSocket. */
+/** Chat: direct, group, event, plan and Lounge conversations, live over a WebSocket. */
 @Module({
   imports: [AuthModule, DirectoryModule, FriendsModule, NotificationsModule, UploadsModule],
   controllers: [ChatController],
-  providers: [ChatAccessService, ConversationsService, MessagesService, RealtimeBus, ChatGateway],
+  providers: [ChatAccessService, ConversationsService, MessagesService, ChatGateway],
+  exports: [ChatAccessService, ConversationsService, MessagesService],
 })
 export class ChatModule {}

@@ -1,7 +1,7 @@
 // ───────────────────────── Voice room and games (Phase 7) ─────────────────────────
-// Live audio runs on a media server (LiveKit/Agora, see docs/adr). Only the room
-// record lives here. Live game state sits in Redis while a game runs; the finished
-// result is written to these tables.
+// Live audio runs on a media server (LiveKit, see docs/adr/0007). Only the room and who is in it
+// live here. A running game keeps its state in its own row: a challenge can wait for days, and a
+// restart or an emptied cache must not lose a game.
 
 enum GameType {
   EIGHT_BALL_POOL
@@ -35,63 +35,98 @@ model VoiceRoom {
   providerRoom    String   @unique
   createdAt       DateTime @default(now()) @db.Timestamptz(3)
 
-  community Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  community    Community          @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  participants VoiceParticipant[]
 
   @@map("voice_rooms")
+}
+
+/// Someone in a voice room. The app says "still here" every few seconds; a row that went quiet
+/// counts as gone, so a phone that lost its connection never blocks a place.
+model VoiceParticipant {
+  /// The person is the key: nobody is in two rooms at once.
+  userId   String   @id @db.Uuid
+  roomId   String   @db.Uuid
+  isMuted  Boolean  @default(true)
+  joinedAt DateTime @default(now()) @db.Timestamptz(3)
+  seenAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  room VoiceRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, joinedAt])
+  @@map("voice_participants")
 }
 
 model GameSession {
   id             String     @id @default(uuid(7)) @db.Uuid
   conversationId String     @db.Uuid
+  /// The card in the chat that shows this game.
+  messageId      String?    @unique @db.Uuid
   type           GameType
   status         GameStatus @default(CHALLENGE_OPEN)
   createdById    String     @db.Uuid
-  /// Game-specific options (Chess: "5|5" or "10 min").
+  /// Game-specific options (Chess: which clock).
   options        Json?
+  /// Everything the rules need, written by the rules and read by nobody else.
+  state          Json?
+  /// Whose move it is, when it is one person's. For the card and the reminder.
+  turnUserId     String?    @db.Uuid
+  /// Goes up with every change, so a phone knows whether it has already seen it.
+  version        Int        @default(0)
   createdAt      DateTime   @default(now()) @db.Timestamptz(3)
   startedAt      DateTime?  @db.Timestamptz(3)
   endedAt        DateTime?  @db.Timestamptz(3)
+  /// Last move, to find games nobody plays any more.
+  updatedAt      DateTime   @updatedAt @db.Timestamptz(3)
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  message      Message?     @relation(fields: [messageId], references: [id], onDelete: SetNull)
   players      GamePlayer[]
 
-  @@index([conversationId, createdAt])
-  @@index([status, createdAt])
+  @@index([conversationId, status])
+  @@index([status, updatedAt])
+  @@index([createdById, createdAt])
   @@map("game_sessions")
 }
 
+enum GameResult {
+  WIN
+  LOSS
+  DRAW
+}
+
 model GamePlayer {
-  sessionId String  @db.Uuid
-  userId    String  @db.Uuid
-  /// win | loss | draw | forfeit
-  result    String?
-  score     Int     @default(0)
+  sessionId String      @db.Uuid
+  userId    String      @db.Uuid
+  /// Place at the table, from 0. The rules only know seats.
+  seat      Int         @db.SmallInt
+  result    GameResult?
+  score     Int         @default(0)
 
   session GameSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([sessionId, userId])
+  @@unique([sessionId, seat])
   @@index([userId])
   @@map("game_players")
 }
 
-/// Leaderboard row per game type (and per circle, when played inside one).
+/// What someone has won so far, one row per game. Leaderboards read this, never the games.
 model GameStat {
-  id          String   @id @default(uuid(7)) @db.Uuid
-  userId      String   @db.Uuid
-  type        GameType
-  /// Null = global leaderboard.
-  communityId String?  @db.Uuid
-  wins        Int      @default(0)
-  losses      Int      @default(0)
-  draws       Int      @default(0)
-  points      Int      @default(0)
-  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+  userId    String   @db.Uuid
+  type      GameType
+  wins      Int      @default(0)
+  losses    Int      @default(0)
+  draws     Int      @default(0)
+  points    Int      @default(0)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  community Community? @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, type, communityId])
-  @@index([type, communityId, points(sort: Desc)])
+  @@id([userId, type])
+  @@index([type, wins(sort: Desc)])
+  @@index([type, points(sort: Desc)])
   @@map("game_stats")
 }

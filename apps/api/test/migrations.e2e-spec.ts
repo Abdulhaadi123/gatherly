@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PGlite } from '@electric-sql/pglite';
@@ -47,6 +48,68 @@ describe('migrations', () => {
       `SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema = 'public'`,
     );
     expect(rows[0]!.n).toBeGreaterThanOrEqual(60);
+  });
+
+  it('end in exactly the tables, columns and indexes the Prisma schema describes', async () => {
+    const root = join(import.meta.dirname, '..');
+    const wanted = execFileSync(
+      process.execPath,
+      [
+        join(root, 'node_modules/prisma/build/index.js'),
+        ...['migrate', 'diff', '--from-empty', '--to-schema', 'prisma/schema', '--script'],
+      ],
+      { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+    );
+    const fresh = new PGlite({ extensions: { pg_trgm } });
+    try {
+      await fresh.exec(wanted);
+      const columns = `
+        SELECT table_name || '.' || column_name || ' ' || udt_name || ' ' || is_nullable AS line
+        FROM information_schema.columns WHERE table_schema = 'public' ORDER BY 1`;
+      const lines = async (on: PGlite, sql: string) =>
+        (await on.query<{ line: string }>(sql)).rows.map((r) => r.line);
+      expect(await lines(db, columns)).toEqual(await lines(fresh, columns));
+
+      const labels = `
+        SELECT t.typname || '.' || e.enumlabel AS line
+        FROM pg_enum e JOIN pg_type t ON t.oid = e.enumtypid ORDER BY 1`;
+      expect(await lines(db, labels)).toEqual(await lines(fresh, labels));
+
+      // The migrations add partial and trigram indexes Prisma cannot write; none may be missing.
+      const indexes = `
+        SELECT replace(regexp_replace(indexdef, '^CREATE (UNIQUE )?INDEX \\S+ ', '\\1'), ' NULLS LAST', '') AS line
+        FROM pg_indexes WHERE schemaname = 'public' ORDER BY 1`;
+      const made = new Set(await lines(db, indexes));
+      expect((await lines(fresh, indexes)).filter((line) => !made.has(line))).toEqual([]);
+    } finally {
+      await fresh.close();
+    }
+  }, 180_000);
+});
+
+describe('indexes', () => {
+  /** Rows of these are blanked or closed, never deleted, so nothing ever has to look back at them. */
+  const KEPT = [
+    ...['users', 'admin_users', 'cities', 'skills', 'interests', 'prompt_questions'],
+    ...['communities', 'events', 'payouts'],
+  ];
+
+  it('find what points at a row before that row is deleted', async () => {
+    // Without one, Postgres reads the whole table for every single row that goes.
+    const { rows } = await db.query<{ line: string }>(
+      `SELECT c.conrelid::regclass || '.' || a.attname AS line
+       FROM pg_constraint c
+       JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]
+       WHERE c.contype = 'f' AND NOT (c.confrelid::regclass::text = ANY($1))
+         AND NOT EXISTS (
+           SELECT 1 FROM pg_index i
+           WHERE i.indrelid = c.conrelid AND i.indkey[0] = c.conkey[1]
+             AND (i.indpred IS NULL
+               OR pg_get_expr(i.indpred, i.indrelid) = format('(%I IS NOT NULL)', a.attname)))
+       ORDER BY 1`,
+      [KEPT],
+    );
+    expect(rows.map((row) => row.line)).toEqual([]);
   });
 });
 
@@ -248,5 +311,17 @@ describe('other rules', () => {
       `SELECT count(*)::int AS n FROM events WHERE title ILIKE '%ffee%'`,
     );
     expect(rows[0]!.n).toBeGreaterThan(0);
+  });
+
+  it('allow one Lounge in a city, and only a Lounge without somebody who made it', async () => {
+    const { rows } = await db.query<{ id: string }>(
+      `INSERT INTO cities (id, name, country) VALUES (gen_random_uuid(), 'Lounge Town', 'PK') RETURNING id`,
+    );
+    const circle = (name: string, isLounge: boolean) =>
+      `INSERT INTO communities (id, name, description, category, "coverKey", "cityId", "isLounge", "updatedAt")
+       VALUES (gen_random_uuid(), '${name}', 'x', 'SOCIAL', 'k', '${rows[0]!.id}', ${isLounge}, now())`;
+    await db.query(circle('Lounge One', true));
+    await rejects(circle('Lounge Two', true), /communities_one_lounge/);
+    await rejects(circle('Nobody made this', false), /communities_creator/);
   });
 });

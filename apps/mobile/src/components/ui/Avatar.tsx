@@ -8,10 +8,12 @@ interface AvatarProps {
   uri?: string | null;
   name: string;
   size?: number;
+  /** Rounded corners instead of a circle: a group rather than a person. */
+  square?: boolean;
 }
 
 /** Round photo, or the person's initials until they add one. */
-export function Avatar({ uri, name, size = 44 }: AvatarProps) {
+export function Avatar({ uri, name, size = 44, square = false }: AvatarProps) {
   const { colors } = useTheme();
   const initials = name
     .trim()
@@ -25,7 +27,12 @@ export function Avatar({ uri, name, size = 44 }: AvatarProps) {
       accessibilityLabel={name}
       style={[
         styles.base,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.primarySoft },
+        {
+          width: size,
+          height: size,
+          borderRadius: square ? size * 0.28 : size / 2,
+          backgroundColor: colors.primarySoft,
+        },
       ]}
     >
       {uri ? (

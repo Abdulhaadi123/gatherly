@@ -31,6 +31,8 @@ afterAll(async () => {
 const api = (u: TestUser) => ({
   get: (path: string) => ctx.http().get(`/v1${path}`).set(u.auth),
   post: (path: string) => ctx.http().post(`/v1${path}`).set(u.auth),
+  put: (path: string) => ctx.http().put(`/v1${path}`).set(u.auth),
+  patch: (path: string) => ctx.http().patch(`/v1${path}`).set(u.auth),
   del: (path: string) => ctx.http().delete(`/v1${path}`).set(u.auth),
 });
 const adminApi = (a: TestAdmin) => ({
@@ -512,6 +514,7 @@ describe('joining and leaving', () => {
     });
     expect(await countOf(circle.id)).toBe(1); // not a member yet
     const notified = (await api(owner).get('/notifications').expect(200)).body.items;
+    expect(notified[0].imageUrl).toMatch(/^https?:/);
     expect(notified.some((n: { type: string }) => n.type === 'circle_join_request')).toBe(true);
     // Asking again does not notify the owner a second time.
     await api(asker).post(`/circles/${circle.id}/join`).expect(200);
@@ -690,6 +693,14 @@ describe('People', () => {
     const all = (await api(viewer).get(`/circles/${circle.id}/members?limit=50`).expect(200)).body;
     expect(all.items[0]).toMatchObject({ role: 'OWNER' });
 
+    // Found by a part of their name; a sign that means something to the database is only a sign.
+    const named = async (q: string) =>
+      (await api(viewer).get(`/circles/${circle.id}/members?q=${q}`).expect(200)).body.items.map(
+        (m: { user: { id: string } }) => m.user.id,
+      );
+    expect(await named('ROSTER%202')).toEqual([people[2]!.id]);
+    expect(await named('_')).toEqual([]);
+
     // People who blocked each other (either direction) do not see one another here.
     await ctx.prisma.block.create({ data: { blockerId: people[1]!.id, blockedId: viewer.id } });
     await ctx.prisma.block.create({ data: { blockerId: viewer.id, blockedId: people[2]!.id } });
@@ -699,6 +710,113 @@ describe('People', () => {
     expect(ids).not.toContain(people[1]!.id);
     expect(ids).not.toContain(people[2]!.id);
     expect(ids).toContain(people[3]!.id);
+  });
+});
+
+describe('running a circle', () => {
+  const countOf = async (id: string) =>
+    (await ctx.prisma.community.findUniqueOrThrow({ where: { id } })).memberCount;
+
+  it('lets those who run it change what it says, but not its name', async () => {
+    const [owner, member] = [await person('Changing Owner'), await person('Plain Member')];
+    const circle = await liveCircle(owner);
+    await api(member).post(`/circles/${circle.id}/join`).expect(200);
+    const coverKey = await uploadCover(owner);
+    const { body } = await api(owner)
+      .patch(`/circles/${circle.id}`)
+      .send({ description: 'New words.', category: 'SOCIAL', coverKey, showCreator: false })
+      .expect(200);
+    expect(body).toMatchObject({
+      name: circle.name,
+      description: 'New words.',
+      category: 'SOCIAL',
+      runBy: null,
+    });
+    expect(body.coverUrl).toContain(coverKey);
+
+    const change = (who: TestUser, input: object) =>
+      api(who).patch(`/circles/${circle.id}`).send(input);
+    await change(owner, {}).expect(400);
+    await change(owner, { description: 'word '.repeat(46) }).expect(400);
+    await change(owner, { skillId: randomUUID() }).expect(400);
+    await change(member, { description: 'Mine now.' }).expect(403);
+    await api(owner)
+      .put(`/circles/${circle.id}/members/${member.id}/role`)
+      .send({ role: 'ADMIN' })
+      .expect(204);
+    await change(member, { description: 'Ours now.' }).expect(200);
+    // Whose name is on it is up to the owner.
+    expect((await change(member, { showCreator: true }).expect(403)).body.error.code).toBe(
+      'not_circle_owner',
+    );
+  });
+
+  it('lets in whoever is waiting once people may just walk in', async () => {
+    const owner = await person('Opening Owner');
+    const circle = await liveCircle(owner, { requiresApproval: true });
+    const waiting = [await person('Waiting One'), await person('Waiting Two')];
+    for (const one of waiting) await api(one).post(`/circles/${circle.id}/join`).expect(200);
+    expect(await countOf(circle.id)).toBe(1);
+    const { body } = await api(owner)
+      .patch(`/circles/${circle.id}`)
+      .send({ requiresApproval: false })
+      .expect(200);
+    expect(body).toMatchObject({ memberCount: 3, pendingRequests: 0, requiresApproval: false });
+  });
+
+  it('has helpers, chosen by the owner alone', async () => {
+    const owner = await person('Choosing Owner');
+    const [helper, other] = [await person('A Helper'), await person('Another Member')];
+    const circle = await liveCircle(owner);
+    for (const one of [helper, other]) await api(one).post(`/circles/${circle.id}/join`);
+    const role = (by: TestUser, of: TestUser, to: string) =>
+      api(by).put(`/circles/${circle.id}/members/${of.id}/role`).send({ role: to });
+    await role(helper, helper, 'ADMIN').expect(403);
+    await role(owner, helper, 'ADMIN').expect(204);
+    await role(owner, helper, 'ADMIN').expect(204);
+    await role(helper, other, 'ADMIN').expect(403);
+    await role(owner, owner, 'MEMBER').expect(404);
+    await role(owner, await person('Not There'), 'ADMIN').expect(404);
+    const told = await ctx.prisma.notification.count({
+      where: { userId: helper.id, type: 'circle_admin' },
+    });
+    expect(told).toBe(1);
+    await role(owner, helper, 'MEMBER').expect(204);
+    expect((await api(helper).get(`/circles/${circle.id}`)).body.myStatus).toBe('member');
+  });
+
+  it('can put people out, who stay out until they are let back', async () => {
+    const owner = await person('Strict Owner');
+    const [helper, second, noisy] = [
+      await person('First Helper'),
+      await person('Second Helper'),
+      await person('Noisy Member'),
+    ];
+    const circle = await liveCircle(owner);
+    for (const one of [helper, second, noisy])
+      await api(one).post(`/circles/${circle.id}/join`).expect(200);
+    for (const one of [helper, second])
+      await api(owner)
+        .put(`/circles/${circle.id}/members/${one.id}/role`)
+        .send({ role: 'ADMIN' })
+        .expect(204);
+    const out = (by: TestUser, who: TestUser) =>
+      api(by).del(`/circles/${circle.id}/members/${who.id}`);
+    await out(noisy, helper).expect(403);
+    await out(helper, second).expect(404);
+    await out(helper, owner).expect(404);
+    const twice = await Promise.all([out(helper, noisy), out(owner, noisy)]);
+    expect(twice.map((r) => r.status).toSorted()).toEqual([204, 404]);
+    expect(await countOf(circle.id)).toBe(3);
+    await api(noisy).post(`/circles/${circle.id}/join`).expect(403);
+
+    await api(noisy).get(`/circles/${circle.id}/removed`).expect(403);
+    const { body } = await api(helper).get(`/circles/${circle.id}/removed`).expect(200);
+    expect(body.items.map((r: { user: { id: string } }) => r.user.id)).toEqual([noisy.id]);
+    await api(helper).del(`/circles/${circle.id}/removed/${noisy.id}`).expect(204);
+    await api(helper).del(`/circles/${circle.id}/removed/${noisy.id}`).expect(404);
+    await api(noisy).post(`/circles/${circle.id}/join`).expect(200);
+    expect(await countOf(circle.id)).toBe(4);
   });
 });
 

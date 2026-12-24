@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../../config/env.schema.js';
@@ -9,26 +8,25 @@ import {
   ObjectStorage,
   type UploadTicket,
 } from '../../infrastructure/storage/object-storage.js';
+import { assertOwnKey, newUploadKey } from './owned-key.js';
 
 /**
  * The two-step picture upload every feature shares (circle covers, post images, plan covers): the
  * phone asks for a signed slot, sends the picture straight to storage, then names the file when it
  * creates the thing. This service issues the slot and, later, proves the file is really there, is the
- * right kind and size, and lives in the caller's own folder. The API never carries image bytes.
+ * right kind and size, and was uploaded by the caller. The API never carries image bytes.
  */
 @Injectable()
 export class ImageUploadsService {
   private readonly maxBytes: number;
+  private readonly keySecret: string;
 
   constructor(
     config: ConfigService<Env, true>,
     private readonly storage: ObjectStorage,
   ) {
     this.maxBytes = config.get('MAX_UPLOAD_BYTES', { infer: true });
-  }
-
-  private prefix(userId: string, folder: string) {
-    return `users/${userId}/${folder}/`;
+    this.keySecret = config.get('JWT_ACCESS_SECRET', { infer: true });
   }
 
   async createTicket(
@@ -43,18 +41,13 @@ export class ImageUploadsService {
         message: `Pictures can be up to ${Math.floor(this.maxBytes / 1_000_000)} MB.`,
       });
     }
-    const key = `${this.prefix(userId, folder)}${randomUUID()}.${EXTENSION_BY_TYPE[contentType]}`;
+    const key = newUploadKey(this.keySecret, userId, folder, EXTENSION_BY_TYPE[contentType]);
     return this.storage.createUpload({ key, contentType, maxBytes: this.maxBytes });
   }
 
-  /** Returns the key when it is a good picture in the person's own folder; otherwise throws (and removes a bad file). */
+  /** Returns the key when it is a good picture the person uploaded; otherwise throws (and removes a bad file). */
   async verify(userId: string, folder: string, key: string): Promise<string> {
-    if (!key.startsWith(this.prefix(userId, folder)) || key.includes('..')) {
-      throw new BadRequestException({
-        code: 'invalid_photo_key',
-        message: 'This picture does not belong to you.',
-      });
-    }
+    assertOwnKey(this.keySecret, userId, folder, key);
     const object = await this.storage.head(key);
     if (!object)
       throw new BadRequestException({

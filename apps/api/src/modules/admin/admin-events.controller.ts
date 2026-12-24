@@ -11,19 +11,14 @@ import {
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { z } from 'zod';
-import { Client, type ClientInfo } from '../../common/http/client-info.decorator.js';
 import { ZodBody, ZodQuery, ZodResponse } from '../../common/zod/zod-http.js';
 import { adminEventListQuerySchema, adminEventPageSchema } from './admin-events.schemas.js';
 import { AdminEventsService } from './admin-events.service.js';
 import { adminOkSchema, featuredSchema } from './admin-payments.schemas.js';
-import { AdminRoles, AdminRoute, CurrentAdmin, type CurrentAdminInfo } from './admin.decorators.js';
+import { Acting, type Actor, AdminRoles, AdminRoute } from './admin.decorators.js';
 import { optionalReasonSchema } from './admin.schemas.js';
 
 const uuid = z.uuid();
-const actor = (admin: CurrentAdminInfo, client: ClientInfo) => ({
-  adminId: admin.id,
-  ip: client.ip,
-});
 
 @AdminRoute('events')
 @Controller('admin/events')
@@ -48,12 +43,11 @@ export class AdminEventsController {
   @ZodBody(featuredSchema)
   @ZodResponse(200, adminOkSchema)
   feature(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
+    @Acting() actor: Actor,
     @Param('id', { schema: uuid }) id: string,
     @Body({ schema: featuredSchema }) body: z.infer<typeof featuredSchema>,
   ) {
-    return this.events.feature(actor(admin, client), id, body.featured);
+    return this.events.feature(actor, id, body.featured);
   }
 
   @AdminRoles('ADMIN', 'MODERATOR')
@@ -63,11 +57,10 @@ export class AdminEventsController {
   @ZodBody(optionalReasonSchema)
   @ZodResponse(200, adminOkSchema)
   cancel(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
+    @Acting() actor: Actor,
     @Param('id', { schema: uuid }) id: string,
     @Body({ schema: optionalReasonSchema }) body: z.infer<typeof optionalReasonSchema>,
   ) {
-    return this.events.cancel(actor(admin, client), id, body.reason);
+    return this.events.cancel(actor, id, body.reason);
   }
 }

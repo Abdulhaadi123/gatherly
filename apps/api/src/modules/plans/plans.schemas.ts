@@ -38,6 +38,7 @@ function withinPlanningWindow(day: string): boolean {
 }
 
 // ── Requests ────────────────────────────────────────────────────────────────────────
+const day = z.iso.date().refine(withinPlanningWindow, 'Choose a day within the next week');
 const common = {
   title: z.string().trim().min(3).max(200),
   coverKey: z.string().min(10).max(300).optional(),
@@ -45,9 +46,9 @@ const common = {
   friendsCount: z.number().int().min(0).max(10).default(0),
   /** Connections to tag. Each is asked; their name appears once they accept. */
   taggedFriendIds: z.array(z.uuid()).max(10).default([]),
-  friendsOnly: z.boolean().default(true),
+  friendsOnly: z.boolean().default(false),
   firstTimersWelcome: z.boolean().default(false),
-  day: z.iso.date().refine(withinPlanningWindow, 'Choose a day within the next week').optional(),
+  day: day.optional(),
   /** A rough place everyone who sees the plan can read. */
   area: z.string().trim().min(1).max(120).optional(),
   /** Post the plan inside a circle instead of the city. */
@@ -74,6 +75,17 @@ export const createPlanSchema = z.discriminatedUnion('kind', [
   }),
 ]);
 export type CreatePlanInput = z.infer<typeof createPlanSchema>;
+
+/** What it says stays as posted, because people answered to that. */
+export const updatePlanSchema = z
+  .object({
+    coverKey: common.coverKey.unwrap(),
+    /** False = the author takes no more answers; whoever is in stays in. */
+    isOpen: z.boolean(),
+  })
+  .partial()
+  .refine((plan) => Object.keys(plan).length > 0, 'Change at least one thing');
+export type UpdatePlanInput = z.infer<typeof updatePlanSchema>;
 
 export const coverUploadRequestSchema = z.object({
   contentType: z.enum(ALLOWED_IMAGE_TYPES),
@@ -120,12 +132,15 @@ export const planSchema = z.object({
   city: z.object({ id: z.uuid(), name: z.string(), nameAr: z.string().nullable() }),
   circle: z.object({ id: z.uuid(), name: z.string() }).nullable(),
   status: z.enum(['ACTIVE', 'EXPIRED', 'CANCELLED']),
+  /** Takes answers. The author can stop that before the plan is over. */
+  isOpen: z.boolean(),
   expiresAt: z.iso.datetime(),
   createdAt: z.iso.datetime(),
   /** People who were let in (not counting the author). */
   joinedCount: z.number().int(),
   /** People who are in or have asked to be. */
   interestedCount: z.number().int(),
+  commentCount: z.number().int(),
   myStatus: myPlanStatusSchema,
   /** I was tagged by the author and have not answered yet. */
   taggedMe: z.boolean(),

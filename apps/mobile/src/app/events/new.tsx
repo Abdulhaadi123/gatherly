@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
-import { EventWizard } from '@/features/events/EventWizard';
+import { CreateEvent } from '@/features/events/CreateEvent';
 
 export default function NewEventScreen() {
   const { circleId, from } = useLocalSearchParams<{ circleId?: string; from?: string }>();
-  return <EventWizard circleId={circleId} from={from} />;
+  return <CreateEvent circleId={circleId} from={from} />;
 }

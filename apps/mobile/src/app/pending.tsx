@@ -1,8 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
@@ -10,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Notice } from '@/components/ui/Notice';
 import { signOut } from '@/features/auth/queries';
+import { CAN_PUSH, enablePush } from '@/features/notifications/push';
 import { useMe } from '@/features/profile/queries';
 import { useTheme } from '@/theme/theme';
 
@@ -21,9 +21,9 @@ export default function PendingScreen() {
   const { colors, radius } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const queryClient = useQueryClient();
   const me = useMe({ pollSeconds: 20 });
   const [asked, setAsked] = useState(false);
+  const [push, setPush] = useState<'off' | 'asking' | 'on'>('off');
 
   const data = me.data;
   const blocked = data?.status === 'SUSPENDED' || data?.status === 'BANNED';
@@ -31,6 +31,14 @@ export default function PendingScreen() {
   async function check() {
     setAsked(true);
     await me.refetch();
+  }
+
+  async function turnOnPush() {
+    setPush('asking');
+    const on = await enablePush().catch(() => false);
+    setPush(on ? 'on' : 'off');
+    // Refused before: the phone will not ask twice, only its settings can change it.
+    if (!on) await Linking.openSettings().catch(() => undefined);
   }
 
   return (
@@ -56,13 +64,14 @@ export default function PendingScreen() {
             {t('pending.tag')}
           </AppText>
         </View>
-        <View style={styles.icon}>
+        {blocked ? (
           <Ionicons
-            name={blocked ? 'lock-closed-outline' : 'hourglass-outline'}
+            name="lock-closed-outline"
             size={40}
             color={colors.primary}
+            style={styles.icon}
           />
-        </View>
+        ) : null}
         <AppText variant="title" align="center" accessibilityRole="header">
           {t('pending.title')}
         </AppText>
@@ -90,7 +99,36 @@ export default function PendingScreen() {
           />
         ) : null}
 
-        <Button label={t('pending.check')} onPress={() => void check()} loading={me.isRefetching} />
+        {CAN_PUSH && push !== 'on' ? (
+          <>
+            <View
+              style={[
+                styles.offer,
+                {
+                  borderRadius: radius.md,
+                  borderColor: colors.primaryLight,
+                  backgroundColor: colors.primarySoft,
+                },
+              ]}
+            >
+              <AppText variant="bodyStrong" color="primary" align="center">
+                {t('pending.pushOffer')}
+              </AppText>
+            </View>
+            <Button
+              label={t('pending.pushOn')}
+              icon="notifications-outline"
+              loading={push === 'asking'}
+              onPress={() => void turnOnPush()}
+            />
+          </>
+        ) : null}
+        <Button
+          label={t('pending.check')}
+          variant={CAN_PUSH && push !== 'on' ? 'secondary' : 'primary'}
+          onPress={() => void check()}
+          loading={asked && me.isRefetching}
+        />
         {asked && !me.isRefetching && !me.isError ? (
           <AppText
             variant="caption"
@@ -103,11 +141,7 @@ export default function PendingScreen() {
         ) : null}
       </Card>
 
-      <Button
-        label={t('settings.logOut')}
-        variant="secondary"
-        onPress={() => void signOut(queryClient)}
-      />
+      <Button label={t('settings.logOut')} variant="secondary" onPress={() => void signOut()} />
     </ScrollView>
   );
 }
@@ -117,4 +151,5 @@ const styles = StyleSheet.create({
   card: { gap: 14, alignItems: 'stretch', paddingVertical: 28 },
   tag: { alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 6 },
   icon: { alignSelf: 'center' },
+  offer: { padding: 12, borderWidth: 1 },
 });

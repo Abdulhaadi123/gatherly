@@ -2,23 +2,29 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Notice } from '@/components/ui/Notice';
+import { TextField } from '@/components/ui/TextField';
 import { errorKey } from '@/features/auth/errors';
-import { pickPhoto } from '@/features/profile/pick-photo';
+import { showCode } from '@/features/friends/friend-code';
+import { pickPhoto } from '@/features/media/pick-photo';
 import { type Me, useRemovePhoto, useUploadPhoto } from '@/features/profile/queries';
 import { useTheme } from '@/theme/theme';
 import { mediaSource } from '@/lib/media';
+import { StepTitle } from './StepTitle';
 
 interface PhotoStepProps {
   photos: Me['photos'];
-  /** i18n key of what is wrong with this step, or null. */
+  /** i18n key of what is wrong with this step, or null: the wizard shows it, this marks the box. */
   error: string | null;
+  /** A friend's referral code, as typed. */
+  code: string;
+  onCode: (code: string) => void;
 }
 
-/** Step 5: one clear photo of the person (required). More photos can be added later from the profile. */
-export function PhotoStep({ photos, error }: PhotoStepProps) {
+/** Step 5: one clear photo of the person (required), and a friend's code if they brought one. */
+export function PhotoStep({ photos, error, code, onCode }: PhotoStepProps) {
   const { t } = useTranslation();
   const { colors, radius } = useTheme();
   const upload = useUploadPhoto();
@@ -44,11 +50,12 @@ export function PhotoStep({ photos, error }: PhotoStepProps) {
 
   return (
     <>
-      <AppText variant="display" accessibilityRole="header">
-        {t('onboarding.photoTitle')}
-      </AppText>
-      <AppText variant="body" color="textSecondary">
-        {t('onboarding.photoSubtitle')}
+      <StepTitle>{t('onboarding.photoTitle')}</StepTitle>
+      <AppText color="textSecondary">
+        <Trans
+          i18nKey="onboarding.photoSubtitle"
+          components={{ strong: <AppText variant="bodyStrong" /> }}
+        />
       </AppText>
 
       <Pressable
@@ -59,6 +66,8 @@ export function PhotoStep({ photos, error }: PhotoStepProps) {
         style={[
           styles.area,
           {
+            // Wide while it is an invitation, square once it shows the square that was cut out.
+            aspectRatio: current ? 1 : 1.38,
             borderRadius: radius.lg,
             borderColor: error ? colors.danger : colors.border,
             backgroundColor: colors.surface,
@@ -112,18 +121,25 @@ export function PhotoStep({ photos, error }: PhotoStepProps) {
           {t('onboarding.required')}
         </AppText>
       </View>
-      {error ? <Notice tone="error" message={t(error)} /> : null}
       {problem ? <Notice tone="error" message={t(problem)} /> : null}
       <AppText variant="caption" color="textSecondary">
         {t('onboarding.photoMore')}
       </AppText>
+      <TextField
+        optional
+        label={t('onboarding.referral')}
+        hint={t('onboarding.referralHint')}
+        value={code}
+        onChangeText={(typed) => onCode(showCode(typed))}
+        autoCapitalize="characters"
+        autoCorrect={false}
+      />
     </>
   );
 }
 
 const styles = StyleSheet.create({
   area: {
-    aspectRatio: 1,
     borderWidth: 1,
     borderStyle: 'dashed',
     overflow: 'hidden',
@@ -134,11 +150,13 @@ const styles = StyleSheet.create({
   plus: { width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center' },
   change: {
     position: 'absolute',
-    bottom: 16,
+    bottom: 12,
+    start: 12,
+    end: 12,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
-    paddingHorizontal: 18,
     paddingVertical: 10,
   },
   busy: { alignItems: 'center', justifyContent: 'center' },

@@ -2,6 +2,8 @@ import type { Me, ProfileUpdate } from './queries';
 
 /** What the edit screen is editing. Text fields are plain strings so inputs stay simple. */
 export interface Draft {
+  /** Can be changed only during sign-up; afterwards a moderator does it. */
+  displayName: string;
   bio: string;
   university: string;
   workplace: string;
@@ -16,6 +18,7 @@ export interface Draft {
 
 export function draftFromMe(me: Me): Draft {
   return {
+    displayName: me.displayName,
     bio: me.bio ?? '',
     university: me.university ?? '',
     workplace: me.workplace ?? '',
@@ -50,6 +53,8 @@ export function diffDraft(original: Draft, draft: Draft): Changes {
     if (draft[key].trim() !== original[key].trim())
       profile[key] = draft[key].trim() === '' ? null : draft[key].trim();
   };
+  const name = draft.displayName.trim().replace(/\s+/g, ' ');
+  if (name !== original.displayName) profile.displayName = name;
   text('bio');
   text('university');
   text('workplace');

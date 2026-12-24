@@ -3,13 +3,14 @@ import { firstName, partOfDay } from './greeting';
 
 describe('partOfDay', () => {
   it.each([
-    [4, 'evening'],
+    [4, 'night'],
     [5, 'morning'],
     [11, 'morning'],
     [12, 'afternoon'],
     [16, 'afternoon'],
     [17, 'evening'],
-    [23, 'evening'],
+    [21, 'evening'],
+    [22, 'night'],
   ])('%i:00 is %s', (hour, expected) => {
     expect(partOfDay(hour)).toBe(expected);
   });

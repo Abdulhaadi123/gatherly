@@ -16,7 +16,7 @@ export async function seedReferenceData(prisma: PrismaClient): Promise<SeedResul
   for (const city of CITIES) {
     await prisma.city.upsert({
       where: { country_name: { country: city.country, name: city.name } },
-      update: { nameAr: city.nameAr },
+      update: { nameAr: city.nameAr, latitude: city.latitude, longitude: city.longitude },
       create: city,
     });
   }

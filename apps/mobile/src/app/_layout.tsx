@@ -7,7 +7,7 @@ import {
   useFonts,
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { unwrap } from '@gatherly/api-client';
-import { QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
+import { QueryClientProvider, useQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationTheme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -17,13 +17,19 @@ import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { CrashGuard } from '@/components/CrashGuard';
 import { UpdateRequired } from '@/components/UpdateRequired';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { areaFor } from '@/features/auth/auth-gate';
 import { signOut } from '@/features/auth/queries';
+import { IncomingCalls } from '@/features/calls/IncomingCalls';
+import { useLaunchLink, usePush } from '@/features/notifications/push';
 import { useMe } from '@/features/profile/queries';
+import { voice } from '@/features/voice/session';
+import { WithVoiceBar } from '@/features/voice/VoiceBar';
 import { initI18n } from '@/i18n';
+import { watchAppFocus } from '@/lib/app-focus';
 import { createQueryClient } from '@/lib/query-client';
 import { prefs, usePrefs } from '@/lib/prefs';
 import { publicApi } from '@/lib/public-api';
@@ -84,12 +90,13 @@ function NavigationColors({ children }: { children: ReactNode }) {
 function Navigator() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const queryClient = useQueryClient();
   const state = useSyncExternalStore(session.subscribe, session.getState, session.getState);
   const area = areaFor(state);
 
   // Signed in on a fresh launch: ask the server who we are (this also tells us the approval status).
   const me = useMe({ enabled: state.status === 'signed_in' });
+  usePush(area === 'app');
+  useLaunchLink(area === 'app');
   useEffect(() => {
     if (area !== 'splash') void SplashScreen.hideAsync();
   }, [area]);
@@ -109,11 +116,7 @@ function Navigator() {
       >
         <AppText align="center">{t('errors.network')}</AppText>
         <Button label={t('common.retry')} onPress={() => void me.refetch()} />
-        <Button
-          label={t('settings.logOut')}
-          variant="secondary"
-          onPress={() => void signOut(queryClient)}
-        />
+        <Button label={t('settings.logOut')} variant="secondary" onPress={() => void signOut()} />
       </View>
     );
   }
@@ -121,67 +124,95 @@ function Navigator() {
 
   const pendingOrApp = area === 'pending' || area === 'app';
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={area === 'auth'}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
+    <>
+      {area === 'app' ? <IncomingCalls /> : null}
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Protected guard={area === 'auth'}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
 
-      <Stack.Protected guard={area === 'onboarding'}>
-        <Stack.Screen name="onboarding" />
-      </Stack.Protected>
+        <Stack.Protected guard={area === 'onboarding'}>
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
 
-      <Stack.Protected guard={area === 'pending'}>
-        <Stack.Screen name="pending" />
-      </Stack.Protected>
+        <Stack.Protected guard={area === 'pending'}>
+          <Stack.Screen name="pending" />
+        </Stack.Protected>
 
-      {/* Finishing the profile is allowed while waiting for approval. */}
-      <Stack.Protected guard={pendingOrApp}>
-        <Stack.Screen name="verify-email" />
-        <Stack.Screen name="profile/edit" />
-        <Stack.Screen name="profile/change-request" />
-        <Stack.Screen name="settings/delete-account" />
-      </Stack.Protected>
+        {/* Finishing the profile is allowed while waiting for approval. */}
+        <Stack.Protected guard={pendingOrApp}>
+          <Stack.Screen name="verify-email" />
+          <Stack.Screen name="profile/edit" />
+          <Stack.Screen name="profile/change-request" />
+          <Stack.Screen name="settings/delete-account" />
+        </Stack.Protected>
 
-      <Stack.Protected guard={area === 'app'}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="notifications" />
-        <Stack.Screen name="profile/add-friends" />
-        <Stack.Screen name="connections/index" />
-        <Stack.Screen name="connections/requests" />
-        <Stack.Screen name="connections/blocked" />
-        <Stack.Screen name="users/[id]" />
-        <Stack.Screen name="circles/new" />
-        <Stack.Screen name="circles/mine" />
-        <Stack.Screen name="circles/[id]/index" />
-        <Stack.Screen name="circles/[id]/invite" />
-        <Stack.Screen name="circles/[id]/requests" />
-        <Stack.Screen name="posts/new" />
-        <Stack.Screen name="posts/[id]/index" />
-        <Stack.Screen name="posts/[id]/likes" />
-        <Stack.Screen name="plans/new" />
-        <Stack.Screen name="plans/[id]/index" />
-        <Stack.Screen name="plans/[id]/requests" />
-        <Stack.Screen name="search" />
-        <Stack.Screen name="events/new" />
-        <Stack.Screen name="events/[id]/index" />
-        <Stack.Screen name="events/[id]/pay" />
-        <Stack.Screen name="events/[id]/refund" />
-        <Stack.Screen name="events/[id]/guests" />
-        <Stack.Screen name="events/[id]/edit" />
-        <Stack.Screen name="tickets" />
-        <Stack.Screen name="chats/new" />
-        <Stack.Screen name="chats/new-group" />
-        <Stack.Screen name="chats/[id]/index" />
-        <Stack.Screen name="chats/[id]/info" />
-        <Stack.Screen name="payout-account" />
-        <Stack.Screen name="saved" />
-        <Stack.Screen name="my-content" />
-        <Stack.Screen name="activity" />
-        <Stack.Screen name="settings/index" />
-        <Stack.Screen name="settings/change-password" />
-        <Stack.Screen name="settings/login-methods" />
-      </Stack.Protected>
-    </Stack>
+        <Stack.Protected guard={area === 'app'}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="notifications" />
+          <Stack.Screen name="profile/add-friends" />
+          <Stack.Screen name="connections/index" />
+          <Stack.Screen name="connections/requests" />
+          <Stack.Screen name="connections/blocked" />
+          <Stack.Screen name="users/[id]/index" />
+          <Stack.Screen name="users/[id]/activity" />
+          <Stack.Screen name="circles/new" />
+          <Stack.Screen name="circles/mine" />
+          <Stack.Screen name="circles/[id]/index" />
+          <Stack.Screen name="circles/[id]/edit" />
+          <Stack.Screen name="circles/[id]/invite" />
+          <Stack.Screen name="circles/[id]/members" />
+          <Stack.Screen name="circles/[id]/removed" />
+          <Stack.Screen name="circles/[id]/requests" />
+          <Stack.Screen name="posts/new" />
+          <Stack.Screen name="posts/[id]/index" />
+          <Stack.Screen name="posts/[id]/likes" />
+          <Stack.Screen name="posts/[id]/clip" options={{ animation: 'fade' }} />
+          <Stack.Screen name="plans/new" />
+          <Stack.Screen name="plans/[id]/index" />
+          <Stack.Screen name="plans/[id]/requests" />
+          <Stack.Screen name="search" />
+          <Stack.Screen name="events/new" />
+          <Stack.Screen name="events/[id]/index" />
+          <Stack.Screen name="events/[id]/pay" />
+          <Stack.Screen name="events/[id]/refund" />
+          <Stack.Screen name="events/[id]/guests" />
+          <Stack.Screen name="events/[id]/edit" />
+          <Stack.Screen name="events/[id]/compliments" />
+          <Stack.Screen name="compliments" />
+          <Stack.Screen name="tickets" />
+          <Stack.Screen name="chats/new" />
+          <Stack.Screen name="chats/new-group" />
+          <Stack.Screen name="chats/[id]/index" />
+          <Stack.Screen name="chats/[id]/info" />
+          <Stack.Screen name="games/[id]" />
+          <Stack.Screen name="calls/[id]" options={{ animation: 'fade', gestureEnabled: false }} />
+          <Stack.Screen name="thrift/sell" />
+          <Stack.Screen name="thrift/mine" />
+          <Stack.Screen name="thrift/[id]" />
+          <Stack.Screen name="promos" />
+          <Stack.Screen name="support" />
+          <Stack.Screen name="recap" />
+          <Stack.Screen name="payout-account" />
+          <Stack.Screen name="saved" />
+          <Stack.Screen name="my-content" />
+          <Stack.Screen name="activity/index" />
+          <Stack.Screen name="activity/[list]" />
+          <Stack.Screen name="settings/index" />
+          <Stack.Screen name="verify" />
+          <Stack.Screen name="settings/change-password" />
+          <Stack.Screen name="settings/login-methods" />
+          <Stack.Screen name="settings/refund" />
+          <Stack.Screen name="meet/liked" />
+          <Stack.Screen name="meet/plans" />
+          <Stack.Screen name="meet/plus" />
+          <Stack.Screen name="meet/premium" />
+          <Stack.Screen name="meet/boost" />
+          <Stack.Screen name="meet/viewers" />
+          <Stack.Screen name="meet/preview" />
+        </Stack.Protected>
+      </Stack>
+    </>
   );
 }
 
@@ -194,6 +225,18 @@ function Themed({ children }: { children: ReactNode }) {
 
 export default function RootLayout() {
   const [queryClient] = useState(createQueryClient);
+  // However a session ends (log out, a ban, signed out from another phone), nothing that person saw
+  // may be there for whoever signs in next.
+  useEffect(
+    () =>
+      session.subscribe(() => {
+        if (session.getState().status !== 'signed_out') return;
+        queryClient.clear();
+        voice.end();
+      }),
+    [queryClient],
+  );
+  useEffect(watchAppFocus, []);
   const [booted, setBooted] = useState(false);
   const [fontsLoaded, fontError] = useFonts({
     PlusJakartaSans_400Regular,
@@ -224,7 +267,11 @@ export default function RootLayout() {
             <ThemedStatusBar />
             <VersionGate>
               <NavigationColors>
-                <Navigator />
+                <CrashGuard>
+                  <WithVoiceBar>
+                    <Navigator />
+                  </WithVoiceBar>
+                </CrashGuard>
               </NavigationColors>
             </VersionGate>
           </Themed>

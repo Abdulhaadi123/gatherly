@@ -6,8 +6,11 @@ import helmet from 'helmet';
 import type { Logger } from 'pino';
 import { createValidationPipe } from './common/pipes/validation.pipe.js';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
+import { shedLoad } from './common/http/shed-load.js';
 import { createHttpLogger } from './common/logging/logger.js';
 import { type Env, isSwaggerEnabled } from './config/env.schema.js';
+import { httpMetrics } from './infrastructure/metrics/http-metrics.js';
+import { MetricsRegistry } from './infrastructure/metrics/registry.js';
 
 /**
  * Everything that makes the app behave like production. Shared by main.ts,
@@ -17,6 +20,8 @@ export function configureApp(app: NestExpressApplication, env: Env, logger: Logg
   // Behind a load balancer: use the real client IP (rate limits, logs).
   app.set('trust proxy', env.TRUST_PROXY);
 
+  app.use(httpMetrics(app.get(MetricsRegistry)));
+  app.use(shedLoad(env.MAX_OPEN_REQUESTS, app.get(MetricsRegistry), logger));
   app.use(createHttpLogger(logger));
   // JSON API: a Content-Security-Policy adds nothing, the other helmet headers stay on.
   app.use(helmet({ contentSecurityPolicy: false }));

@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { WebSocket } from 'ws';
 import { LogPushSender } from '../src/modules/push/push.sender.js';
 import { PushService } from '../src/modules/push/push.service.js';
 import { seedReferenceData } from '../src/seed/seed.js';
+import { PresenceService } from '../src/infrastructure/realtime/presence.service.js';
 import { type TestUser, activeUser, createAdmin } from './support/helpers.js';
+import { listenOn } from './support/live.js';
 import { type TestContext, createTestContext } from './support/test-app.js';
 
 let ctx: TestContext;
@@ -52,6 +53,23 @@ async function friends(...names: string[]) {
   for (const other of people.slice(1)) await befriend(people[0]!, other);
   return people;
 }
+
+const eventBy = (host: TestUser, seats: { userId: string; status: 'CONFIRMED' | 'REQUESTED' }[]) =>
+  ctx.prisma.event.create({
+    data: {
+      hostId: host.id,
+      cityId: cities[0]!.id,
+      title: 'Chat night',
+      description: 'Talking about things',
+      coverKey: 'covers/test.jpg',
+      category: 'SOCIAL',
+      startsAt: new Date(Date.now() + 86_400_000),
+      endsAt: new Date(Date.now() + 90_000_000),
+      areaText: 'Cantt',
+      venueText: 'Hall',
+      registrations: { create: seats },
+    },
+  });
 
 const open = async (who: TestUser, kind: string, refId: string) =>
   (await api(who).post('/chats/open', { kind, refId }).expect(200)).body.conversationId as string;
@@ -134,12 +152,40 @@ describe('direct chats', () => {
     expect((await api(ana!).get(`/chats/${chat}`).expect(200)).body.seenMessageId).toBeNull();
   });
 
+  it('shows who is here, unless one of the two hides it', async () => {
+    const [a, b] = await friends('Here One', 'Here Two');
+    const chat = await open(a!, 'direct', b!.id);
+    await say(b!, chat, 'I am here');
+    // As their open apps say over the live connection.
+    await ctx.app.get(PresenceService).seen([a!.id, b!.id]);
+    const seesOther = async (user: TestUser) => {
+      const room = (await api(user).get(`/chats/${chat}`).expect(200)).body.activeNow as boolean;
+      const [entry] = await chats(user);
+      expect(entry).toMatchObject({ conversationId: chat, activeNow: room });
+      return room;
+    };
+    expect([await seesOther(a!), await seesOther(b!)]).toEqual([true, true]);
+    await api(a!).patch('/me/settings', { showActiveStatus: false }).expect(200);
+    expect([await seesOther(a!), await seesOther(b!)]).toEqual([false, false]);
+    await api(a!).patch('/me/settings', { showActiveStatus: true }).expect(200);
+    expect([await seesOther(a!), await seesOther(b!)]).toEqual([true, true]);
+  });
+
   it('sends a retried message once, and pages older and newer ones', async () => {
     const [a, b] = await friends('Retry One', 'Retry Two');
     const chat = await open(a!, 'direct', b!.id);
     const clientId = randomUUID();
     const first = await say(a!, chat, 'once', { clientId });
     expect((await say(a!, chat, 'once', { clientId })).id).toBe(first.id);
+    // Two tries in flight together are one message as well.
+    const rushed = { clientId: randomUUID() };
+    const pair = await Promise.all([
+      say(a!, chat, 'rushed', rushed),
+      say(a!, chat, 'rushed', rushed),
+    ]);
+    expect(pair[0]!.id).toBe(pair[1]!.id);
+    await api(a!).del(`/chats/${chat}/messages/${pair[0]!.id}`).expect(204);
+    await ctx.prisma.message.deleteMany({ where: { id: pair[0]!.id } });
     const ids = [first.id];
     for (const text of ['two', 'three', 'four']) ids.push((await say(b!, chat, text)).id);
 
@@ -197,61 +243,49 @@ describe('groups', () => {
   });
 });
 
-describe('circle, event and plan chats', () => {
-  it('follow the circle: joining opens the chat, leaving closes it', async () => {
+describe('event and plan chats', () => {
+  it('follow the seat: the host is marked and may tidy up, giving the seat up closes it', async () => {
     const [host, member, outsider] = [
-      await person('Circle Chat Host'),
-      await person('Circle Chat Member'),
-      await person('Circle Chat Outsider'),
+      await person('Event Room Host'),
+      await person('Event Room Guest'),
+      await person('Event Room Outsider'),
     ];
-    const circle = await ctx.prisma.community.create({
-      data: {
-        name: `Chatters ${randomUUID().slice(0, 6)}`,
-        description: 'Talking',
-        category: 'SOCIAL',
-        coverKey: 'covers/test.jpg',
-        status: 'APPROVED',
-        cityId: cities[0]!.id,
-        createdById: host.id,
-        members: {
-          create: [
-            { userId: host.id, role: 'OWNER', status: 'ACTIVE' },
-            { userId: member.id, role: 'MEMBER', status: 'ACTIVE' },
-          ],
-        },
-      },
-    });
+    const event = await eventBy(host, [{ userId: member.id, status: 'CONFIRMED' }]);
     expect(
-      (await api(outsider).post('/chats/open', { kind: 'circle', refId: circle.id })).status,
+      (await api(outsider).post('/chats/open', { kind: 'event', refId: event.id })).status,
     ).toBe(404);
     const [first, second] = await Promise.all([
-      open(host, 'circle', circle.id),
-      open(member, 'circle', circle.id),
+      open(host, 'event', event.id),
+      open(member, 'event', event.id),
     ]);
     expect(first).toBe(second);
     await say(host, first, '@all welcome');
-    // Whoever runs the circle is marked as such beside their messages.
+    // Whoever runs the event is marked as such beside their messages.
     expect((await history(member, first))[0]).toMatchObject({
       mentionsAll: true,
-      senderRole: 'admin',
+      senderRole: 'host',
     });
-    expect((await chats(member, 'circles'))[0]).toMatchObject({ kind: 'circle', unread: 1 });
-    // Sending means having read what came before, and a member cannot ping everyone.
+    expect((await chats(member, 'events'))[0]).toMatchObject({ kind: 'event', unread: 1 });
+    // Sending means having read what came before, and a guest cannot ping everyone.
     const spam = await say(member, first, '@all look');
     expect((await history(host, first))[0]).toMatchObject({
       id: spam.id,
       mentionsAll: false,
       senderRole: null,
     });
-    expect((await chats(member, 'circles'))[0]).toMatchObject({ unread: 0 });
+    expect((await chats(member, 'events'))[0]).toMatchObject({ unread: 0 });
 
-    // An admin of the circle may remove a member's message.
+    const people = (await api(member).get(`/chats/${first}/members`).expect(200)).body.items;
+    expect(people.map((p: { isAdmin: boolean }) => p.isAdmin)).toEqual([true, false]);
+
+    // The host may remove a guest's message.
     await api(host).del(`/chats/${first}/messages/${spam.id}`).expect(204);
-    await ctx.prisma.communityMember.delete({
-      where: { communityId_userId: { communityId: circle.id, userId: member.id } },
+    await ctx.prisma.registration.updateMany({
+      where: { eventId: event.id, userId: member.id },
+      data: { status: 'CANCELLED' },
     });
     expect((await api(member).get(`/chats/${first}/messages`)).status).toBe(404);
-    expect(await chats(member, 'circles')).toEqual([]);
+    expect(await chats(member, 'events')).toEqual([]);
   });
 
   it('are for people with a seat, and for people let into a plan', async () => {
@@ -260,26 +294,10 @@ describe('circle, event and plan chats', () => {
       await person('Event Chat Guest'),
       await person('Event Chat Waiting'),
     ];
-    const event = await ctx.prisma.event.create({
-      data: {
-        hostId: host.id,
-        cityId: cities[0]!.id,
-        title: 'Chat night',
-        description: 'Talking about things',
-        coverKey: 'covers/test.jpg',
-        category: 'SOCIAL',
-        startsAt: new Date(Date.now() + 86_400_000),
-        endsAt: new Date(Date.now() + 90_000_000),
-        areaText: 'Cantt',
-        venueText: 'Hall',
-        registrations: {
-          create: [
-            { userId: guest.id, status: 'CONFIRMED' },
-            { userId: waiting.id, status: 'REQUESTED' },
-          ],
-        },
-      },
-    });
+    const event = await eventBy(host, [
+      { userId: guest.id, status: 'CONFIRMED' },
+      { userId: waiting.id, status: 'REQUESTED' },
+    ]);
     expect(
       (await api(waiting).post('/chats/open', { kind: 'event', refId: event.id })).status,
     ).toBe(404);
@@ -393,6 +411,34 @@ describe('what a message can be', () => {
   });
 });
 
+describe('deleting a chat for myself', () => {
+  it('empties it for me until somebody writes, and leaves it alone for the other', async () => {
+    const [a, b] = await friends('Cleaner', 'Keeper');
+    const chat = await open(a!, 'direct', b!.id);
+    await say(a!, chat, 'before');
+    await say(b!, chat, 'also before');
+    const listed = async (user: TestUser) =>
+      (await api(user).get('/chats?tab=people').expect(200)).body.items.find(
+        (row: { conversationId: string }) => row.conversationId === chat,
+      );
+
+    await api(a!).del(`/chats/${chat}`).expect(204);
+    expect(await listed(a!)).toBeUndefined();
+    expect(await history(a!, chat)).toEqual([]);
+    expect((await api(a!).get('/chats/unread-count').expect(200)).body.count).toBe(0);
+    expect(await listed(b!)).toMatchObject({ lastMessage: { text: 'also before' } });
+    expect(await history(b!, chat)).toHaveLength(2);
+
+    await say(b!, chat, 'after');
+    expect(await listed(a!)).toMatchObject({ unread: 1, lastMessage: { text: 'after' } });
+    expect((await history(a!, chat)).map((m: { body: string }) => m.body)).toEqual(['after']);
+
+    // Somebody else's chat is not mine to delete.
+    const stranger = await person('Stranger');
+    await api(stranger).del(`/chats/${chat}`).expect(404);
+  });
+});
+
 describe('push notifications', () => {
   it('reach the other person unless they muted the chat or switched messages off', async () => {
     const [a, b] = await friends('Pusher', 'Pushed');
@@ -449,34 +495,7 @@ describe('the list', () => {
   });
 });
 
-/** A socket that records what it hears. */
-function listen(token: string) {
-  const socket = new WebSocket(socketUrl);
-  const heard: Array<Record<string, unknown>> = [];
-  let closedWith: number | null = null;
-  socket.on('message', (data) => heard.push(JSON.parse(String(data))));
-  socket.on('close', (code) => (closedWith = code));
-  const opened = new Promise<void>((resolve) => socket.on('open', () => resolve()));
-  const until = async (match: (m: Record<string, unknown>) => boolean) => {
-    for (let i = 0; i < 100; i++) {
-      const found = heard.find(match);
-      if (found) return found;
-      await new Promise((r) => setTimeout(r, 20));
-    }
-    throw new Error(`Not heard. Got ${JSON.stringify(heard)}`);
-  };
-  return {
-    socket,
-    heard,
-    until,
-    closed: () => closedWith,
-    async signIn() {
-      await opened;
-      socket.send(JSON.stringify({ type: 'auth', token }));
-    },
-    say: (message: object) => socket.send(JSON.stringify(message)),
-  };
-}
+const listen = (token: string) => listenOn(socketUrl, token);
 
 describe('live updates', () => {
   it('turns away a bad token', async () => {
@@ -503,10 +522,25 @@ describe('live updates', () => {
     hearA.say({ type: 'typing', conversationId: chat });
     expect(await hearB.until((m) => m.type === 'typing')).toMatchObject({ name: 'Live One' });
     const sent = await say(a!, chat, 'are you there?');
-    expect(await hearB.until((m) => m.type === 'message')).toMatchObject({ messageId: sent.id });
+    expect(await hearB.until((m) => m.type === 'message')).toMatchObject({
+      messageId: sent.id,
+      // Whole, and not as anybody in particular sees it.
+      message: { id: sent.id, body: 'are you there?', isMine: false },
+    });
     await hearB.until((m) => m.type === 'inbox');
     expect(spy.heard.map((m) => m.type)).toEqual(['ready']);
     expect(hearA.heard.some((m) => m.type === 'typing')).toBe(false);
     for (const s of [hearA, hearB, spy]) s.socket.close();
+  });
+
+  it('says that there is a new notification, so that no phone has to keep asking', async () => {
+    const [asker, asked] = await Promise.all([person('Live Asker'), person('Live Asked')]);
+    const phone = listen(asked.accessToken);
+    await phone.signIn();
+    await phone.until((m) => m.type === 'ready');
+    await api(asker).post('/connections', { userId: asked.id }).expect(201);
+    await phone.until((m) => m.type === 'notice');
+    expect((await api(asked).get('/notifications/unread-count').expect(200)).body.count).toBe(1);
+    phone.socket.close();
   });
 });

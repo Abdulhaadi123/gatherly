@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { pageSchema } from '../../common/pagination/pagination.js';
 import { searchTopicSchema } from '../../common/search/topics.js';
+import { ComplimentKind } from '../../generated/prisma/enums.js';
 import { ALLOWED_IMAGE_TYPES } from '../../infrastructure/storage/object-storage.js';
 import { userSummarySchema } from '../directory/user-summary.service.js';
 
@@ -30,10 +31,10 @@ export function mentionsBankAccount(text: string): boolean {
 
 // ── Requests ────────────────────────────────────────────────────────────────────────
 const title = z.string().trim().min(3).max(200);
+/** May be empty. The default is added where an event is created, never on a change. */
 const description = z
   .string()
   .trim()
-  .min(10)
   .max(5000)
   .refine((text) => !mentionsBankAccount(text), 'Do not write bank details in the description');
 const area = z.string().trim().min(2).max(120);
@@ -56,7 +57,7 @@ const startsBeforeItEnds = (e: { startsAt: string; endsAt: string }) => {
 export const createEventSchema = z
   .object({
     title,
-    description,
+    description: description.default(''),
     category: eventCategorySchema,
     skillId: z.uuid().optional(),
     circleId: z.uuid().optional(),
@@ -107,7 +108,13 @@ export const eventListQuerySchema = z.object({
   hostId: z.uuid().optional(),
   /** Only events I have asked for or hold a seat at. */
   going: z.stringbool().optional(),
-  q: z.string().trim().min(2).max(60).optional().describe('Part of an event title'),
+  q: z
+    .string()
+    .trim()
+    .min(2)
+    .max(60)
+    .optional()
+    .describe('Part of an event title, a host name or a circle name'),
   topic: searchTopicSchema.optional().describe('A search shortcut: also find events of that kind'),
   cursor: z.string().max(300).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
@@ -125,11 +132,6 @@ export const eventCoverUploadSchema = z.object({
   sizeBytes: z.number().int().positive(),
 });
 
-export const PHOTO_FOLDER = 'event-photos';
-export const MAX_PHOTOS_PER_PERSON = 20;
-
-export const addEventPhotoSchema = z.object({ key: z.string().min(10).max(300) });
-
 export const eventInviteSchema = z.object({
   /** Connections to ask along. */
   userIds: z.array(z.uuid()).min(1).max(10),
@@ -146,6 +148,9 @@ export const reviewSchema = z.object({
   rating: z.number().int().min(1).max(5),
   body: z.string().trim().max(1000).optional(),
 });
+
+export const complimentKindSchema = z.enum(ComplimentKind);
+export const giveComplimentSchema = z.object({ userId: z.uuid(), kind: complimentKindSchema });
 
 // ── Responses ───────────────────────────────────────────────────────────────────────
 export const registrationStatusSchema = z.enum([
@@ -176,15 +181,24 @@ export const eventCardSchema = z.object({
   city: z.object({ id: z.uuid(), name: z.string(), nameAr: z.string().nullable() }),
   circle: z.object({ id: z.uuid(), name: z.string() }).nullable(),
   host: userSummarySchema.nullable(),
+  /** Put up by the app itself: there is no host, the guests decide together. */
+  isHostless: z.boolean(),
   audience: audienceSchema,
   isPaid: z.boolean(),
   /** The cheapest ticket, in paisa. Null for a free event. */
   fromPriceMinor: z.number().int().nullable(),
   capacity: z.number().int().nullable(),
   attendeeCount: z.number().int(),
+  /** Asked for a seat, or still have to pay for one. */
+  pendingCount: z.number().int(),
   isFeatured: z.boolean(),
   status: z.enum(['PUBLISHED', 'CANCELLED', 'ENDED']),
   myStatus: myEventStatusSchema,
+  /** What the people who came said. Null until the first rating. */
+  rating: z.object({ average: z.number(), count: z.number().int() }).nullable(),
+  /** The latest thing somebody wrote about it, shortened. Only for a finished event. */
+  quote: z.string().nullable(),
+  skill: z.object({ id: z.uuid(), name: z.string(), nameAr: z.string().nullable() }).nullable(),
 });
 export type EventCard = z.infer<typeof eventCardSchema>;
 export const eventPageSchema = pageSchema(eventCardSchema);
@@ -215,7 +229,6 @@ export const eventDetailSchema = eventCardSchema.extend({
   description: z.string(),
   /** Null until the viewer holds a confirmed seat (or runs the event). */
   venue: z.string().nullable(),
-  skill: z.object({ id: z.uuid(), name: z.string(), nameAr: z.string().nullable() }).nullable(),
   coHosts: z.array(userSummarySchema),
   ticketTypes: z.array(
     z.object({
@@ -233,6 +246,8 @@ export const eventDetailSchema = eventCardSchema.extend({
   started: z.boolean(),
   hostRating: z.object({ average: z.number().nullable(), count: z.number().int() }),
   myRegistration: myRegistrationSchema.nullable(),
+  /** The stars I gave the host for this event, once I have. */
+  myRating: z.number().int().nullable(),
   /** I was asked to co-host and have not answered. */
   coHostInvite: z.boolean(),
   /** Join requests waiting. Zero for everyone but the hosts. */
@@ -265,25 +280,35 @@ export const eventReviewSchema = z.object({
   rating: z.number().int(),
   body: z.string().nullable(),
   author: userSummarySchema.nullable(),
+  isMine: z.boolean(),
   createdAt: z.iso.datetime(),
 });
 export const eventReviewPageSchema = pageSchema(eventReviewSchema);
 
-export const eventPhotoSchema = z.object({
-  id: z.uuid(),
-  eventId: z.uuid(),
-  url: z.string(),
-  author: userSummarySchema.nullable(),
-  /** I added it, or I run the event: I may remove it. */
-  canRemove: z.boolean(),
-  createdAt: z.iso.datetime(),
-});
-export const eventPhotoPageSchema = pageSchema(eventPhotoSchema);
-
 export const inviteResultSchema = z.object({ invited: z.number().int() });
+
+export const eventAreasSchema = z.object({ items: z.array(z.string()) });
 
 export const topHostsSchema = z.object({
   items: z.array(
     z.object({ user: userSummarySchema, average: z.number(), count: z.number().int() }),
   ),
 });
+
+export const complimentPeopleSchema = pageSchema(
+  z.object({
+    user: userSummarySchema,
+    /** What I already said to them after this event. */
+    given: complimentKindSchema.nullable(),
+  }),
+);
+export const complimentPageSchema = pageSchema(
+  z.object({
+    id: z.uuid(),
+    kind: complimentKindSchema,
+    event: z.object({ id: z.uuid(), title: z.string() }),
+    createdAt: z.iso.datetime(),
+    /** Only with Premium. */
+    from: userSummarySchema.nullable(),
+  }),
+).extend({ seesWho: z.boolean() });

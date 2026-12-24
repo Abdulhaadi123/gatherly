@@ -1,5 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 import { useSyncExternalStore } from 'react';
+import { type ChatTheme, isChatTheme } from '@/theme/bubbles';
 
 export type DarkModePref = 'system' | 'light' | 'dark';
 export interface Prefs {
@@ -10,8 +11,16 @@ export interface Prefs {
   globalPosts: boolean;
   /** Home: the "find a circle" card was closed. */
   exploreDismissed: boolean;
-  /** Circle chats whose "stay on topic" note was read. */
-  topicNotes: string[];
+  /** The note about staying safe in private chats was read. */
+  safetyNoteSeen: boolean;
+  /** A Meet card has been answered, so "swipe right to connect" need not be said again. */
+  meetHintSeen: boolean;
+  /** Small sounds while playing. */
+  gameSounds: boolean;
+  /** The colour of my messages. */
+  chatTheme: ChatTheme;
+  /** This phone's push registration, to remove on log out. */
+  deviceId: string | null;
 }
 
 const KEY = 'gatherly.prefs.v1';
@@ -20,7 +29,11 @@ const DEFAULTS: Prefs = {
   darkMode: 'system',
   globalPosts: false,
   exploreDismissed: false,
-  topicNotes: [],
+  safetyNoteSeen: false,
+  meetHintSeen: false,
+  gameSounds: true,
+  chatTheme: 'classic',
+  deviceId: null,
 };
 
 /** Reads stored prefs defensively: a corrupt value falls back to defaults instead of crashing the app. */
@@ -33,9 +46,11 @@ export function parsePrefs(raw: string | null): Prefs {
       darkMode: value.darkMode === 'light' || value.darkMode === 'dark' ? value.darkMode : 'system',
       globalPosts: value.globalPosts === true,
       exploreDismissed: value.exploreDismissed === true,
-      topicNotes: Array.isArray(value.topicNotes)
-        ? value.topicNotes.filter((id) => typeof id === 'string').slice(-100)
-        : [],
+      safetyNoteSeen: value.safetyNoteSeen === true,
+      meetHintSeen: value.meetHintSeen === true,
+      gameSounds: value.gameSounds !== false,
+      chatTheme: isChatTheme(value.chatTheme) ? value.chatTheme : 'classic',
+      deviceId: typeof value.deviceId === 'string' ? value.deviceId : null,
     };
   } catch {
     return DEFAULTS;

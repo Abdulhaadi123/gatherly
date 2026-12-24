@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { type Draft, diffDraft } from './edit-form';
 
 const base: Draft = {
+  displayName: 'Sana Khan',
   bio: 'Hello',
   university: '',
   workplace: '',
@@ -22,6 +23,13 @@ describe('diffDraft', () => {
       skills: null,
       interests: null,
       prompts: null,
+    });
+  });
+
+  it('sends a corrected name, and not one that only differs in spaces', () => {
+    expect(diffDraft(base, { ...base, displayName: ' Sana  Khan ' }).any).toBe(false);
+    expect(diffDraft(base, { ...base, displayName: 'Sana  K.' }).profile).toEqual({
+      displayName: 'Sana K.',
     });
   });
 

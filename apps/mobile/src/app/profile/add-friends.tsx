@@ -1,6 +1,5 @@
-import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { FormScreen } from '@/components/FormScreen';
@@ -11,7 +10,8 @@ import { Notice } from '@/components/ui/Notice';
 import { TextField } from '@/components/ui/TextField';
 import { errorKey } from '@/features/auth/errors';
 import { PersonRow, RelationshipAction } from '@/features/friends/components';
-import { lookupFriendCode, useMyFriendCode } from '@/features/friends/queries';
+import { CODE_LENGTH, cleanCode, showCode } from '@/features/friends/friend-code';
+import { lookupFriendCode, useMyFriendCode, useRenewFriendCode } from '@/features/friends/queries';
 import { useTheme } from '@/theme/theme';
 
 type Found = Awaited<ReturnType<typeof lookupFriendCode>>;
@@ -21,28 +21,30 @@ export default function AddFriendsScreen() {
   const { colors } = useTheme();
   const { t } = useTranslation();
   const mine = useMyFriendCode();
-  const [now] = useState(() => Date.now()); // fixed for this screen visit: renders stay pure
+  const renew = useRenewFriendCode();
   const [copied, setCopied] = useState(false);
   const [code, setCode] = useState('');
   const [found, setFound] = useState<Found | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const outlined = [styles.card, { borderColor: colors.primary, backgroundColor: 'transparent' }];
 
-  async function copy() {
-    if (!mine.data) return;
-    await Clipboard.setStringAsync(mine.data.code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  /** Gives the code its full three days, then hands it over. */
+  const hand = (over: (code: string) => void) =>
+    renew.mutate(undefined, { onSuccess: (fresh) => over(showCode(fresh.code)) });
 
   async function find() {
-    const clean = code.trim().toUpperCase();
     setError(null);
     setFound(null);
-    if (!/^[A-Z0-9]{8}$/.test(clean)) return setError('validation.friendCode');
     setBusy(true);
     try {
-      setFound(await lookupFriendCode(clean));
+      setFound(await lookupFriendCode(cleanCode(code)));
     } catch (e) {
       setError(errorKey(e) === 'errors.generic' ? 'errors.code_not_found' : errorKey(e));
     } finally {
@@ -50,84 +52,80 @@ export default function AddFriendsScreen() {
     }
   }
 
-  const expires = mine.data
-    ? Math.max(1, Math.ceil((new Date(mine.data.expiresAt).getTime() - now) / 86_400_000))
-    : 0;
+  const problem = renew.error ?? mine.error;
+  const ready = cleanCode(code).length === CODE_LENGTH;
 
   return (
     <FormScreen title={t('friends.addTitle')}>
-      <Card style={styles.codeCard}>
-        <AppText variant="label" color="textSecondary">
-          {t('friends.yourCode')}
-        </AppText>
+      <AppText color="textSecondary">{t('friends.addIntro')}</AppText>
+      {problem ? <Notice tone="error" message={t(errorKey(problem))} /> : null}
+
+      <Card style={outlined}>
+        <AppText variant="heading">{t('friends.yourCode')}</AppText>
         <AppText
-          variant="display"
-          color="primary"
-          style={styles.code}
+          variant="title"
           accessibilityLabel={mine.data?.code.split('').join(' ')}
+          selectable
         >
-          {mine.data?.code ?? '········'}
+          {mine.data ? showCode(mine.data.code) : '····-····'}
         </AppText>
-        <AppText variant="caption" color="textSecondary">
-          {mine.data ? t('friends.validDays', { count: expires }) : ''}
-        </AppText>
-        <View style={styles.codeActions}>
-          <View style={styles.flex}>
-            <Button
-              label={copied ? t('friends.copied') : t('friends.copy')}
-              variant="secondary"
-              onPress={copy}
-              disabled={!mine.data}
-            />
-          </View>
-          <View style={styles.flex}>
-            <Button
-              label={t('friends.share')}
-              onPress={() =>
-                void Share.share({
-                  message: t('friends.shareMessage', { code: mine.data?.code ?? '' }),
-                })
-              }
-              disabled={!mine.data}
-            />
-          </View>
-        </View>
+        <AppText color="textSecondary">{t('friends.validity')}</AppText>
+        <Button
+          label={t('friends.share')}
+          disabled={!mine.data || renew.isPending}
+          onPress={() =>
+            hand(
+              (fresh) => void Share.share({ message: t('friends.shareMessage', { code: fresh }) }),
+            )
+          }
+        />
+        <Button
+          label={copied ? t('friends.copied') : t('friends.copy')}
+          variant="secondary"
+          disabled={!mine.data || renew.isPending}
+          onPress={() =>
+            hand((fresh) => void Clipboard.setStringAsync(fresh).then(() => setCopied(true)))
+          }
+        />
       </Card>
 
-      <View style={styles.divider}>
-        <Ionicons name="search" size={18} color={colors.textSecondary} />
-        <AppText variant="heading">{t('friends.findTitle')}</AppText>
-      </View>
-
-      {error ? <Notice tone="error" message={t(error)} /> : null}
-      <TextField
-        label={t('friends.theirCode')}
-        value={code}
-        onChangeText={(v) => setCode(v.toUpperCase())}
-        autoCapitalize="characters"
-        autoCorrect={false}
-        maxLength={8}
-        returnKeyType="search"
-        onSubmitEditing={find}
-      />
-      <Button label={t('friends.find')} onPress={find} loading={busy} />
-
-      {found ? (
-        <Card>
-          <PersonRow user={found.user} />
-          <View style={{ marginTop: 12 }}>
+      <Card style={outlined}>
+        <AppText variant="heading">{t('friends.haveCode')}</AppText>
+        <TextField
+          label={t('friends.theirCode')}
+          placeholder="ABCD-EFGH"
+          hideLabel
+          hint={t('friends.codeHint')}
+          error={error}
+          value={code}
+          onChangeText={(typed) => {
+            setError(null);
+            setCode(showCode(typed));
+          }}
+          autoCapitalize="characters"
+          autoCorrect={false}
+          returnKeyType="search"
+          onSubmitEditing={() => ready && void find()}
+        />
+        <Button
+          label={t('friends.find')}
+          onPress={() => void find()}
+          loading={busy}
+          disabled={!ready}
+        />
+        {found ? (
+          <View style={styles.found}>
+            <PersonRow user={found.user} />
             <RelationshipAction userId={found.user.id} relationship={found.relationship} />
           </View>
-        </Card>
-      ) : null}
+        ) : null}
+        <AppText color="textSecondary">{t('friends.limitsNote')}</AppText>
+      </Card>
     </FormScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  codeCard: { alignItems: 'center', gap: 8 },
-  code: { letterSpacing: 6 },
-  codeActions: { flexDirection: 'row', gap: 12, marginTop: 8 },
-  flex: { flex: 1 },
-  divider: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
+  card: { gap: 12, padding: 20 },
+  found: { gap: 12 },
 });

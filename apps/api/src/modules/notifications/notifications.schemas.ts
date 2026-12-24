@@ -9,6 +9,8 @@ export const notificationSchema = z.object({
   body: z.string().nullable(),
   /** Where tapping it goes: { "route": "/profile" }. */
   data: z.record(z.string(), z.unknown()).nullable(),
+  /** Whom or what it is about, if that has a picture. */
+  imageUrl: z.string().nullable(),
   readAt: z.iso.datetime().nullable(),
   createdAt: z.iso.datetime(),
 });

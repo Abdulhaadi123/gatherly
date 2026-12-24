@@ -20,6 +20,8 @@ export const planSelect = (viewerId: string) =>
     areaText: true,
     status: true,
     expiresAt: true,
+    closedAt: true,
+    commentCount: true,
     createdAt: true,
     city: { select: { id: true, name: true, nameAr: true } },
     community: { select: { id: true, name: true } },
@@ -51,6 +53,9 @@ export function toPlan(
   },
 ): PlanResponse {
   const isSkill = row.kind === 'SKILL_EXCHANGE';
+  // Nothing flips rows to EXPIRED on a timer: a plan is over as soon as its time is up.
+  const status =
+    row.status === 'ACTIVE' && row.expiresAt.getTime() <= context.now ? 'EXPIRED' : row.status;
   return {
     id: row.id,
     kind: row.kind,
@@ -70,13 +75,13 @@ export function toPlan(
     area: row.areaText,
     city: row.city,
     circle: row.community,
-    // Nothing flips rows to EXPIRED on a timer: a plan is over as soon as its time is up.
-    status:
-      row.status === 'ACTIVE' && row.expiresAt.getTime() <= context.now ? 'EXPIRED' : row.status,
+    status,
+    isOpen: status === 'ACTIVE' && row.closedAt === null,
     expiresAt: row.expiresAt.toISOString(),
     createdAt: row.createdAt.toISOString(),
     joinedCount: context.counts.joined,
     interestedCount: context.counts.joined + context.counts.requested,
+    commentCount: row.commentCount,
     myStatus: myStatus(row, context.viewerId),
     taggedMe: row.taggedFriends[0]?.status === 'REQUESTED',
   };

@@ -10,6 +10,8 @@ interface CheckboxProps {
   accessibilityLabel: string;
   /** Draws the box in the error colour (e.g. "you must accept to continue"). */
   invalid?: boolean;
+  /** A square box beside the first line, for long texts. */
+  top?: boolean;
   children: ReactNode;
 }
 
@@ -19,6 +21,7 @@ export function Checkbox({
   onChange,
   accessibilityLabel,
   invalid = false,
+  top = false,
   children,
 }: CheckboxProps) {
   const { colors, radius, layout } = useTheme();
@@ -31,6 +34,7 @@ export function Checkbox({
       onPress={() => onChange(!checked)}
       style={[
         styles.row,
+        top && styles.top,
         {
           minHeight: layout.minTouchTarget,
           borderRadius: radius.md,
@@ -42,6 +46,7 @@ export function Checkbox({
       <View
         style={[
           styles.box,
+          top && styles.square,
           {
             borderColor: checked ? colors.primary : invalid ? colors.danger : colors.border,
             backgroundColor: checked ? colors.primary : 'transparent',
@@ -56,6 +61,7 @@ export function Checkbox({
 }
 
 const styles = StyleSheet.create({
+  top: { alignItems: 'flex-start' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderWidth: 1 },
   box: {
     width: 28,
@@ -65,5 +71,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  square: { borderRadius: 8 },
   label: { flex: 1 },
 });

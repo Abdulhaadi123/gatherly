@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useQueryClient } from '@tanstack/react-query';
 import { type Href, router } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -15,13 +16,19 @@ import { useTranslation } from 'react-i18next';
 import { ApiStatusCard } from '@/components/ApiStatusCard';
 import { CreateButton } from '@/components/CreateButton';
 import { AppText } from '@/components/ui/AppText';
+import { RoundButton } from '@/components/ui/RoundButton';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { errorKey } from '@/features/auth/errors';
 import { HomeEvents } from '@/features/events/HomeEvents';
+import { FriendActivity } from '@/features/friends/FriendActivity';
+import { clipToPlay, type FeedItem, mixFeed } from '@/features/home/feed';
 import { firstName, partOfDay } from '@/features/home/greeting';
 import { useUnreadCount } from '@/features/notifications/queries';
+import { PlanFeedCard } from '@/features/plans/PlanFeedCard';
+import { usePlans } from '@/features/plans/queries';
+import { clipInView } from '@/features/posts/clips';
 import { PostCard } from '@/features/posts/PostCard';
 import { type Sort, useFeed } from '@/features/posts/queries';
 import { useMe } from '@/features/profile/queries';
@@ -33,22 +40,33 @@ const ICON = {
   morning: 'sunny-outline',
   afternoon: 'partly-sunny-outline',
   evening: 'moon-outline',
+  night: 'cloudy-night-outline',
 } as const;
 
-/** Home: a greeting, ways in, and the activity feed of the person's city. */
+const VIEWABILITY = { itemVisiblePercentThreshold: 50 };
+const playClipInView = ({ viewableItems }: { viewableItems: { item: FeedItem }[] }) =>
+  clipInView.set(clipToPlay(viewableItems.map((viewable) => viewable.item)));
+
+/** Home: a greeting, ways in, and what people in the city post, share from events and plan. */
 export default function HomeScreen() {
-  const { colors, layout, shadow } = useTheme();
+  const { colors, layout } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const client = useQueryClient();
   const me = useMe();
   const unread = useUnreadCount().data?.count ?? 0;
   const { globalPosts, exploreDismissed } = usePrefs();
   const [sort, setSort] = useState<Sort>('recommended');
   const feed = useFeed({ sort, global: globalPosts });
-  const posts = flattenPages(feed.data);
+  const plans = usePlans();
+  const items = mixFeed({
+    posts: flattenPages(feed.data),
+    plans: flattenPages(plans.data),
+    sort,
+    complete: feed.isSuccess && !feed.hasNextPage,
+  });
 
   const part = partOfDay(new Date().getHours());
-  const bell = layout.minTouchTarget + 8;
 
   const header = (
     <View style={styles.header}>
@@ -62,17 +80,11 @@ export default function HomeScreen() {
             {firstName(me.data?.displayName ?? '')}
           </AppText>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('header.notifications')}
+        <RoundButton
+          icon="notifications-outline"
+          label={t('header.notifications')}
           onPress={() => router.push('/notifications')}
-          style={[
-            styles.round,
-            shadow.card,
-            { width: bell, height: bell, borderRadius: bell / 2, backgroundColor: colors.surface },
-          ]}
         >
-          <Ionicons name="notifications-outline" size={24} color={colors.text} />
           {unread > 0 ? (
             <View style={[styles.badge, { backgroundColor: colors.danger }]}>
               <AppText variant="label" color="textOnPrimary" style={styles.badgeText}>
@@ -80,7 +92,7 @@ export default function HomeScreen() {
               </AppText>
             </View>
           ) : null}
-        </Pressable>
+        </RoundButton>
       </View>
 
       <Pressable
@@ -97,7 +109,11 @@ export default function HomeScreen() {
               {t('home.friendsPlan.body')}
             </AppText>
           </View>
-          <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
+          <Ionicons
+            name={I18nManager.isRTL ? 'chevron-back' : 'chevron-forward'}
+            size={20}
+            color={colors.textSecondary}
+          />
         </Card>
       </Pressable>
 
@@ -135,6 +151,7 @@ export default function HomeScreen() {
         </Card>
       )}
 
+      <FriendActivity />
       <HomeEvents />
 
       <View style={styles.sorts}>
@@ -160,16 +177,13 @@ export default function HomeScreen() {
             {
               width: layout.minTouchTarget,
               height: layout.minTouchTarget,
-              borderRadius: layout.minTouchTarget / 2,
-              backgroundColor: globalPosts ? colors.primary : colors.surface,
-              borderColor: globalPosts ? colors.primary : colors.border,
             },
           ]}
         >
           <Ionicons
             name="globe-outline"
             size={22}
-            color={globalPosts ? colors.textOnPrimary : colors.text}
+            color={globalPosts ? colors.primary : colors.text}
           />
         </Pressable>
       </View>
@@ -179,8 +193,10 @@ export default function HomeScreen() {
   return (
     <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       <FlatList
-        data={posts}
-        keyExtractor={(post) => post.id}
+        data={items}
+        keyExtractor={(item) => item.id}
+        onViewableItemsChanged={playClipInView}
+        viewabilityConfig={VIEWABILITY}
         contentContainerStyle={{
           paddingHorizontal: layout.screenPadding,
           paddingBottom: layout.tabBarHeight + layout.meetButtonLift + insets.bottom + 90,
@@ -191,15 +207,22 @@ export default function HomeScreen() {
         refreshControl={
           <RefreshControl
             refreshing={feed.isRefetching && !feed.isFetchingNextPage}
-            onRefresh={() => void feed.refetch()}
+            onRefresh={() => {
+              void feed.refetch();
+              void plans.refetch();
+              void client.invalidateQueries({ queryKey: ['friends', 'activity'] });
+            }}
             tintColor={colors.primary}
           />
         }
-        onEndReached={() =>
-          feed.hasNextPage && !feed.isFetchingNextPage && void feed.fetchNextPage()
-        }
+        onEndReached={() => {
+          if (feed.hasNextPage && !feed.isFetchingNextPage) void feed.fetchNextPage();
+          if (plans.hasNextPage && !plans.isFetchingNextPage) void plans.fetchNextPage();
+        }}
         onEndReachedThreshold={0.5}
-        renderItem={({ item }) => <PostCard post={item} />}
+        renderItem={({ item }) =>
+          item.type === 'post' ? <PostCard post={item.post} /> : <PlanFeedCard plan={item.plan} />
+        }
         ListFooterComponent={
           feed.isFetchingNextPage ? (
             <ActivityIndicator color={colors.primary} style={{ margin: 16 }} />
@@ -243,7 +266,6 @@ const styles = StyleSheet.create({
   header: { gap: 14, paddingTop: 12, paddingBottom: 2 },
   greetingRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 6 },
   greeting: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  round: { alignItems: 'center', justifyContent: 'center' },
   badge: {
     position: 'absolute',
     top: -3,
@@ -268,6 +290,6 @@ const styles = StyleSheet.create({
   exploreAction: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   exploreTitle: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', gap: 8 },
   sorts: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 4 },
-  globe: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, marginStart: 'auto' },
+  globe: { alignItems: 'center', justifyContent: 'center', marginStart: 'auto' },
   empty: { alignItems: 'center', gap: 12, paddingTop: 28, paddingHorizontal: 16 },
 });

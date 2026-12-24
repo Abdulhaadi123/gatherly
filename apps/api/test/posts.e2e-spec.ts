@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { WordsService } from '../src/modules/moderation/words.service.js';
 import { seedReferenceData } from '../src/seed/seed.js';
 import { type TestUser, activeUser, createAdmin, signUp } from './support/helpers.js';
 import { type TestContext, createTestContext } from './support/test-app.js';
@@ -24,6 +25,7 @@ const api = (u: TestUser) => ({
   get: (path: string) => ctx.http().get(`/v1${path}`).set(u.auth),
   post: (path: string, body: object = {}) => ctx.http().post(`/v1${path}`).set(u.auth).send(body),
   put: (path: string, body: object = {}) => ctx.http().put(`/v1${path}`).set(u.auth).send(body),
+  patch: (path: string, body: object) => ctx.http().patch(`/v1${path}`).set(u.auth).send(body),
   del: (path: string) => ctx.http().delete(`/v1${path}`).set(u.auth),
 });
 
@@ -67,6 +69,45 @@ async function circleOf(owner: TestUser, requiresApproval = false): Promise<stri
 }
 
 describe('the activity feed', () => {
+  it('keeps the post the team pinned on top of global posts, once, for whoever may see it', async () => {
+    const [far, local, blocker] = [
+      await person('Pinned Author', 1),
+      await person('Pin Reader'),
+      await person('Pin Blocker'),
+    ];
+    await block(blocker, far);
+    const pinned = await write(far, { body: 'Read me first', isGlobal: true });
+    const newer = await write(far, { body: 'Newer', isGlobal: true });
+    const here = await write(local, { body: 'Only here' });
+    const moderator = await createAdmin(ctx, 'MODERATOR');
+    const pin = (id: string, value: boolean) =>
+      ctx.http().patch(`/v1/admin/posts/${id}/pinned`).set(moderator.auth).send({ pinned: value });
+
+    expect((await pin(here.id, true)).body.error.code).toBe('post_not_found');
+    await pin(newer.id, true).expect(200);
+    await pin(pinned.id, true).expect(200);
+    const listed = await ctx.http().get('/v1/admin/posts').set(moderator.auth).expect(200);
+    expect(listed.body.pinned.id).toBe(pinned.id);
+    expect(listed.body.items.map((p: { id: string }) => p.id)).toEqual([newer.id, pinned.id]);
+
+    for (const sort of ['latest', 'recommended']) {
+      const first = await api(local).get(`/posts?global=true&limit=1&sort=${sort}`).expect(200);
+      expect(first.body.items.map((p: { isPinned: boolean }) => p.isPinned)).toEqual([true, false]);
+      expect(first.body.items[0].id).toBe(pinned.id);
+      const next = await feedIds(
+        local,
+        `?global=true&limit=1&sort=${sort}&cursor=${first.body.nextCursor}`,
+      );
+      expect([first.body.items[1].id, ...next].sort()).toEqual([newer.id, here.id].sort());
+    }
+    // Not in my own city's list, and never past a block.
+    expect(await feedIds(local)).toEqual([here.id]);
+    expect(await feedIds(blocker, '?global=true')).toEqual([here.id]);
+
+    await pin(pinned.id, false).expect(200);
+    expect(await feedIds(local, '?global=true')).toEqual([here.id, newer.id, pinned.id]);
+  });
+
   it('shows my city, and other cities only for global posts with the switch on', async () => {
     const local = await person('Local');
     const far = await person('Far', 1);
@@ -197,6 +238,60 @@ describe('writing a post', () => {
     expect(ok.body.imageUrls).toHaveLength(1);
   });
 
+  it('carries one video, with its picture as the poster', async () => {
+    const author = await person('Videographer');
+    const thief = await person('Thief');
+    const ask = (input: object) =>
+      api(author).post('/posts/video-upload-url', {
+        contentType: 'video/mp4',
+        sizeBytes: 4_000_000,
+        ...input,
+      });
+    expect((await ask({ sizeBytes: 90_000_000 })).body.error.code).toBe('video_too_large');
+    expect((await ask({ contentType: 'video/x-matroska' })).status).toBe(400);
+    const ticket = (await ask({}).expect(201)).body;
+
+    const tooEarly = await api(author).post('/posts', { videoKey: ticket.key });
+    expect(tooEarly.body.error.code).toBe('photo_not_uploaded');
+    ctx.storage.simulateUpload(ticket.key, 4_000_000, 'video/mp4');
+    const stolen = await api(thief).post('/posts', { videoKey: ticket.key });
+    expect(stolen.body.error.code).toBe('invalid_photo_key');
+    const ok = await api(author).post('/posts', { videoKey: ticket.key }).expect(201);
+    expect(ok.body.videoUrl).toContain(ticket.key);
+    expect(ok.body.imageUrls).toEqual([]);
+  });
+
+  it('never says who uploaded the picture or video of an anonymous post', async () => {
+    const author = await person('Shy');
+    const reader = await person('Curious');
+    const picture = (
+      await api(author)
+        .post('/posts/image-upload-url', {
+          purpose: 'post',
+          contentType: 'image/jpeg',
+          sizeBytes: 5000,
+        })
+        .expect(201)
+    ).body;
+    const video = (
+      await api(author)
+        .post('/posts/video-upload-url', { contentType: 'video/mp4', sizeBytes: 5000 })
+        .expect(201)
+    ).body;
+    ctx.storage.simulateUpload(picture.key, 5000, 'image/jpeg');
+    ctx.storage.simulateUpload(video.key, 5000, 'video/mp4');
+    const post = await write(author, {
+      isAnonymous: true,
+      imageKey: picture.key,
+      videoKey: video.key,
+    });
+
+    const seen = (await api(reader).get(`/posts/${post.id}`).expect(200)).body;
+    expect(seen.imageUrls).toHaveLength(1);
+    expect(seen.videoUrl).toBeTruthy();
+    expect(JSON.stringify(seen)).not.toContain(author.id);
+  });
+
   it('can be deleted by its author only', async () => {
     const author = await person('Owner');
     const other = await person('Other');
@@ -205,6 +300,114 @@ describe('writing a post', () => {
     await api(author).del(`/posts/${post.id}`).expect(204);
     expect((await api(author).get(`/posts/${post.id}`)).body.error.code).toBe('post_not_found');
     expect((await api(author).del(`/posts/${post.id}`)).status).toBe(404);
+  });
+
+  it('can be reworded by its author, and says so', async () => {
+    const author = await person('Rewording');
+    const other = await person('Reading');
+    const post = await write(author, { poll: { options: ['Tea', 'Coffee'] } });
+    const path = `/posts/${post.id}`;
+    expect((await api(other).get(path)).body.isEdited).toBe(false);
+    await api(other).patch(path, { body: 'Not mine' }).expect(404);
+    const { body } = await api(author).patch(path, { body: 'Better words' }).expect(200);
+    expect(body).toMatchObject({ body: 'Better words', isEdited: true });
+    expect(body.poll.options).toHaveLength(2);
+    expect((await api(other).get(path)).body).toMatchObject({
+      body: 'Better words',
+      isEdited: true,
+    });
+    // The poll is enough on its own; words that are all there is cannot go.
+    await api(author).patch(path, { body: '' }).expect(200);
+    const words = await write(author);
+    await api(author).patch(`/posts/${words.id}`, { body: ' ' }).expect(404);
+  });
+
+  it('keeps what it said before, for everybody who may read it', async () => {
+    const [author, other, stranger] = [
+      await person('Rewriting'),
+      await person('Looking Back'),
+      await person('Behind A Block'),
+    ];
+    const post = await write(author, { body: 'First words' });
+    const path = `/posts/${post.id}`;
+    const said = async () =>
+      ((await api(other).get(`${path}/history`).expect(200)).body.items as { body: string }[]).map(
+        (version) => version.body,
+      );
+    expect(await said()).toEqual(['First words']);
+    await api(author).patch(path, { body: 'Second words' }).expect(200);
+    // Saving without a change is no version.
+    await api(author).patch(path, { body: 'Second words' }).expect(200);
+    await api(author).patch(path, { body: 'Third words' }).expect(200);
+    expect(await said()).toEqual(['First words', 'Second words', 'Third words']);
+    const { items } = (await api(other).get(`${path}/history`)).body;
+    expect(items[0].writtenAt < items[1].writtenAt && items[1].writtenAt < items[2].writtenAt).toBe(
+      true,
+    );
+
+    // Two saves at once: both are kept.
+    await Promise.all(
+      ['Fourth words', 'Fifth words'].map((body) => api(author).patch(path, { body }).expect(200)),
+    );
+    expect(await said()).toHaveLength(5);
+
+    await block(author, stranger);
+    await api(stranger).get(`${path}/history`).expect(404);
+  });
+
+  it('stays without its author when people have answered it', async () => {
+    const [author, other] = [await person('Leaving'), await person('Answering')];
+    ctx.storage.simulateUpload('posts/left.jpg');
+    const post = await write(author, { body: 'Who is around?' });
+    const path = `/posts/${post.id}`;
+    await ctx.prisma.postImage.create({
+      data: { postId: post.id, key: 'posts/left.jpg', position: 0 },
+    });
+    await api(author).patch(path, { body: 'Who is around tonight?' }).expect(200);
+    await api(other).post(`${path}/comments`, { body: 'I am' }).expect(201);
+    await api(author).del(path).expect(204);
+
+    for (const viewer of [author, other]) {
+      const { body } = await api(viewer).get(path).expect(200);
+      expect(body).toMatchObject({
+        body: 'Who is around tonight?',
+        author: null,
+        isMine: false,
+        isLeft: true,
+        isAnonymous: true,
+        isEdited: false,
+        imageUrls: [],
+        commentCount: 1,
+      });
+      expect(JSON.stringify(body)).not.toContain(author.id);
+    }
+    expect((await api(other).get(`${path}/history`)).body.items).toHaveLength(1);
+    // It is nobody's now: not in their list, not theirs to change, and they hear no more of it.
+    expect((await api(author).get('/posts/mine').expect(200)).body.items).toEqual([]);
+    await api(author).patch(path, { body: 'Still me' }).expect(404);
+    await api(author).del(path).expect(404);
+    const told = () =>
+      ctx.prisma.notification.count({ where: { userId: author.id, type: 'post_comment' } });
+    const before = await told();
+    await api(other).post(`${path}/comments`, { body: 'Anyone else?' }).expect(201);
+    expect(await told()).toBe(before);
+  });
+
+  it('can be taken down by whoever runs its circle, and by no other member', async () => {
+    const [owner, author, member] = [
+      await person('Circle Owner'),
+      await person('Circle Author'),
+      await person('Circle Member'),
+    ];
+    const circleId = await circleOf(owner);
+    for (const one of [author, member])
+      await api(one).post(`/circles/${circleId}/join`).expect(200);
+    const post = await write(author, { circleId });
+    await api(member).del(`/posts/${post.id}`).expect(404);
+    await api(owner).patch(`/posts/${post.id}`, { body: 'Other words' }).expect(404);
+    await api(owner).del(`/posts/${post.id}`).expect(204);
+    const outside = await write(author);
+    await api(owner).del(`/posts/${outside.id}`).expect(404);
   });
 
   it('marks someone approved in the last two weeks as new here', async () => {
@@ -565,15 +768,13 @@ describe('replies and likes on comments', () => {
 });
 
 describe('posts inside a circle', () => {
-  it('stay out of the activity feed and can only be written by members', async () => {
+  it('can be read before joining an open circle, but only written by members', async () => {
     const owner = await person('Circle Owner');
     const outsider = await person('Outsider');
     const circleId = await circleOf(owner);
     const post = await write(owner, { circleId, isGlobal: true });
 
-    expect(await feedIds(owner)).toEqual([]);
     expect(await feedIds(owner, `?circleId=${circleId}`)).toEqual([post.id]);
-    // An open circle can be read before joining, but not written to.
     expect(await feedIds(outsider, `?circleId=${circleId}`)).toEqual([post.id]);
     const refused = await api(outsider).post('/posts', { body: 'let me in', circleId });
     expect(refused.status).toBe(403);
@@ -582,6 +783,86 @@ describe('posts inside a circle', () => {
       isGlobal: false,
       circle: { id: circleId },
     });
+  });
+
+  it('reach the home feed from open circles nearby and from every circle I am in', async () => {
+    const owner = await person('Feed Circle Owner');
+    const neighbour = await person('Neighbour');
+    const far = await person('Far Member', 1);
+    const open = await circleOf(owner);
+    const closed = await circleOf(owner, true);
+    const inOpen = await write(owner, { circleId: open });
+    const inClosed = await write(owner, { circleId: closed });
+
+    // Both of its owner's, each once although they come from the city and from the circle.
+    expect(await feedIds(owner)).toEqual([inClosed.id, inOpen.id]);
+    expect(await feedIds(neighbour)).toEqual([inOpen.id]);
+    expect(await feedIds(far)).toEqual([]);
+
+    await ctx.prisma.communityMember.create({
+      data: { communityId: closed, userId: far.id, status: 'ACTIVE' },
+    });
+    expect(await feedIds(far)).toEqual([inClosed.id]);
+    await ctx.prisma.communityMember.updateMany({
+      where: { communityId: { in: [open, closed] }, userId: { not: owner.id } },
+      data: { status: 'BANNED' },
+    });
+    await ctx.prisma.communityMember.create({
+      data: { communityId: open, userId: neighbour.id, status: 'BANNED' },
+    });
+    expect(await feedIds(far)).toEqual([]);
+    expect(await feedIds(neighbour)).toEqual([]);
+  });
+
+  it('are paged together with the rest of the feed, without repeats or gaps', async () => {
+    const me = await person('Mixed Feed');
+    const far = await person('Mixed Far', 1);
+    const circleId = await circleOf(me);
+    const made: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      made.push((await write(me, { body: `city ${i}` })).id);
+      made.push((await write(me, { body: `circle ${i}`, circleId })).id);
+      made.push((await write(far, { body: `global ${i}`, isGlobal: true })).id);
+    }
+    await ctx.prisma.post.update({ where: { id: made[4]! }, data: { likeCount: 7 } });
+
+    const walk = async (sort: string) => {
+      const seen: string[] = [];
+      let cursor: string | null = '';
+      for (let guard = 0; cursor !== null && guard < 10; guard++) {
+        const query: string = `sort=${sort}&global=true&limit=2${cursor ? `&cursor=${cursor}` : ''}`;
+        const page = (await api(me).get(`/posts?${query}`).expect(200)).body;
+        seen.push(...page.items.map((p: { id: string }) => p.id));
+        cursor = page.nextCursor;
+      }
+      return seen;
+    };
+    expect(await walk('latest')).toEqual(made.toReversed());
+    expect(await walk('recommended')).toEqual([
+      made[4],
+      ...made.toReversed().filter((postId) => postId !== made[4]),
+    ]);
+  });
+
+  it('lists my own comments, newest first, and drops those on a removed post', async () => {
+    const writer = await person('Commenter');
+    const other = await person('Post Owner');
+    const kept = await write(other, { body: 'keep me' });
+    const gone = await write(other, { body: 'remove me' });
+    await api(writer).post(`/posts/${kept.id}/comments`, { body: 'first' }).expect(201);
+    await api(writer).post(`/posts/${gone.id}/comments`, { body: 'lost' }).expect(201);
+    await api(writer)
+      .post(`/posts/${kept.id}/comments`, { body: 'second', isAnonymous: true })
+      .expect(201);
+    await ctx.prisma.post.update({ where: { id: gone.id }, data: { deletedAt: new Date() } });
+
+    const first = (await api(writer).get('/posts/comments/mine?limit=1').expect(200)).body;
+    expect(first.items).toMatchObject([{ body: 'second', snippet: 'keep me', planId: null }]);
+    const rest = (
+      await api(writer).get(`/posts/comments/mine?cursor=${first.nextCursor}`).expect(200)
+    ).body;
+    expect(rest.items.map((c: { body: string }) => c.body)).toEqual(['first']);
+    expect(rest.nextCursor).toBeNull();
   });
 
   it('are listed apart from feed posts in my own content', async () => {
@@ -659,5 +940,45 @@ describe('reports', () => {
       'COMMENT',
       'POST',
     ]);
+  });
+});
+
+describe('links', () => {
+  const link = async (viewer: TestUser, id: string) =>
+    (await api(viewer).get(`/posts/${id}`).expect(200)).body.linkPreview;
+
+  it('puts a card under a post with a link', async () => {
+    const author = await person('Linker');
+    ctx.webPages.set(
+      'https://club.example/tea',
+      '<meta property="og:title" content="Tea club"><meta name="description" content="Sundays">',
+    );
+    const { id } = await write(author, { body: 'Come along: https://club.example/tea!' });
+    await expect
+      .poll(() => link(author, id))
+      .toEqual({
+        url: 'https://club.example/tea',
+        host: 'club.example',
+        title: 'Tea club',
+        description: 'Sundays',
+      });
+  });
+
+  it('leaves it out when the page says something we do not allow, or nothing', async () => {
+    const author = await person('Linker two');
+    await ctx.prisma.appSetting.upsert({
+      where: { key: 'blocked_words' },
+      create: { key: 'blocked_words', value: ['pineapple'] },
+      update: { value: ['pineapple'] },
+    });
+    ctx.app.get(WordsService).forget();
+    ctx.webPages.set('https://bad.example/', '<title>Pineapple party</title>');
+    ctx.webPages.set('https://good.example/', '<title>Good party</title>');
+    const bad = await write(author, { body: 'https://bad.example/' });
+    const gone = await write(author, { body: 'https://nowhere.example/' });
+    const good = await write(author, { body: 'https://good.example/' });
+    await expect.poll(async () => (await link(author, good.id))?.title).toBe('Good party');
+    expect(await link(author, bad.id)).toBeNull();
+    expect(await link(author, gone.id)).toBeNull();
   });
 });

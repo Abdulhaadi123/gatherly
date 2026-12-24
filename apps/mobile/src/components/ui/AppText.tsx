@@ -3,7 +3,7 @@ import { Text, type TextProps, type TextStyle } from 'react-native';
 import { useTheme } from '@/theme/theme';
 import type { ColorTokens, TextVariant } from '@/theme/tokens';
 
-interface AppTextProps extends TextProps {
+export interface AppTextProps extends TextProps {
   variant?: TextVariant;
   color?: keyof ColorTokens;
   align?: TextStyle['textAlign'];

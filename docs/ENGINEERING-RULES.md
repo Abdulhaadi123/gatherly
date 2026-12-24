@@ -38,6 +38,21 @@ apps/api/test/            end-to-end tests (real HTTP, real database engine)
 Rules: controllers contain no business logic; services never touch `req`/`res`; every response is built by a
 mapper so database fields never leak; shared code is promoted to `common/` only when a second module needs it.
 
+### Reading the database
+
+1. **A list is read in two steps.** First `select: { id: true }` with the filter, the order and the limit; then the rows by
+   id, put back in order with `inOrder` (`common/prisma/in-order.ts`). Relations are joined in the same statement
+   (`relationJoins`), and in one step they would be joined for every row that matches, not only for the page.
+2. A cursor also carries a plain bound on the first sort column (`createdAt: { lte }`), so that the index starts there.
+3. Text from a person goes into a search through `contains()` (`common/prisma/search.ts`), which takes `%` and `_` as they
+   are.
+4. Statements that come all the time are prepared by themselves; pages of a list are left out on purpose
+   (`infrastructure/prisma/statement-names.ts`).
+5. After adding a list: `pnpm load:profile --people 100000`. More than 10 ms in the database, or a statement per row,
+   is a finding.
+6. Something many people look at goes through `cache.remember`; something every member does every minute does not go to
+   the database (`presence.service.ts` shows how).
+
 ## Mobile layout
 
 ```

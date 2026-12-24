@@ -1,4 +1,3 @@
-import { ApiError } from '@gatherly/api-client';
 import {
   type QueryClient,
   useInfiniteQuery,
@@ -8,9 +7,10 @@ import {
 } from '@tanstack/react-query';
 import { api, request } from '@/lib/api';
 import { pagedQuery } from '@/lib/paging';
-import { normalizeImageType, type PickedFile, sendToStorage } from '@/features/profile/upload';
+import { type Picture, uploadPicture } from '@/features/media/upload';
 import type { ReportReason } from '@/features/friends/queries';
 import { cleanOptions, patchInPages, type PollDraft } from './logic';
+import { type PickedVideo, uploadVideo } from '@/features/media/pick-video';
 
 const PAGE = 20;
 
@@ -40,14 +40,6 @@ const fetchFeed = (filters: FeedFilters, cursor?: string) =>
   );
 export type Post = Awaited<ReturnType<typeof fetchFeed>>['items'][number];
 
-const fetchComments = (postId: string, cursor?: string, parentId?: string) =>
-  request(() =>
-    api.GET('/v1/posts/{postId}/comments', {
-      params: { path: { postId }, query: { cursor, parentId, limit: 30 } },
-    }),
-  );
-export type PostComment = Awaited<ReturnType<typeof fetchComments>>['items'][number];
-
 // ── Reading ──────────────────────────────────────────────────────────────────────────
 export const useFeed = (filters: FeedFilters) =>
   useInfiniteQuery(
@@ -57,22 +49,42 @@ export const useFeed = (filters: FeedFilters) =>
     ),
   );
 
+// The key starts with 'posts','feed' so likes and deletes refresh these lists too.
+export const useMyPosts = (where?: 'feed' | 'circle', enabled = true) =>
+  useInfiniteQuery({
+    ...pagedQuery(['posts', 'feed', 'mine', where ?? 'all'], (cursor) =>
+      request(() =>
+        api.GET('/v1/posts/mine', { params: { query: { in: where, cursor, limit: PAGE } } }),
+      ),
+    ),
+    enabled,
+  });
+
+/** What somebody else wrote under their own name. */
+export const usePostsOf = (userId: string, enabled = true) =>
+  useInfiniteQuery({
+    ...pagedQuery(['posts', 'feed', 'of', userId], (cursor) =>
+      request(() =>
+        api.GET('/v1/users/{id}/posts', {
+          params: { path: { id: userId }, query: { cursor, limit: PAGE } },
+        }),
+      ),
+    ),
+    enabled,
+  });
+
 export const usePost = (postId: string) =>
   useQuery({
     queryKey: ['posts', 'detail', postId],
     queryFn: () => request(() => api.GET('/v1/posts/{postId}', { params: { path: { postId } } })),
   });
 
-export const useComments = (postId: string) =>
-  useInfiniteQuery(pagedQuery(['posts', 'comments', postId], (c) => fetchComments(postId, c)));
-
-/** Loaded only once the person opens the thread. Its key sits under the post's comments. */
-export const useReplies = (postId: string, commentId: string, enabled: boolean) =>
-  useInfiniteQuery({
-    ...pagedQuery(['posts', 'comments', postId, commentId], (c) =>
-      fetchComments(postId, c, commentId),
-    ),
-    enabled,
+/** What a post said, oldest first; the last one is what it says now. */
+export const usePostHistory = (postId: string) =>
+  useQuery({
+    queryKey: ['posts', 'history', postId],
+    queryFn: () =>
+      request(() => api.GET('/v1/posts/{postId}/history', { params: { path: { postId } } })),
   });
 
 export const useLikers = (postId: string) =>
@@ -88,7 +100,7 @@ export const useLikers = (postId: string) =>
 
 // ── Changing ─────────────────────────────────────────────────────────────────────────
 /** A post can sit in several cached feeds and in its own page: change it in all of them. */
-function patchPost(client: QueryClient, postId: string, change: (post: Post) => Post) {
+export function patchPost(client: QueryClient, postId: string, change: (post: Post) => Post) {
   client.setQueriesData<{ pages: { items: Post[] }[] }>({ queryKey: ['posts', 'feed'] }, (data) =>
     patchInPages(data, postId, change),
   );
@@ -137,34 +149,44 @@ export function useVote(postId: string) {
   });
 }
 
+export function useUpdatePost(postId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: string) =>
+      request(() =>
+        api.PATCH('/v1/posts/{postId}', { params: { path: { postId } }, body: { body } }),
+      ),
+    onSuccess: (post) => {
+      patchPost(client, postId, (p) => ({ ...post, isPinned: p.isPinned }));
+      void client.invalidateQueries({ queryKey: ['posts', 'history', postId] });
+    },
+  });
+}
+
 export function useDeletePost() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (postId: string) =>
       request(() => api.DELETE('/v1/posts/{postId}', { params: { path: { postId } } })),
-    onSuccess: () => void client.invalidateQueries({ queryKey: ['posts', 'feed'] }),
+    // Its own page too: with comments under it, the post stays without its author.
+    onSuccess: (_result, postId) => {
+      void client.invalidateQueries({ queryKey: ['posts', 'feed'] });
+      void client.invalidateQueries({ queryKey: ['posts', 'detail', postId] });
+    },
   });
 }
 
-async function uploadPicture(
-  purpose: 'post' | 'comment',
-  file: PickedFile & { sizeBytes: number },
-) {
-  const contentType = normalizeImageType(file.mimeType, file.uri);
-  if (!contentType)
-    throw new ApiError(400, 'unsupported_image', 'Use a JPEG, PNG or WebP picture.');
-  const ticket = await request(() =>
-    api.POST('/v1/posts/image-upload-url', {
-      body: { purpose, contentType, sizeBytes: file.sizeBytes },
-    }),
+export const uploadPostPicture = (purpose: 'post' | 'comment', file: Picture) =>
+  uploadPicture(file, (body) =>
+    request(() => api.POST('/v1/posts/image-upload-url', { body: { purpose, ...body } })),
   );
-  await sendToStorage(ticket, file, contentType);
-  return ticket.key;
-}
+export const uploadPostVideo = (file: PickedVideo) =>
+  uploadVideo(file, (body) => request(() => api.POST('/v1/posts/video-upload-url', { body })));
 
 export interface NewPost {
   body: string;
-  image: (PickedFile & { sizeBytes: number }) | null;
+  image: Picture | null;
+  video: PickedVideo | null;
   poll: PollDraft | null;
   isAnonymous: boolean;
   isGlobal: boolean;
@@ -175,7 +197,10 @@ export function useCreatePost() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (post: NewPost) => {
-      const imageKey = post.image ? await uploadPicture('post', post.image) : undefined;
+      // With a video, the picture sent along is its poster.
+      const picture = post.video ? post.video.poster : post.image;
+      const videoKey = post.video ? await uploadPostVideo(post.video) : undefined;
+      const imageKey = picture ? await uploadPostPicture('post', picture) : undefined;
       return request(() =>
         api.POST('/v1/posts', {
           body: {
@@ -184,6 +209,7 @@ export function useCreatePost() {
             isAnonymous: post.isAnonymous,
             isGlobal: post.isGlobal,
             imageKey,
+            videoKey,
             poll: post.poll
               ? { allowMultiple: post.poll.allowMultiple, options: cleanOptions(post.poll.options) }
               : undefined,
@@ -195,96 +221,7 @@ export function useCreatePost() {
   });
 }
 
-export function useAddComment(postId: string) {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: async (input: {
-      body: string;
-      isAnonymous: boolean;
-      image: (PickedFile & { sizeBytes: number }) | null;
-      parentId?: string;
-    }) => {
-      const imageKey = input.image ? await uploadPicture('comment', input.image) : undefined;
-      return request(() =>
-        api.POST('/v1/posts/{postId}/comments', {
-          params: { path: { postId } },
-          body: {
-            body: input.body.trim(),
-            isAnonymous: input.isAnonymous,
-            parentId: input.parentId,
-            imageKey,
-          },
-        }),
-      );
-    },
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: ['posts', 'comments', postId] });
-      patchPost(client, postId, (p) => ({ ...p, commentCount: p.commentCount + 1 }));
-    },
-  });
-}
-
-export function useDeleteComment(postId: string) {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: (commentId: string) =>
-      request(() =>
-        api.DELETE('/v1/posts/{postId}/comments/{commentId}', {
-          params: { path: { postId, commentId } },
-        }),
-      ),
-    onSuccess: () => {
-      void client.invalidateQueries({ queryKey: ['posts', 'comments', postId] });
-      void client.invalidateQueries({ queryKey: ['posts', 'detail', postId] });
-      void client.invalidateQueries({ queryKey: ['posts', 'feed'] });
-    },
-  });
-}
-
-export function reportContent(
-  target: { postId: string; commentId?: string },
-  reason: ReportReason,
-) {
-  const { postId, commentId } = target;
-  return commentId
-    ? request(() =>
-        api.POST('/v1/posts/{postId}/comments/{commentId}/report', {
-          params: { path: { postId, commentId } },
-          body: { reason },
-        }),
-      )
-    : request(() =>
-        api.POST('/v1/posts/{postId}/report', { params: { path: { postId } }, body: { reason } }),
-      );
-}
-
-export function useLikeComment(postId: string) {
-  const client = useQueryClient();
-  // The comment may sit in the post's list or in an open thread; both live under this key.
-  const patch = (id: string, change: (comment: PostComment) => PostComment) =>
-    client.setQueriesData<{ pages: { items: PostComment[] }[] }>(
-      { queryKey: ['posts', 'comments', postId] },
-      (data) => patchInPages(data, id, change),
-    );
-  return useMutation({
-    mutationFn: (comment: Pick<PostComment, 'id' | 'likedByMe'>) => {
-      const params = { params: { path: { postId, commentId: comment.id } } };
-      return comment.likedByMe
-        ? request(() => api.DELETE('/v1/posts/{postId}/comments/{commentId}/like', params))
-        : request(() => api.PUT('/v1/posts/{postId}/comments/{commentId}/like', params));
-    },
-    onMutate: (comment) =>
-      patch(comment.id, (c) => ({
-        ...c,
-        likedByMe: !comment.likedByMe,
-        likeCount: Math.max(0, c.likeCount + (comment.likedByMe ? -1 : 1)),
-      })),
-    onSuccess: (result, comment) => patch(comment.id, (c) => ({ ...c, ...result })),
-    onError: (_error, comment) =>
-      patch(comment.id, (c) => ({
-        ...c,
-        likedByMe: comment.likedByMe,
-        likeCount: Math.max(0, c.likeCount + (comment.likedByMe ? 1 : -1)),
-      })),
-  });
-}
+export const reportPost = (postId: string, reason: ReportReason) =>
+  request(() =>
+    api.POST('/v1/posts/{postId}/report', { params: { path: { postId } }, body: { reason } }),
+  );

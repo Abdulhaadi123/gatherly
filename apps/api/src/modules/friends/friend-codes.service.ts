@@ -8,7 +8,7 @@ import { ConnectionsService } from './connections.service.js';
 
 const CODE_TTL_MS = 3 * 86_400_000;
 
-/** "Add friends": an 8-character code a person shares, valid for three days. */
+/** "Add friends": an 8-character code, valid for three days after it was last copied or shared. */
 @Injectable()
 export class FriendCodesService {
   constructor(
@@ -37,6 +37,14 @@ export class FriendCodesService {
       }
     }
     throw new Error('Could not generate a unique friend code');
+  }
+
+  /** It is being copied or shared: whoever receives it gets the full three days to use it. */
+  async renew(userId: string): Promise<{ code: string; expiresAt: string }> {
+    const { code } = await this.currentCode(userId);
+    const expiresAt = new Date(Date.now() + CODE_TTL_MS);
+    await this.prisma.friendInvite.update({ where: { code }, data: { expiresAt } });
+    return { code, expiresAt: expiresAt.toISOString() };
   }
 
   /** Who owns this code? Shows their card so the person can choose to connect. */

@@ -48,11 +48,7 @@ export class AdminCirclesService {
           status: c.status,
           memberCount: c.memberCount,
           reviewNote: c.reviewNote,
-          createdBy: {
-            id: c.createdBy.id,
-            displayName: c.createdBy.displayName,
-            email: c.createdBy.email,
-          },
+          createdBy: c.createdBy,
           createdAt: c.createdAt.toISOString(),
         })),
       ),
@@ -111,12 +107,13 @@ export class AdminCirclesService {
       );
     });
 
-    await this.notifications.notifySafely(circle.createdById, {
-      type: decision === 'approve' ? 'circle_approved' : 'circle_rejected',
-      // The wording comes from the app (in the person's language); only an admin's own reason travels as text.
-      body: decision === 'reject' ? options.reason : undefined,
-      data: { route: `/circles/${circleId}`, name: circle.name },
-    });
+    if (circle.createdById)
+      await this.notifications.notifySafely(circle.createdById, {
+        type: decision === 'approve' ? 'circle_approved' : 'circle_rejected',
+        // The wording comes from the app (in the person's language); only an admin's own reason travels as text.
+        body: decision === 'reject' ? options.reason : undefined,
+        data: { route: `/circles/${circleId}`, name: circle.name },
+      });
     return { id: circleId, status: status as Status };
   }
 

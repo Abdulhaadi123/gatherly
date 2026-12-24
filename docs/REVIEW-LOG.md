@@ -38,7 +38,7 @@ Legend: **Fixed** = changed because of the review. **Known limit** = accepted fo
 | Scalability   | `GET /me` is one query graph; photo links are signed locally (HMAC, no network). Photo upload bypasses the API entirely (signed POST with type and size locked by the bucket). Photo slots are claimed by a unique `(userId, position)` index with retry, so simultaneous uploads cannot exceed six. Reference lists are cached 5 minutes. |
 | Optimization  | Replace-style endpoints (skills, prompts, interests) are single bounded transactions (max 10 rows). Completion % recomputed with 5 small queries after mutations. **Known limit:** could be folded into the mutation transaction if profile edits ever become hot.                                                                         |
 | Best practice | Server owns trust: client cannot set status, tier, name or email; birthday and gender are set once; 18+ enforced; photo keys must sit in the caller's own folder; stored object re-checked for type and size; failed checks delete the object. **Fixed:** a weak test assertion on file cleanup.                                           |
-| Deferred      | **Known limit:** images are not decoded or re-encoded server-side and there is no content moderation (Phase 6: face check and moderation job). HEIC from some iPhones: the app must send JPEG (image picker default).                                                                                                                      |
+| Deferred      | **Known limit:** images are not decoded or re-encoded server-side and there is no content moderation (since then: Phase 6 brought the face check, Phase 9 the word filter; pictures are still judged by people, after a report). HEIC from some iPhones: the app must send JPEG (image picker default).                                    |
 
 ### Friends, blocks, reports, public profiles, notifications, devices
 
@@ -100,7 +100,7 @@ Built after studying a fresh sign-up in the reference app (see `UI-REFERENCE.md`
 | Best practice       | The server re-checks birthday, gender, city and photo and answers `422 onboarding_incomplete` with what is missing (the app only guides). Approval is refused for a profile never sent for review (`409`). The agreement box is enforced by the API (`acceptTerms`) and stored with a timestamp as consent evidence. The password lives only in the sign-up screen's memory (never in route parameters). Back goes back one step (also the phone's back button). Headings, checkbox role and live "not approved yet" text are announced by screen readers. English and Arabic strings, with the key-coverage test.                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Folder              | `features/onboarding/` (pure step rules and birthday helpers with tests, one component per step, the wizard); `components/ui` gained `Checkbox`, `ProgressBar`, `SelectField`; `components/WizardFrame` shared by sign-up and the wizard; the photo picker moved to `features/profile/pick-photo.ts` and is used by both the profile grid and the wizard.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Found by running it | Driven end to end on an Android emulator (sign-up, five steps with a real photo upload, send for review, waiting card, approval, home). **Fixed:** (1) every photo upload failed on Expo SDK 58, whose network layer no longer accepts the old `{ uri, name, type }` file part: the picture is now read into a real `Blob` and sent with its filename (unit test added; the profile photo grid used the same code and is fixed too); (2) the confirm-password box showed the typed password in plain text, because React reused the previous step's name field state: each sign-up step now has its own key; (3) the phone's back button on sign-up step 2 left sign-up and threw the typing away: it now goes back one step; (4) after a long time away the phone can hold an out-of-date city or skill list: the server's `unknown_city` / `unknown_skill` now refreshes the lists and asks the person to choose again; (5) the sign-in flow now always starts at the welcome screen; (6) the waiting card's icon was off-centre and the confirm-email button wrapped. |
-| Deferred            | **Known limits:** no "use my current location" (needs a location permission and reverse geocoding), no referral code (Phase 8), Terms/Guidelines/Privacy are not linked until the pages exist (Phase 9), the Arabic is a first draft, the admin queue still lists people who are "still signing up" (they are labelled; filtering can come with real traffic).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Deferred            | **Known limits:** no "use my current location" (needs a location permission and reverse geocoding), no referral code (came with Phase 8), Terms/Guidelines/Privacy are not linked until the pages exist (came with Phase 9), the Arabic is a first draft, the admin queue still lists people who are "still signing up" (they are labelled; filtering can come with real traffic).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 ---
 
@@ -207,3 +207,226 @@ Built after studying a fresh sign-up in the reference app (see `UI-REFERENCE.md`
 | Optimization  | Every response signed picture links anew, so phones downloaded the same pictures again and again: links now last half their life and the app caches by path. Pictures were uploaded at camera size: now at most 1920 px (a 4000×3000, 9.3 MB test picture arrived as 1.1 MB). |
 | Best practice | Both rules live in one helper each (`lib/media.ts`, `photo-size.ts`) with tests.                                                                                                                                                                                              |
 | Deferred      | **Not measured:** timing under load on a real Postgres and Redis (staging load test), app start time and scrolling on a low-end phone. No thumbnails: lists download the 1920 px picture; resize on the server or CDN when photo traffic grows.                               |
+
+## Screen-by-screen match, video posts and emails (2026-12-22)
+
+| Gate          | Findings and actions                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scalability   | New lists are bounded (refundable tickets 50, areas 12). The digest takes people in batches of 200, at most 5,000 an hour, marks them before writing and reads each city once, so several servers never send twice. Plan replies send at most one email per plan per day.                                                                                                                                                                                               |
+| Optimization  | A video goes from disk straight to storage, never through the app's memory or the API. The feed shows a poster and loads no video until it is pressed; one plays at a time.                                                                                                                                                                                                                                                                                             |
+| Best practice | **Found and fixed:** the link to a picture on an anonymous post or comment contained the author's id (pictures had this since Phase 2); those files now carry a server signature instead. Videos are uploaded with location and device tags blanked (`mp4-clean.ts`). Video posters failed on file paths with `%` in them (Android). Shutting down waited for the whole digest run. Links and pushes only follow allow-listed routes.                                   |
+| Folder        | `modules/uploads` (`owned-key.ts`, `video-uploads.service.ts`), `events.emails.ts` and `event-digest.service.ts` in `modules/events`, `plans.emails.ts` and `plan-reply-mail.service.ts` in `modules/plans`, mobile `features/posts/video*.ts` and `features/notifications/push.ts`.                                                                                                                                                                                    |
+| Deferred      | **Known limits:** push never delivered to a real phone; moderators see a reported post's text but not its picture or video; an upload that is never posted stays in storage (needs a bucket lifecycle rule); bulk email still needs a `List-Unsubscribe` header and a queue before real volume; the server cannot check a video's length or strip tags itself; the 500-seat rush test fails on a heavily loaded laptop because it is timed by the 5 s transaction wait. |
+
+## Live connections, moderator media and a second emulator pass (2026-12-22)
+
+| Gate          | Findings and actions                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scalability   | 1,000 live connections on one server: one message reaches all of them once, and a signed-out session is dropped by one sweep. **Found and fixed:** every heartbeat asked about revocation and wrote "last seen" once per connection; both now happen in bulk, and an event is turned into JSON once however many receive it.                                                                                                                                                                                                                                          |
+| Optimization  | Measured on a laptop (PGlite, in-memory Redis): connected in 11 s, delivery to 1,000 in 125 ms, sweep 137 ms. The 500-seat rush test passes on an idle machine.                                                                                                                                                                                                                                                                                                                                                                                                       |
+| Best practice | **Found and fixed:** moderators could not see the picture, video or voice note of a report; screens kept old data after the app had been in the background or after a tapped notification (a rejected receipt still read "checking"); the host could be rated again though the server refuses it (the page now shows the stars given); a friend who accepted a plan tag was still offered "Ask to join"; the dark mode switch showed off while dark; four arrows did not mirror in Arabic; scrolled text ran under the status bar on pages that start with a picture. |
+| Folder        | `lib/app-focus.ts`, `components/ui/StatusBarShade.tsx`, `test/live-load.e2e-spec.ts`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Deferred      | A friend who accepted a plan tag has no plan chat and is not in the "in" count (owner to decide). An upload failed a few times on the emulator: the local test server hands out the laptop's Wi-Fi address, which stops answering when the network changes; that this caused the first failures is not proven. Right-to-left in a real build is unchecked (Expo Go keeps `isRTL` false until the app is rebuilt).                                                                                                                                                     |
+
+## Phase 5: Meet and revenue (2026-12-22)
+
+| Gate          | Findings and actions                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Scalability   | **Found and fixed:** the deck asked for "lives here or travels here" in one query, which cannot walk the city's index; residents and visitors are now read apart and merged. The index now matches the sort order, and "likes left" has its own index. The city list's head counts are cached for ten minutes.                                                                       |
+| Optimization  | Cards for a whole deck come from one query; liked-you and viewers page by keyset; a swipe only edits the cached deck instead of fetching it again.                                                                                                                                                                                                                                   |
+| Best practice | Paid state comes only from the store webhook or an audited admin grant; events repeat safely. **Found and fixed:** a boost the store gave away (price 0) broke a database check and would have been retried for ever; on the emulator, the first tap on Send only closed the keyboard, someone matched from Liked you stayed in the deck, and a new 12-hour boost read "12 h 1 min". |
+| Folder        | `modules/meet` (meet, plus, travel, cards, billing, profile views), `admin/admin-meet.*`, mobile `features/meet`, `app/meet`, `components/ui/RangeSlider.tsx`, `dev/demo-meet.ts`.                                                                                                                                                                                                   |
+| Deferred      | **Known limits:** two messages sent at the same instant can pass the monthly count by one; no store SDK in the app; no load test of the deck on a real Postgres. The two load tests failed while 16 other test files and an emulator ran beside them; they now run after the rest.                                                                                                   |
+
+After comparing with the live reference again, the added pieces were reviewed too: one stand-in face component shared by Liked you and the likes card (`features/meet/Smudges.tsx`), one "manage subscriptions" address in `features/meet/store.ts`, and, found and fixed, opening the likes card left older "someone liked you" notifications unread.
+
+## Phase 6: Trust and safety (2026-12-22)
+
+| Gate          | Findings and actions                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scalability   | A score is one row per pair, changed in place; the average is kept on the person, so a profile never adds up ratings. Both people are locked in the same order, so neither the daily limit nor the average can be raced. The review queues page by index.                                                                                                                                                                                                 |
+| Optimization  | "Muted" travels with the account status that is already cached for a minute, so posting costs no extra query.                                                                                                                                                                                                                                                                                                                                             |
+| Best practice | The selfie is private and deleted as soon as somebody has decided, or when the main photo changes. One check and one appeal wait at a time (partial unique indexes). An appeal proves who sends it with the same password check and lockout as sign-in. Every warning, mute, tier change and decision is in the audit log. **Found and fixed:** reviews were saved but the host's rating was never written, so nobody could ever become a top-rated host. |
+| Folder        | `modules/trust`, `admin/admin-trust.*`, mobile `features/trust`, `app/verify.tsx`.                                                                                                                                                                                                                                                                                                                                                                        |
+| Deferred      | **Known limits:** a person compares the photos, not a service; the "Founding member" badge is not built; the ranking badge came with games (Phase 7).                                                                                                                                                                                                                                                                                                     |
+
+## Full audit of Phases 0 to 6 (2026-12-22 to 23)
+
+Every module was read again as a tester would, then every screen that can be opened without acting on the reference
+account was compared with the live reference. Screens and open differences: `docs/REFERENCE-GAPS.md`.
+
+### Security and correctness
+
+1. A person who deactivated while waiting for approval came back **approved** after signing in. **Fixed:** they go back to waiting.
+2. Five guesses at an email code could be sent at the same moment and all be checked. **Fixed:** a guess is counted before it is compared.
+3. After signing out, the next person on the same phone could see the last one's cached lists. **Fixed:** the cache is emptied whenever the session ends.
+4. A phone that lost the answer to a token refresh was signed out as if its token had been stolen. **Fixed:** the used session remembers its successor (migration 0020). The app also stays signed in when the server is busy or unreachable.
+5. A double tap could file two receipts for one seat or two refunds for one payment. **Fixed:** row lock plus partial unique indexes (0017).
+6. A seat could be taken in an event cancelled a moment before. **Fixed:** the seat update also checks that the event is published.
+7. A message sent again after a lost answer could appear twice. **Fixed:** the phone's own id for it is a unique column.
+8. Deleting an account left upcoming events, circles and groups without anybody. **Fixed:** events are cancelled with refunds, circles go to the longest-serving admin or member, unpaid seats are given up, and location, swipes, matches and profile views are erased. A payout account is kept while money is still owed.
+9. Money of an event could be paid out the moment it ended. **Fixed:** it waits 24 hours, and one open refund case holds the whole event's money.
+10. A counter in Redis could be left without an expiry. **Fixed:** it is created with one.
+11. A picture of 1920 px or less was sent as the phone had it, with the phone's make and model in the file. The place
+    it was taken was blanked by the emulator's Android, which older phones and iOS do not promise. **Fixed:** every
+    picture is drawn again before it is sent (`features/profile/pick-photo.ts`); seen on the emulator, the stored file
+    carries nothing.
+
+### Scalability and speed
+
+1. Rate limits counted by address, so hundreds of people behind one mobile network shared one limit. **Fixed:** a signed-in person has their own.
+2. Used-up sessions, old email codes and notifications were never deleted. **Fixed:** an hourly sweep in batches (`modules/maintenance`), run by one server at a time.
+3. The payouts page ran one query per host. **Fixed:** one query for all of them.
+4. Push and in-app notices for a large audience were written in one go. **Fixed:** 500 people at a time for push, 1,000 rows at a time for notices; a lost batch is retried once and never stops the next.
+5. Top-rated hosts were worked out on every visit to the Events tab. **Fixed:** cached for ten minutes per city.
+6. Missing indexes on columns that lists look up by (0017), and a partial index for "Global posts" (0018).
+7. The server closed idle connections earlier than a load balancer does, which gives random 502 answers. **Fixed:** it waits longer.
+
+Foreign keys still without an index were checked one by one: nothing looks them up by that column (who reviewed, which skill, which message was answered).
+
+### What the comparison changed
+
+Comments on plans (0019), pictures and clips from an event as posts (0018), reviews one can read and report, a post
+the team pins on top of "Global posts" (0021), the bank or wallet's name on a payout account (0022), another
+person's plans, posts and comments, a friend code that lives three days from the moment it is copied or shared, and
+the welcome, sign-up, onboarding, waiting, plan, event, profile, settings, Discover and Add friends screens.
+
+### Left as it is, on purpose
+
+- Two requests at the same instant can pass the daily like limit by one, or the number of pictures for one event by one.
+- Editing an event at the instant it is cancelled keeps the edit; the event stays cancelled.
+- Three switches in Settings had no effect until their phase: small-group activities, activity to friends, weekly recap. All of them work since Phase 8.
+- `POST /auth/logout-all` is not used by the app yet.
+
+## Phase 7: Voice room and games (2026-12-23)
+
+| Gate          | Findings and actions                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Scalability   | A move locks one row and is served in order on any number of servers; nothing about a game lives in memory. Leaderboards read an index per game; the badge is cached for ten minutes. **Found and fixed:** after a long silence somebody could come back as the eleventh person in a full room; taking a seat now goes through one door with a row lock.                                                                                                                                         |
+| Optimization  | The live signal carries ids, and a phone skips a version it has seen. The chat list asks for deleted chats in the query it already ran. On the development server: a game 41 to 79 ms, the chat list 44 to 190 ms, a leaderboard 22 to 55 ms.                                                                                                                                                                                                                                                    |
+| Best practice | The rules run only on the server and hide what a player may not see (tested for Hangman through the API and for Knockout in the rules). **Found and fixed:** the media server did not hang up on people whose seat had lapsed or who had left the circle; a challenge from somebody I blocked could be opened through "Games" on the chat; the winner's card said the other person's name instead of "You won!"; no limit on challenges in circle chats, which the reference sells with Premium. |
+| Folder        | `modules/games` with `rules/` (one file per game, no database in them), `modules/voice`; mobile `features/games` with `boards/`, `features/voice`. `GameScreen.tsx` had grown to 533 lines and was split into the screen, what comes before a game, and the table.                                                                                                                                                                                                                               |
+| Deferred      | **Known limits:** the voice rooms have no sound, and the LiveKit side has never talked to a real server; two challenges at the same instant can pass the daily limit by one; Hangman and Word Tiles take English words only; 60 quiz questions and 40 statements come round again soon for people who play often, more can be added in `rules/content/`.                                                                                                                                         |
+
+New packages: `word-list` (which words exist, server) and `react-native-svg` (boards and pictures, app).
+
+## Phase 8: Thrift and growth (2026-12-23)
+
+Thrift, promos, campaigns, "Help Gatherly grow", weekly recap, "Invite one friend", small groups, activity to friends,
+compliments, videos and GIFs in chat, calls without sound, the admin dashboard.
+
+| Gate          | Findings and actions                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scalability   | A campaign goes out 1,000 people at a time, and how far it got is stored in the same transaction, so a crash or a second server neither skips nor repeats anybody. The weekly recap is made once per city; only my own part is worked out when I open it. Small groups are made by one server, city by city. Every timed job now extends one class, `RepeatingJob`: one server at a time, measured, stopped cleanly. |
+| Optimization  | The pictures of a page of notifications take at most one query for people, one for circles and one for events. The chat list learns "Missed call" from the query it already ran.                                                                                                                                                                                                                                     |
+| Best practice | Every listing waits for a moderator, at most five of a person at a time. A recap never names somebody who asked not to be named. A code lets exactly one person in, also when two try at once. **Found and fixed:** members of an event chat no longer saw who the host is after the circles' chats were removed; the bulk approval in the admin panel did not say how many it approved.                             |
+| Folder        | `modules/thrift, growth, broadcasts, recaps, referrals, small-groups, gifs`; mobile `features/thrift, growth, calls, gifs`; admin `thrift`, `growth`.                                                                                                                                                                                                                                                                |
+| Deferred      | **Known limits:** calls have no sound and GIFs are hidden until there are accounts (LiveKit, Giphy); featured events lead to a line to support instead of the reference's Instagram; no listing of somebody else could be opened on the reference, because none was for sale in the city.                                                                                                                            |
+
+The group chat of circles was removed on the owner's decision (migration 0025): ordinary circles in the reference have
+none. Only its city-wide "Lounge" has a chat; that one is an open question (`HANDOFF.md`, section 15).
+
+## Phase 9: Hardening (2026-12-23)
+
+| Gate          | Findings and actions                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scalability   | Every page was read on a database the size of a year (20,000 people) with `pnpm load:profile`. **Found and fixed:** plans were sorted whole for each page; past events, the events I host, the chat list and recommended posts read far more than they show (recommended posts went from 245 to 51 ms on a slowed-down processor); the planner avoided indexes because it assumed a spinning disk (migration 0027).                                         |
+| Optimization  | `/metrics` counts requests, database connections, live connections and jobs with 200 lines of our own instead of a package. Alerts are in `infra/monitoring/alerts.yml`.                                                                                                                                                                                                                                                                                    |
+| Best practice | An admin route that names no role is closed instead of open to every admin; a test walks through every route without a token. What people delete is erased after 30 days with its files. Blocked words see through capitals, accents, stretched letters and digits. Link previews resolve the address themselves and refuse private networks at every redirect. A statement ends after 15 s. The API refuses to start in production with the in-memory bus. |
+| Folder        | `common/jobs`, `infrastructure/metrics`, `modules/maintenance`, `modules/moderation`, `src/dev/load`, `infra/backup`, `infra/monitoring`, `site/`.                                                                                                                                                                                                                                                                                                          |
+| Deferred      | Needs a cloud, an account or somebody else: 10,000 users and four hours on staging, a restore drill on the real database, an outside penetration test, a lawyer, the stores.                                                                                                                                                                                                                                                                                |
+
+## Audit of the whole product (2026-12-23)
+
+API, app and admin panel, after Phase 9 and after a third comparison with the live reference
+(`REFERENCE-GAPS.md`).
+
+### Found and fixed
+
+1. **A rush for tickets could end in "Something went wrong".** Whoever waited more than five seconds for a database
+   connection got a 500, and each of them left a stack in the log. **Fixed:** the answer is now `503 busy` with
+   `Retry-After`, the app says that many people are here right now, and the log has one line. Most of a crowd no longer
+   opens a transaction at all: when a free event is full, the first look says so. How long to wait is a setting
+   (`DATABASE_WAIT_MS`). 500 people for 100 seats: 100 seats, 399 times "full", no other answer.
+2. **Deleting could read a whole table.** 31 foreign keys had no index. For two of them it matters, because the rows they
+   point at are deleted: replies to a message and chats about a listing (migration 0029). A test now fails when a new
+   one appears.
+3. **The live connection stayed open all day.** The phone kept its socket in the background, and after a restart of the
+   server every phone came back in the same second. **Fixed:** it closes after 30 seconds in the background, opens
+   again in front, and waits a random moment before trying again (`live.spec.ts`).
+4. **The posts of a circle were all drawn at once**, behind a "Show more" button. They are one list now that draws what
+   is on the screen, loads on by itself and can be pulled to refresh.
+5. **Long messages were cut off.** Android shows two lines of an alert's title, and our errors were titles. All 79 places
+   go through `say` / `sayError`.
+6. Code nobody used was removed (eight leftovers: helpers, types, a constant); 0 of 2,105 texts are unused.
+
+### Looked at, nothing to do
+
+- No list without an end: each is paged or limited by nature. No query inside a loop outside batches.
+- Every write that others can race with is one statement or holds a row lock.
+- No secret in the repository. Security headers of the admin panel are complete.
+- Packages: 11 advisories are ignored, each with its reason in `pnpm-workspace.yaml`; none is reachable in what we ship.
+
+### Left as it is, on purpose
+
+- 29 foreign keys without an index: nothing looks up by them and the rows they point at are never deleted.
+- The comments of a page are joined to all 20,000 people by hashing (26 ms); the planner finds that cheaper than an index.
+- `EventList.tsx` and `EventDetail.tsx` have over 500 lines each: one screen each, in named parts.
+- Patch versions of packages are left to Dependabot, so that each update runs through CI.
+
+## The Lounge, games night, running a circle, editing (2026-12-24)
+
+Built after a side-by-side look at both apps, because the reference has them and ours did not.
+
+| Question      | What was found and done                                                                                                                                                                                                                                                                                   |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scalability   | A Lounge is a circle with a whole city in it. People are put in 1,000 at a time; the chat has no list of members to update per message; it moves up the chat list now and then, not with every message; unread badges leave it out unless alerts are on; only answers and mentions ring.                  |
+| Optimization  | A live message carries its own content, so a chat a thousand people have open is not a thousand requests. The games night looks for cities with one query and an index.                                                                                                                                   |
+| Best practice | Removing somebody and naming admins check the role on the server and are tested from both sides; the name of a circle cannot be changed because a moderator approved it; an edited post says so. Two servers can run both jobs at once: unique indexes keep one Lounge per city and one evening per week. |
+| Folder        | `modules/lounge`, `events/games-night.service.ts`, `circles/management.service.ts`, `infrastructure/storage/own-picture.ts`; `circles/[id]/edit, members, removed`, `posts/[id]/edit`, `plans/[id]/edit` in the app (both gone since).                                                                    |
+| Deferred      | Events for one tier (built later that day). Renaming a circle.                                                                                                                                                                                                                                            |
+
+## Ready for 100,000 people (2026-12-24)
+
+A database with 100,000 members and a year of what they did; every page of the API opened on it, a crowd sent at it, every
+timed job run on it. Numbers in `SCALABILITY.md`, section 6.
+
+### Found and fixed
+
+1. **The comments of a popular post took 111 ms**, because the index found them but did not put them in order. Now 0.9 ms.
+2. **Home sorted a month of the whole city for each page.** Indexes by likes, and people with their pictures in one statement: 29
+   ms and 23 statements became 3.9 ms and 8.
+3. **Names, pictures and circles were collected for rows nobody saw.** Joining relations made pages quicker, but the database did
+   it for every match before the limit. Every list is read in two steps now.
+4. **One plan for every city.** Postgres settles on one plan for a prepared statement after five uses; for a big city it was up to
+   30 times slower. Pages of a list are not prepared; everything else is.
+5. **Signing picture links took more than the rest of a page** (0.8 ms each in the SDK). Our own signer does the same; a test
+   compares both.
+6. **Every request checked the token twice**, and asked Redis twice. Once now, together.
+7. **Each visit wrote to the database** ("last active"). Redis keeps it; the database hears it every 15 minutes at most. Eight
+   indexes that nothing read are gone, two of which made exactly those writes and every message more expensive.
+8. **When far too many came, everybody waited and nobody was served.** A server now says "come back in a few seconds" beyond 500
+   open requests, and the app does. The log has one line per ten seconds about it, not one per person.
+9. **Campaigns for several cities went out in the same minute.** The limit was per campaign. It is 10,000 people a minute for all
+   of them now, and small groups pause between rounds.
+10. **Popular answers were fetched by everybody at once** when they fell out of the cache. One request fetches, the others wait.
+
+### Left as it is, on purpose
+
+- Searching a chat with everybody in it (13 ms) and the admin's search for people (18 ms) read more than they show: both are
+  rare, and a search engine is not worth it yet.
+- Requests that change something are not repeated by the app by itself: it cannot know whether the first one arrived.
+- No read replica, no queue: one database and jobs inside the API carry 100,000 people with room to spare.
+- The voice room asks "still here" every 15 seconds: ten people per room.
+- Deferred to staging: how fast answers are on a real Postgres with a pool, thousands of phones from outside, four hours.
+
+## The owner's side of posts and plans, and the games night for Tier 1 (2026-12-24)
+
+| Rule             | What was checked and done                                                                                                                                                                                                                       |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Scalability      | Who asked for the games night is let in by one job a minute, in the order they asked, one server at a time. Housekeeping has an index with only the posts it still has to empty, however many were left behind over the years.                  |
+| Optimization     | Whether a post is deleted or left behind is decided in one conditional update each, so the number of comments cannot change in between. The history is read only when somebody opens it.                                                        |
+| Best practice    | Two saves of a post at once are both kept (the row is locked). A post left behind shows neither name nor pictures nor earlier words, to nobody, and its author gets no more news of it. A plan is closed on the server, not only on the screen. |
+| Folder           | `events/seat-queue.service.ts`; `EditPost`, `PostHistory`, `DeletePost`, `MyPostCard` in `features/posts`; `OwnerActions`, `ChangeCover`, `DeletePlan`, `MyPlanCard` in `features/plans`. The pages to edit a post and a plan are gone.         |
+| Found on the way | One's own profile, opened from a post, offered "Connect" and "Message". A tap beside the edit dialog threw away what was written. Both fixed.                                                                                                   |
+| Deferred         | Nothing.                                                                                                                                                                                                                                        |

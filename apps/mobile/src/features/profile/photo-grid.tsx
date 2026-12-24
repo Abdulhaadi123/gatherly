@@ -8,10 +8,9 @@ import { Notice } from '@/components/ui/Notice';
 import { errorKey } from '@/features/auth/errors';
 import { useTheme } from '@/theme/theme';
 import { mediaSource } from '@/lib/media';
-import { pickPhoto } from './pick-photo';
+import { pickPhoto } from '@/features/media/pick-photo';
+import { PHOTO_SLOTS, PhotoIdea } from './PhotoIdea';
 import { type Me, useRemovePhoto, useSetMainPhoto, useUploadPhoto } from './queries';
-
-const SLOTS = 6;
 
 /** Six photo slots. Picking uploads straight to storage; tapping a photo offers "make main" and "remove". */
 export function PhotoGrid({ photos }: { photos: Me['photos'] }) {
@@ -57,7 +56,7 @@ export function PhotoGrid({ photos }: { photos: Me['photos'] }) {
     <View style={styles.wrap}>
       {error ? <Notice tone="error" message={t(error)} /> : null}
       <View style={styles.grid}>
-        {Array.from({ length: SLOTS }, (_, slot) => {
+        {Array.from({ length: PHOTO_SLOTS }, (_, slot) => {
           const photo = photos[slot];
           return (
             <Pressable
@@ -68,11 +67,15 @@ export function PhotoGrid({ photos }: { photos: Me['photos'] }) {
               onPress={() => (photo ? options(photo) : void pick())}
               style={[
                 styles.slot,
-                {
-                  borderRadius: radius.lg,
-                  borderColor: colors.border,
-                  backgroundColor: colors.surface,
-                },
+                { borderRadius: radius.lg },
+                photo
+                  ? null
+                  : {
+                      borderWidth: 1,
+                      borderStyle: 'dashed',
+                      borderColor: colors.primary,
+                      backgroundColor: colors.primarySoft,
+                    },
               ]}
             >
               {photo ? (
@@ -84,17 +87,24 @@ export function PhotoGrid({ photos }: { photos: Me['photos'] }) {
                     transition={150}
                   />
                   {photo.isMain ? (
-                    <View style={[styles.badge, { backgroundColor: colors.primary }]}>
-                      <AppText variant="label" color="textOnPrimary">
-                        {t('photos.main')}
-                      </AppText>
-                    </View>
+                    <>
+                      <View style={[styles.badge, { backgroundColor: colors.primary }]}>
+                        <AppText variant="label" color="textOnPrimary">
+                          {t('photos.main')}
+                        </AppText>
+                      </View>
+                      <View style={[styles.camera, { backgroundColor: colors.overlay }]}>
+                        <Ionicons name="camera" size={14} color={colors.textOnPrimary} />
+                      </View>
+                    </>
                   ) : null}
                 </>
               ) : (
                 <View style={styles.empty}>
-                  <Ionicons name="add-circle-outline" size={30} color={colors.primary} />
-                  <AppText variant="caption" color="textSecondary">
+                  <View style={[styles.plus, { backgroundColor: colors.primary }]}>
+                    <Ionicons name="add" size={18} color={colors.textOnPrimary} />
+                  </View>
+                  <AppText variant="caption" color="primary">
                     {t('photos.addShort')}
                   </AppText>
                 </View>
@@ -104,18 +114,23 @@ export function PhotoGrid({ photos }: { photos: Me['photos'] }) {
         })}
       </View>
       {busy ? <ActivityIndicator color={colors.primary} /> : null}
-      <AppText variant="caption" color="textSecondary">
-        {t('photos.count', { count: photos.length, max: SLOTS })}
-      </AppText>
+      <PhotoIdea count={photos.length} busy={busy} onAdd={() => void pick()} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   wrap: { gap: 10 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  slot: { width: '31.3%', aspectRatio: 1, borderWidth: 1, overflow: 'hidden' },
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  slot: { width: '31.6%', aspectRatio: 0.8, overflow: 'hidden' },
+  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6 },
+  plus: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   badge: {
     position: 'absolute',
     top: 6,
@@ -123,5 +138,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 10,
+  },
+  camera: {
+    position: 'absolute',
+    bottom: 6,
+    end: 6,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

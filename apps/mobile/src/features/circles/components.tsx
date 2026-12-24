@@ -1,16 +1,19 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { type Href, router } from 'expo-router';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
-import { errorKey } from '@/features/auth/errors';
 import { cityName } from '@/lib/city';
+import { sayError } from '@/lib/say';
 import { useTheme } from '@/theme/theme';
 import { mediaSource } from '@/lib/media';
 import { CATEGORY_ICON, type CircleCategory } from './categories';
 import { type CircleCard, useJoinCircle, useLeaveCircle } from './queries';
+
+/** Width by height of a cover in a list. */
+const COVER_RATIO = 2.63;
 
 export const openCircle = (id: string) => router.push(`/circles/${id}` as Href);
 
@@ -54,7 +57,6 @@ export function JoinButton({
   tonal = false,
   longLabel = false,
   onJoined,
-  onPressJoined,
 }: {
   circle: Pick<CircleCard, 'id' | 'myStatus' | 'requiresApproval' | 'status'>;
   compact?: boolean;
@@ -64,13 +66,10 @@ export function JoinButton({
   longLabel?: boolean;
   /** Called when the person is now a member (not for a request that still waits). */
   onJoined?: () => void;
-  /** What "Joined" does. A list opens the circle; the circle's own page opens its options instead. */
-  onPressJoined?: () => void;
 }) {
   const { t } = useTranslation();
   const join = useJoinCircle();
   const leave = useLeaveCircle();
-  const fail = (e: unknown) => Alert.alert(t(errorKey(e)));
 
   if (circle.status === 'PENDING' || circle.status === 'REJECTED') {
     return (
@@ -96,7 +95,7 @@ export function JoinButton({
           loading={join.isPending}
           onPress={() =>
             join.mutate(circle.id, {
-              onError: fail,
+              onError: sayError,
               onSuccess: (result) => {
                 if (result.myStatus === 'member') onJoined?.();
               },
@@ -112,16 +111,17 @@ export function JoinButton({
           label={t('circles.requested')}
           loading={leave.isPending}
           accessibilityHint={t('circles.requestedHint')}
-          onPress={() => leave.mutate(circle.id, { onError: fail })}
+          onPress={() => leave.mutate(circle.id, { onError: sayError })}
         />
       );
     default:
       return (
         <Button
           compact={compact}
-          variant={tonal ? 'tonal' : 'secondary'}
+          variant={tonal ? 'done' : 'secondary'}
+          icon={tonal ? 'checkmark' : undefined}
           label={t('circles.joined')}
-          onPress={onPressJoined ?? (() => openCircle(circle.id))}
+          onPress={() => openCircle(circle.id)}
         />
       );
   }
@@ -138,9 +138,9 @@ export function StatusPill({ label }: { label: string }) {
   );
 }
 
-/** One circle in the two-column browse grid: cover, category badge, name, size and city, and the join button. */
-export function CircleTile({ circle, width }: { circle: CircleCard; width: number }) {
-  const { colors, radius, typography } = useTheme();
+/** One circle in a list: cover, category badge, name, size and city, and the join button. */
+export function CircleTile({ circle }: { circle: CircleCard }) {
+  const { colors, radius } = useTheme();
   const { t } = useTranslation();
 
   return (
@@ -148,7 +148,6 @@ export function CircleTile({ circle, width }: { circle: CircleCard; width: numbe
       style={[
         styles.card,
         {
-          width,
           backgroundColor: colors.surface,
           borderColor: colors.border,
           borderRadius: radius.lg,
@@ -165,7 +164,7 @@ export function CircleTile({ circle, width }: { circle: CircleCard; width: numbe
             source={mediaSource(circle.coverUrl)}
             style={{
               width: '100%',
-              height: Math.round(width * 0.58),
+              aspectRatio: COVER_RATIO,
               backgroundColor: colors.surfaceMuted,
             }}
             contentFit="cover"
@@ -173,19 +172,14 @@ export function CircleTile({ circle, width }: { circle: CircleCard; width: numbe
             recyclingKey={circle.id}
           />
           <View style={styles.badgeSlot}>
-            <CategoryBadge category={circle.category} size={44} square />
+            <CategoryBadge category={circle.category} size={48} square />
           </View>
         </View>
         <View style={styles.tileText}>
-          {/* Room for two lines, so the buttons of neighbouring cards line up. */}
-          <AppText
-            variant="bodyStrong"
-            numberOfLines={2}
-            style={{ minHeight: typography.bodyStrong.lineHeight * 2 }}
-          >
+          <AppText variant="heading" numberOfLines={2}>
             {circle.name}
           </AppText>
-          <AppText variant="caption" color="textSecondary" numberOfLines={1}>
+          <AppText color="textSecondary" numberOfLines={1}>
             {t('circles.membersCity', { count: circle.memberCount, city: cityName(circle.city) })}
           </AppText>
         </View>
@@ -199,9 +193,9 @@ export function CircleTile({ circle, width }: { circle: CircleCard; width: numbe
 
 const styles = StyleSheet.create({
   badge: { alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
-  badgeSlot: { position: 'absolute', bottom: -18, start: 10 },
+  badgeSlot: { position: 'absolute', bottom: -22, start: 16 },
   pill: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 8 },
   card: { borderWidth: 1, overflow: 'hidden' },
-  tileText: { paddingTop: 26, paddingHorizontal: 12, gap: 2 },
-  tileAction: { padding: 12 },
+  tileText: { paddingTop: 30, paddingHorizontal: 18, gap: 4 },
+  tileAction: { padding: 18, paddingTop: 16 },
 });

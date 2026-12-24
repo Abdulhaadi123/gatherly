@@ -1,8 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
-import { errorKey } from '@/features/auth/errors';
+import { sayError } from '@/lib/say';
 import { useTheme } from '@/theme/theme';
 import { nextVote, share } from './logic';
 import { type Post, useVote } from './queries';
@@ -30,7 +30,7 @@ export function PollView({ post }: { post: Post }) {
             disabled={vote.isPending}
             onPress={() =>
               vote.mutate(nextVote(poll, option.id), {
-                onError: (e) => Alert.alert(t(errorKey(e))),
+                onError: sayError,
               })
             }
             style={[

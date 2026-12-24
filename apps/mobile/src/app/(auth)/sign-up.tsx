@@ -1,12 +1,13 @@
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { Fragment, useEffect, useState } from 'react';
-import { BackHandler, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { GoogleButton } from '@/components/GoogleButton';
+import { LegalText } from '@/components/LegalText';
 import { WizardFrame } from '@/components/WizardFrame';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
-import { Card } from '@/components/ui/Card';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Notice } from '@/components/ui/Notice';
 import { ProgressBar } from '@/components/ui/ProgressBar';
@@ -21,6 +22,7 @@ import {
   validatePassword,
   validatePasswordMatch,
 } from '@/features/auth/validation';
+import { plain } from '@/lib/tagged';
 import { useTheme } from '@/theme/theme';
 
 type Basics = { displayName: string; email: string };
@@ -31,7 +33,7 @@ type Basics = { displayName: string; email: string };
  */
 export default function SignUpScreen() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, radius } = useTheme();
   const [step, setStep] = useState<1 | 2>(1);
   const [basics, setBasics] = useState<Basics>({ displayName: '', email: '' });
   const [secret, setSecret] = useState({ password: '', confirm: '' });
@@ -94,51 +96,37 @@ export default function SignUpScreen() {
     }
   }
 
+  const goBack = () => {
+    setError(null);
+    setStep(1);
+  };
+
   return (
-    <WizardFrame
-      progress={<ProgressBar value={step} max={2} segmented />}
-      footer={
-        step === 1 ? (
-          <Button label={t('common.continue')} onPress={toPassword} />
-        ) : (
-          <View style={styles.footerRow}>
-            <View style={styles.flex}>
-              <Button
-                label={t('common.back')}
-                variant="secondary"
-                onPress={() => {
-                  setError(null);
-                  setStep(1);
-                }}
-              />
-            </View>
-            <View style={styles.flexWide}>
-              <Button label={t('auth.createAccount')} onPress={submit} loading={busy} />
-            </View>
-          </View>
-        )
-      }
-    >
+    // A step of its own each: the second starts at the top of the page, not where the first was left.
+    <WizardFrame key={step}>
+      <View style={styles.heading}>
+        <AppText variant="display" accessibilityRole="header">
+          {t(step === 1 ? 'auth.signUpTitle' : 'auth.secureTitle')}
+        </AppText>
+        <AppText color="textSecondary" style={styles.subtitle}>
+          {t(step === 1 ? 'auth.signUpIntro' : 'auth.secureSubtitle')}
+        </AppText>
+      </View>
+      <ProgressBar value={step} max={2} segmented />
       {error ? <Notice tone="error" message={t(error)} /> : null}
 
       {step === 1 ? (
-        <Fragment key="basics">
-          <AppText variant="display" accessibilityRole="header">
-            {t('auth.signUpTitle')}
-          </AppText>
-          <AppText variant="body" color="textSecondary">
-            {t('auth.signUpIntro')}
-          </AppText>
+        <>
           <GoogleButton />
           <View style={styles.divider}>
             <View style={[styles.line, { backgroundColor: colors.border }]} />
-            <AppText variant="caption" color="textSecondary">
-              {t('auth.orUseEmail')}
-            </AppText>
+            <AppText color="textSecondary">{t('auth.orUseEmail')}</AppText>
             <View style={[styles.line, { backgroundColor: colors.border }]} />
           </View>
           <TextField
             label={t('auth.name')}
+            placeholder={t('auth.namePlaceholder')}
+            icon="person-outline"
             value={basics.displayName}
             onChangeText={setBasic('displayName')}
             error={fieldErrors.displayName}
@@ -150,6 +138,8 @@ export default function SignUpScreen() {
           />
           <TextField
             label={t('auth.email')}
+            placeholder={t('auth.emailPlaceholder')}
+            icon="mail-outline"
             value={basics.email}
             onChangeText={setBasic('email')}
             error={fieldErrors.email}
@@ -161,45 +151,51 @@ export default function SignUpScreen() {
             returnKeyType="done"
             onSubmitEditing={toPassword}
           />
-          <Card style={styles.reassure}>
-            <AppText variant="bodyStrong">{t('auth.reviewedTitle')}</AppText>
-            <AppText variant="caption" color="textSecondary">
-              {t('auth.reviewedBody')}
-            </AppText>
-          </Card>
-          <View style={styles.signIn}>
-            <AppText variant="caption" color="textSecondary">
-              {t('auth.haveAccountQuestion')}
-            </AppText>
-            <AppText
-              variant="caption"
-              color="primary"
-              accessibilityRole="link"
-              onPress={() => router.replace('/(auth)/sign-in')}
-            >
-              {t('auth.signIn')}
-            </AppText>
+          <AppText variant="caption" color="textSecondary">
+            {t('auth.basicsHint')}
+          </AppText>
+          <View
+            style={[
+              styles.reassure,
+              {
+                borderRadius: radius.lg,
+                borderColor: colors.border,
+                backgroundColor: colors.primarySoft,
+              },
+            ]}
+          >
+            <View style={[styles.shield, { backgroundColor: colors.surface }]}>
+              <Ionicons name="shield-checkmark-outline" size={18} color={colors.primary} />
+            </View>
+            <View style={styles.flex}>
+              <AppText variant="bodyStrong">{t('auth.reviewedTitle')}</AppText>
+              <AppText color="textSecondary">{t('auth.reviewedBody')}</AppText>
+            </View>
           </View>
-        </Fragment>
+          <Button label={t('common.continue')} onPress={toPassword} />
+        </>
       ) : (
-        <Fragment key="password">
-          <AppText variant="display" accessibilityRole="header">
-            {t('auth.secureTitle')}
-          </AppText>
-          <AppText variant="body" color="textSecondary">
-            {t('auth.secureSubtitle')}
-          </AppText>
-          <Card style={styles.summary}>
+        <>
+          <View
+            style={[
+              styles.summary,
+              {
+                borderRadius: radius.lg,
+                borderColor: colors.border,
+                backgroundColor: colors.surfaceMuted,
+              },
+            ]}
+          >
             <AppText variant="label" color="textSecondary">
               {t('auth.yourAccount')}
             </AppText>
             <AppText variant="heading">{basics.displayName.trim()}</AppText>
-            <AppText variant="body" color="textSecondary">
-              {basics.email.trim()}
-            </AppText>
-          </Card>
+            <AppText color="textSecondary">{basics.email.trim()}</AppText>
+          </View>
           <TextField
             label={t('auth.password')}
+            placeholder={t('auth.passwordPlaceholder')}
+            icon="lock-closed-outline"
             value={secret.password}
             onChangeText={(password) => setSecret((s) => ({ ...s, password }))}
             error={fieldErrors.password}
@@ -211,6 +207,8 @@ export default function SignUpScreen() {
           />
           <TextField
             label={t('auth.confirmPassword')}
+            placeholder={t('auth.confirmPlaceholder')}
+            icon="shield-checkmark-outline"
             value={secret.confirm}
             onChangeText={(confirm) => setSecret((s) => ({ ...s, confirm }))}
             error={fieldErrors.confirm}
@@ -223,29 +221,70 @@ export default function SignUpScreen() {
           <Checkbox
             checked={agreed}
             onChange={setAgreed}
-            accessibilityLabel={t('auth.agreeTo')}
+            accessibilityLabel={plain(t('auth.agreeTo'))}
             invalid={Boolean(fieldErrors.agreed)}
           >
-            <AppText variant="body">{t('auth.agreeTo')}</AppText>
+            <LegalText sentence={t('auth.agreeTo')} />
           </Checkbox>
           {fieldErrors.agreed ? (
             <AppText variant="caption" color="danger">
               {t(fieldErrors.agreed)}
             </AppText>
           ) : null}
-        </Fragment>
+          <View style={styles.buttons}>
+            <View style={styles.flex}>
+              <Button
+                label={t('common.back')}
+                variant="secondary"
+                disabled={busy}
+                onPress={goBack}
+              />
+            </View>
+            <View style={styles.flex}>
+              <Button label={t('auth.createAccount')} tight onPress={submit} loading={busy} />
+            </View>
+          </View>
+        </>
       )}
+
+      <View style={[styles.signIn, { borderTopColor: colors.border }]}>
+        <AppText color="textSecondary">{t('auth.haveAccountQuestion')}</AppText>
+        <Pressable
+          accessibilityRole="link"
+          hitSlop={12}
+          onPress={() => router.replace('/(auth)/sign-in')}
+        >
+          <AppText variant="bodyStrong" color="primary">
+            {t('auth.signIn')}
+          </AppText>
+        </Pressable>
+      </View>
     </WizardFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  footerRow: { flexDirection: 'row', gap: 12 },
   flex: { flex: 1 },
-  flexWide: { flex: 2 },
+  heading: { gap: 6 },
+  subtitle: { fontSize: 17, lineHeight: 24 },
   divider: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   line: { flex: 1, height: StyleSheet.hairlineWidth },
-  reassure: { gap: 4 },
-  summary: { gap: 4 },
-  signIn: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
+  reassure: { flexDirection: 'row', gap: 12, padding: 14, borderWidth: 1 },
+  shield: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  summary: { gap: 4, padding: 16, borderWidth: 1 },
+  buttons: { flexDirection: 'row', gap: 12 },
+  signIn: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: 8,
+    paddingTop: 20,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
 });

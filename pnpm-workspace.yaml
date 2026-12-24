@@ -9,3 +9,18 @@ allowBuilds:
   skills: false
   sharp: false
   unrs-resolver: false
+# Known holes that cannot be reached here. Look at them again when their packages are updated.
+audit:
+  ignore:
+    - GHSA-rwwr-mcmf-whxp # plist: only Expo's build tools read property lists, and only our own
+    - GHSA-42h4-gpjh-8xhf # domutils: react-native-svg uses it for CSS inside an SVG file; we load none
+    - GHSA-67qx-9g9r-35qr # domutils: as above
+    - GHSA-qx47-vpjg-465w # domutils: as above
+    - GHSA-f3vc-4w2g-4762 # domutils: as above
+    - GHSA-5pwf-qwq7-cwxj # domutils: as above
+    - GHSA-pvqx-4ghw-x6gp # domutils: as above
+    - GHSA-4x64-245j-54h4 # css-what: reads the selectors of that same CSS
+    - GHSA-2xp8-p559-r942 # css-what: as above
+    - GHSA-9j36-46c5-8qff # css-what: as above
+    - GHSA-g3hv-75wg-m249 # minimatch: Expo's build tools match our own file names with it
+    - GHSA-c859-jr93-m5j4 # minimatch: as above

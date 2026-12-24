@@ -1,11 +1,20 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ReasonForm } from '@/components/forms';
-import { Badge, Card, PageTitle, dateTime } from '@/components/ui';
-import { userAction } from '@/lib/actions';
+import { Field } from '@/components/fields';
+import { ActionForm, ChoiceForm, ReasonForm } from '@/components/forms';
+import { Badge, Card, Heading, PageTitle, dateTime } from '@/components/ui';
+import { eraseUserAction, userAction } from '@/lib/actions/people';
 import { call } from '@/lib/api';
 
 export const metadata: Metadata = { title: 'Person' };
+
+const MUTE_LENGTHS = [
+  { value: 24, label: '1 day' },
+  { value: 72, label: '3 days' },
+  { value: 168, label: '7 days' },
+  { value: 720, label: '30 days' },
+];
+const TIERS = [1, 2, 3].map((value) => ({ value, label: `Tier ${value}` }));
 
 export default async function UserDetailPage({ params }: PageProps<'/users/[id]'>) {
   const { id } = await params;
@@ -31,9 +40,7 @@ export default async function UserDetailPage({ params }: PageProps<'/users/[id]'
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
           <Card>
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
-              Photos
-            </h2>
+            <Heading>Photos</Heading>
             {me.photos.length === 0 ? (
               <p className="text-sm text-muted">No photos yet.</p>
             ) : (
@@ -53,9 +60,7 @@ export default async function UserDetailPage({ params }: PageProps<'/users/[id]'
           </Card>
 
           <Card>
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
-              Profile
-            </h2>
+            <Heading>Profile</Heading>
             <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
               {[
                 ['Email', `${me.email}${me.emailVerified ? ' ✓ verified' : ' (not verified)'}`],
@@ -70,8 +75,26 @@ export default async function UserDetailPage({ params }: PageProps<'/users/[id]'
                 ['Last active', me.lastActiveAt ? dateTime(me.lastActiveAt) : '–'],
                 ['Active sessions', String(me.activeSessions)],
                 ['Open reports', String(me.openReports)],
+                ['Warnings', String(me.warnings)],
+                ['Muted until', me.mutedUntil ? dateTime(me.mutedUntil) : '–'],
+                ['Tier', String(me.tier)],
+                [
+                  'Trust score',
+                  me.trustCount > 0 ? `${me.trustScore.toFixed(1)} (${me.trustCount})` : 'New',
+                ],
+                ['Photo verified', me.isPhotoVerified ? 'Yes' : 'No'],
+                [
+                  'Invited by',
+                  me.invitedBy ? (
+                    <Link href={`/users/${me.invitedBy.id}`} className="hover:underline">
+                      {me.invitedBy.displayName}
+                    </Link>
+                  ) : (
+                    '–'
+                  ),
+                ],
               ].map(([k, v]) => (
-                <div key={k}>
+                <div key={String(k)}>
                   <dt className="text-muted">{k}</dt>
                   <dd className="font-medium">{v}</dd>
                 </div>
@@ -148,17 +171,73 @@ export default async function UserDetailPage({ params }: PageProps<'/users/[id]'
                 ) : null}
               </Card>
             ) : null}
+            <Card className="flex flex-col gap-4">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">Conduct</h2>
+              <ReasonForm
+                action={userAction.bind(null, id, 'warn')}
+                label="Send a warning"
+                placeholder="What they did (they will read this)"
+              />
+              <hr className="border-border" />
+              {me.mutedUntil ? (
+                <ReasonForm
+                  action={userAction.bind(null, id, 'unmute')}
+                  label="Lift the mute"
+                  needsReason={false}
+                />
+              ) : (
+                <ChoiceForm
+                  action={userAction.bind(null, id, 'mute')}
+                  label="Mute"
+                  name="hours"
+                  choiceLabel="How long"
+                  choices={MUTE_LENGTHS}
+                  reason="Why (they will read this)"
+                />
+              )}
+              {canBan ? (
+                <>
+                  <hr className="border-border" />
+                  <ChoiceForm
+                    action={userAction.bind(null, id, 'tier')}
+                    label="Set tier"
+                    name="tier"
+                    choiceLabel="Tier"
+                    choices={TIERS}
+                    initial={me.tier}
+                  />
+                </>
+              ) : null}
+            </Card>
             {removed && canBan ? (
               <Card>
-                <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
-                  Restore
-                </h2>
+                <Heading>Restore</Heading>
                 <ReasonForm
                   action={userAction.bind(null, id, 'restore')}
                   label="Restore account"
                   needsReason={false}
                   placeholder="Note (optional)"
                 />
+              </Card>
+            ) : null}
+            {admin.role === 'SUPER_ADMIN' && me.status !== 'DELETED' ? (
+              <Card className="flex flex-col gap-4">
+                <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
+                  Delete account
+                </h2>
+                <p className="text-sm text-muted">
+                  For somebody who asked by mail because they cannot open the app. Check first that
+                  they wrote from the address of this account.
+                </p>
+                <ActionForm
+                  action={eraseUserAction.bind(null, id)}
+                  label="Delete for good"
+                  confirm="Delete this account? Their profile, photos and posts are gone at once, and nobody can bring them back."
+                  danger
+                >
+                  <Field label="Address they wrote from" name="email" type="email" required />
+                  <Field label="Reason" name="reason" required minLength={3} maxLength={500} />
+                </ActionForm>
               </Card>
             ) : null}
           </div>

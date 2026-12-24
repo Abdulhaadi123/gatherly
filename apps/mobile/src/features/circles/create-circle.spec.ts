@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   type CircleDraft,
+  circleChanges,
   countWords,
   emptyDraft,
   firstInvalidStep,
+  mayManage,
+  runsCircle,
   stepError,
 } from './create-circle';
 
@@ -60,5 +63,39 @@ describe('create circle steps', () => {
     expect(firstInvalidStep(emptyDraft())).toBe(0);
     expect(firstInvalidStep({ ...complete(), skillChoice: undefined })).toBe(1);
     expect(firstInvalidStep({ ...complete(), cover: null })).toBe(2);
+  });
+});
+
+describe('running a circle', () => {
+  it('sends only what was changed', () => {
+    const before = {
+      description: 'A friendly place.',
+      category: 'SOCIAL' as const,
+      skillId: null,
+      requiresApproval: true,
+      showCreator: true,
+    };
+    expect(circleChanges(before, { ...before, description: 'A friendly place. ' })).toEqual({});
+    expect(circleChanges(before, { ...before, requiresApproval: false })).toEqual({
+      requiresApproval: false,
+    });
+  });
+
+  it('is for its owner and those who help', () => {
+    expect(['owner', 'admin', 'member', 'requested', undefined].map(runsCircle)).toEqual([
+      true,
+      true,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it('nobody acts on the owner, and those who help only on plain members', () => {
+    expect(mayManage('owner', 'OWNER')).toBe(false);
+    expect(mayManage('owner', 'ADMIN')).toBe(true);
+    expect(mayManage('admin', 'ADMIN')).toBe(false);
+    expect(mayManage('admin', 'MEMBER')).toBe(true);
+    expect(mayManage('member', 'MEMBER')).toBe(false);
   });
 });

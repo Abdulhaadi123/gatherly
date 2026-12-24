@@ -36,7 +36,7 @@ Tags in `[brackets]` point at the database area that supports the feature (see `
       migration tests on a real Postgres engine
 - [x] Docs: architecture, scalability, security, database, API contract, ADRs, UI reference
 - [ ] Not in Phase 0 by decision: deploying anywhere. Staging comes when Phase 1 needs real sign-in.
-- [ ] Open decisions: payment method (ADR 0005), chat build-vs-buy (ADR 0006), voice/media provider (ADR 0007), final brand name
+- [ ] Open decisions: payment method (ADR 0005), chat build-vs-buy (ADR 0006), confirmation of LiveKit for voice (ADR 0007), final brand name
 
 ## Phase 1: Identity, profile, settings, admin base (built; see status below)
 
@@ -100,10 +100,10 @@ search, saved, my content, your activity, circle approval and content take-down.
 
 Still open:
 
-- GIF comments (needs a provider). Link previews, the events strip and event search come with Phase 3.
-- The circle photo gallery and Voice room tabs wait for events (Phase 3) and Phase 7.
-- Editing a circle, post or plan; managing circle members and admins (the reference screens were not studied).
-- The plan deck's weekly progress card needs chat (Phase 4). Other reference differences: `UI-REFERENCE.md`.
+- GIF comments are built and wait for a Giphy key. Link previews came with Phase 9.
+- ~~Editing a circle or a post; managing circle members and admins~~: built on 2026-12-24. A plan cannot be edited in the
+  reference either; its author can change the picture and close it.
+- The plan deck's weekly progress card. Other reference differences: `REFERENCE-GAPS.md`.
 
 ## Phase 3: Events, tickets, payments
 
@@ -126,30 +126,31 @@ Still open:
 - **Money** `[Payment, LedgerEntry, Payout, RefundRequest, HostPayoutAccount]`: append-only ledger, host 85% /
   platform 15% (a setting, not a constant), payouts, refunds
 - **Admin**: payment verification, refunds, payouts, featured events, hostless events
-- Scale: seat guard in one conditional UPDATE, idempotency keys, spike test with 500 simultaneous requests
+- Scale: seat guard in one conditional UPDATE, unique rows instead of idempotency keys, spike test with 500 simultaneous requests
 
 ### Phase 3 status (2026-12-22)
 
 Built and tested, including photo wall, invites, duplicate and edit, co-hosts and the admin events page. Manual
-payments (ADR 0005). Not built: hostless events, user tiers, payment gateway, reporting a single event photo.
+payments (ADR 0005). The audit added reviews with text, clips and reporting of both. The weekly games night without a host came
+on 2026-12-24, for Tier 1 as in the reference. Not built: payment gateway.
 
 ## Phase 4: Chat and notifications (parallel with Phase 3)
 
 - **Tabs**: People, Circles, Events; empty states "Find groups" and "Explore events"; New message (search
   people, groups, events); New group (name, connections of the same city and tier, max 50)
-- **Circle chat**: "Stay on topic" popup, Community admin badge, reactions, "Introduce yourself" hint, mute
+- ~~Circle chat~~: built, then removed on 2026-12-23 (owner's decision): the reference took it out of its circles too
+- **The Lounge** (2026-12-24): one circle per city that everybody is in, the only one with a group chat
 - **Event chat** (attendees only), **plan group** (exact location shared here)
-- **Message box**: text, photo, camera, GIF, **poll**, voice note, @all; "Voice chat" and "Game" buttons stay
-  hidden until Phase 7
+- **Message box**: text, photo, camera, GIF, **poll**, voice note, @all; "Voice chat" and "Game" (Phase 7)
 - Read receipts, active status, block and report from chat, system messages
 - **Push**: every category toggleable; in-app notifications; email (upcoming events, plan replies)
-- Scale: WebSocket gateway with Redis pub/sub, push through a queue in batches, 1,000+ live connections test
+- Scale: WebSocket gateway with Redis pub/sub, push in batches (a queue when volume asks for it), 1,000+ live connections test
 
 ### Phase 4 status (2026-12-22)
 
 Built and tested: the three lists, direct, group, circle, event and plan chats, live updates over `/ws`, text, photo,
-camera, poll, voice note, `@all`, replies, reactions, read receipts, mute, report, and push sending. Not done: GIFs
-(needs a Giphy key), delivery of push to a real phone (needs Firebase and a development build), the "Introduce
+camera, poll, voice note, `@all`, replies, reactions, read receipts, mute, report, and push sending. Later added: videos,
+GIFs (they wait for a Giphy key) and calls. Not done: delivery of push to a real phone (needs Firebase and a development build), the "Introduce
 yourself" hint if the reference shows more than the captures did, the plan deck's weekly progress card.
 
 ### Soft launch (end of month 6)
@@ -165,9 +166,15 @@ Phases 1-4 in one city with 200-500 people, to get real hosts and feedback befor
   "Preview Meet profile"
 - **Meet Plus** `[Subscription]`: weekly Rs 500, monthly Rs 1,000, 80+ right swipes a day, profile viewers,
   "liked you" on monthly only; Google Play and App Store billing through RevenueCat; manage subscriptions
-- **Feature my profile** `[MeetBoost]`: Rs 1,500 for 24 hours, audience (Everyone / Women / Men) and age range, results
+- **Feature my profile** `[MeetBoost]`: Rs 1,500 for 12 hours (seen in the second study), audience (Everyone / Women / Men) and age range, results
 - Admin: subscriptions, boosts, refund review
 - Needs a second study of the reference app (swipe, match screen, checkout) before building
+
+### Phase 5 status (2026-12-22)
+
+Built and tested after the second study, which added **Meet Premium** (Rs 2,000 monthly: messages without matching,
+Travel Mode, a monthly boost, unlimited likes). Event compliments came with Phase 8. Not done: real purchases (store
+accounts and RevenueCat), refund review for store purchases (the stores handle those refunds).
 
 ## Phase 6: Trust and safety
 
@@ -175,6 +182,14 @@ Phases 1-4 in one city with 200-500 people, to get real hosts and feedback befor
 - Verified badge (removed when the main photo changes), trust score `[TrustEvent]`, user tiers
 - Badges: Verified member, Top-rated host, Community admin, ranking
 - Moderation: reports workflow, warnings, mute, ban, appeals, rate limits, 18+ gate
+
+### Phase 6 status (2026-12-23)
+
+Built, tested and compared with the live reference: trust score, face check by a moderator, verified tick, badges,
+tiers, warnings, mute, appeals. Not done: an automatic face check (needs a provider), the "Founding member" badge
+(what earns it is not known). Events for one tier came on 2026-12-24. The ranking badge came with Phase 7.
+
+Phases 0 to 6 were then audited together: `REVIEW-LOG.md`, "Full audit of Phases 0 to 6".
 
 ## Phase 7: Voice room and games
 
@@ -185,6 +200,15 @@ Phases 1-4 in one city with 200-500 people, to get real hosts and feedback befor
 - **Group**: Trivia Night (10 questions, faster correct answers score more), Hot Takes (profile ranking "#1 in Hot Takes")
 - Needs a second study of the reference app (voice room, game play) before building
 
+### Phase 7 status (2026-12-23)
+
+Built and tested: all 13 games with challenge, accept, take back, live moves, chess clocks, leaderboards per country and
+the ranking badge; the voice room of a circle with 10 seats, mute and admin controls; a daily limit on challenges in
+circle chats, which Premium lifts. Three games carry our own names (Four in a Row, Word Tiles, Five in a Row).
+Calls between two people and event compliments were added with Phase 8. Not done: the **sound** of voice rooms and calls
+(needs a LiveKit account and a build of our own). The reference's boards and the inside of its voice room could not be seen without playing with or
+joining real people, so those screens are our own design.
+
 ## Phase 8: Thrift and growth
 
 - **Thrift** `[ThriftListing]`: Sell something (minimum Rs 300), review, My listings, safety warning, search; no payment or delivery handled
@@ -192,15 +216,38 @@ Phases 1-4 in one city with 200-500 people, to get real hosts and feedback befor
 - Weekly recap `[WeeklyRecap]`, rankings, "most messages with", promos `[Promo]`, campaigns `[Campaign]`
 - Admin v2: dashboards, bulk actions, campaigns
 
+### Phase 8 status (2026-12-23)
+
+Built, tested and compared with the live reference: thrift with a moderator's queue, promos, campaigns, the help page
+with sponsors, the weekly recap, "Invite one friend", small groups, activity to friends, videos and GIFs in chat,
+compliments, calls without sound, the admin dashboard with a daily chart and bulk approval. Not done: the Instagram flow
+for featured events (it is the reference's own account; ours is a line to support), a listing of somebody else on the
+reference (none was for sale in the city).
+
 ## Phase 9: Hardening and launch
 
-- 10,000-user load test, spike and soak tests, database tuning
+- Load test with 100,000 people in the database, spike and soak tests, database tuning
 - Security review and penetration test, backup restore drill
 - Store submission (user-generated-content, report, block and account-deletion rules), privacy forms
 - Runbook, status page, support process
 
+### Phase 9 status (2026-12-23)
+
+Built: load tools for a laptop and for staging (`apps/api/src/dev/load`), a check of every page on a database the size of a
+year, metrics with alert rules, erasure after 30 days, blocked words, link previews that cannot reach inside our network,
+a weekly check for known holes in packages, backup and restore scripts with a tested check, public pages (`site/`),
+runbook, support process and store checklist. The security review is in `SECURITY.md` and `REVIEW-LOG.md`.
+
+Not done, because it needs the cloud, an account or somebody else: the load test and the soak test on
+staging, a restore drill on the real database, an outside penetration test, a lawyer's look at the terms, the store
+submission itself.
+
+### Made ready for 100,000 people (2026-12-24)
+
+Every page was measured with 100,000 members in the database, every timed job was run on them, and a crowd far too large was
+sent at one laptop. What was found, changed and measured is in `SCALABILITY.md` and `REVIEW-LOG.md`.
+
 ## Known unknowns (need the reference app or a decision)
 
-Voice room internals, game play and leaderboards, 1-to-1 chat screen, swipe and match screens, ticket
-payment method, Meet Plus checkout, face-check steps, signup step 2, Login methods, Deactivate and Delete
-screens, iOS differences. None blocks Phases 0-4.
+The inside of a voice room and the game boards, a match on the reference, ticket payment method,
+Meet Plus checkout, the face check after its first screen, iOS differences.

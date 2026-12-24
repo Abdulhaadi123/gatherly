@@ -18,6 +18,8 @@ export const adminEventSchema = z.object({
   status: z.string(),
   isPaid: z.boolean(),
   isFeatured: z.boolean(),
+  /** Only members of this tier (or a better one) may come. Null = everybody. */
+  tier: z.number().int().nullable(),
   attendeeCount: z.number().int(),
   openReports: z.number().int(),
 });

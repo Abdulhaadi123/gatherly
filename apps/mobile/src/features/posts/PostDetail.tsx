@@ -16,13 +16,14 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { errorKey } from '@/features/auth/errors';
+import { CommentBox } from '@/features/comments/CommentBox';
+import { CommentThread } from '@/features/comments/CommentThread';
+import { type Comment, reportComment, useComments } from '@/features/comments/queries';
+import { ReportSheet } from '@/features/reports/ReportSheet';
 import { flattenPages } from '@/lib/paging';
 import { useTheme } from '@/theme/theme';
-import { CommentBox } from './CommentBox';
-import { CommentThread } from './CommentThread';
 import { PostCard } from './PostCard';
-import { ReportSheet } from './ReportSheet';
-import { type PostComment, useComments, usePost } from './queries';
+import { usePost } from './queries';
 
 /** A post with its comments and the box to add one. */
 export function PostDetail({ postId }: { postId: string }) {
@@ -30,13 +31,14 @@ export function PostDetail({ postId }: { postId: string }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const post = usePost(postId);
-  const comments = useComments(postId);
+  const target = { postId };
+  const comments = useComments(target);
   const [reporting, setReporting] = useState<string | null>(null);
   const [isAnonymous, setAnonymous] = useState(false);
-  const [replyTo, setReplyTo] = useState<PostComment | null>(null);
+  const [replyTo, setReplyTo] = useState<Comment | null>(null);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
 
-  function reply(comment: PostComment) {
+  function reply(comment: Comment) {
     setReplyTo(comment);
     input.current?.focus();
   }
@@ -95,7 +97,7 @@ export function PostDetail({ postId }: { postId: string }) {
         }
         onEndReachedThreshold={0.4}
         renderItem={({ item }) => (
-          <CommentThread postId={postId} comment={item} onReply={reply} onReport={setReporting} />
+          <CommentThread target={target} comment={item} onReply={reply} onReport={setReporting} />
         )}
         ListEmptyComponent={
           comments.isPending ? (
@@ -108,7 +110,7 @@ export function PostDetail({ postId }: { postId: string }) {
         }
       />
       <CommentBox
-        postId={postId}
+        target={target}
         isAnonymous={isAnonymous}
         replyTo={replyTo}
         onDone={() => setReplyTo(null)}
@@ -116,7 +118,7 @@ export function PostDetail({ postId }: { postId: string }) {
       />
       <ReportSheet
         visible={reporting !== null}
-        target={{ postId, commentId: reporting ?? undefined }}
+        send={(reason) => reportComment(target, reporting!, reason)}
         onClose={() => setReporting(null)}
       />
     </KeyboardAvoidingView>

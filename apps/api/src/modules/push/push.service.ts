@@ -10,6 +10,7 @@ const SETTING: Record<
   | 'pushConnections'
   | 'pushCommunities'
   | 'pushEvents'
+  | 'pushGames'
   | 'pushDiscovery'
 > = {
   messages: 'pushMessages',
@@ -17,8 +18,11 @@ const SETTING: Record<
   connections: 'pushConnections',
   communities: 'pushCommunities',
   events: 'pushEvents',
+  games: 'pushGames',
   discovery: 'pushDiscovery',
 };
+
+const PEOPLE_AT_ONCE = 500;
 
 export interface PushInput {
   userIds: string[];
@@ -42,11 +46,16 @@ export class PushService implements OnModuleDestroy {
   /** Starts delivery and returns at once: a slow provider never slows the request that caused it. */
   send(input: PushInput): void {
     if (input.userIds.length === 0) return;
-    const work = this.deliver(input).catch((error: unknown) =>
-      this.logger.warn(`Push failed: ${String(error)}`),
-    );
+    const work = this.sendAndWait(input);
     this.pending.add(work);
     void work.finally(() => this.pending.delete(work));
+  }
+
+  /** For background work that must not run ahead of the provider. Never throws. */
+  sendAndWait(input: PushInput): Promise<void> {
+    return this.deliver(input).catch((error: unknown) =>
+      this.logger.warn(`Push failed: ${String(error)}`),
+    );
   }
 
   /** Waits for everything started so far (tests, and shutting down cleanly). */
@@ -58,7 +67,13 @@ export class PushService implements OnModuleDestroy {
     await this.flush();
   }
 
-  private async deliver({ userIds, category, content, data }: PushInput): Promise<void> {
+  /** A big circle is served in parts, so that one message never loads thousands of phones at once. */
+  private async deliver(input: PushInput): Promise<void> {
+    for (let at = 0; at < input.userIds.length; at += PEOPLE_AT_ONCE)
+      await this.deliverTo({ ...input, userIds: input.userIds.slice(at, at + PEOPLE_AT_ONCE) });
+  }
+
+  private async deliverTo({ userIds, category, content, data }: PushInput): Promise<void> {
     const devices = await this.prisma.device.findMany({
       where: {
         userId: { in: userIds },

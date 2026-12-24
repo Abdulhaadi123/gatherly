@@ -61,14 +61,14 @@ All in `apps/mobile/src/theme/tokens.ts`. Dark values are a first pass until the
 
 ## Brand swap points (the only places that carry identity)
 
-| What                           | Where                                                                                                           |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| App name                       | `app.json` (`name`), `i18n/locales/*.json` (`app.name`)                                                         |
-| Logo and header wordmark       | `components/AppHeader.tsx` (text wordmark today), splash and icons in `assets/images` (Expo placeholders today) |
-| Centre Meet button emblem      | `components/tab-bar.tsx` (generic "people" icon today)                                                          |
-| Colours                        | `theme/tokens.ts`                                                                                               |
-| Fonts                          | `app/_layout.tsx` (Plus Jakarta Sans, an open-source font; Arabic font still to choose)                         |
-| Illustrations and empty states | `components/ComingSoon.tsx` and future empty-state components                                                   |
+| What                           | Where                                                                                                     |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| App name                       | `app.json` (`name`), `i18n/locales/*.json` (`app.name`)                                                   |
+| Logo and header wordmark       | `components/Brand.tsx` (own mark and name), splash and icons in `assets/images` (Expo placeholders today) |
+| Centre Meet button emblem      | `components/tab-bar.tsx` (generic "people" icon today)                                                    |
+| Colours                        | `theme/tokens.ts`                                                                                         |
+| Fonts                          | `app/_layout.tsx` (Plus Jakarta Sans, an open-source font; Arabic font still to choose)                   |
+| Illustrations and empty states | `components/StepArt.tsx`, `features/plans/PlanPicture.tsx` and the empty states of each feature           |
 
 ## Capture status (2026-12-15)
 
@@ -103,11 +103,10 @@ Notes:
        without waiting for approval"), **Finish onboarding**. Finishing without a photo shows "Upload a profile picture before finishing onboarding."
   - After "Finish onboarding" a confirmation asks "Send your profile for review?"; then one calm card: "Your profile is waiting for approval", "Enable notifications"
     (optional) and **Check approval status**, which answers inline ("Not approved yet... check again later").
-- **Ours follows this** (built 2026-12-16): two-step sign-up with a progress bar, confirm password and the agreement box (consent is stored with a timestamp);
-  the five-step wizard; a required city and photo; the confirmation; the waiting card with the same inline answer; and the server refuses to approve a profile that
-  was never sent for review. **Deliberate differences:** gender also offers "Other" (the API supports it); the birthday uses three small pickers instead of wheels;
-  no "use my current location" yet (needs a location permission and reverse geocoding); no referral/invite code field yet (Phase 8, growth); "Terms / Guidelines / Privacy"
-  are plain text until those pages exist (Phase 9); no "enable notifications" button until push exists (Phase 4); the reference states "usually within 6 hours" and we promise no time.
+- **Ours follows this** (built 2026-12-16, rebuilt screen by screen on 2026-12-23): the evening-sky welcome page, the two
+  steps with a progress bar and an icon card, the five-step wizard with a picture per step, birthday wheels, "Use my current
+  location", the city sheet with a search field, the photo area, the question before sending and the waiting card. The server
+  refuses to approve a profile that was never sent for review. Differences kept on purpose: `REFERENCE-GAPS.md`.
 - Not yet captured (do next, one phase ahead of building): every create form, event page, circle page, other people's profiles, settings sub-screens, dark
   mode, Arabic. The Meet swipe card,
   conversation, voice room and games need real actions and are captured only with the author's approval.
@@ -130,18 +129,12 @@ Changed to match:
   notification settings.
 - The Profile tab shows the person's own photo.
 - Saved, My content and Your activity sit in Settings under "Activity and content"; the profile keeps "My posts".
-- From the written study: a Voice room tab on the circle page ("coming soon"), "Make a plan" on the circle's Posts tab,
+- From the written study: a Voice room tab on the circle page (working since Phase 7, without sound), "Make a plan" on the circle's Posts tab,
   "All" in Saved, "Circles" in Your activity, My content split into plans, circle posts and feed posts, and Cancel on
   the first step of the plan wizard.
 
 Still different:
 
-- Profile: the reference writes the name and age range over the photo, shows meetup, plan and community counters and a
-  round completion ring. Ours lists the name under the photo and has no counters (they need a new API field).
-- Discover has no ticket button or events strip (Phase 3), and no filter button beside the tabs (its purpose was not
-  studied).
-- "Your activity" has no events or photos yet (Phase 3).
-- The plan page says the exact place is shared with accepted people; the plan chat comes in Phase 4.
 - The Meet emblem, the gradient on the create button, names and wording are deliberately our own.
 
 ## Matched against the live reference (2026-12-21)
@@ -172,10 +165,14 @@ posted or sent). Captures stay in the git-ignored `design-reference/phase2/`. Ch
 
 Still different (deliberate or not yet possible):
 
-- GIF comments (needs a provider). The plan deck's weekly "start conversations" card (needs chat, Phase 4).
-- Profile counters and completion ring; Home events section; Discover ticket button; photos in Your activity (Phase 3).
-- The plan wizard has no "private plan group" note: that group is Phase 4.
+- GIFs wait for a Giphy key.
 - Pastel tints, artwork, names and wording are our own.
+
+## Matched screen by screen against the live reference (2026-12-22)
+
+Every Phase 0 to 4 screen that can be opened without acting on the reference account was compared again. What
+differed, what was changed and what is left is listed in `docs/REFERENCE-GAPS.md`; it replaces the "still
+different" notes above.
 
 ## About `design-reference/`
 

@@ -17,16 +17,17 @@ import { Avatar } from '@/components/ui/Avatar';
 import { cityName } from '@/lib/city';
 import { useTheme } from '@/theme/theme';
 import { mediaSource } from '@/lib/media';
-import { parseDay, swipeChoice, type SwipeChoice } from './logic';
+import { swipeChoice, type SwipeChoice } from './logic';
 import { openPlan, planIcon, useWhat } from './PlanCard';
 import type { Plan } from './queries';
+import { usePlanDay } from './use-plan-day';
 
 /** How far the card flies when it leaves, comfortably past any phone's edge. */
 const OFF_SCREEN = 600;
 /** White text stays readable on any cover. */
 const ON_COVER = '#FFFFFF';
-/** What the screen spends around the card: the header, the tabs, the buttons and the tab bar. */
-const AROUND_CARD = 410;
+/** What the screen spends around the card: the header, the tabs, the create button and the bar. */
+const AROUND_CARD = 300;
 
 interface PlanDeckProps {
   /** The waiting plans, the one on top first. */
@@ -34,7 +35,7 @@ interface PlanDeckProps {
   onChoose: (plan: Plan, choice: SwipeChoice) => void;
 }
 
-/** One plan at a time: swipe (or press) to ask to join or to pass, tap for the details. */
+/** One plan at a time: swipe to ask to join or to pass, tap for the details. */
 export function PlanDeck({ plans, onChoose }: PlanDeckProps) {
   const top = plans[0];
   if (!top) return null;
@@ -43,15 +44,15 @@ export function PlanDeck({ plans, onChoose }: PlanDeckProps) {
 }
 
 function SwipeCard({ plan, onChoose }: { plan: Plan; onChoose: (choice: SwipeChoice) => void }) {
-  const { colors, radius, shadow, layout } = useTheme();
-  const { t, i18n } = useTranslation();
+  const { colors, radius, shadow } = useTheme();
+  const { t } = useTranslation();
   const what = useWhat();
   const [x] = useState(() => new Animated.Value(0));
   const [leaving, setLeaving] = useState(false);
   const screen = useWindowDimensions().height;
   const insets = useSafeAreaInsets();
-  // As tall as the phone allows while the buttons under it stay clear of the floating button.
-  const height = Math.min(420, Math.max(280, screen - insets.top - insets.bottom - AROUND_CARD));
+  // As tall as the phone allows while it stays clear of the floating button.
+  const height = Math.min(500, Math.max(300, screen - insets.top - insets.bottom - AROUND_CARD));
   // In a right-to-left language the whole screen is mirrored, and so is the gesture.
   const side = I18nManager.isRTL ? -1 : 1;
 
@@ -84,147 +85,145 @@ function SwipeCard({ plan, onChoose }: { plan: Plan; onChoose: (choice: SwipeCho
     inputRange: [-OFF_SCREEN, 0, OFF_SCREEN],
     outputRange: ['-14deg', '0deg', '14deg'],
   });
+  // Without a picture of its own a plan is about the person behind it: their photo, blurred until
+  // only its colours are left, under a pale veil that keeps the usual text colours readable.
+  const cover = plan.coverUrl ?? plan.author.photoUrl;
   const onCover = plan.coverUrl !== null;
   const ink = onCover ? { color: ON_COVER } : null;
-  const day = plan.day
-    ? parseDay(plan.day).toLocaleDateString(i18n.language, {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'short',
-      })
-    : t('plans.anyDay');
-  const chip = (icon: keyof typeof Ionicons.glyphMap, text: string) => (
-    <View style={[styles.chip, { backgroundColor: colors.surface, borderRadius: radius.pill }]}>
-      <Ionicons name={icon} size={15} color={colors.primary} />
-      <AppText variant="caption" numberOfLines={1} style={styles.shrink}>
+  const day = usePlanDay('full')(plan.day);
+  const chip = (icon: keyof typeof Ionicons.glyphMap, text: string, accent = false) => (
+    <View
+      style={[
+        styles.chip,
+        {
+          backgroundColor: accent ? colors.primarySoft : colors.surface,
+          borderRadius: radius.pill,
+        },
+      ]}
+    >
+      <Ionicons name={icon} size={15} color={accent ? colors.primary : colors.text} />
+      <AppText
+        variant="caption"
+        color={accent ? 'primary' : 'text'}
+        numberOfLines={1}
+        style={styles.shrink}
+      >
         {text}
       </AppText>
     </View>
   );
 
   return (
-    <View style={styles.deck}>
-      <Animated.View {...pan.panHandlers} style={{ transform: [{ translateX: x }, { rotate }] }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${what(plan)}. ${plan.title}. ${plan.author.displayName}`}
-          accessibilityHint={t('plans.deck.details')}
-          onPress={() => openPlan(plan.id)}
-          style={[
-            styles.card,
-            shadow.card,
-            { height, backgroundColor: colors.primarySoft, borderRadius: radius.lg },
-          ]}
-        >
-          {plan.coverUrl ? (
-            <>
-              <Image
-                source={mediaSource(plan.coverUrl)}
-                style={StyleSheet.absoluteFill}
-                contentFit="cover"
-                blurRadius={6}
-                recyclingKey={plan.id}
-              />
-              <View style={[StyleSheet.absoluteFill, styles.veil]} />
-            </>
-          ) : (
-            <Ionicons
-              name={planIcon(plan)}
-              size={150}
-              color={colors.primary}
-              style={styles.watermark}
+    <Animated.View
+      {...pan.panHandlers}
+      style={[styles.deck, { transform: [{ translateX: x }, { rotate }] }]}
+    >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${what(plan)}. ${plan.title}. ${plan.author.displayName}`}
+        accessibilityHint={t('plans.deck.details')}
+        // Swiping has no screen-reader gesture, so both answers are offered as actions too.
+        accessibilityActions={[
+          { name: 'join', label: t('plans.deck.join') },
+          { name: 'skip', label: t('plans.deck.skip') },
+        ]}
+        onAccessibilityAction={(e) => leave(e.nativeEvent.actionName === 'join' ? 'join' : 'skip')}
+        onPress={() => openPlan(plan.id)}
+        style={[
+          styles.card,
+          shadow.card,
+          { height, backgroundColor: colors.primarySoft, borderRadius: radius.lg },
+        ]}
+      >
+        {cover ? (
+          <>
+            <Image
+              source={mediaSource(cover)}
+              style={StyleSheet.absoluteFill}
+              contentFit="cover"
+              blurRadius={onCover ? 6 : 24}
+              recyclingKey={plan.id}
             />
-          )}
+            <View
+              style={[
+                StyleSheet.absoluteFill,
+                { backgroundColor: onCover ? 'rgba(0,0,0,0.42)' : `${colors.background}A6` },
+              ]}
+            />
+          </>
+        ) : (
+          <Ionicons
+            name={planIcon(plan)}
+            size={150}
+            color={colors.primary}
+            style={styles.watermark}
+          />
+        )}
 
-          <View style={[styles.badge, { backgroundColor: colors.surface }]}>
+        <View style={styles.top}>
+          <View style={[styles.badge, { backgroundColor: colors.primarySoft }]}>
+            <Ionicons
+              name={plan.friendsOnly ? 'lock-closed-outline' : 'lock-open-outline'}
+              size={14}
+              color={colors.primary}
+            />
             <AppText variant="label" color="primary">
               {t(plan.kind === 'SKILL_EXCHANGE' ? 'plans.skillExchange' : 'plans.deck.badge')}
             </AppText>
           </View>
-
-          <View style={styles.body}>
-            <View style={styles.author}>
-              <View style={[styles.ring, { backgroundColor: colors.surface }]}>
-                <Avatar uri={plan.author.photoUrl} name={plan.author.displayName} size={40} />
-              </View>
-              <AppText variant="bodyStrong" numberOfLines={1} style={[styles.shrink, ink]}>
-                {plan.author.displayName}
-              </AppText>
+          <View style={styles.author}>
+            <View style={[styles.ring, { backgroundColor: colors.surface }]}>
+              <Avatar uri={plan.author.photoUrl} name={plan.author.displayName} size={32} />
             </View>
-            <AppText variant="bodyStrong" color="primary" style={ink}>
-              {day} · {what(plan)}
+            <AppText variant="bodyStrong" numberOfLines={1} style={[styles.shrink, ink]}>
+              {plan.author.displayName}
             </AppText>
-            <AppText variant="title" numberOfLines={3} style={ink}>
-              {plan.title}
-            </AppText>
-            <View style={styles.chips}>
-              {chip('location-outline', plan.area ?? cityName(plan.city))}
-              {plan.interestedCount > 0
-                ? chip(
-                    'people-outline',
-                    t('plans.deck.interested', { count: plan.interestedCount }),
-                  )
-                : null}
-            </View>
           </View>
-        </Pressable>
-      </Animated.View>
+        </View>
 
-      <View style={styles.hints}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => leave('skip')}
-          style={[styles.choice, { minHeight: layout.minTouchTarget, borderColor: colors.border }]}
-        >
-          <Ionicons
-            name={I18nManager.isRTL ? 'arrow-forward' : 'arrow-back'}
-            size={16}
-            color={colors.textSecondary}
-          />
-          <AppText variant="bodyStrong" color="textSecondary">
-            {t('plans.deck.skip')}
+        <View style={styles.body}>
+          <AppText variant="bodyStrong" color="warning" style={ink}>
+            {day} · {what(plan)}
           </AppText>
-        </Pressable>
-        <AppText variant="caption" color="textSecondary" align="center" style={styles.flex}>
-          {t('plans.deck.details')}
-        </AppText>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => leave('join')}
-          style={[
-            styles.choice,
-            {
-              minHeight: layout.minTouchTarget,
-              borderColor: colors.primary,
-              backgroundColor: colors.primary,
-            },
-          ]}
-        >
-          <AppText variant="bodyStrong" color="textOnPrimary">
-            {t('plans.deck.join')}
+          <AppText variant="title" numberOfLines={3} style={ink}>
+            {plan.title}
           </AppText>
-          <Ionicons
-            name={I18nManager.isRTL ? 'arrow-back' : 'arrow-forward'}
-            size={16}
-            color={colors.textOnPrimary}
-          />
-        </Pressable>
-      </View>
-    </View>
+          <AppText color="textSecondary" style={ink}>
+            {t('plans.deck.see')}
+          </AppText>
+          <View style={styles.chips}>
+            {chip('location-outline', plan.area ?? cityName(plan.city))}
+            {chip(
+              'flash-outline',
+              plan.interestedCount > 0
+                ? t('plans.deck.interested', { count: plan.interestedCount })
+                : t('plans.deck.first'),
+              true,
+            )}
+          </View>
+        </View>
+      </Pressable>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  deck: { gap: 14 },
-  card: { overflow: 'hidden', padding: 18, justifyContent: 'space-between' },
-  veil: { backgroundColor: 'rgba(0,0,0,0.42)' },
+  deck: { marginTop: 16 },
+  card: { overflow: 'hidden', padding: 18 },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   watermark: { position: 'absolute', end: -16, top: 56, opacity: 0.12 },
-  badge: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999 },
-  body: { gap: 10 },
-  author: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+  body: { flex: 1, justifyContent: 'center', gap: 10 },
+  author: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
   ring: { padding: 2, borderRadius: 999 },
   shrink: { flexShrink: 1 },
-  flex: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     flexDirection: 'row',
@@ -233,14 +232,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     maxWidth: '100%',
-  },
-  hints: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  choice: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 18,
-    borderWidth: 1,
-    borderRadius: 999,
   },
 });

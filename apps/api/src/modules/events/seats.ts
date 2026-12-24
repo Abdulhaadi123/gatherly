@@ -18,7 +18,7 @@ export async function claimSeat(
 ): Promise<void> {
   const seat = await tx.$executeRaw`
     UPDATE "events" SET "attendeeCount" = "attendeeCount" + 1
-    WHERE "id" = ${eventId}::uuid AND ("capacity" IS NULL OR "attendeeCount" < "capacity")`;
+    WHERE "id" = ${eventId}::uuid AND "status" = 'PUBLISHED' AND ("capacity" IS NULL OR "attendeeCount" < "capacity")`;
   if (seat === 0) throw new SeatTaken('event');
   if (!ticketTypeId) return;
   const ticket = await tx.$executeRaw`

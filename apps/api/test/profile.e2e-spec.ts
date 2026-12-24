@@ -104,12 +104,11 @@ describe('my profile', () => {
     ).toBe(40);
   });
 
-  it('ignores fields a client must never set (status, tier, name, email)', async () => {
+  it('ignores fields a client must never set (status, tier, email)', async () => {
     const user = await signUp(ctx);
     await patch(user, {
       status: 'ACTIVE',
       tier: 5,
-      displayName: 'Hacker',
       email: 'x@y.com',
       bio: 'ok',
     }).expect(200);
@@ -120,6 +119,26 @@ describe('my profile', () => {
       displayName: 'Test User',
       bio: 'ok',
     });
+  });
+
+  it('lets a name be corrected during sign-up, and not once it is sent for review', async () => {
+    const user = await signUp(ctx);
+    const res = await patch(user, { displayName: '  Sana   Khan ' }).expect(200);
+    expect(res.body.displayName).toBe('Sana Khan');
+    await patch(user, { displayName: 'S' }).expect(400);
+
+    await ctx.prisma.user.update({
+      where: { id: user.id },
+      data: { onboardingCompletedAt: new Date() },
+    });
+    expect((await patch(user, { displayName: 'Other Name' }).expect(409)).body.error.code).toBe(
+      'name_locked',
+    );
+    await patch(user, { displayName: 'Sana Khan', bio: 'the same name is fine' }).expect(200);
+
+    const member = await signUp(ctx);
+    await activate(ctx, member);
+    await patch(member, { displayName: 'Other Name' }).expect(409);
   });
 
   it('enforces the 18+ rule on the birthday', async () => {
@@ -510,7 +529,8 @@ describe('settings', () => {
     expect(defaults).toMatchObject({
       pushMessages: true,
       showOnMeet: true,
-      smallGroupActivities: true,
+      // Being put in a group with people you do not know is something you ask for.
+      smallGroupActivities: false,
       shareDistance: false,
       darkMode: 'system',
     });

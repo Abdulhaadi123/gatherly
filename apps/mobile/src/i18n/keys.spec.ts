@@ -8,8 +8,11 @@ import {
   NOTIFICATION_SWITCHES,
   PRIVACY_SWITCHES,
 } from '../features/settings/switches';
+import { COMPLIMENTS } from '@/features/compliments/kinds';
 import { CIRCLE_CATEGORIES, categoryLabelKey } from '../features/circles/categories';
+import { DUELS, GROUP_GAMES } from '../features/games/catalog';
 import { ACTIVITIES, SKILL_MODES } from '../features/plans/logic';
+import { CHAT_THEMES } from '@/theme/bubbles';
 import ar from './locales/ar.json';
 import en from './locales/en.json';
 import { AUDIENCES, EVENT_CATEGORIES } from '@/features/events/logic';
@@ -47,16 +50,21 @@ function literalKeys(): { key: string; file: string }[] {
 }
 
 describe('translations used by the screens', () => {
+  // Reads every source file, which takes a while on a busy computer.
   it('every key written in the code exists in English and Arabic', () => {
     const missing = literalKeys().flatMap(({ key, file }) => [
       ...(has(en, key) ? [] : [`en: ${key}  (${file.replace(SRC, 'src')})`]),
       ...(has(ar, key) ? [] : [`ar: ${key}  (${file.replace(SRC, 'src')})`]),
     ]);
     expect(missing).toEqual([]);
-  });
+  }, 30_000);
 
   it('covers the keys built from lists', () => {
     const keys = [
+      ...CHAT_THEMES.map((k) => `chat.theme.names.${k}`),
+      ...['messages', 'voice'].map((k) => `chat.loungeTabs.${k}`),
+      ...['in', 'who'].map((k) => `chat.openers.${k}`),
+      ...['main', 'posts', 'events', 'voice', 'about'].map((k) => `circles.tabs.${k}`),
       ...NOTIFICATION_SWITCHES.flatMap((k) => [
         `settings.push.${k}.title`,
         `settings.push.${k}.body`,
@@ -104,8 +112,12 @@ describe('translations used by the screens', () => {
       ]),
       ...['plans', 'circlePosts', 'feedPosts'].flatMap((k) => [
         `myContent.tabs.${k}`,
+        `myContent.titles.${k}`,
+        `myContent.lead.${k}`,
         `myContent.empty.${k}`,
+        `myContent.emptyBody.${k}`,
       ]),
+      ...['post', 'picture', 'video', 'poll'].map((k) => `myContent.kind.${k}`),
       ...['circles', 'liked', 'plans'].flatMap((k) => [
         `activity.tabs.${k}`,
         `activity.empty.${k}`,
@@ -118,15 +130,41 @@ describe('translations used by the screens', () => {
         'plan_join_request',
         'plan_request_accepted',
         'plan_tag_accepted',
+        'plan_comment',
+        'plan_reply',
       ].map((n) => `notifications.types.${n}.title`),
       ...['post_comment', 'post_comment_anonymous', 'post_reply', 'post_reply_anonymous'].map(
         (n) => `notifications.types.${n}.title`,
       ),
       ...['plans', 'events', 'circles', 'thrift'].map((k) => `discover.tabs.${k}`),
-      ...['thrift'].flatMap((k) => [`discover.soon.${k}.title`, `discover.soon.${k}.body`]),
+      ...['PENDING', 'APPROVED', 'SOLD', 'REJECTED', 'REMOVED'].map((k) => `thrift.status.${k}`),
+      ...['sold', 'remove'].flatMap((k) => [
+        `thrift.confirm.${k}.title`,
+        `thrift.confirm.${k}.body`,
+      ]),
+      ...COMPLIMENTS.map(({ kind }) => `compliments.kinds.${kind}`),
+      ...['circle', 'event'].map((k) => `home.friendActivity.${k}`),
+      ...[
+        'newMembers',
+        'events',
+        'guests',
+        'posts',
+        'plans',
+        'games',
+        'connections',
+        'gamesWon',
+        'messages',
+      ].map((k) => `recap.numbers.${k}`),
+      ...['incoming', 'outgoing', 'ENDED', 'MISSED', 'DECLINED'].map((k) => `calls.state.${k}`),
       ...EVENT_CATEGORIES.map((k) => `events.category.${k}`),
       ...AUDIENCES.map((k) => `events.audience.${k}`),
-      ...['PUBLISHED', 'CANCELLED', 'ENDED'].map((k) => `events.status.${k}`),
+      ...['terms', 'privacyPolicy', 'guidelines'].map((k) => `settings.${k}`),
+      ...[...DUELS, ...GROUP_GAMES].flatMap((k) => [
+        `games.names.${k}`,
+        `games.taglines.${k}`,
+        `games.goals.${k}`,
+      ]),
+      ...GROUP_GAMES.map((k) => `chat.system.game_started_${k}`),
       ...[
         'none',
         'host',
@@ -145,49 +183,71 @@ describe('translations used by the screens', () => {
         `events.ticketEmpty.${k}`,
       ]),
       ...['requested', 'payment_pending', 'confirmed'].map((k) => `events.guestTabs.${k}`),
-      ...['BANK', 'WALLET'].map((k) => `events.payoutAccount.method.${k}`),
+      ...['0', '1', '2', '3', '4', '5'].map((k) => `photos.ideas.${k}`),
+      ...['teach', 'learn'].flatMap((k) => [`edit.${k}Title`, `edit.${k}Help`]),
       ...['all', 'plans', 'events'].map((k) => `events.ticketKinds.${k}`),
-      ...['photo', 'camera', 'poll'].map((k) => `chat.attachments.${k}`),
-      ...['admin', 'host'].map((k) => `chat.role.${k}`),
+      ...['plan', 'starter', 'game', 'camera', 'photo', 'video', 'gif', 'poll'].map(
+        (k) => `chat.attachments.${k}`,
+      ),
       ...['people', 'circles', 'events'].flatMap((k) => [
         `chat.tabs.${k}`,
         `chat.empty.${k}.title`,
         `chat.empty.${k}.body`,
         `chat.empty.${k}.action`,
       ]),
-      ...['TEXT', 'IMAGE', 'VOICE', 'POLL', 'GIF', 'GAME', 'SYSTEM'].map(
-        (k) => `chat.preview.${k}`,
-      ),
-      ...['group_created', 'renamed', 'member_added', 'member_removed', 'member_left'].map(
-        (k) => `chat.system.${k}`,
-      ),
+      ...[
+        'TEXT',
+        'IMAGE',
+        'VIDEO',
+        'VOICE',
+        'POLL',
+        'GIF',
+        'GAME',
+        'SYSTEM',
+        'system',
+        'call',
+        'missed',
+      ].map((k) => `chat.preview.${k}`),
+      ...[
+        'group_created',
+        'renamed',
+        'member_added',
+        'member_removed',
+        'member_left',
+        'call_ended',
+        'call_missed',
+        'call_unanswered',
+        'call_declined',
+        ...['coffee', 'walk', 'games', 'food', 'sport', 'study'].map((k) => `small_group_${k}`),
+      ].map((k) => `chat.system.${k}`),
       ...['today', 'yesterday'].map((k) => `chat.day.${k}`),
       ...['blocked', 'not_connected', 'closed'].map((k) => `chat.closed.${k}`),
-      ...['direct', 'circle', 'event', 'plan'].map((k) => `chat.open.${k}`),
-      ...['direct', 'group', 'circle', 'event', 'plan'].map((k) => `chat.kind.${k}`),
+      ...['direct', 'event', 'plan'].map((k) => `chat.open.${k}`),
+      ...['direct', 'event', 'plan'].map((k) => `chat.kind.${k}`),
       ...['8', '168', '8760'].map((k) => `chat.muteHours.${k}`),
-      'chat.group.nameRequired',
-      'chat.group.peopleRequired',
       'chat.poll.question',
       'notifications.types.chat_group_added.title',
-      ...['basics', 'when', 'rules'].flatMap((k) => [
-        `events.create.steps.${k}.title`,
-        `events.create.steps.${k}.subtitle`,
-      ]),
       ...[
         'coverRequired',
         'titleRequired',
-        'descriptionRequired',
         'categoryRequired',
         'timeRequired',
         'timePast',
+        'endRequired',
+        'endBeforeStart',
+        'tooLong',
         'areaRequired',
         'venueRequired',
+        'cutoffInvalid',
         'capacityInvalid',
         'ticketName',
         'ticketPrice',
         'conductRequired',
+        'payoutNeeded',
       ].map((k) => `events.create.${k}`),
+      ...['respect', 'activity', 'safety'].map((k) => `events.rules.${k}`),
+      ...['0', '1', '2', '3', '4', '5'].map((k) => `photos.ideas.${k}`),
+      ...['teach', 'learn'].flatMap((k) => [`edit.${k}Title`, `edit.${k}Help`]),
       ...['referenceRequired', 'proofRequired'].map((k) => `events.payment.${k}`),
       'events.refund.required',
       'events.payoutAccount.invalid',
@@ -208,10 +268,17 @@ describe('translations used by the screens', () => {
         `createMenu.${k}.title`,
         `createMenu.${k}.body`,
       ]),
-      ...['main', 'posts', 'events', 'voice', 'about'].map((k) => `circles.tabs.${k}`),
-      ...['circle', 'plan', 'post', 'event', 'chat', 'connection', 'account'].map(
+      ...['posts', 'events', 'voice', 'about'].map((k) => `circles.tabs.${k}`),
+      ...['circle', 'plan', 'post', 'event', 'chat', 'thrift', 'news', 'connection', 'account'].map(
         (k) => `notifications.tags.${k}`,
       ),
+      ...[
+        'chat_small_group',
+        'event_compliment',
+        'listing_approved',
+        'listing_rejected',
+        'weekly_recap',
+      ].map((n) => `notifications.types.${n}.title`),
       ...['upcoming', 'past'].flatMap((k) => [`circles.events.${k}`, `circles.events.${k}Empty`]),
       ...['plans', 'circles'].map((k) => `search.within.${k}`),
       ...ACTIVITIES.flatMap((k) =>
@@ -227,13 +294,10 @@ describe('translations used by the screens', () => {
       ]),
       ...['basics', 'category', 'finish'].map((k) => `circles.create.progress.${k}`),
       ...['events', 'circles', 'people', 'photos'].map((k) => `activity.stats.${k}`),
+      ...['member', 'admin', 'owner'].map((k) => `activity.role.${k}`),
       ...['plans', 'events', 'circlePosts', 'feedPosts'].flatMap((k) => [
         `myContent.tabs.${k}`,
         `myContent.about.${k}`,
-      ]),
-      ...['posts', 'events', 'voice'].flatMap((k) => [
-        `circles.soon.${k}.title`,
-        `circles.soon.${k}.body`,
       ]),
       ...['PENDING', 'REJECTED'].map(() => 'circles.pendingBanner'),
       ...[
@@ -241,6 +305,7 @@ describe('translations used by the screens', () => {
         'circle_request_accepted',
         'circle_request_declined',
         'circle_invite',
+        'circle_admin',
         'circle_approved',
         'circle_rejected',
       ].map((n) => `notifications.types.${n}.title`),
@@ -251,7 +316,13 @@ describe('translations used by the screens', () => {
         'connection_accepted',
         'change_request_approved',
         'change_request_rejected',
+        'photo_verified',
+        'photo_verification_rejected',
+        'account_warning',
+        'account_muted',
       ].map((n) => `notifications.types.${n}.title`),
+      ...['verified_host', 'top_rated_host', 'community_admin'].map((b) => `badges.${b}`),
+      ...[1, 2, 3, 4, 5].map((n) => `trust.levels.${n}`),
     ];
     const missing = keys.flatMap((k) => [
       ...(has(en, k) ? [] : [`en: ${k}`]),

@@ -18,19 +18,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Checkbox } from '@/components/ui/Checkbox';
-import { Chip } from '@/components/ui/Chip';
-import { ChoiceSheet } from '@/components/ui/ChoiceSheet';
 import { Notice } from '@/components/ui/Notice';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
-import { SelectField } from '@/components/ui/SelectField';
 import { StepHeading } from '@/components/ui/StepHeading';
 import { TextField } from '@/components/ui/TextField';
 import { WizardFooter } from '@/components/ui/WizardFooter';
 import { errorKey } from '@/features/auth/errors';
-import { pickPhoto } from '@/features/profile/pick-photo';
-import { useSkills } from '@/features/profile/queries';
+import { pickPhoto } from '@/features/media/pick-photo';
 import { useTheme } from '@/theme/theme';
-import { CIRCLE_CATEGORIES, categoryLabelKey } from './categories';
+import { CategoryChips, SkillField } from './CircleFields';
 import {
   type CircleDraft,
   MAX_DESCRIPTION_WORDS,
@@ -43,8 +39,6 @@ import {
 } from './create-circle';
 import { useCreateCircle } from './queries';
 
-const NO_SKILL = 'NONE';
-
 /**
  * Three steps to start a circle: name and description, category and skill, cover picture. Everything
  * stays on the phone until the last step; an admin reads the circle before anyone else can see it.
@@ -54,11 +48,9 @@ export function CreateCircleWizard() {
   const { colors, layout, radius } = useTheme();
   const insets = useSafeAreaInsets();
   const create = useCreateCircle();
-  const skills = useSkills();
   const [draft, setDraft] = useState<CircleDraft>(emptyDraft);
   const [step, setStep] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
-  const [skillSheet, setSkillSheet] = useState(false);
   const [picking, setPicking] = useState(false);
   // Editing anything clears the message about it: it was about the old value.
   const patch = (changes: Partial<CircleDraft>) => {
@@ -128,16 +120,6 @@ export function CreateCircleWizard() {
   }
 
   const words = countWords(draft.description);
-  const skillOptions = [
-    { id: NO_SKILL, label: t('circles.create.noSpecificSkill') },
-    ...(skills.data ?? []).map((s) => ({ id: s.id, label: s.name })),
-  ];
-  const skillLabel =
-    draft.skillChoice === undefined
-      ? null
-      : draft.skillChoice === null
-        ? t('circles.create.noSpecificSkill')
-        : (skills.data?.find((s) => s.id === draft.skillChoice)?.name ?? null);
   const last = step === STEP_COUNT - 1;
 
   return (
@@ -199,26 +181,14 @@ export function CreateCircleWizard() {
 
         {step === 1 ? (
           <>
-            <View style={styles.chips}>
-              {CIRCLE_CATEGORIES.map((c) => (
-                <Chip
-                  key={c}
-                  label={t(categoryLabelKey(c))}
-                  selected={draft.category === c}
-                  onPress={() => patch({ category: c })}
-                />
-              ))}
-            </View>
+            <CategoryChips value={draft.category} onChange={(category) => patch({ category })} />
             {problem === 'circles.create.categoryRequired' ? (
               <Notice tone="error" message={t(problem)} />
             ) : null}
 
-            <AppText variant="heading">{t('circles.create.skillTitle')}</AppText>
-            <AppText color="textSecondary">{t('circles.create.skillHint')}</AppText>
-            <SelectField
-              value={skillLabel}
-              placeholder={t('circles.create.chooseSkill')}
-              onPress={() => setSkillSheet(true)}
+            <SkillField
+              value={draft.skillChoice}
+              onChange={(skillChoice) => patch({ skillChoice })}
               error={problem === 'circles.create.skillRequired' ? problem : null}
             />
             {problem === 'circles.create.skillRequired' ? (
@@ -317,19 +287,6 @@ export function CreateCircleWizard() {
         }}
         back={step > 0 ? { label: t('common.back'), onPress: goBack } : undefined}
       />
-
-      <ChoiceSheet
-        visible={skillSheet}
-        title={t('circles.create.skillTitle')}
-        options={skillOptions}
-        selected={
-          draft.skillChoice === undefined
-            ? []
-            : [draft.skillChoice === null ? NO_SKILL : draft.skillChoice]
-        }
-        onChange={([picked]) => patch({ skillChoice: picked === NO_SKILL ? null : picked })}
-        onClose={() => setSkillSheet(false)}
-      />
     </KeyboardAvoidingView>
   );
 }
@@ -338,7 +295,6 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
   content: { gap: 14, paddingBottom: 24 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cover: {
     height: 210,
     borderWidth: 1,

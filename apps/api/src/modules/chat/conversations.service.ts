@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { z } from 'zod';
 import { decodeCursor, encodeCursor } from '../../common/pagination/keyset.js';
+import { inOrder } from '../../common/prisma/in-order.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { UserSummaryService } from '../directory/user-summary.service.js';
@@ -22,20 +23,23 @@ import {
   MAX_GROUP_MEMBERS,
 } from './chat.schemas.js';
 import { MessagesService } from './messages.service.js';
-import { RealtimeBus } from './realtime.bus.js';
+import { PresenceService } from '../../infrastructure/realtime/presence.service.js';
+import { RealtimeBus } from '../../infrastructure/realtime/realtime.bus.js';
 
 const cursorSchema = z.object({ t: z.iso.datetime(), i: z.uuid() });
 
 /** "Active now" means seen in the last few minutes (for people who show it). */
 const ACTIVE_WITHIN_MS = 3 * 60_000;
-const MAX_CIRCLE_CHATS = 200;
+const MAX_LISTED_MEMBERS = 200;
 const MAX_EVENT_CHATS = 100;
 /** Events stay in the chat list for a while after they end. */
 const EVENT_LINGER_MS = 30 * 86_400_000;
 const UNREAD_CAP = 100;
 
-const SOURCE_OF = { circle: 'COMMUNITY', event: 'EVENT', plan: 'PLAN' } as const;
-const SOURCE_FIELD = { COMMUNITY: 'communityId', EVENT: 'eventId', PLAN: 'planId' } as const;
+const SOURCE_OF = { event: 'EVENT', plan: 'PLAN', circle: 'CIRCLE' } as const;
+const SOURCE_FIELD = { EVENT: 'eventId', PLAN: 'planId', CIRCLE: 'communityId' } as const;
+
+const directKeyOf = (a: string, b: string) => [a, b].sort().join(':');
 
 interface Entry {
   kind: ChatKind;
@@ -45,7 +49,7 @@ interface Entry {
   imageKey: string | null;
   /** The other person, for a direct chat. */
   otherId?: string;
-  /** Since when this person has been in a circle or event chat, if they never opened it. */
+  /** Since when this person has been in an event chat, if they never opened it. */
   since?: Date;
   sortAt: Date;
 }
@@ -57,6 +61,7 @@ interface LastRow {
   senderId: string | null;
   createdAt: Date;
   deletedAt: Date | null;
+  event: string | null;
 }
 
 const uuidList = (ids: string[]) => Prisma.join(ids.map((id) => Prisma.sql`${id}::uuid`));
@@ -73,13 +78,14 @@ export class ConversationsService {
     private readonly notifications: NotificationsService,
     private readonly uploads: ImageUploadsService,
     private readonly bus: RealtimeBus,
+    private readonly presence: PresenceService,
   ) {}
 
   // ── Lists ───────────────────────────────────────────────────────────────────────
 
   async list(userId: string, query: ChatListQuery) {
-    if (query.tab === 'circles') return this.page(userId, await this.circleEntries(userId), null);
     if (query.tab === 'events') return this.page(userId, await this.eventEntries(userId), null);
+    if (query.tab === 'circles') return this.page(userId, await this.loungeEntries(userId), null);
     return this.peoplePage(userId, query);
   }
 
@@ -90,6 +96,7 @@ export class ConversationsService {
       JOIN "conversations" c ON c."id" = cm."conversationId"
       WHERE cm."userId" = ${userId}::uuid AND cm."leftAt" IS NULL
         AND (cm."mutedUntil" IS NULL OR cm."mutedUntil" < now())
+        AND (c."type" <> 'CIRCLE' OR cm."alertsOn")
         AND EXISTS (
           SELECT 1 FROM "messages" m
           WHERE m."conversationId" = cm."conversationId" AND m."deletedAt" IS NULL
@@ -103,12 +110,12 @@ export class ConversationsService {
 
   async open(
     userId: string,
-    kind: 'direct' | 'circle' | 'event' | 'plan',
+    kind: 'direct' | 'event' | 'plan' | 'circle',
     refId: string,
   ): Promise<{ conversationId: string }> {
     if (kind === 'direct') return this.openDirect(userId, refId);
     const type = SOURCE_OF[kind];
-    // Throws for someone who is not in that circle, event or plan.
+    // Throws for someone who is not in that event, plan or Lounge.
     await this.access.source(userId, type, refId);
     const field = SOURCE_FIELD[type];
     const where = { type, [field]: refId };
@@ -120,7 +127,7 @@ export class ConversationsService {
           select: { id: true },
         });
       } catch (error) {
-        // A partial unique index allows one chat per circle, event or plan.
+        // A unique index allows one chat per event, plan or circle.
         if (!isDuplicate(error)) throw error;
         found = await this.prisma.conversation.findFirstOrThrow({ where, select: { id: true } });
       }
@@ -129,12 +136,39 @@ export class ConversationsService {
     return { conversationId: found.id };
   }
 
+  /** The one direct chat of a pair, made if need be. */
+  async ensureDirect(tx: Prisma.TransactionClient, a: string, b: string): Promise<string> {
+    const directKey = directKeyOf(a, b);
+    const room = await tx.conversation.upsert({
+      where: { directKey },
+      update: {},
+      create: {
+        type: 'DIRECT',
+        directKey,
+        createdById: a,
+        lastMessageAt: new Date(),
+        members: { create: [{ userId: a }, { userId: b }] },
+      },
+      select: { id: true },
+    });
+    return room.id;
+  }
+
+  /** A buyer writes to a seller. The caller checked that the listing is there and is the other's. */
+  async openAboutListing(userId: string, sellerId: string, listingId: string) {
+    const conversationId = await this.ensureDirect(this.prisma, userId, sellerId);
+    await this.prisma.conversation.updateMany({
+      where: { id: conversationId, listingId: null },
+      data: { listingId },
+    });
+    return { conversationId };
+  }
+
   private async openDirect(userId: string, otherId: string) {
     if (userId === otherId) throw chatNotFound();
     const friends = await this.connections.friendsAmong(userId, [otherId]);
-    const directKey = [userId, otherId].sort().join(':');
     const existing = await this.prisma.conversation.findUnique({
-      where: { directKey },
+      where: { directKey: directKeyOf(userId, otherId) },
       select: { id: true },
     });
     if (existing) return { conversationId: existing.id };
@@ -143,55 +177,38 @@ export class ConversationsService {
         code: 'not_connected',
         message: 'You can message people you are connected with.',
       });
-    try {
-      const made = await this.prisma.conversation.create({
-        data: {
-          type: 'DIRECT',
-          directKey,
-          createdById: userId,
-          lastMessageAt: new Date(),
-          members: { create: [{ userId }, { userId: otherId }] },
-        },
-        select: { id: true },
-      });
-      return { conversationId: made.id };
-    } catch (error) {
-      if (!isDuplicate(error)) throw error;
-      const made = await this.prisma.conversation.findUniqueOrThrow({
-        where: { directKey },
-        select: { id: true },
-      });
-      return { conversationId: made.id };
-    }
+    return { conversationId: await this.ensureDirect(this.prisma, userId, otherId) };
   }
 
   async detail(userId: string, conversationId: string): Promise<ChatDetail> {
     const room = await this.access.room(userId, conversationId);
     if (room.type !== 'DIRECT') await this.join(conversationId, userId);
-    const [mine, audience] = await Promise.all([
+    const [mine, memberCount] = await Promise.all([
       this.prisma.conversationMember.findUnique({
         where: { conversationId_userId: { conversationId, userId } },
-        select: { mutedUntil: true },
+        select: { mutedUntil: true, alertsOn: true },
       }),
-      this.access.audience(conversationId),
+      this.access.headcount(room),
     ]);
     const [active, seen] = room.otherId
       ? await Promise.all([
-          this.activeNow([room.otherId]),
+          this.activeNow(userId, [room.otherId]),
           this.seenBy(conversationId, userId, room.otherId),
         ])
       : [new Set<string>(), null];
+    const muted = (mine?.mutedUntil?.getTime() ?? 0) > Date.now();
     return {
       conversationId,
       kind: KIND_OF[room.type],
       refId: room.refId,
       title: room.title,
       imageUrl: room.imageKey ? await this.uploads.url(room.imageKey) : null,
-      memberCount: audience.length,
+      memberCount,
       isAdmin: room.isAdmin,
       canSend: room.closedReason === null,
       closedReason: room.closedReason,
-      muted: (mine?.mutedUntil?.getTime() ?? 0) > Date.now(),
+      muted,
+      alerts: !muted && (room.type !== 'CIRCLE' || mine?.alertsOn === true),
       activeNow: room.otherId ? active.has(room.otherId) : false,
       seenMessageId: seen,
     };
@@ -224,12 +241,32 @@ export class ConversationsService {
   }
 
   async mute(userId: string, conversationId: string, hours: number | null): Promise<void> {
-    await this.access.room(userId, conversationId);
+    const room = await this.access.room(userId, conversationId);
     const mutedUntil = hours === null ? null : new Date(Date.now() + hours * 3_600_000);
     await this.join(conversationId, userId);
     await this.prisma.conversationMember.update({
       where: { conversationId_userId: { conversationId, userId } },
-      data: { mutedUntil },
+      data: { mutedUntil, alertsOn: room.type === 'CIRCLE' && hours === null },
+    });
+  }
+
+  /**
+   * "Delete chat": empties it for me and takes it off my list until somebody writes in it. The
+   * others keep everything, and so do the moderators.
+   */
+  async clear(userId: string, conversationId: string): Promise<void> {
+    await this.access.room(userId, conversationId);
+    await this.join(conversationId, userId);
+    // The time of the newest message, not of this server's clock, which may differ a little.
+    const newest = await this.prisma.message.findFirst({
+      where: { conversationId },
+      orderBy: { id: 'desc' },
+      select: { createdAt: true },
+    });
+    const clearedAt = newest?.createdAt ?? new Date();
+    await this.prisma.conversationMember.update({
+      where: { conversationId_userId: { conversationId, userId } },
+      data: { clearedAt, lastReadAt: clearedAt, hidden: true },
     });
   }
 
@@ -253,6 +290,39 @@ export class ConversationsService {
     await this.messages.system(group.id, userId, 'group_created');
     await this.welcome(userId, group.id, title, others);
     return { conversationId: group.id };
+  }
+
+  /** A chat the app starts for people who asked to be put together. Nobody owns it. */
+  async startSmallGroup(
+    userIds: string[],
+    title: string,
+    idea: string,
+    now: Date,
+  ): Promise<string> {
+    const { id } = await this.prisma.$transaction(async (tx) => {
+      const group = await tx.conversation.create({
+        data: {
+          type: 'GROUP',
+          title,
+          maxMembers: MAX_GROUP_MEMBERS,
+          lastMessageAt: now,
+          members: { create: userIds.map((userId) => ({ userId })) },
+        },
+        select: { id: true },
+      });
+      await tx.userSettings.updateMany({
+        where: { userId: { in: userIds } },
+        data: { smallGroupAt: now },
+      });
+      return group;
+    });
+    await this.messages.system(id, null, `small_group_${idea}`);
+    await this.notifications.notifyManySafely(userIds, {
+      type: 'chat_small_group',
+      data: { route: `/chats/${id}`, name: title },
+    });
+    this.bus.publish({ userIds, event: { type: 'inbox', conversationId: id } });
+    return id;
   }
 
   async rename(userId: string, conversationId: string, title: string): Promise<void> {
@@ -289,7 +359,8 @@ export class ConversationsService {
           update: { leftAt: null, isAdmin: false, joinedAt: new Date() },
         });
     });
-    for (const id of others) await this.messages.system(conversationId, userId, 'member_added', id);
+    for (const id of others)
+      await this.messages.system(conversationId, userId, 'member_added', { targetId: id });
     await this.welcome(userId, conversationId, room.title, others);
   }
 
@@ -325,26 +396,28 @@ export class ConversationsService {
       conversationId,
       userId,
       leaving ? 'member_left' : 'member_removed',
-      leaving ? undefined : targetId,
+      leaving ? {} : { targetId },
     );
+  }
+
+  /** Someone is leaving for good: they come out of every group, which gets a new admin if need be. */
+  async leaveGroups(userId: string): Promise<void> {
+    const groups = await this.prisma.conversationMember.findMany({
+      where: { userId, leftAt: null, conversation: { type: 'GROUP' } },
+      select: { conversationId: true },
+    });
+    for (const { conversationId } of groups)
+      await this.removeMember(userId, conversationId, userId);
   }
 
   async members(userId: string, conversationId: string) {
     const room = await this.access.room(userId, conversationId);
-    const admins = new Set<string>();
-    if (room.type === 'GROUP' || room.type === 'DIRECT') {
-      const rows = await this.prisma.conversationMember.findMany({
-        where: { conversationId, leftAt: null, isAdmin: true },
-        select: { userId: true },
-      });
-      rows.forEach((r) => admins.add(r.userId));
-    }
-    const ids = (await this.access.audience(conversationId)).slice(0, 200);
-    const people = await this.summaries.summaries(ids);
+    const roster = await this.access.roster(room, MAX_LISTED_MEMBERS);
+    const people = await this.summaries.summaries(roster.map((m) => m.userId));
     return {
-      items: ids.flatMap((id) => {
+      items: roster.flatMap(({ userId: id, isAdmin }) => {
         const user = people.get(id);
-        return user ? [{ user, isAdmin: admins.has(id) }] : [];
+        return user ? [{ user, isAdmin }] : [];
       }),
     };
   }
@@ -400,12 +473,12 @@ export class ConversationsService {
 
   private async peoplePage(userId: string, query: ChatListQuery) {
     const after = query.cursor ? decodeCursor(query.cursor, cursorSchema) : null;
-    const rows = await this.prisma.conversation.findMany({
+    const places = await this.prisma.conversation.findMany({
       where: {
         AND: [
           {
             type: { in: ['DIRECT', 'GROUP', 'PLAN'] },
-            members: { some: { userId, leftAt: null } },
+            members: { some: { userId, leftAt: null, hidden: false } },
           },
           // A plan chat stays only while I am still in the plan.
           {
@@ -429,6 +502,12 @@ export class ConversationsService {
       },
       orderBy: [{ lastMessageAt: 'desc' }, { id: 'desc' }],
       take: query.limit + 1,
+      select: { id: true },
+    });
+    const ids = places.slice(0, query.limit).map((place) => place.id);
+    if (ids.length === 0) return this.page(userId, [], null);
+    const rows = await this.prisma.conversation.findMany({
+      where: { id: { in: ids } },
       select: {
         id: true,
         type: true,
@@ -451,7 +530,7 @@ export class ConversationsService {
         },
       },
     });
-    const slice = rows.slice(0, query.limit);
+    const slice = inOrder(ids, rows);
     const entries = slice.map((c): Entry => {
       const other = c.members[0]?.user;
       const base = { conversationId: c.id, sortAt: c.lastMessageAt ?? c.createdAt };
@@ -478,46 +557,58 @@ export class ConversationsService {
     return this.page(
       userId,
       entries,
-      rows.length > query.limit && last
+      places.length > query.limit && last
         ? encodeCursor({ t: (last.lastMessageAt ?? last.createdAt).toISOString(), i: last.id })
         : null,
     );
   }
 
-  private async circleEntries(userId: string): Promise<Entry[]> {
-    const circles = await this.prisma.community.findMany({
-      where: { status: 'APPROVED', members: { some: { userId, status: 'ACTIVE' } } },
-      take: MAX_CIRCLE_CHATS,
+  /** The Lounge of my city. Somebody who just moved is in the new one within a moment. */
+  private async loungeEntries(userId: string): Promise<Entry[]> {
+    const mine = await this.prisma.communityMember.findMany({
+      where: { userId, status: 'ACTIVE', community: { isLounge: true, status: 'APPROVED' } },
       select: {
-        id: true,
-        name: true,
-        coverKey: true,
-        createdAt: true,
-        conversations: { where: { type: 'COMMUNITY' }, select: { id: true, lastMessageAt: true } },
-        members: { where: { userId }, select: { joinedAt: true } },
+        joinedAt: true,
+        community: {
+          select: {
+            id: true,
+            name: true,
+            coverKey: true,
+            chat: { select: { id: true, lastMessageAt: true } },
+          },
+        },
       },
     });
-    return circles.map((c) => ({
-      since: c.members[0]?.joinedAt ?? undefined,
+    return mine.map(({ joinedAt, community: c }) => ({
       kind: 'circle' as const,
-      conversationId: c.conversations[0]?.id ?? null,
+      conversationId: c.chat?.id ?? null,
       refId: c.id,
       title: c.name,
       imageKey: c.coverKey,
-      sortAt: c.conversations[0]?.lastMessageAt ?? c.createdAt,
+      sortAt: c.chat?.lastMessageAt ?? joinedAt,
     }));
   }
 
   private async eventEntries(userId: string): Promise<Entry[]> {
+    const current: Prisma.EventWhereInput = {
+      status: 'PUBLISHED',
+      endsAt: { gt: new Date(Date.now() - EVENT_LINGER_MS) },
+    };
+    // Asked first, each from its own index: one question with an OR would look at every event there is.
+    const [helping, going] = await Promise.all([
+      this.prisma.eventCoHost.findMany({
+        where: { userId, status: 'JOINED', event: current },
+        select: { eventId: true },
+      }),
+      this.prisma.registration.findMany({
+        where: { userId, status: { in: ['CONFIRMED', 'ATTENDED'] }, event: current },
+        select: { eventId: true },
+      }),
+    ]);
     const events = await this.prisma.event.findMany({
       where: {
-        status: 'PUBLISHED',
-        endsAt: { gt: new Date(Date.now() - EVENT_LINGER_MS) },
-        OR: [
-          { hostId: userId },
-          { coHosts: { some: { userId, status: 'JOINED' } } },
-          { registrations: { some: { userId, status: { in: ['CONFIRMED', 'ATTENDED'] } } } },
-        ],
+        ...current,
+        OR: [{ hostId: userId }, { id: { in: [...helping, ...going].map((row) => row.eventId) } }],
       },
       orderBy: { startsAt: 'desc' },
       take: MAX_EVENT_CHATS,
@@ -548,7 +639,7 @@ export class ConversationsService {
     nextCursor: string | null,
   ): Promise<{ items: ChatSummary[]; nextCursor: string | null }> {
     const ids = entries.flatMap((e) => (e.conversationId ? [e.conversationId] : []));
-    // Circle and event chats never opened still count what arrived since the person joined.
+    // Event chats never opened still count what arrived since the person joined.
     const unseen = entries.flatMap((e) =>
       e.conversationId && e.since
         ? [{ conversationId: e.conversationId, userId, joinedAt: e.since }]
@@ -567,7 +658,10 @@ export class ConversationsService {
     const senders = await this.summaries.summaries([
       ...new Set([...last.values()].flatMap((m) => (m.senderId ? [m.senderId] : []))),
     ]);
-    const active = await this.activeNow(entries.flatMap((e) => (e.otherId ? [e.otherId] : [])));
+    const active = await this.activeNow(
+      userId,
+      entries.flatMap((e) => (e.otherId ? [e.otherId] : [])),
+    );
     const muted = new Map(mine.map((m) => [m.conversationId, m.mutedUntil?.getTime() ?? 0]));
     const now = Date.now();
     const sorted = [...entries].sort((a, b) => b.sortAt.getTime() - a.sortAt.getTime());
@@ -588,6 +682,7 @@ export class ConversationsService {
                   ? (senders.get(message.senderId)?.displayName ?? null)
                   : null,
                 isMine: message.senderId === userId,
+                event: message.event,
                 at: message.createdAt.toISOString(),
               }
             : null,
@@ -605,8 +700,10 @@ export class ConversationsService {
     if (ids.length === 0) return new Map();
     const rows = await this.prisma.$queryRaw<LastRow[]>`
       SELECT m."conversationId", m."kind"::text AS "kind", m."body", m."senderId",
-             m."createdAt", m."deletedAt"
+             m."createdAt", m."deletedAt", m."metadata"->'system'->>'event' AS "event"
       FROM "conversations" c
+      LEFT JOIN "conversation_members" cm
+        ON cm."conversationId" = c."id" AND cm."userId" = ${userId}::uuid
       CROSS JOIN LATERAL (
         SELECT * FROM "messages" msg
         WHERE msg."conversationId" = c."id"
@@ -615,6 +712,7 @@ export class ConversationsService {
             WHERE (b."blockerId" = ${userId}::uuid AND b."blockedId" = msg."senderId")
                OR (b."blockedId" = ${userId}::uuid AND b."blockerId" = msg."senderId")
           ))
+          AND (cm."clearedAt" IS NULL OR msg."createdAt" > cm."clearedAt")
         ORDER BY msg."id" DESC
         LIMIT 1
       ) m
@@ -640,18 +738,18 @@ export class ConversationsService {
     return new Map(rows.map((r) => [r.conversationId, r.n]));
   }
 
-  /** Who among `ids` was here just now and does not hide it. */
-  private async activeNow(ids: string[]): Promise<Set<string>> {
+  /** Who among `ids` was here just now. It works both ways: whoever hides it does not see it either. */
+  private async activeNow(viewerId: string, ids: string[]): Promise<Set<string>> {
     if (ids.length === 0) return new Set();
-    const rows = await this.prisma.user.findMany({
-      where: {
-        id: { in: ids },
-        lastActiveAt: { gt: new Date(Date.now() - ACTIVE_WITHIN_MS) },
-        NOT: { settings: { showActiveStatus: false } },
-      },
-      select: { id: true },
+    const here = await this.presence.hereWithin(ACTIVE_WITHIN_MS, ids);
+    if (here.size === 0) return here;
+    const hiding = await this.prisma.userSettings.findMany({
+      where: { userId: { in: [viewerId, ...here] }, showActiveStatus: false },
+      select: { userId: true },
     });
-    return new Set(rows.map((r) => r.id));
+    if (hiding.some(({ userId }) => userId === viewerId)) return new Set();
+    for (const { userId } of hiding) here.delete(userId);
+    return here;
   }
 
   private async sharesReceipts(userId: string): Promise<boolean> {

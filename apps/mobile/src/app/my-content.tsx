@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useInfiniteQuery } from '@tanstack/react-query';
 import { type Href, router, useLocalSearchParams } from 'expo-router';
 import { I18nManager, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,25 +6,14 @@ import { useTranslation } from 'react-i18next';
 import { PagedList } from '@/components/PagedList';
 import { AppText } from '@/components/ui/AppText';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
-import { PlanCard } from '@/features/plans/PlanCard';
+import { MyPlanCard } from '@/features/plans/MyPlanCard';
 import { useMyPlans } from '@/features/plans/queries';
-import { PostCard } from '@/features/posts/PostCard';
-import { api, request } from '@/lib/api';
-import { pagedQuery } from '@/lib/paging';
+import { useMyPosts } from '@/features/posts/queries';
+import { MyPostCard } from '@/features/posts/MyPostCard';
 import { useTheme } from '@/theme/theme';
 
 type Tab = 'plans' | 'circlePosts' | 'feedPosts';
 const TABS: Tab[] = ['plans', 'circlePosts', 'feedPosts'];
-
-// The keys start with 'posts','feed' and 'plans' so likes, deletes and cancels refresh these lists too.
-const useMyPosts = (where: 'feed' | 'circle') =>
-  useInfiniteQuery(
-    pagedQuery(['posts', 'feed', 'mine', where], (cursor) =>
-      request(() =>
-        api.GET('/v1/posts/mine', { params: { query: { in: where, cursor, limit: 20 } } }),
-      ),
-    ),
-  );
 
 const HUB = [
   { key: 'plans', icon: 'paper-plane-outline' },
@@ -97,29 +85,45 @@ export default function MyContentScreen() {
   const insets = useSafeAreaInsets();
   const asked = useLocalSearchParams<{ tab?: string }>().tab;
   const tab = TABS.find((key) => key === asked);
-  const plans = useMyPlans();
-  const circlePosts = useMyPosts('circle');
-  const feedPosts = useMyPosts('feed');
+  const plans = useMyPlans(tab === 'plans');
+  const posts = useMyPosts(
+    tab === 'circlePosts' ? 'circle' : 'feed',
+    tab !== undefined && tab !== 'plans',
+  );
 
   if (!tab) return <ContentHub />;
 
+  const list = {
+    header: (
+      <AppText color="textSecondary" style={styles.lead}>
+        {t(`myContent.lead.${tab}`)}
+      </AppText>
+    ),
+    emptyIcon: HUB.find(({ key }) => key === tab)?.icon,
+    emptyTitle: t(`myContent.empty.${tab}`),
+    emptyText: t(`myContent.emptyBody.${tab}`),
+  };
   return (
     <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-      <ScreenHeader title={t(`myContent.tabs.${tab}`)} />
+      <ScreenHeader title={t(`myContent.titles.${tab}`)} />
       {tab === 'plans' ? (
         <PagedList
+          {...list}
           query={plans}
           keyOf={(plan) => plan.id}
-          render={(plan) => <PlanCard plan={plan} />}
-          emptyText={t('myContent.empty.plans')}
+          render={(plan) => <MyPlanCard plan={plan} />}
+          emptyAction={{
+            label: t('plans.empty.action'),
+            onPress: () => router.push('/plans/new' as Href),
+          }}
         />
       ) : (
         <PagedList
+          {...list}
           key={tab}
-          query={tab === 'circlePosts' ? circlePosts : feedPosts}
+          query={posts}
           keyOf={(post) => post.id}
-          render={(post) => <PostCard post={post} />}
-          emptyText={t(`myContent.empty.${tab}`)}
+          render={(post) => <MyPostCard post={post} />}
         />
       )}
     </View>
@@ -129,6 +133,7 @@ export default function MyContentScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1, gap: 4 },
+  lead: { paddingBottom: 8 },
   intro: { padding: 20, gap: 6 },
   kind: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 },
   kindIcon: {

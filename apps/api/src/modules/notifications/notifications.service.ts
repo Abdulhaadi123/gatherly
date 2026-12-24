@@ -1,10 +1,17 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import type { AuthUser } from '../../common/auth/auth.types.js';
 import { type CursorQuery, cursorArgs, toPage } from '../../common/pagination/pagination.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
-import { PushService } from '../push/push.service.js';
+import { RealtimeBus } from '../../infrastructure/realtime/realtime.bus.js';
+import { type PushInput, PushService } from '../push/push.service.js';
 import { categoryOf, pushText } from '../push/push.templates.js';
+import { NotificationPictures } from './notification-pictures.service.js';
 import type { NotifyInput } from './notifications.schemas.js';
+
+const ROWS_AT_ONCE = 1000;
+/** More than this at once would all come and look in the same second. Their app looks by itself later. */
+const TOLD_LIVE = 100;
 
 @Injectable()
 export class NotificationsService {
@@ -13,6 +20,8 @@ export class NotificationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly push: PushService,
+    private readonly pictures: NotificationPictures,
+    private readonly bus: RealtimeBus,
   ) {}
 
   /**
@@ -29,7 +38,7 @@ export class NotificationsService {
         data: (input.data ?? undefined) as Prisma.InputJsonValue | undefined,
       },
     });
-    this.sendPush([userId], input);
+    this.tell([userId], input);
   }
 
   /** Same, but a failure here must never fail the action that caused it (e.g. accepting a friend). */
@@ -41,25 +50,36 @@ export class NotificationsService {
     }
   }
 
-  /** One insert for the same notification to many people. Never fails the action that caused it. */
+  /** The same notification to many people, written together. Never fails the action that caused it. */
   async notifyManySafely(userIds: string[], input: NotifyInput): Promise<void> {
     if (userIds.length === 0) return;
     try {
-      await this.prisma.notification.createMany({
-        data: userIds.map((userId) => ({
-          userId,
-          type: input.type,
-          title: input.title,
-          body: input.body,
-          data: (input.data ?? undefined) as Prisma.InputJsonValue | undefined,
-        })),
-      });
-      this.sendPush(userIds, input);
+      for (let at = 0; at < userIds.length; at += ROWS_AT_ONCE)
+        await this.write(this.prisma, userIds.slice(at, at + ROWS_AT_ONCE), input);
+      this.tell(userIds, input);
     } catch (error) {
       this.logger.error(
         `Could not notify ${userIds.length} people (${input.type}): ${String(error)}`,
       );
     }
+  }
+
+  /** Only the in-app rows, as part of the caller's transaction. `pushNow` tells the phones after it. */
+  async write(tx: Prisma.TransactionClient, userIds: string[], input: NotifyInput): Promise<void> {
+    await tx.notification.createMany({
+      data: userIds.map((userId) => ({
+        userId,
+        type: input.type,
+        title: input.title,
+        body: input.body,
+        data: (input.data ?? undefined) as Prisma.InputJsonValue | undefined,
+      })),
+    });
+  }
+
+  /** Waits until the push service has them, so that a campaign never piles up in memory. */
+  pushNow(userIds: string[], input: NotifyInput): Promise<void> {
+    return this.push.sendAndWait(this.pushOf(userIds, input));
   }
 
   /** As `notifySafely`, unless a notification with the same `key` reached this person within `withinMs`. */
@@ -84,10 +104,16 @@ export class NotificationsService {
     }
   }
 
-  private sendPush(userIds: string[], input: NotifyInput): void {
+  /** Open apps, then phones. */
+  private tell(userIds: string[], input: NotifyInput): void {
+    if (userIds.length <= TOLD_LIVE) this.bus.publish({ userIds, event: { type: 'notice' } });
+    this.push.send(this.pushOf(userIds, input));
+  }
+
+  private pushOf(userIds: string[], input: NotifyInput): PushInput {
     const data = input.data ?? {};
     const route = typeof data.route === 'string' ? data.route : '/notifications';
-    this.push.send({
+    return {
       userIds,
       category: categoryOf(input.type),
       content: (language) => ({
@@ -95,7 +121,7 @@ export class NotificationsService {
         body: input.body ?? pushText(input.type, data, language),
       }),
       data: { route },
-    });
+    };
   }
 
   async list(userId: string, query: CursorQuery) {
@@ -104,7 +130,7 @@ export class NotificationsService {
       where: { userId },
       ...cursorArgs(query, [{ createdAt: 'desc' }, { id: 'desc' }]),
     });
-    return toPage(rows, query.limit, (n) => ({
+    const page = toPage(rows, query.limit, (n) => ({
       id: n.id,
       type: n.type,
       title: n.title,
@@ -113,6 +139,11 @@ export class NotificationsService {
       readAt: n.readAt?.toISOString() ?? null,
       createdAt: n.createdAt.toISOString(),
     }));
+    const pictures = await this.pictures.of(page.items.map((n) => n.data));
+    return {
+      ...page,
+      items: page.items.map((n, index) => ({ ...n, imageUrl: pictures[index] ?? null })),
+    };
   }
 
   async unreadCount(userId: string): Promise<{ count: number }> {
@@ -135,7 +166,7 @@ export class NotificationsService {
 
   /** A token belongs to one phone. If it was used by another account (shared phone), it moves here. */
   async registerDevice(
-    userId: string,
+    { id: userId, sessionId }: AuthUser,
     input: { platform: 'ios' | 'android'; pushToken: string; appVersion?: string },
   ) {
     const device = await this.prisma.device.upsert({
@@ -152,6 +183,11 @@ export class NotificationsService {
         pushToken: input.pushToken,
         appVersion: input.appVersion,
       },
+    });
+    // Signing this phone out later also stops what is sent to it.
+    await this.prisma.session.updateMany({
+      where: { id: sessionId, userId },
+      data: { deviceId: device.id },
     });
     return { id: device.id, platform: device.platform, appVersion: device.appVersion };
   }

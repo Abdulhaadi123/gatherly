@@ -136,10 +136,14 @@ describe('getAccessToken', () => {
     expect(storage.value).toBeNull();
   });
 
-  it('stays signed in when the refresh fails only because the network is down', async () => {
+  it.each([
+    ['the network is down', 0],
+    ['too many phones behind one address asked at once', 429],
+    ['the server is in trouble', 503],
+  ])('stays signed in when the refresh fails only because %s', async (_why, status) => {
     const { manager, advance } = setup({
       refresh: async () => {
-        throw new ApiError(0, 'network_error', 'Request failed');
+        throw new ApiError(status, 'any', 'Request failed');
       },
     });
     await manager.signIn(pair(1, 900), user);

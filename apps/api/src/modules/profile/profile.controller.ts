@@ -1,11 +1,20 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Patch, Post, Put } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
-import { AllowPending, type AuthUser, CurrentUser } from '../../common/auth/auth.types.js';
+import {
+  AllowPending,
+  type AuthUser,
+  ChecksWords,
+  CurrentUser,
+} from '../../common/auth/auth.types.js';
 import { ZodBody, ZodResponse } from '../../common/zod/zod-http.js';
+import { ActivityService } from './activity.service.js';
 import { ChangeRequestsService } from './change-requests.service.js';
 import {
+  activityCountsSchema,
   changeRequestSchema,
+  completeOnboardingSchema,
   createChangeRequestSchema,
   meSchema,
   replaceInterestsSchema,
@@ -31,6 +40,7 @@ export class ProfileController {
     private readonly profile: ProfileService,
     private readonly settings: SettingsService,
     private readonly requests: ChangeRequestsService,
+    private readonly activity: ActivityService,
   ) {}
 
   @Get()
@@ -41,6 +51,7 @@ export class ProfileController {
   }
 
   @Patch()
+  @ChecksWords()
   @ApiOperation({
     summary: 'Edit bio, university, workplace, city, birthday (once), gender (once), language',
   })
@@ -54,13 +65,19 @@ export class ProfileController {
   }
 
   @Post('onboarding/complete')
+  // Codes are short: nobody gets to try many.
+  @Throttle({ default: { limit: 10, ttl: 60 * 60_000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Send my profile for review (needs birthday, gender, city and a photo)',
   })
+  @ZodBody(completeOnboardingSchema)
   @ZodResponse(200, meSchema)
-  completeOnboarding(@CurrentUser() user: AuthUser) {
-    return this.profile.completeOnboarding(user.id);
+  completeOnboarding(
+    @CurrentUser() user: AuthUser,
+    @Body({ schema: completeOnboardingSchema }) body: z.infer<typeof completeOnboardingSchema>,
+  ) {
+    return this.profile.completeOnboarding(user.id, body.referralCode);
   }
 
   @Put('skills')
@@ -86,6 +103,7 @@ export class ProfileController {
   }
 
   @Put('prompts')
+  @ChecksWords()
   @ApiOperation({ summary: 'Replace my conversation starters (max 3, 200 characters each)' })
   @ZodBody(replacePromptsSchema)
   @ZodResponse(200, meSchema)
@@ -94,6 +112,16 @@ export class ProfileController {
     @Body({ schema: replacePromptsSchema }) body: z.infer<typeof replacePromptsSchema>,
   ) {
     return this.profile.replacePrompts(user.id, body.answers);
+  }
+
+  @Get('activity')
+  @ApiOperation({
+    summary:
+      'How much I did: events attended, circles, connections, event pictures, and whom I write with most',
+  })
+  @ZodResponse(200, activityCountsSchema)
+  activityCounts(@CurrentUser() user: AuthUser) {
+    return this.activity.of(user.id);
   }
 
   @Get('settings')
@@ -115,6 +143,7 @@ export class ProfileController {
   }
 
   @Post('change-requests')
+  @ChecksWords()
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Ask an admin to change my name or gender' })
   @ZodBody(createChangeRequestSchema)

@@ -6,9 +6,9 @@
 enum ConversationType {
   DIRECT // 1-to-1
   GROUP // user-made group, max 50
-  COMMUNITY // circle group chat
   EVENT // attendees only
   PLAN // plan group
+  CIRCLE // the Lounge of a city: everybody there, however many
 }
 
 enum MessageKind {
@@ -16,6 +16,7 @@ enum MessageKind {
   IMAGE
   GIF
   VOICE
+  VIDEO
   POLL
   GAME
   SYSTEM // "Started Trivia Night", "Game cancelled"
@@ -25,9 +26,9 @@ model Conversation {
   id          String           @id @default(uuid(7)) @db.Uuid
   type        ConversationType
   title       String?
-  communityId String?          @db.Uuid
   eventId     String?          @db.Uuid
   planId      String?          @db.Uuid
+  communityId String?          @unique @db.Uuid
   createdById String?          @db.Uuid
   /// For DIRECT chats: "<smallerUserId>:<largerUserId>", so a pair has exactly one chat.
   directKey   String?          @unique
@@ -35,20 +36,27 @@ model Conversation {
   lastMessageAt DateTime?      @db.Timestamptz(3)
   createdAt   DateTime         @default(now()) @db.Timestamptz(3)
 
-  community Community? @relation(fields: [communityId], references: [id], onDelete: Cascade)
   event     Event?     @relation(fields: [eventId], references: [id], onDelete: Cascade)
   plan      Plan?      @relation(fields: [planId], references: [id], onDelete: Cascade)
+  community Community? @relation(fields: [communityId], references: [id], onDelete: Cascade)
   createdBy User?      @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  /// A Premium message without matching: who sent it, and when. Such a chat is open to both.
+  introducedById String?   @db.Uuid
+  introducedAt   DateTime? @db.Timestamptz(3)
+  introducedBy   User?     @relation("IntroducedBy", fields: [introducedById], references: [id], onDelete: SetNull)
+  /// A buyer wrote to a seller about this. Such a chat is open to both as well.
+  listingId      String?        @db.Uuid
+  listing        ThriftListing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
 
   members  ConversationMember[]
   messages Message[]
   match    Match?
   games    GameSession[]
+  calls    Call[]
 
-  @@index([communityId])
   @@index([eventId])
   @@index([planId])
-  @@index([lastMessageAt])
+  @@index([introducedById, introducedAt])
   @@map("conversations")
 }
 
@@ -60,8 +68,14 @@ model ConversationMember {
   lastReadMessageId String? @db.Uuid
   lastReadAt     DateTime? @db.Timestamptz(3)
   mutedUntil     DateTime? @db.Timestamptz(3)
+  /// A Lounge is quiet unless somebody asks to hear it. Means nothing in the other chats.
+  alertsOn       Boolean   @default(false)
   joinedAt       DateTime  @default(now()) @db.Timestamptz(3)
   leftAt         DateTime? @db.Timestamptz(3)
+  /// I deleted the chat for myself: nothing up to this moment is shown to me again.
+  clearedAt      DateTime? @db.Timestamptz(3)
+  /// ... and it is off my list until somebody writes in it.
+  hidden         Boolean   @default(false)
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -78,11 +92,17 @@ model Message {
   senderId       String?     @db.Uuid
   kind           MessageKind @default(TEXT)
   body           String?
-  /// Object-storage key for IMAGE / VOICE.
+  /// Object-storage key for IMAGE / VOICE / VIDEO.
   mediaKey       String?
+  /// The still picture shown before a VIDEO plays.
+  posterKey      String?
+  /// GIFs stay with their provider: only the address is kept.
+  gifUrl         String?
   mediaDurationMs Int?
   replyToId      String?     @db.Uuid
-  /// Kind-specific data: GIF url, game session id, system event name ...
+  /// Made up by the phone, so that sending the same tap again never writes a second message.
+  clientId       String?     @db.Uuid
+  /// Kind-specific data: system event name, @all ...
   metadata       Json?
   createdAt      DateTime    @default(now()) @db.Timestamptz(3)
   editedAt       DateTime?   @db.Timestamptz(3)
@@ -95,10 +115,11 @@ model Message {
 
   reactions MessageReaction[]
   poll      Poll?
+  game      GameSession?
 
   @@index([conversationId, id(sort: Desc)])
   @@index([conversationId, createdAt])
-  @@index([senderId, createdAt])
+  @@unique([senderId, clientId])
   @@map("messages")
 }
 
@@ -113,4 +134,31 @@ model MessageReaction {
 
   @@id([messageId, userId, emoji])
   @@map("message_reactions")
+}
+
+enum CallStatus {
+  RINGING
+  ACTIVE
+  ENDED
+  MISSED // nobody answered, or the caller gave up
+  DECLINED
+}
+
+/// A voice call between the two people of a direct chat. The sound runs on the media server.
+model Call {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  conversationId String     @db.Uuid
+  callerId       String     @db.Uuid
+  status         CallStatus @default(RINGING)
+  createdAt      DateTime   @default(now()) @db.Timestamptz(3)
+  answeredAt     DateTime?  @db.Timestamptz(3)
+  endedAt        DateTime?  @db.Timestamptz(3)
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  caller       User         @relation(fields: [callerId], references: [id], onDelete: Cascade)
+
+  // A partial unique index allows one unfinished call per chat.
+  @@index([conversationId, id])
+  @@index([status, createdAt])
+  @@map("calls")
 }

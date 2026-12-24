@@ -1,6 +1,8 @@
-/** Where a chat's name leads: the person, circle, event or plan it belongs to. */
-export function chatSource(kind: 'direct' | 'circle' | 'event' | 'plan', refId: string): string {
-  const folder = { direct: 'users', circle: 'circles', event: 'events', plan: 'plans' }[kind];
+import type { Message } from './queries';
+
+/** Where a chat's name leads: the person, event, plan or circle it belongs to. */
+export function chatSource(kind: 'direct' | 'event' | 'plan' | 'circle', refId: string): string {
+  const folder = { direct: 'users', event: 'events', plan: 'plans', circle: 'circles' }[kind];
   return `/${folder}/${refId}`;
 }
 
@@ -13,6 +15,41 @@ export type ChatTab = (typeof CHAT_TABS)[number];
 export const MUTE_HOURS = [8, 168, 8760] as const;
 export const MAX_GROUP_MEMBERS = 50;
 export const MAX_VOICE_MS = 5 * 60_000;
+/** The fewest letters the server searches a chat for. */
+export const MIN_SEARCH = 2;
+
+/**
+ * How often a phone says how far it has read. The other person of a private chat waits for "Seen";
+ * in a chat of thousands every message would otherwise be thousands of requests.
+ */
+export const readEveryMs = (chat: { kind: string; memberCount: number }): number =>
+  chat.kind === 'direct' ? 1000 : chat.memberCount <= 50 ? 5000 : 60_000;
+
+/**
+ * A message as the server tells everybody in the chat, seen by me: what is mine about it is not in
+ * there, so that is taken from what this phone already knows.
+ */
+export function asSeenByMe(message: Message, known: Message | undefined, myId?: string): Message {
+  const reacted = new Set(known?.reactions.filter((r) => r.mine).map((r) => r.emoji));
+  const voted = new Set(known?.poll?.options.filter((o) => o.votedByMe).map((o) => o.id));
+  const { poll, game } = message;
+  return {
+    ...message,
+    isMine: message.sender !== null && message.sender.id === myId,
+    reactions: message.reactions.map((r) => ({ ...r, mine: reacted.has(r.emoji) })),
+    poll: poll && {
+      ...poll,
+      options: poll.options.map((o) => ({ ...o, votedByMe: voted.has(o.id) })),
+    },
+    game: game && {
+      ...game,
+      // Only the first few players are listed.
+      joined:
+        game.players.some((p) => p.user.id === myId) ||
+        (game.playerCount > game.players.length && known?.game?.joined === true),
+    },
+  };
+}
 
 /**
  * An id the phone gives a message so a retry is not posted twice. It only has to be unlikely to
@@ -71,4 +108,23 @@ export function sameBlock(
     !startsDay(message, older) &&
     Date.parse(message.createdAt) - Date.parse(older.createdAt) < 5 * 60_000
   );
+}
+
+/** One of `options`, but never the one that is there already. */
+export function anotherOf(
+  options: string[],
+  current: string,
+  random: () => number = Math.random,
+): string {
+  const others = options.filter((option) => option !== current);
+  return others[Math.floor(random() * others.length)] ?? current;
+}
+
+/** Which words the chat list has for a line the app wrote itself. */
+export function systemPreview(last: {
+  event: string | null;
+  isMine: boolean;
+}): 'missed' | 'call' | 'system' {
+  if (last.event === 'call_missed' && !last.isMine) return 'missed';
+  return last.event?.startsWith('call_') ? 'call' : 'system';
 }

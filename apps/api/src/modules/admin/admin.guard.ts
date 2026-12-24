@@ -48,18 +48,19 @@ export class AdminGuard implements CanActivate {
       throw new UnauthorizedException({ code: 'unauthorized', message: 'Please sign in.' });
 
     const targets = [context.getHandler(), context.getClass()];
-    if (!twoFactor && !this.reflector.getAllAndOverride<boolean>(ALLOW_SETUP_KEY, targets)) {
+    // The admin's own sign-in routes: for every role, and before two-factor is set up.
+    const own = this.reflector.getAllAndOverride<boolean>(ALLOW_SETUP_KEY, targets);
+    if (!twoFactor && !own) {
       throw new ForbiddenException({
         code: 'two_factor_required',
         message: 'Finish setting up two-factor first.',
       });
     }
 
-    const roles = this.reflector.getAllAndOverride<AdminRole[] | undefined>(
-      ADMIN_ROLES_KEY,
-      targets,
-    );
-    if (roles && admin.role !== 'SUPER_ADMIN' && !roles.includes(admin.role)) {
+    // A route that names no roles is closed: forgetting to name them must not open it to everybody.
+    const roles =
+      this.reflector.getAllAndOverride<AdminRole[] | undefined>(ADMIN_ROLES_KEY, targets) ?? [];
+    if (!own && admin.role !== 'SUPER_ADMIN' && !roles.includes(admin.role)) {
       throw new ForbiddenException({
         code: 'insufficient_role',
         message: 'Your role cannot do this.',

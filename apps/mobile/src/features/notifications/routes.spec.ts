@@ -1,15 +1,19 @@
 import { describe, expect, it, vi } from 'vitest';
 
-// The query hooks import React Native modules; only the pure route check is under test here.
+// The query hooks import React Native modules; only the pure helpers are under test here.
 vi.mock('@/lib/api', () => ({ api: {}, request: vi.fn() }));
 vi.mock('@/lib/paging', () => ({ pagedQuery: vi.fn() }));
 vi.mock('@tanstack/react-query', () => ({}));
 
-const { routeFromNotification, tagOfNotification } = await import('./queries');
+const { tagOfNotification } = await import('./queries');
+const { pathOfLink, routeFromNotification } = await import('./routes');
 
 describe('routeFromNotification', () => {
   it('follows the routes the app knows', () => {
-    expect(routeFromNotification({ route: '/home' })).toBe('/home');
+    expect(routeFromNotification({ route: '/home' })).toBe('/');
+    expect(routeFromNotification({ route: '/meet' })).toBe('/meet');
+    expect(routeFromNotification({ route: '/meet/liked' })).toBe('/meet/liked');
+    expect(routeFromNotification({ route: '/notifications' })).toBe('/notifications');
     expect(routeFromNotification({ route: '/connections/requests' })).toBe('/connections/requests');
     expect(routeFromNotification({ route: '/users/0190c0de-0000-7000-8000-000000000001' })).toBe(
       '/users/0190c0de-0000-7000-8000-000000000001',
@@ -53,5 +57,19 @@ describe('the label on a notification', () => {
     expect(tagOfNotification('connection_request')).toBe('connection');
     expect(tagOfNotification('profile_approved')).toBe('account');
     expect(tagOfNotification('something_new')).toBe('account');
+  });
+});
+
+describe('pathOfLink', () => {
+  it('reads the path of an app link and of an Expo Go link', () => {
+    expect(pathOfLink('gatherly://events/abc?from=share')).toBe('/events/abc');
+    expect(pathOfLink('gatherly:///plans/abc')).toBe('/plans/abc');
+    expect(pathOfLink('exp://127.0.0.1:8081/--/circles/mine')).toBe('/circles/mine');
+  });
+
+  it("finds none in a bare start or in somebody else's address", () => {
+    expect(pathOfLink('exp://127.0.0.1:8081')).toBeNull();
+    expect(pathOfLink('gatherly://')).toBeNull();
+    expect(pathOfLink('https://example.com/events/abc')).toBeNull();
   });
 });

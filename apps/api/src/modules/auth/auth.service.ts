@@ -16,6 +16,7 @@ import type { User } from '../../generated/prisma/client.js';
 import { CacheService } from '../../infrastructure/cache/cache.service.js';
 import { Mailer } from '../../infrastructure/mail/mailer.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
+import { PresenceService } from '../../infrastructure/realtime/presence.service.js';
 import { passwordResetEmail, verificationEmail } from './auth.emails.js';
 import type { AuthUserDto, LoginInput, RegisterInput, TokenPair } from './auth.schemas.js';
 import { EmailCodeService } from './email-code.service.js';
@@ -68,6 +69,7 @@ export class AuthService {
     private readonly states: UserStateService,
     private readonly cache: CacheService,
     private readonly mailer: Mailer,
+    private readonly presence: PresenceService,
   ) {
     this.maxAttempts = config.get('LOGIN_MAX_ATTEMPTS', { infer: true });
     this.lockSeconds = config.get('LOGIN_LOCK_SECONDS', { infer: true });
@@ -111,8 +113,12 @@ export class AuthService {
 
   // ── Sign in ──────────────────────────────────────────────────────────────────────
 
-  async login(input: LoginInput, client: ClientInfo): Promise<AuthSession> {
-    const failKey = `login:fail:${client.ip}:${input.email}`;
+  /**
+   * The account an email and password belong to, whatever state it is in. Wrong attempts count
+   * towards a temporary lock.
+   */
+  async checkPassword(email: string, password: string, ip: string) {
+    const failKey = `login:fail:${ip}:${email}`;
     if ((await this.cache.getCount(failKey)) >= this.maxAttempts) {
       throw new HttpException(
         {
@@ -125,14 +131,14 @@ export class AuthService {
     }
 
     const identity = await this.prisma.authIdentity.findUnique({
-      where: { provider_providerUserId: { provider: 'EMAIL', providerUserId: input.email } },
+      where: { provider_providerUserId: { provider: 'EMAIL', providerUserId: email } },
       include: { user: true },
     });
 
     // Same work whether or not the account exists, so response time reveals nothing.
     const valid = identity?.passwordHash
-      ? await this.passwords.verify(identity.passwordHash, input.password)
-      : await this.passwords.verifyAgainstDummy(input.password);
+      ? await this.passwords.verify(identity.passwordHash, password)
+      : await this.passwords.verifyAgainstDummy(password);
 
     if (!identity || !valid || identity.user.status === 'DELETED') {
       await this.cache.increment(failKey, this.lockSeconds);
@@ -141,8 +147,12 @@ export class AuthService {
         message: 'Email or password is incorrect.',
       });
     }
+    await this.cache.del(failKey);
+    return identity.user;
+  }
 
-    let user = identity.user;
+  async login(input: LoginInput, client: ClientInfo): Promise<AuthSession> {
+    let user = await this.checkPassword(input.email, input.password, client.ip);
     if (user.status === 'BANNED')
       throw new ForbiddenException({
         code: 'account_banned',
@@ -154,17 +164,16 @@ export class AuthService {
         message: 'This account is suspended.',
       });
     if (user.status === 'DEACTIVATED') {
-      // Signing back in is how a paused account comes back.
-      user = await this.prisma.user.update({ where: { id: user.id }, data: { status: 'ACTIVE' } });
+      // Signing back in is how a paused account comes back, as what it was: someone who paused while
+      // waiting for approval is still waiting.
+      user = await this.prisma.user.update({
+        where: { id: user.id },
+        data: { status: user.approvedAt ? 'ACTIVE' : 'PENDING_APPROVAL' },
+      });
       await this.states.invalidate(user.id);
     }
 
-    await this.cache.del(failKey);
-    await this.prisma.user.update({
-      where: { id: user.id },
-      data: { lastActiveAt: new Date() },
-      select: { id: true },
-    });
+    await this.presence.seen([user.id]);
     return { user: toAuthUser(user), tokens: await this.tokens.startSession(user.id, client) };
   }
 

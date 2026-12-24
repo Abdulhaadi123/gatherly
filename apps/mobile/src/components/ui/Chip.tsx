@@ -1,18 +1,41 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet } from 'react-native';
 import { useTheme } from '@/theme/theme';
 import { AppText } from './AppText';
+
+const SOFT_HEIGHT = 34;
 
 interface ChipProps {
   label: string;
   selected?: boolean;
   onPress?: () => void;
-  /** Quiet look for sorts: a tint when chosen, plain text otherwise. */
+  /** Small and quiet, for sorts: a tint when chosen, plain text otherwise. */
   soft?: boolean;
+  /** Less padding, for a fixed set that should stay on one line. */
+  dense?: boolean;
+  /** Rounded corners instead of a full pill, and lighter words: many of them side by side. */
+  boxy?: boolean;
+  /** `boxy`, with a tint and a line around it when chosen: a row of categories. */
+  tile?: boolean;
+  /** Drawn before the label. */
+  icon?: keyof typeof Ionicons.glyphMap;
 }
 
 /** Filter pill (All / Community / Event ...). Selected = solid primary. */
-export function Chip({ label, selected = false, soft = false, onPress }: ChipProps) {
-  const fill = soft ? (selected ? 'primarySoft' : null) : selected ? 'primary' : 'surface';
+export function Chip({
+  label,
+  selected = false,
+  soft = false,
+  dense = false,
+  boxy: rounded = false,
+  tile = false,
+  icon,
+  onPress,
+}: ChipProps) {
+  const boxy = rounded || tile;
+  const tinted = soft || tile;
+  const fill = selected ? (tinted ? 'primarySoft' : 'primary') : soft ? null : 'surface';
+  const ink = selected ? (tinted ? 'primary' : 'textOnPrimary') : 'text';
   const { colors, radius, layout } = useTheme();
 
   return (
@@ -20,19 +43,24 @@ export function Chip({ label, selected = false, soft = false, onPress }: ChipPro
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
+      // Drawn small, touched like any other button.
+      hitSlop={soft ? (layout.minTouchTarget - SOFT_HEIGHT) / 2 : undefined}
       style={[
         styles.base,
+        (dense || soft || boxy) && styles.dense,
         {
-          minHeight: layout.minTouchTarget,
-          borderRadius: radius.pill,
+          minHeight: soft ? SOFT_HEIGHT : layout.minTouchTarget,
+          borderRadius: boxy ? radius.md : radius.pill,
           backgroundColor: fill ? colors[fill] : 'transparent',
           borderColor: soft ? 'transparent' : selected ? colors.primary : colors.border,
         },
       ]}
     >
+      {icon ? <Ionicons name={icon} size={16} color={colors[ink]} /> : null}
       <AppText
-        variant="bodyStrong"
-        color={selected ? (soft ? 'primary' : 'textOnPrimary') : 'text'}
+        variant={boxy ? 'body' : 'bodyStrong'}
+        color={ink}
+        style={soft ? styles.softText : undefined}
       >
         {label}
       </AppText>
@@ -42,9 +70,13 @@ export function Chip({ label, selected = false, soft = false, onPress }: ChipPro
 
 const styles = StyleSheet.create({
   base: {
+    flexDirection: 'row',
+    gap: 6,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 18,
     borderWidth: 1,
   },
+  dense: { paddingHorizontal: 11 },
+  softText: { fontSize: 14 },
 });

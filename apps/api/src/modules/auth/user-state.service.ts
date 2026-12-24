@@ -5,6 +5,8 @@ import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 
 export interface UserState {
   status: UserStatus;
+  /** ISO time until which they cannot publish anything, or null. */
+  mutedUntil: string | null;
 }
 
 const TTL_SECONDS = 60;
@@ -28,11 +30,12 @@ export class UserStateService {
 
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { status: true },
+      select: { status: true, mutedUntil: true },
     });
     if (!user) return null;
-    await this.cache.setJson(key(userId), user, TTL_SECONDS);
-    return user;
+    const state = { status: user.status, mutedUntil: user.mutedUntil?.toISOString() ?? null };
+    await this.cache.setJson(key(userId), state, TTL_SECONDS);
+    return state;
   }
 
   /** Call after any status change. */

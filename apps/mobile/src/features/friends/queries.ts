@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { i18n } from '@/i18n';
 import { api, request } from '@/lib/api';
 import { pagedQuery } from '@/lib/paging';
+import { sayError } from '@/lib/say';
 
 const PAGE = 20;
 const lang = () => (i18n.language === 'ar' ? ('ar' as const) : ('en' as const));
@@ -23,6 +24,15 @@ export const useMyFriendCode = () =>
     queryFn: () => request(() => api.POST('/v1/me/friend-code')),
     staleTime: 60 * 60_000,
   });
+
+/** Call when the code is copied or shared: it then works for three days from that moment. */
+export function useRenewFriendCode() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => request(() => api.POST('/v1/me/friend-code/renew')),
+    onSuccess: (data) => client.setQueryData(['friend-code'], data),
+  });
+}
 
 export const lookupFriendCode = (code: string) =>
   request(() => api.POST('/v1/friends/lookup', { body: { code } }));
@@ -53,12 +63,12 @@ export const useBlocked = () =>
     ),
   );
 
-export function usePublicProfile(id: string) {
-  return useQuery({ queryKey: ['user', id], queryFn: () => fetchPublicProfile(id) });
+export function usePublicProfile(id: string, enabled = true) {
+  return useQuery({ queryKey: ['user', id], queryFn: () => fetchPublicProfile(id), enabled });
 }
 
 // ── Actions ──────────────────────────────────────────────────────────────────────────
-/** After any social change, every list and the affected profile is refetched. */
+/** After any social change, every list and the affected profile is refetched. A failure is said aloud. */
 function useSocialMutation<V>(call: (variables: V) => Promise<unknown>) {
   const queryClient = useQueryClient();
   return useMutation({
@@ -68,6 +78,12 @@ function useSocialMutation<V>(call: (variables: V) => Promise<unknown>) {
       void queryClient.invalidateQueries({ queryKey: ['blocked'] });
       void queryClient.invalidateQueries({ queryKey: ['user'] });
       void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    },
+    onError: (e) => {
+      sayError(e);
+      // Usually the other side was quicker (answered, took it back): show how things stand.
+      void queryClient.invalidateQueries({ queryKey: ['connections'] });
+      void queryClient.invalidateQueries({ queryKey: ['user'] });
     },
   });
 }
@@ -113,3 +129,10 @@ export const reportUser = (id: string, reason: ReportReason, details?: string) =
   request(() =>
     api.POST('/v1/users/{id}/report', { params: { path: { id } }, body: { reason, details } }),
   );
+
+/** The circles and events my friends joined this week. */
+export const useFriendActivity = () =>
+  useQuery({
+    queryKey: ['friends', 'activity'],
+    queryFn: () => request(() => api.GET('/v1/friends/activity')),
+  });

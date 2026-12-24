@@ -1,3 +1,4 @@
+import type { Picture } from '@/features/media/upload';
 export const EVENT_CATEGORIES = [
   'SOCIAL',
   'GAMES',
@@ -25,18 +26,13 @@ export const AUDIENCES = ['EVERYONE', 'MEN_ONLY', 'WOMEN_ONLY'] as const;
 export type Audience = (typeof AUDIENCES)[number];
 
 export const DURATIONS = [60, 90, 120, 180] as const;
-export const CUTOFF_HOURS = [0, 2, 4, 12, 24] as const;
+export const DEFAULT_CUTOFF_HOURS = 4;
+export const MAX_CUTOFF_HOURS = 72;
+/** The longest an event may run; the server enforces the same. */
+export const MAX_EVENT_DAYS = 7;
 export const MIN_PRICE_RUPEES = 300;
 export const MAX_TICKETS = 5;
 export const MAX_CO_HOSTS = 5;
-export const DAYS_AHEAD = 30;
-export const WIZARD_STEPS = 3;
-
-/** "Rs 1,000" from an amount in paisa. */
-export function rupees(minor: number): string {
-  const value = Math.round(minor) / 100;
-  return `Rs ${value.toLocaleString('en-PK', { maximumFractionDigits: 2 })}`;
-}
 
 export interface TicketDraft {
   name: string;
@@ -46,21 +42,26 @@ export interface TicketDraft {
 }
 
 export interface EventDraft {
-  cover: { uri: string; name: string; mimeType: string; sizeBytes: number } | null;
+  cover: Picture | null;
   title: string;
   description: string;
   category: EventCategory | null;
+  skillId: string | null;
   /** yyyy-mm-dd in the phone's time. */
   day: string | null;
-  /** HH:MM, 24 hour. */
+  /** HH:MM, 24 hour. Empty until chosen. */
   time: string;
-  durationMinutes: number;
+  /** The length, from a chip or an earlier event. Null when the end was picked by hand. */
+  durationMinutes: number | null;
+  endDay: string | null;
+  endTime: string;
   area: string;
   venue: string;
   audience: Audience;
   capacity: string;
   requiresApproval: boolean;
-  cutoffHours: number;
+  /** Hours before the start, as typed. Empty means the usual four. */
+  cutoff: string;
   tickets: TicketDraft[];
   conductAccepted: boolean;
   coHostIds: string[];
@@ -74,15 +75,18 @@ export const emptyDraft = (): EventDraft => ({
   title: '',
   description: '',
   category: null,
+  skillId: null,
   day: null,
-  time: '18:00',
-  durationMinutes: 120,
+  time: '',
+  durationMinutes: null,
+  endDay: null,
+  endTime: '',
   area: '',
   venue: '',
   audience: 'EVERYONE',
   capacity: '',
   requiresApproval: false,
-  cutoffHours: 4,
+  cutoff: '',
   tickets: [],
   conductAccepted: false,
   coHostIds: [],
@@ -92,66 +96,175 @@ export const emptyDraft = (): EventDraft => ({
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** The next `count` days as yyyy-mm-dd, starting today. */
-export function dayChoices(now: Date, count = DAYS_AHEAD): string[] {
-  return Array.from({ length: count }, (_, i) => {
-    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export type When = 'ended' | 'now' | 'today' | 'tomorrow' | 'thisWeek' | 'later';
+
+/** How soon an event is, by the calendar days of the phone (not by 24-hour blocks). */
+export function whenOf(startsAt: string, endsAt: string, now = new Date()): When {
+  const start = new Date(startsAt);
+  if (new Date(endsAt) <= now) return 'ended';
+  if (start <= now) return 'now';
+  const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  // Rounded, so a day that is 23 or 25 hours long (clock changes) still counts as one day.
+  const days = Math.round((midnight(start) - midnight(now)) / 86_400_000);
+  if (days === 0) return 'today';
+  if (days === 1) return 'tomorrow';
+  return days < 7 ? 'thisWeek' : 'later';
+}
+
+/** What I am going to and what I run, still ahead, soonest first, each once. */
+export function mineUpcoming<T extends { id: string; startsAt: string; endsAt: string }>(
+  going: T[],
+  hosted: T[],
+  now = new Date(),
+): T[] {
+  const all = new Map([...going, ...hosted].map((event) => [event.id, event]));
+  return [...all.values()]
+    .filter((event) => new Date(event.endsAt) > now)
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+}
+
+/** Events in the order given, under the month they start in. */
+export function byMonth<T extends { startsAt: string }>(
+  items: T[],
+  label: (iso: string) => string,
+): { month: string; items: T[] }[] {
+  const groups: { month: string; items: T[] }[] = [];
+  for (const item of items) {
+    const month = label(item.startsAt);
+    const last = groups.at(-1);
+    if (last?.month === month) last.items.push(item);
+    else groups.push({ month, items: [item] });
+  }
+  return groups;
+}
+
+/** How long people can still sign up, in words' units, or null once they cannot. */
+export function closesIn(
+  iso: string,
+  now = Date.now(),
+): { unit: 'minutes' | 'hours' | 'days'; count: number } | null {
+  const minutes = Math.ceil((Date.parse(iso) - now) / 60_000);
+  if (minutes <= 0) return null;
+  if (minutes < 60) return { unit: 'minutes', count: minutes };
+  const hours = Math.round(minutes / 60);
+  // "In 36 hours" says more than "in 2 days".
+  return hours < 48
+    ? { unit: 'hours', count: hours }
+    : { unit: 'days', count: Math.round(hours / 24) };
+}
+
+/** For each event, in order, the shade of its day: it changes whenever the day does. */
+export function dayShades(items: { startsAt: string }[]): ('A' | 'B')[] {
+  let day = '';
+  let shade: 'A' | 'B' = 'B';
+  return items.map((item) => {
+    const its = new Date(item.startsAt).toDateString();
+    if (its !== day) {
+      day = its;
+      shade = shade === 'A' ? 'B' : 'A';
+    }
+    return shade;
   });
 }
 
-/** Every half hour of the day. */
-export const TIME_CHOICES = Array.from(
-  { length: 48 },
-  (_, i) => `${pad(Math.floor(i / 2))}:${i % 2 ? '30' : '00'}`,
-);
+/** Every half hour of the day, listed from six in the morning: few events start at night. */
+export const TIME_CHOICES = Array.from({ length: 48 }, (_, i) => {
+  const half = (i + 12) % 48;
+  return `${pad(Math.floor(half / 2))}:${half % 2 ? '30' : '00'}`;
+});
 
 export function parseTime(value: string): { hours: number; minutes: number } | null {
   const match = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(value.trim());
   return match ? { hours: Number(match[1]), minutes: Number(match[2]) } : null;
 }
 
-/** When the event starts and ends, or null while the day or time is missing. */
+function moment(day: string | null, clockText: string): Date | null {
+  const time = parseTime(clockText);
+  if (!day || !time) return null;
+  const [year = 0, month = 1, date = 1] = day.split('-').map(Number);
+  return new Date(year, month - 1, date, time.hours, time.minutes);
+}
+
+export const startOf = (draft: EventDraft) => moment(draft.day, draft.time);
+
+/** The end as chosen, whether or not it makes sense yet; null while something is missing. */
+export function endOf(draft: EventDraft): Date | null {
+  if (draft.durationMinutes === null) return moment(draft.endDay ?? draft.day, draft.endTime);
+  const start = startOf(draft);
+  return start ? new Date(start.getTime() + draft.durationMinutes * 60_000) : null;
+}
+
+/** When the event starts and ends, or null while either is missing or the end is not after. */
 export function schedule(draft: EventDraft): { start: Date; end: Date } | null {
-  const time = parseTime(draft.time);
-  if (!draft.day || !time) return null;
-  const [year = 0, month = 1, date = 1] = draft.day.split('-').map(Number);
-  const start = new Date(year, month - 1, date, time.hours, time.minutes);
-  return { start, end: new Date(start.getTime() + draft.durationMinutes * 60_000) };
+  const start = startOf(draft);
+  const end = endOf(draft);
+  return start && end && end > start ? { start, end } : null;
+}
+
+/** Picking an end by hand keeps whatever end was already worked out, then changes one part. */
+export function withEnd(
+  draft: EventDraft,
+  change: { endDay: string } | { endTime: string },
+): Partial<EventDraft> {
+  const end = endOf(draft);
+  return {
+    durationMinutes: null,
+    endDay: end ? dayOf(end) : draft.endDay,
+    endTime: end ? clock(end) : draft.endTime,
+    ...change,
+  };
 }
 
 const wholeNumber = (value: string) => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : null);
+const cutoffOf = (draft: EventDraft) =>
+  draft.cutoff.trim() ? wholeNumber(draft.cutoff) : DEFAULT_CUTOFF_HOURS;
 
-/** The i18n key of what is missing on a step, or null. The server checks all of it again. */
-export function stepError(step: number, draft: EventDraft, now = new Date()): string | null {
-  if (step === 0) {
-    if (!draft.cover && !draft.from) return 'events.create.coverRequired';
-    if (draft.title.trim().length < 3) return 'events.create.titleRequired';
-    if (draft.description.trim().length < 10) return 'events.create.descriptionRequired';
-    if (!draft.category) return 'events.create.categoryRequired';
-  }
-  if (step === 1) {
-    const when = schedule(draft);
-    if (!when) return 'events.create.timeRequired';
-    if (when.start <= now) return 'events.create.timePast';
-    if (draft.area.trim().length < 2) return 'events.create.areaRequired';
-    if (draft.venue.trim().length < 2) return 'events.create.venueRequired';
-  }
-  if (step === 2) {
-    const capacity = draft.capacity.trim();
-    if (capacity && !((wholeNumber(capacity) ?? 0) > 0)) return 'events.create.capacityInvalid';
-    for (const ticket of draft.tickets) {
-      if (!ticket.name.trim()) return 'events.create.ticketName';
-      if ((wholeNumber(ticket.price) ?? 0) < MIN_PRICE_RUPEES) return 'events.create.ticketPrice';
-      if (ticket.quantity.trim() && !((wholeNumber(ticket.quantity) ?? 0) > 0))
-        return 'events.create.capacityInvalid';
-    }
-    if (!draft.conductAccepted) return 'events.create.conductRequired';
+function whenError(draft: EventDraft, now: Date): string | null {
+  const start = startOf(draft);
+  if (!start) return 'events.create.timeRequired';
+  if (start <= now) return 'events.create.timePast';
+  const end = endOf(draft);
+  if (!end) return 'events.create.endRequired';
+  if (end <= start) return 'events.create.endBeforeStart';
+  if (end.getTime() - start.getTime() > MAX_EVENT_DAYS * 86_400_000) return 'events.create.tooLong';
+  return null;
+}
+
+export const blankTicket = (name = ''): TicketDraft => ({ name, price: '', quantity: '' });
+
+/** An extra option nobody wrote in does not count; the first one always does. */
+const ticketsOf = (draft: EventDraft) =>
+  draft.tickets.filter((t, i) => i === 0 || t.name.trim() || t.price.trim() || t.quantity.trim());
+
+function ticketError(tickets: TicketDraft[]): string | null {
+  for (const ticket of tickets) {
+    if (!ticket.name.trim()) return 'events.create.ticketName';
+    if ((wholeNumber(ticket.price) ?? 0) < MIN_PRICE_RUPEES) return 'events.create.ticketPrice';
+    if (ticket.quantity.trim() && !((wholeNumber(ticket.quantity) ?? 0) > 0))
+      return 'events.create.capacityInvalid';
   }
   return null;
 }
 
-/** The request body. Only call once every step has passed. */
+/** The i18n key of the first thing missing, or null. The server checks all of it again. */
+export function formError(draft: EventDraft, now = new Date()): string | null {
+  if (!draft.cover && !draft.from) return 'events.create.coverRequired';
+  if (draft.title.trim().length < 3) return 'events.create.titleRequired';
+  const when = whenError(draft, now);
+  if (when) return when;
+  if (draft.area.trim().length < 2) return 'events.create.areaRequired';
+  if (draft.venue.trim().length < 2) return 'events.create.venueRequired';
+  if (!draft.category) return 'events.create.categoryRequired';
+  const cutoff = cutoffOf(draft);
+  if (cutoff === null || cutoff > MAX_CUTOFF_HOURS) return 'events.create.cutoffInvalid';
+  const capacity = draft.capacity.trim();
+  if (capacity && !((wholeNumber(capacity) ?? 0) > 0)) return 'events.create.capacityInvalid';
+  const ticket = ticketError(ticketsOf(draft));
+  if (ticket) return ticket;
+  return draft.conductAccepted ? null : 'events.create.conductRequired';
+}
+
+/** The request body. Only call once `formError` is null. */
 export function toRequest(draft: EventDraft, coverKey: string | undefined) {
   const when = schedule(draft);
   if (!when || !draft.category) throw new Error('the draft is not complete');
@@ -159,6 +272,7 @@ export function toRequest(draft: EventDraft, coverKey: string | undefined) {
     title: draft.title.trim(),
     description: draft.description.trim(),
     category: draft.category,
+    skillId: draft.skillId ?? undefined,
     circleId: draft.circleId ?? undefined,
     duplicatedFromId: draft.from?.id,
     startsAt: when.start.toISOString(),
@@ -167,10 +281,10 @@ export function toRequest(draft: EventDraft, coverKey: string | undefined) {
     venue: draft.venue.trim(),
     coverKey,
     audience: draft.audience,
-    registrationClosesHoursBefore: draft.cutoffHours,
+    registrationClosesHoursBefore: cutoffOf(draft) ?? DEFAULT_CUTOFF_HOURS,
     capacity: draft.capacity.trim() ? Number(draft.capacity) : undefined,
     requiresApproval: draft.requiresApproval,
-    ticketTypes: draft.tickets.map((t) => ({
+    ticketTypes: ticketsOf(draft).map((t) => ({
       name: t.name.trim(),
       priceMinor: Number(t.price) * 100,
       quantity: t.quantity.trim() ? Number(t.quantity) : undefined,
@@ -186,6 +300,7 @@ export interface ExistingEvent {
   title: string;
   description: string;
   category: EventCategory;
+  skill: { id: string } | null;
   coverUrl: string;
   area: string;
   venue: string | null;
@@ -211,6 +326,7 @@ function filled(event: ExistingEvent): EventDraft {
     title: event.title,
     description: event.description,
     category: event.category,
+    skillId: event.skill?.id ?? null,
     area: event.area,
     venue: event.venue ?? '',
     audience: event.audience,
@@ -218,8 +334,8 @@ function filled(event: ExistingEvent): EventDraft {
     requiresApproval: event.requiresApproval,
     time: clock(start),
     durationMinutes: Math.round((end.getTime() - start.getTime()) / 60_000),
-    cutoffHours: Math.round(
-      (start.getTime() - new Date(event.registrationClosesAt).getTime()) / 3_600_000,
+    cutoff: String(
+      Math.round((start.getTime() - new Date(event.registrationClosesAt).getTime()) / 3_600_000),
     ),
     circleId: event.circle?.id ?? null,
   };
@@ -251,10 +367,10 @@ export function editDraft(event: ExistingEvent): EventDraft {
 export function changesTo(event: ExistingEvent, draft: EventDraft) {
   const was = editDraft(event);
   const when = schedule(draft);
+  const before = schedule(was);
   const moved =
-    draft.day !== was.day ||
-    draft.time !== was.time ||
-    draft.durationMinutes !== was.durationMinutes;
+    when?.start.getTime() !== before?.start.getTime() ||
+    when?.end.getTime() !== before?.end.getTime();
   return {
     ...(draft.title.trim() !== was.title ? { title: draft.title.trim() } : {}),
     ...(draft.description.trim() !== was.description

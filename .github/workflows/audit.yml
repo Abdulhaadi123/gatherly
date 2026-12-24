@@ -1,0 +1,27 @@
+name: Dependency audit
+
+# Apart from CI: a hole that becomes known today must not stop a change that has nothing to do with it.
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  pull_request:
+    paths: [pnpm-lock.yaml, .github/workflows/audit.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Known holes in what we ship
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Enable pnpm
+        run: corepack enable
+      # Accepted ones are listed, with the reason, in pnpm-workspace.yaml.
+      - run: pnpm audit --prod --audit-level high

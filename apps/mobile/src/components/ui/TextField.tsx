@@ -21,6 +21,17 @@ interface TextFieldProps extends Omit<TextInputProps, 'style' | 'placeholderText
   secure?: boolean;
   /** Greys the field out (locked values). */
   locked?: boolean;
+  /** Says so beside the label. */
+  optional?: boolean;
+  /** Small capitals for the label, as on long forms. */
+  caps?: boolean;
+  /** Keeps the label for screen readers only, where the box explains itself (a search). */
+  hideLabel?: boolean;
+  /** "12/200" under the box; needs `maxLength`. */
+  counter?: boolean;
+  icon?: keyof typeof Ionicons.glyphMap;
+  /** A short note at the far end of the label row ("Required", "12/500"). */
+  aside?: string;
 }
 
 /** Labelled input with error text. Aligns correctly in right-to-left languages. */
@@ -30,6 +41,12 @@ export function TextField({
   hint,
   secure = false,
   locked = false,
+  optional = false,
+  caps = false,
+  hideLabel = false,
+  counter = false,
+  icon,
+  aside,
   multiline,
   ...input
 }: TextFieldProps) {
@@ -40,7 +57,27 @@ export function TextField({
 
   return (
     <View style={styles.wrap}>
-      <AppText variant="bodyStrong">{label}</AppText>
+      {hideLabel ? null : (
+        <View style={styles.labelRow}>
+          <AppText
+            variant={caps ? 'label' : 'bodyStrong'}
+            color={caps ? 'textSecondary' : 'text'}
+            style={styles.label}
+          >
+            {label}
+            {optional ? (
+              <AppText variant="caption" color="textSecondary" style={styles.optional}>
+                {`  ${t('common.optional')}`}
+              </AppText>
+            ) : null}
+          </AppText>
+          {aside ? (
+            <AppText variant="caption" color="textSecondary">
+              {aside}
+            </AppText>
+          ) : null}
+        </View>
+      )}
       <View
         style={[
           styles.box,
@@ -53,6 +90,14 @@ export function TextField({
           },
         ]}
       >
+        {icon ? (
+          <Ionicons
+            name={icon}
+            size={20}
+            color={colors.textSecondary}
+            style={multiline && styles.topIcon}
+          />
+        ) : null}
         <TextInput
           {...input}
           multiline={multiline}
@@ -93,14 +138,22 @@ export function TextField({
           </Pressable>
         ) : null}
       </View>
-      {error ? (
-        <AppText variant="caption" color="danger" accessibilityLiveRegion="polite">
-          {t(error)}
-        </AppText>
-      ) : hint ? (
-        <AppText variant="caption" color="textSecondary">
-          {hint}
-        </AppText>
+      {error || hint || counter ? (
+        <View style={styles.under}>
+          <AppText
+            variant="caption"
+            color={error ? 'danger' : 'textSecondary'}
+            accessibilityLiveRegion={error ? 'polite' : 'none'}
+            style={styles.label}
+          >
+            {error ? t(error) : hint}
+          </AppText>
+          {counter ? (
+            <AppText variant="caption" color="textSecondary">
+              {`${input.value?.length ?? 0}/${input.maxLength}`}
+            </AppText>
+          ) : null}
+        </View>
       ) : null}
     </View>
   );
@@ -108,6 +161,11 @@ export function TextField({
 
 const styles = StyleSheet.create({
   wrap: { gap: 6 },
+  labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  label: { flex: 1 },
   box: { flexDirection: 'row', borderWidth: 1, paddingHorizontal: 14, paddingVertical: 4, gap: 8 },
   input: { flex: 1, fontSize: 16, paddingVertical: 10 },
+  topIcon: { marginTop: 12 },
+  optional: { textTransform: 'none', letterSpacing: 0 },
+  under: { flexDirection: 'row', gap: 12 },
 });

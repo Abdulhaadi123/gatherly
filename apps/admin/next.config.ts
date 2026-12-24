@@ -1,6 +1,11 @@
 import type { NextConfig } from 'next';
 
 const securityHeaders = [
+  // Scripts are left out: Next.js writes its own inline ones, which would need a nonce per request.
+  {
+    key: 'Content-Security-Policy',
+    value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+  },
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
@@ -13,6 +18,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Smallest possible Docker image: the server plus only the files it needs.
   output: 'standalone',
+  // Pictures of promos and sponsors pass through an action; the API allows 10 MB each.
+  experimental: { serverActions: { bodySizeLimit: '11mb' } },
   // The admin panel is internal: never advertise the framework.
   poweredByHeader: false,
   async headers() {

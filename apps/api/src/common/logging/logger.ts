@@ -43,9 +43,11 @@ export function createHttpLogger(logger: Logger) {
       res.setHeader('x-request-id', id);
       return id;
     },
-    // Probes hit these every few seconds; they would drown real traffic.
-    autoLogging: { ignore: (req) => (req.url ?? '').startsWith('/health') },
+    // Probes and monitoring ask every few seconds; they would drown real traffic.
+    autoLogging: { ignore: (req) => /^\/(health|metrics)/.test(req.url ?? '') },
     customLogLevel: (_req, res, err) => {
+      // Told to come back in a moment: thousands of those are one event, not thousands of faults.
+      if (res.statusCode === 503) return 'warn';
       if (err || res.statusCode >= 500) return 'error';
       if (res.statusCode >= 400) return 'warn';
       return 'info';

@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -17,12 +16,13 @@ import { Notice } from '@/components/ui/Notice';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { TextField } from '@/components/ui/TextField';
 import { errorKey } from '@/features/auth/errors';
-import { pickPhoto } from '@/features/profile/pick-photo';
+import { pickPhoto } from '@/features/media/pick-photo';
+import { sayError } from '@/lib/say';
 import { useTheme } from '@/theme/theme';
 import { mediaSource } from '@/lib/media';
 import { changesTo, editDraft, type EventDraft, schedule } from './logic';
 import { type EventDetail, useEvent, useUpdateEvent } from './queries';
-import { WhenFields } from './WhenFields';
+import { ScheduleFields } from './form/ScheduleFields';
 
 /** Change an event before it starts. Who may come and the price stay as published. */
 export function EditEvent({ eventId }: { eventId: string }) {
@@ -58,20 +58,19 @@ function Form({ event }: { event: EventDetail }) {
 
   async function chooseCover() {
     try {
-      const file = await pickPhoto([16, 9]);
+      const file = await pickPhoto([1, 1]);
       if (file) patch({ cover: file });
     } catch (e) {
-      Alert.alert(t(errorKey(e)));
+      sayError(e);
     }
   }
 
   function save() {
     if (draft.title.trim().length < 3) return setProblem('events.create.titleRequired');
-    if (draft.description.trim().length < 10)
-      return setProblem('events.create.descriptionRequired');
-    const changes = changesTo(event, draft);
     const when = schedule(draft);
-    if ('startsAt' in changes && when && when.start <= new Date())
+    if (!when) return setProblem('events.create.endBeforeStart');
+    const changes = changesTo(event, draft);
+    if ('startsAt' in changes && when.start <= new Date())
       return setProblem('events.create.timePast');
     if (Object.keys(changes).length === 0 && !draft.cover) return router.back();
     update.mutate(
@@ -117,7 +116,7 @@ function Form({ event }: { event: EventDetail }) {
           maxLength={5000}
           hint={t('events.create.noBank')}
         />
-        <WhenFields draft={draft} patch={patch} />
+        <ScheduleFields draft={draft} patch={patch} />
         <TextField
           label={t('events.create.area')}
           value={draft.area}

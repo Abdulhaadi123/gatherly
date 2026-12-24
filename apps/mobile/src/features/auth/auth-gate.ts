@@ -16,11 +16,3 @@ export function areaFor(session: SessionState): AppArea {
     return 'onboarding';
   return 'pending';
 }
-
-/** Route group for an area. */
-export const ROUTE_FOR_AREA: Record<Exclude<AppArea, 'splash'>, string> = {
-  auth: '/(auth)/welcome',
-  onboarding: '/onboarding',
-  pending: '/pending',
-  app: '/(tabs)',
-};

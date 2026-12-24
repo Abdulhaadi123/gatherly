@@ -132,3 +132,33 @@ export async function createAdmin(ctx: TestContext, role: AdminRole): Promise<Te
     secret: setup.secret,
   };
 }
+
+/** An approved circle whose first person owns it. */
+export async function circleOf(
+  ctx: TestContext,
+  cityId: string,
+  size: number,
+): Promise<[TestUser[], string]> {
+  const people: TestUser[] = [];
+  for (let i = 0; i < size; i += 1) people.push(await activeUser(ctx, `Member ${i}`));
+  const made = await ctx.prisma.community.create({
+    data: {
+      name: `Circle of ${people[0]!.email}`,
+      description: 'For talking',
+      coverKey: 'covers/test.jpg',
+      category: 'SOCIAL',
+      cityId,
+      createdById: people[0]!.id,
+      status: 'APPROVED',
+      memberCount: size,
+      members: {
+        create: people.map((p, i) => ({
+          userId: p.id,
+          role: i === 0 ? ('OWNER' as const) : ('MEMBER' as const),
+          status: 'ACTIVE' as const,
+        })),
+      },
+    },
+  });
+  return [people, made.id];
+}

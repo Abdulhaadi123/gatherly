@@ -4,7 +4,6 @@ import type { TabTriggerSlotProps } from 'expo-router/ui';
 import { type ReactNode } from 'react';
 import { Pressable, type PressableProps, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/theme';
 import { mediaSource } from '@/lib/media';
 import { AppText } from './ui/AppText';
@@ -12,7 +11,8 @@ import { AppText } from './ui/AppText';
 type IconName = keyof typeof Ionicons.glyphMap;
 
 /**
- * Bottom bar: four tabs with the raised round "Meet" button in the middle.
+ * Bottom bar: a sheet lying over the screens, with four tabs and the raised round "Meet" button in
+ * the middle. Screens leave `tabBarHeight + meetButtonLift` free below their content.
  * Row direction flips by itself in right-to-left languages.
  */
 export function TabBarContainer({ children }: { children?: ReactNode }) {
@@ -54,8 +54,8 @@ export function TabButton({
   avatarUri,
   ...rest
 }: TabButtonProps) {
-  const { colors } = useTheme();
-  const tint = isFocused ? colors.primary : colors.text;
+  const { colors, fontFamily } = useTheme();
+  const tint = isFocused ? colors.primary : colors.textSecondary;
   // Expo Router injects onPress/href/ref. Its ref type and React Native's Pressable
   // ref type differ only in typings, so the props are re-typed as plain PressableProps.
   const pressable = rest as PressableProps;
@@ -77,7 +77,7 @@ export function TabButton({
       ) : (
         <Ionicons name={isFocused ? iconActive : icon} size={26} color={tint} />
       )}
-      <AppText variant="caption" style={{ color: tint }}>
+      <AppText variant="caption" style={{ color: tint, fontFamily: fontFamily.semibold }}>
         {label}
       </AppText>
       {badge ? <View style={[styles.dot, { backgroundColor: colors.danger }]} /> : null}
@@ -92,7 +92,7 @@ export function MeetButton({
   badge,
   ...rest
 }: Omit<TabButtonProps, 'icon' | 'iconActive'>) {
-  const { colors, layout, shadow } = useTheme();
+  const { colors, layout, shadow, fontFamily } = useTheme();
   const size = layout.meetButtonSize;
   const pressable = rest as PressableProps;
 
@@ -127,30 +127,30 @@ export function MeetButton({
           </View>
         ) : null}
       </Pressable>
-      <AppText variant="caption" style={{ color: isFocused ? colors.primary : colors.text }}>
+      <AppText
+        variant="caption"
+        style={{
+          color: isFocused ? colors.primary : colors.textSecondary,
+          fontFamily: fontFamily.semibold,
+        }}
+      >
         {label}
       </AppText>
     </View>
   );
 }
 
-/** Convenience used by the layout so labels come from the translation files. */
-export function useTabLabels() {
-  const { t } = useTranslation();
-  return {
-    home: t('tabs.home'),
-    discover: t('tabs.discover'),
-    meet: t('tabs.meet'),
-    chat: t('tabs.chat'),
-    profile: t('tabs.profile'),
-  };
-}
-
 const styles = StyleSheet.create({
   bar: {
+    position: 'absolute',
+    bottom: 0,
+    start: 0,
+    end: 0,
     flexDirection: 'row',
     alignItems: 'center',
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
+    borderBottomWidth: 0,
+    boxShadow: '0px -4px 20px rgba(22, 20, 28, 0.08)',
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     paddingHorizontal: 8,

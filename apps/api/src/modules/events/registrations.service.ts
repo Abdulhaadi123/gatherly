@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { Page } from '../../common/pagination/pagination.js';
-import { Prisma } from '../../generated/prisma/client.js';
+import { Prisma, type RegistrationStatus } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { type UserSummary, UserSummaryService } from '../directory/user-summary.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
@@ -70,14 +70,23 @@ export class RegistrationsService {
       select: { gender: true, tier: true, displayName: true },
     });
     const wanted = { MEN_ONLY: 'MALE', WOMEN_ONLY: 'FEMALE', EVERYONE: null }[event.audience];
-    if ((wanted && me.gender !== wanted) || (event.minTier && me.tier > event.minTier))
+    if (wanted && me.gender !== wanted)
       throw new ForbiddenException({
         code: 'event_not_for_you',
         message: 'This event is not open to your profile.',
       });
+    if (event.minTier && me.tier > event.minTier)
+      throw new ForbiddenException({
+        code: 'event_other_tier',
+        message: `This event is for Tier ${event.minTier} members only.`,
+      });
     const type = event.isPaid ? await this.ticketType(eventId, ticketTypeId) : null;
 
     const held = !event.requiresApproval;
+    // Most of a crowd comes after the last seat has gone: they need no transaction to hear it. Unpaid
+    // seats of a paid event may have run out of time, which is looked at further down.
+    if (held && !event.isPaid && event.capacity !== null && event.attendeeCount >= event.capacity)
+      throw full(new SeatTaken('event'));
     const data = {
       status: !held
         ? ('REQUESTED' as const)
@@ -154,20 +163,46 @@ export class RegistrationsService {
       });
     if (mine.status === 'DECLINED' || mine.status === 'CANCELLED') return this.result(mine);
 
+    await this.giveUp({ ...mine, eventId });
+    return this.result({ id: mine.id, status: 'CANCELLED' as const });
+  }
+
+  /**
+   * Someone is leaving for good: their seats at coming events go to others. Seats with money behind
+   * them stay as they are, for the finance desk.
+   */
+  async giveUpAll(userId: string): Promise<void> {
+    const seats = await this.prisma.registration.findMany({
+      where: {
+        userId,
+        status: { in: ['REQUESTED', 'APPROVED', 'PAYMENT_PENDING', 'CONFIRMED'] },
+        event: { startsAt: { gt: new Date() } },
+        payments: { none: { status: { in: ['SUBMITTED', 'VERIFIED'] } } },
+      },
+      select: { id: true, status: true, ticketTypeId: true, eventId: true },
+    });
+    for (const seat of seats) await this.giveUp(seat);
+  }
+
+  private async giveUp(seat: {
+    id: string;
+    status: RegistrationStatus;
+    ticketTypeId: string | null;
+    eventId: string;
+  }): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
-      await lockRegistration(tx, mine.id);
+      await lockRegistration(tx, seat.id);
       const sent = await tx.payment.count({
-        where: { registrationId: mine.id, status: 'SUBMITTED' },
+        where: { registrationId: seat.id, status: 'SUBMITTED' },
       });
       if (sent > 0) throw underReview();
       const moved = await tx.registration.updateMany({
-        where: { id: mine.id, status: mine.status },
+        where: { id: seat.id, status: seat.status },
         data: { status: 'CANCELLED', cancelledAt: new Date(), paymentDueAt: null },
       });
-      if (moved.count === 1 && mine.status !== 'REQUESTED')
-        await releaseSeat(tx, eventId, mine.ticketTypeId);
+      if (moved.count === 1 && seat.status !== 'REQUESTED')
+        await releaseSeat(tx, seat.eventId, seat.ticketTypeId);
     });
-    return this.result({ id: mine.id, status: 'CANCELLED' as const });
   }
 
   async decide(
@@ -181,7 +216,6 @@ export class RegistrationsService {
       where: { id: registrationId, eventId },
       select: { id: true, userId: true, status: true, ticketTypeId: true },
     });
-    const route = `/events/${eventId}`;
 
     if (decision === 'decline') {
       // A request can be refused, and so can a seat still waiting for money.
@@ -201,9 +235,17 @@ export class RegistrationsService {
 
     if (!row || row.status !== 'REQUESTED') throw noRequest();
     if (event.over) throw over();
+    return this.approve(event, row);
+  }
+
+  /** Gives a seat to somebody who asked for one, and tells them. The caller may decide that. */
+  async approve(
+    event: { id: string; title: string; isPaid: boolean },
+    row: { id: string; userId: string; ticketTypeId: string | null },
+  ) {
     const status = event.isPaid ? ('PAYMENT_PENDING' as const) : ('CONFIRMED' as const);
-    await this.withSeats(eventId, async (tx) => {
-      await claimSeat(tx, eventId, row.ticketTypeId);
+    await this.withSeats(event.id, async (tx) => {
+      await claimSeat(tx, event.id, row.ticketTypeId);
       const moved = await tx.registration.updateMany({
         where: { id: row.id, status: 'REQUESTED' },
         data: {
@@ -217,7 +259,7 @@ export class RegistrationsService {
     });
     await this.notifications.notifySafely(row.userId, {
       type: event.isPaid ? 'event_approved_pay' : 'event_confirmed',
-      data: { route, name: event.title },
+      data: { route: `/events/${event.id}`, name: event.title },
     });
     return this.result({ id: row.id, status });
   }

@@ -3,7 +3,6 @@ import type { CursorQuery } from '../../common/pagination/pagination.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { UserSummaryService } from '../directory/user-summary.service.js';
 import { BlocksService } from '../friends/blocks.service.js';
-import { visibleComment } from './comment-thread.js';
 import { castVote } from './poll-vote.js';
 import { postSelect, toPoll } from './posts.mapper.js';
 import { PostsService } from './posts.service.js';
@@ -54,36 +53,6 @@ export class ReactionsService {
             })
           : await tx.post.findUniqueOrThrow({ where: { id: postId }, select });
       return { likeCount: post.likeCount, likedByMe: false };
-    });
-  }
-
-  /** Likes or unlikes a comment. Repeating either changes nothing. */
-  async likeComment(userId: string, postId: string, commentId: string, liked: boolean) {
-    await this.posts.assertReadable(userId, postId);
-    const comment = await this.prisma.comment.findFirst({
-      where: { AND: [{ id: commentId, postId }, visibleComment(userId, this.blocks)] },
-      select: { id: true },
-    });
-    if (!comment)
-      throw new NotFoundException({
-        code: 'comment_not_found',
-        message: 'This comment was not found.',
-      });
-
-    return this.prisma.$transaction(async (tx) => {
-      const changed = liked
-        ? await tx.commentLike.createMany({ data: [{ commentId, userId }], skipDuplicates: true })
-        : await tx.commentLike.deleteMany({ where: { commentId, userId } });
-      const select = { likeCount: true } as const;
-      const fresh =
-        changed.count === 1
-          ? await tx.comment.update({
-              where: { id: commentId },
-              data: { likeCount: { increment: liked ? 1 : -1 } },
-              select,
-            })
-          : await tx.comment.findUniqueOrThrow({ where: { id: commentId }, select });
-      return { likeCount: fresh.likeCount, likedByMe: liked };
     });
   }
 

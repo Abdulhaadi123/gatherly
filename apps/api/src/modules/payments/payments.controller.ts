@@ -12,6 +12,7 @@ import {
   payoutAccountInputSchema,
   payoutAccountSchema,
   proofUploadSchema,
+  refundableSchema,
   refundRequestSchema,
   refundResultSchema,
   submitPaymentSchema,
@@ -60,6 +61,13 @@ export class PaymentsController {
     @Body({ schema: submitPaymentSchema }) body: z.infer<typeof submitPaymentSchema>,
   ) {
     return this.payments.submit(user.id, eventId, body);
+  }
+
+  @Get('payments/refundable')
+  @ApiOperation({ summary: 'My ticket payments I can still ask a refund for' })
+  @ZodResponse(200, refundableSchema)
+  refundable(@CurrentUser() user: AuthUser) {
+    return this.payments.refundable(user.id);
   }
 
   @Post('events/:eventId/refund')

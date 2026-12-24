@@ -12,6 +12,7 @@ import {
 const NOW = new Date('2026-12-16T12:00:00Z');
 
 const draft = (over: Partial<Draft> = {}): Draft => ({
+  displayName: 'Sana Khan',
   bio: '',
   university: '',
   workplace: '',
@@ -34,6 +35,10 @@ describe('stepError', () => {
       'onboarding.genderRequired',
     );
     expect(stepError(STEP.name, draft(), false, NOW)).toBeNull();
+  });
+
+  it('asks for a name of two letters or more', () => {
+    expect(stepError(STEP.name, draft({ displayName: ' S ' }), false, NOW)).toBe('validation.name');
   });
 
   it('refuses a birthday under 18', () => {

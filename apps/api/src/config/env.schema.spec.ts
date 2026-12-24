@@ -50,6 +50,7 @@ const production = {
   MAIL_DRIVER: 'smtp',
   SMTP_URL: 'smtp://mail.example.com:587',
   THROTTLE_STORAGE: 'redis',
+  REALTIME_BUS: 'redis',
 };
 
 describe('isSwaggerEnabled', () => {
@@ -69,6 +70,7 @@ describe('production safety rules', () => {
     ['memory file storage', { STORAGE_DRIVER: 'memory' }, /STORAGE_DRIVER/],
     ['the log mailer', { MAIL_DRIVER: 'log' }, /MAIL_DRIVER/],
     ['in-memory rate limits', { THROTTLE_STORAGE: 'memory' }, /THROTTLE_STORAGE/],
+    ['live messages that stay on one server', { REALTIME_BUS: 'memory' }, /REALTIME_BUS/],
     [
       'the public sample encryption key',
       { ENCRYPTION_KEY: 'AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=' },

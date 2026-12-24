@@ -6,6 +6,7 @@ import {
   useAudioRecorder,
 } from 'expo-audio';
 import { requestCameraPermissionsAsync } from 'expo-image-picker';
+import { type Href, router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -19,40 +20,58 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
-import { ChoiceSheet } from '@/components/ui/ChoiceSheet';
+import { Chip } from '@/components/ui/Chip';
 import { errorKey } from '@/features/auth/errors';
-import { pickPhoto } from '@/features/profile/pick-photo';
-import { readLocalFile } from '@/features/profile/upload';
+import { GamesSheet } from '@/features/games/GamesSheet';
+import { GifSheet } from '@/features/gifs/GifSheet';
+import { useGifsAvailable } from '@/features/gifs/queries';
+import { pickPhoto } from '@/features/media/pick-photo';
+import { pickVideo } from '@/features/media/pick-video';
+import { readLocalFile } from '@/features/media/upload';
+import { say, sayError } from '@/lib/say';
 import { useTheme } from '@/theme/theme';
+import { AttachStrip, type Attachment } from './AttachStrip';
 import { live } from './live';
-import { clockOf, MAX_VOICE_MS, newClientId } from './logic';
+import { anotherOf, clockOf, MAX_VOICE_MS, newClientId } from './logic';
 import { PollSheet } from './PollSheet';
-import { type Message, type Outgoing, useSendMessage } from './queries';
+import { type ChatDetail, type Message, type Outgoing, useSendMessage } from './queries';
 
 interface ComposerProps {
-  chatId: string;
+  chat: ChatDetail;
+  /** Nobody has said anything yet. */
+  quiet: boolean;
   replyTo: Message | null;
+  /** Goes to the voice room of a Lounge. */
+  onVoice: () => void;
   onDone: () => void;
 }
 
-const ATTACHMENTS = ['photo', 'camera', 'poll'] as const;
+type AttachKey =
+  'plan' | 'starter' | 'game' | 'camera' | 'photo' | 'video' | 'gif' | 'poll' | 'voice';
+/** Something to begin with, where nobody has yet. */
+const OPENERS = ['in', 'who'] as const;
 
-/** The bar at the bottom: picture, poll, words, and a voice note when the box is empty. */
-export function Composer({ chatId, replyTo, onDone }: ComposerProps) {
+/** The bar at the bottom: "+" with its strip, words, and a voice note when the box is empty. */
+export function Composer({ chat, quiet, replyTo, onVoice, onDone }: ComposerProps) {
   const { colors, radius, fontFamily } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const chatId = chat.conversationId;
+  const lounge = chat.kind === 'circle';
+  const direct = chat.kind === 'direct';
   const send = useSendMessage(chatId);
   const [body, setBody] = useState('');
   const [poll, setPoll] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [games, setGames] = useState(false);
+  const [gifs, setGifs] = useState(false);
+  const gifsAvailable = useGifsAvailable();
   const [since, setSince] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const typedAt = useRef(0);
   const recording = since !== null;
   const words = body.trim();
-  const fail = (e: unknown) => Alert.alert(t(errorKey(e)));
 
   useEffect(() => {
     if (since === null) return;
@@ -63,7 +82,8 @@ export function Composer({ chatId, replyTo, onDone }: ComposerProps) {
   function type(value: string) {
     setBody(value);
     const now = Date.now();
-    if (value && now - typedAt.current > 2500) {
+    // In a Lounge somebody is always typing: there it is not shown.
+    if (value && !lounge && now - typedAt.current > 2500) {
       typedAt.current = now;
       live.typing(chatId);
     }
@@ -78,7 +98,7 @@ export function Composer({ chatId, replyTo, onDone }: ComposerProps) {
         onSuccess: onDone,
         onError: (e) => {
           setBody(words);
-          fail(e);
+          sayError(e);
         },
       },
     );
@@ -87,23 +107,42 @@ export function Composer({ chatId, replyTo, onDone }: ComposerProps) {
   async function choosePicture(source: 'library' | 'camera') {
     try {
       if (source === 'camera' && !(await requestCameraPermissionsAsync()).granted)
-        return Alert.alert(t('chat.cameraNeeded'));
+        return say(t('chat.cameraNeeded'));
       const picture = await pickPhoto(null, source);
       if (picture)
         send.mutate(
           { kind: 'IMAGE', picture, replyToId: replyTo?.id },
-          { onSuccess: onDone, onError: fail },
+          { onSuccess: onDone, onError: sayError },
         );
     } catch (e) {
-      fail(e);
+      sayError(e);
     }
+  }
+
+  async function chooseVideo() {
+    try {
+      const video = await pickVideo();
+      if (video)
+        send.mutate(
+          { kind: 'VIDEO', video, replyToId: replyTo?.id },
+          { onSuccess: onDone, onError: sayError },
+        );
+    } catch (e) {
+      sayError(e);
+    }
+  }
+
+  /** A question to begin with, another one each time. It can be changed before it is sent. */
+  function suggest() {
+    const starters = t('chat.starters', { returnObjects: true }) as unknown as string[];
+    setBody(anotherOf(starters, body));
   }
 
   /** A note cannot be said twice the same way, so a failed send keeps it and offers another try. */
   function sendVoice(note: Extract<Outgoing, { kind: 'VOICE' }>) {
     send.mutate(note, {
       onError: (e) =>
-        Alert.alert(t(errorKey(e)), undefined, [
+        Alert.alert('', t(errorKey(e)), [
           { text: t('common.cancel'), style: 'cancel' },
           { text: t('common.retry'), onPress: () => sendVoice(note) },
         ]),
@@ -112,7 +151,7 @@ export function Composer({ chatId, replyTo, onDone }: ComposerProps) {
 
   async function record() {
     const allowed = await requestRecordingPermissionsAsync();
-    if (!allowed.granted) return Alert.alert(t('chat.micNeeded'));
+    if (!allowed.granted) return say(t('chat.micNeeded'));
     await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
     await recorder.prepareToRecordAsync();
     recorder.record({ forDuration: MAX_VOICE_MS / 1000 });
@@ -137,13 +176,38 @@ export function Composer({ chatId, replyTo, onDone }: ComposerProps) {
     });
   }
 
+  const attach = (icon: Attachment['icon'], key: AttachKey, run: () => void): Attachment => ({
+    icon,
+    label: t(`chat.attachments.${key}`),
+    onPress: () => {
+      setMenu(false);
+      run();
+    },
+  });
+  const plan = attach('calendar-outline', 'plan', () =>
+    router.push(`/plans/new?friends=1&with=${chat.refId}` as Href),
+  );
+  const starter = attach('dice-outline', 'starter', suggest);
+  const game = attach('game-controller-outline', 'game', () => setGames(true));
+  const camera = attach('camera-outline', 'camera', () => void choosePicture('camera'));
+  const photo = attach('image-outline', 'photo', () => void choosePicture('library'));
+  const video = attach('videocam-outline', 'video', () => void chooseVideo());
+  const gif = gifsAvailable ? [attach('happy-outline', 'gif', () => setGifs(true))] : [];
+  const ask = attach('stats-chart-outline', 'poll', () => setPoll(true));
+  const voice = attach('headset-outline', 'voice', onVoice);
+  const attachments = direct
+    ? [plan, starter, game, camera, photo, video, ...gif]
+    : lounge
+      ? [photo, camera, ...gif, ask, voice, game]
+      : [photo, camera, video, ...gif, ask, game];
+  const placeholder = direct ? t('chat.placeholder') : t('chat.writeTo', { name: chat.title });
+
   return (
     <View
       style={[
         styles.box,
         {
-          borderTopColor: colors.border,
-          backgroundColor: colors.surface,
+          backgroundColor: colors.background,
           paddingBottom: insets.bottom + 8,
         },
       ]}
@@ -161,6 +225,18 @@ export function Composer({ chatId, replyTo, onDone }: ComposerProps) {
           >
             <Ionicons name="close" size={18} color={colors.textSecondary} />
           </Pressable>
+        </View>
+      ) : null}
+      {menu && !recording ? <AttachStrip items={attachments} /> : null}
+      {quiet && !direct && !menu && !words && !recording ? (
+        <View style={styles.openers}>
+          {OPENERS.map((key) => (
+            <Chip
+              key={key}
+              label={t(`chat.openers.${key}`)}
+              onPress={() => setBody(t(`chat.openers.${key}`))}
+            />
+          ))}
         </View>
       ) : null}
       {send.isPending ? <ActivityIndicator color={colors.primary} /> : null}
@@ -183,21 +259,28 @@ export function Composer({ chatId, replyTo, onDone }: ComposerProps) {
         </View>
       ) : (
         <View style={styles.row}>
-          <RoundButton name="add" label={t('chat.attach')} onPress={() => setMenu(true)} />
+          <RoundButton
+            name={menu ? 'close' : 'add'}
+            label={t(menu ? 'common.close' : 'chat.attach')}
+            onPress={() => setMenu(!menu)}
+            soft={lounge}
+            tinted={lounge}
+          />
           <TextInput
             value={body}
             onChangeText={type}
             multiline
             maxLength={4000}
-            placeholder={t('chat.placeholder')}
+            placeholder={placeholder}
             placeholderTextColor={colors.textSecondary}
-            accessibilityLabel={t('chat.placeholder')}
+            accessibilityLabel={placeholder}
             style={[
               styles.input,
               {
                 color: colors.text,
                 fontFamily: fontFamily.regular,
-                backgroundColor: colors.background,
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
                 borderRadius: radius.lg,
                 textAlign: I18nManager.isRTL ? 'right' : 'left',
               },
@@ -209,30 +292,36 @@ export function Composer({ chatId, replyTo, onDone }: ComposerProps) {
             <RoundButton
               name="mic-outline"
               label={t('chat.record')}
-              onPress={() => void record().catch(fail)}
-              filled
+              onPress={() => void record().catch(sayError)}
+              tinted={lounge}
             />
           )}
         </View>
       )}
-      <ChoiceSheet
-        visible={menu}
-        title={t('chat.attach')}
-        options={ATTACHMENTS.map((key) => ({ id: key, label: t(`chat.attachments.${key}`) }))}
-        selected={[]}
-        onChange={([key]) => {
-          if (key === 'photo') void choosePicture('library');
-          if (key === 'camera') void choosePicture('camera');
-          if (key === 'poll') setPoll(true);
-        }}
-        onClose={() => setMenu(false)}
-      />
+      {games ? (
+        <GamesSheet chatId={chatId} direct={direct} onClose={() => setGames(false)} />
+      ) : null}
+      {gifs ? (
+        <GifSheet
+          onClose={() => setGifs(false)}
+          onPick={(gif) => {
+            setGifs(false);
+            send.mutate(
+              { kind: 'GIF', gifUrl: gif.url, replyToId: replyTo?.id },
+              { onSuccess: onDone, onError: sayError },
+            );
+          }}
+        />
+      ) : null}
       <PollSheet
         visible={poll}
         onClose={() => setPoll(false)}
         onSubmit={(question, options, allowMultiple) => {
           setPoll(false);
-          send.mutate({ kind: 'POLL', body: question, options, allowMultiple }, { onError: fail });
+          send.mutate(
+            { kind: 'POLL', body: question, options, allowMultiple },
+            { onError: sayError },
+          );
         }}
       />
     </View>
@@ -244,11 +333,17 @@ function RoundButton({
   label,
   onPress,
   filled = false,
+  soft = false,
+  tinted = false,
 }: {
   name: keyof typeof Ionicons.glyphMap;
   label: string;
   onPress: () => void;
   filled?: boolean;
+  /** On a sand-coloured ground. */
+  soft?: boolean;
+  /** Drawn in purple. */
+  tinted?: boolean;
 }) {
   const { colors, layout } = useTheme();
   const size = layout.minTouchTarget;
@@ -261,15 +356,14 @@ function RoundButton({
       style={[
         styles.icon,
         { width: size, height: size, borderRadius: size / 2 },
-        filled
-          ? { backgroundColor: colors.primary }
-          : [styles.outlined, { borderColor: colors.border }],
+        filled ? { backgroundColor: colors.primary } : null,
+        soft ? { backgroundColor: colors.surfaceMuted } : null,
       ]}
     >
       <Ionicons
         name={name}
-        size={21}
-        color={filled ? colors.textOnPrimary : colors.text}
+        size={filled ? 21 : 25}
+        color={filled ? colors.textOnPrimary : tinted ? colors.primary : colors.text}
         style={name === 'send' && I18nManager.isRTL ? styles.mirrored : null}
       />
     </Pressable>
@@ -277,18 +371,19 @@ function RoundButton({
 }
 
 const styles = StyleSheet.create({
-  box: { borderTopWidth: StyleSheet.hairlineWidth, paddingHorizontal: 10, paddingTop: 8, gap: 6 },
+  box: { paddingHorizontal: 10, paddingTop: 8, gap: 6 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
   icon: { alignItems: 'center', justifyContent: 'center' },
-  outlined: { borderWidth: 1 },
+  openers: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingBottom: 4 },
   mirrored: { transform: [{ scaleX: -1 }] },
   input: {
     flex: 1,
     minHeight: 44,
     maxHeight: 120,
-    paddingHorizontal: 14,
+    borderWidth: 1,
+    paddingHorizontal: 16,
     paddingVertical: 10,
     fontSize: 15,
   },

@@ -5,6 +5,7 @@ import { NotificationsModule } from '../notifications/notifications.module.js';
 import { UploadsModule } from '../uploads/uploads.module.js';
 import { CirclesController } from './circles.controller.js';
 import { CirclesService } from './circles.service.js';
+import { CircleManagementService } from './management.service.js';
 import { CircleInvitesService } from './invites.service.js';
 import { CircleMembershipService } from './membership.service.js';
 
@@ -12,7 +13,12 @@ import { CircleMembershipService } from './membership.service.js';
 @Module({
   imports: [DirectoryModule, FriendsModule, NotificationsModule, UploadsModule],
   controllers: [CirclesController],
-  providers: [CirclesService, CircleMembershipService, CircleInvitesService],
+  providers: [
+    CirclesService,
+    CircleMembershipService,
+    CircleManagementService,
+    CircleInvitesService,
+  ],
   exports: [CirclesService, CircleMembershipService],
 })
 export class CirclesModule {}

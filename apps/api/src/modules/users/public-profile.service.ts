@@ -1,11 +1,24 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
 import { ageOn, ageRange } from '../../common/utils/age.js';
+import { trustOf } from '../../common/utils/trust.js';
+import { GameType } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { ObjectStorage } from '../../infrastructure/storage/object-storage.js';
+import { CirclesService } from '../circles/circles.service.js';
+import { EventsService } from '../events/events.service.js';
 import { BlocksService } from '../friends/blocks.service.js';
 import { ConnectionsService } from '../friends/connections.service.js';
 import { relationshipSchema } from '../friends/friends.schemas.js';
+import { LeaderboardsService } from '../games/leaderboards.service.js';
+import { ProfileViewsService } from '../meet/profile-views.service.js';
+import { TrustScoresService } from '../trust/trust-scores.service.js';
+import { trustSummarySchema } from '../trust/trust.schemas.js';
+
+/** A host this well rated, by at least this many people, is shown as top-rated. */
+const TOP_HOST = { average: 4.5, ratings: 3 } as const;
+export const PROFILE_BADGES = ['verified_host', 'top_rated_host', 'community_admin'] as const;
+export type ProfileBadge = (typeof PROFILE_BADGES)[number];
 
 export const publicProfileSchema = z.object({
   id: z.uuid(),
@@ -22,12 +35,21 @@ export const publicProfileSchema = z.object({
   interests: z.array(z.string()),
   prompts: z.array(z.object({ question: z.string(), answer: z.string() })),
   isPhotoVerified: z.boolean(),
-  trustScore: z.number(),
+  /** What other members think of them, and what I said. */
+  trust: trustSummarySchema,
+  badges: z.array(z.enum(PROFILE_BADGES)),
+  /** The circle named on the admin badge. */
+  adminOf: z.string().nullable(),
+  /** The best place held on a game's leaderboard in their country, when it is among the first three. */
+  ranking: z.object({ type: z.enum(GameType), rank: z.number().int() }).nullable(),
   hostRating: z.object({ average: z.number(), count: z.number().int() }),
   memberSince: z.iso.datetime(),
   relationship: relationshipSchema,
 });
 export type PublicProfile = z.infer<typeof publicProfileSchema>;
+
+const notFound = () =>
+  new NotFoundException({ code: 'user_not_found', message: 'User not found.' });
 
 /** What other people see when they open someone's profile. Private fields are never selected. */
 @Injectable()
@@ -37,13 +59,28 @@ export class PublicProfileService {
     private readonly storage: ObjectStorage,
     private readonly blocks: BlocksService,
     private readonly connections: ConnectionsService,
+    private readonly views: ProfileViewsService,
+    private readonly scores: TrustScoresService,
+    private readonly events: EventsService,
+    private readonly circles: CirclesService,
+    private readonly leaderboards: LeaderboardsService,
   ) {}
 
+  private async isHidden(viewerId: string, userId: string): Promise<boolean> {
+    return viewerId !== userId && this.blocks.isBlockedEitherWay(viewerId, userId);
+  }
+
+  /** The same answer as opening the profile gives, for the lists that hang from it. */
+  async assertVisible(viewerId: string, userId: string): Promise<void> {
+    const [hidden, active] = await Promise.all([
+      this.isHidden(viewerId, userId),
+      this.prisma.user.count({ where: { id: userId, status: 'ACTIVE' } }),
+    ]);
+    if (hidden || active === 0) throw notFound();
+  }
+
   async get(viewerId: string, userId: string, lang: 'en' | 'ar' = 'en'): Promise<PublicProfile> {
-    const notFound = () =>
-      new NotFoundException({ code: 'user_not_found', message: 'User not found.' });
-    if (viewerId !== userId && (await this.blocks.isBlockedEitherWay(viewerId, userId)))
-      throw notFound();
+    if (await this.isHidden(viewerId, userId)) throw notFound();
 
     // `select` (not `include`) so email, birthday, gender and status can never leak into this response.
     const user = await this.prisma.user.findFirst({
@@ -57,10 +94,11 @@ export class PublicProfileService {
         workplace: true,
         isPhotoVerified: true,
         trustScore: true,
+        trustCount: true,
         hostRatingAvg: true,
         hostRatingCount: true,
         createdAt: true,
-        city: { select: { name: true, nameAr: true } },
+        city: { select: { name: true, nameAr: true, country: true } },
         photos: {
           where: { status: 'APPROVED' },
           orderBy: { position: 'asc' },
@@ -78,6 +116,21 @@ export class PublicProfileService {
       },
     });
     if (!user) throw notFound();
+    await this.views.record(viewerId, userId);
+
+    const { fromEvents, ...score } = trustOf(user);
+    const canRate = viewerId !== userId && !fromEvents;
+    const [mine, hasHosted, adminOf, ranking] = await Promise.all([
+      canRate ? this.scores.mine(viewerId, userId) : null,
+      user.isPhotoVerified ? this.events.hasHosted(userId) : false,
+      this.circles.adminOf(userId),
+      this.leaderboards.ranking(userId, user.city?.country ?? null),
+    ]);
+    const badges: ProfileBadge[] = [];
+    if (hasHosted) badges.push('verified_host');
+    if (user.hostRatingCount >= TOP_HOST.ratings && Number(user.hostRatingAvg) >= TOP_HOST.average)
+      badges.push('top_rated_host');
+    if (adminOf) badges.push('community_admin');
 
     const pick = (en: string, ar: string | null) => (lang === 'ar' ? (ar ?? en) : en);
     const photos = await Promise.all(
@@ -109,7 +162,10 @@ export class PublicProfileService {
         answer: p.answer,
       })),
       isPhotoVerified: user.isPhotoVerified,
-      trustScore: Number(user.trustScore),
+      trust: { ...score, mine, canRate },
+      badges,
+      adminOf,
+      ranking,
       hostRating: { average: Number(user.hostRatingAvg), count: user.hostRatingCount },
       memberSince: user.createdAt.toISOString(),
       relationship:

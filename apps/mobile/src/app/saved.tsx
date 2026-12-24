@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { PagedList } from '@/components/PagedList';
@@ -28,7 +28,6 @@ export default function SavedScreen() {
   const { colors, layout, radius, shadow } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const [tab, setTab] = useState<Tab>('all');
   const circles = useSavedCircles();
   const plans = useSavedPlans();
@@ -95,9 +94,7 @@ export default function SavedScreen() {
         <PagedList
           query={circles}
           keyOf={(circle) => circle.id}
-          render={(circle) => (
-            <CircleTile circle={circle} width={width - layout.screenPadding * 2} />
-          )}
+          render={(circle) => <CircleTile circle={circle} />}
           emptyText={t('saved.empty.circles')}
         />
       ) : tab === 'plans' ? (

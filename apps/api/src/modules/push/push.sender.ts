@@ -32,6 +32,8 @@ export class LogPushSender extends PushSender {
 const EXPO_URL = 'https://exp.host/--/api/v2/push/send';
 /** Expo accepts at most this many messages per request. */
 const BATCH = 100;
+const ATTEMPTS = 2;
+const RETRY_AFTER_MS = 1_000;
 
 interface ExpoTicket {
   status: 'ok' | 'error';
@@ -53,25 +55,41 @@ export class ExpoPushSender extends PushSender {
     const invalidTokens: string[] = [];
     for (let start = 0; start < messages.length; start += BATCH) {
       const batch = messages.slice(start, start + BATCH);
-      const response = await fetch(EXPO_URL, {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          ...(this.accessToken ? { authorization: `Bearer ${this.accessToken}` } : {}),
-        },
-        body: JSON.stringify(batch),
-        signal: AbortSignal.timeout(10_000),
-      });
-      if (!response.ok) {
-        this.logger.warn(`Expo refused a batch of ${batch.length}: ${response.status}`);
-        continue;
-      }
-      const { data } = (await response.json()) as { data?: ExpoTicket[] };
-      data?.forEach((ticket, index) => {
+      const tickets = await this.post(batch);
+      tickets.forEach((ticket, index) => {
         const token = batch[index]?.to;
         if (ticket.details?.error === 'DeviceNotRegistered' && token) invalidTokens.push(token);
       });
     }
     return { invalidTokens };
+  }
+
+  /** One batch, tried again once if Expo is busy or out of reach. A lost batch never stops the next. */
+  private async post(batch: PushMessage[]): Promise<ExpoTicket[]> {
+    for (let attempt = 1; ; attempt += 1) {
+      let problem: string;
+      try {
+        const response = await fetch(EXPO_URL, {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            ...(this.accessToken ? { authorization: `Bearer ${this.accessToken}` } : {}),
+          },
+          body: JSON.stringify(batch),
+          signal: AbortSignal.timeout(10_000),
+        });
+        if (response.ok) return ((await response.json()) as { data?: ExpoTicket[] }).data ?? [];
+        problem = String(response.status);
+        // Anything else would be refused the same way again.
+        if (response.status !== 429 && response.status < 500) attempt = ATTEMPTS;
+      } catch (error) {
+        problem = String(error);
+      }
+      if (attempt >= ATTEMPTS) {
+        this.logger.warn(`Expo did not take a batch of ${batch.length}: ${problem}`);
+        return [];
+      }
+      await new Promise((resolve) => setTimeout(resolve, RETRY_AFTER_MS));
+    }
   }
 }

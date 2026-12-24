@@ -1,6 +1,6 @@
 import type { Prisma } from '../../generated/prisma/client.js';
 import type { UserSummaryService } from '../directory/user-summary.service.js';
-import type { CommentResponse, PollResponse, PostResponse } from './posts.schemas.js';
+import { type PollResponse, type PostResponse, linkPreviewSchema } from './posts.schemas.js';
 
 /** What a post needs from the database to be shown. */
 export const postSelect = {
@@ -12,10 +12,15 @@ export const postSelect = {
   likeCount: true,
   commentCount: true,
   createdAt: true,
+  editedAt: true,
+  authorLeftAt: true,
   city: { select: { id: true, name: true, nameAr: true } },
-  community: { select: { id: true, name: true } },
+  community: { select: { id: true, name: true, coverKey: true } },
+  linkedEvent: { select: { id: true, title: true } },
   author: { select: { approvedAt: true } },
   images: { select: { key: true }, orderBy: { position: 'asc' } },
+  videoKey: true,
+  linkPreview: true,
   poll: {
     select: {
       allowMultiple: true,
@@ -27,18 +32,6 @@ export const postSelect = {
   },
 } satisfies Prisma.PostSelect;
 export type PostRow = Prisma.PostGetPayload<{ select: typeof postSelect }>;
-
-export const commentSelect = {
-  id: true,
-  parentId: true,
-  likeCount: true,
-  authorId: true,
-  body: true,
-  isAnonymous: true,
-  imageKey: true,
-  createdAt: true,
-} satisfies Prisma.CommentSelect;
-export type CommentRow = Prisma.CommentGetPayload<{ select: typeof commentSelect }>;
 
 type People = Awaited<ReturnType<UserSummaryService['summaries']>>;
 
@@ -55,18 +48,24 @@ export function toPoll(
   };
 }
 
+/** Still theirs: a post somebody deleted and that stayed behind belongs to nobody. */
+export const isBy = (row: Pick<PostRow, 'authorId' | 'authorLeftAt'>, userId: string) =>
+  row.authorId === userId && row.authorLeftAt === null;
+
 export function toPost(
   row: PostRow,
   context: {
     viewerId: string;
     people: People;
+    circle: PostResponse['circle'];
     imageUrls: string[];
+    videoUrl: string | null;
     likedByMe: boolean;
     votedFor: ReadonlySet<string>;
     now: number;
   },
 ): PostResponse {
-  const isMine = row.authorId === context.viewerId;
+  const isMine = isBy(row, context.viewerId);
   // The one place that decides who sees an author: nobody but the author, for an anonymous post.
   const person = !row.isAnonymous || isMine ? context.people.get(row.authorId) : undefined;
   const approvedAt = row.author.approvedAt?.getTime();
@@ -74,45 +73,25 @@ export function toPost(
     id: row.id,
     body: row.body,
     createdAt: row.createdAt.toISOString(),
+    isEdited: row.editedAt !== null && row.authorLeftAt === null,
     isAnonymous: row.isAnonymous,
     isGlobal: row.isGlobal,
+    // Only the list it tops says so: see PostsService.feed.
+    isPinned: false,
     isMine,
+    isLeft: row.authorLeftAt !== null,
     author: person
       ? { ...person, isNew: approvedAt !== undefined && context.now - approvedAt < NEW_HERE_MS }
       : null,
     city: row.city,
-    circle: row.community,
+    circle: context.circle,
+    event: row.linkedEvent && { id: row.linkedEvent.id, title: row.linkedEvent.title },
+    linkPreview: linkPreviewSchema.safeParse(row.linkPreview).data ?? null,
     imageUrls: context.imageUrls,
+    videoUrl: context.videoUrl,
     likeCount: row.likeCount,
     commentCount: row.commentCount,
     likedByMe: context.likedByMe,
     poll: row.poll ? toPoll(row.poll, context.votedFor) : null,
-  };
-}
-
-export function toComment(
-  row: CommentRow,
-  context: {
-    viewerId: string;
-    people: People;
-    imageUrl: string | null;
-    likedByMe: boolean;
-    replyCount: number;
-  },
-): CommentResponse {
-  const isMine = row.authorId === context.viewerId;
-  const person = !row.isAnonymous || isMine ? context.people.get(row.authorId) : undefined;
-  return {
-    id: row.id,
-    parentId: row.parentId,
-    likeCount: row.likeCount,
-    likedByMe: context.likedByMe,
-    replyCount: context.replyCount,
-    body: row.body,
-    createdAt: row.createdAt.toISOString(),
-    isAnonymous: row.isAnonymous,
-    isMine,
-    author: person ?? null,
-    imageUrl: context.imageUrl,
   };
 }

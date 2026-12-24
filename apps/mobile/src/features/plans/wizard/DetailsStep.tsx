@@ -1,27 +1,20 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ChoiceSheet } from '@/components/ui/ChoiceSheet';
 import { SelectField } from '@/components/ui/SelectField';
 import { TextField } from '@/components/ui/TextField';
 import { RowGroup, SwitchRow } from '@/components/ui/rows';
-import { errorKey } from '@/features/auth/errors';
 import { useFriends } from '@/features/friends/queries';
-import { pickPhoto } from '@/features/profile/pick-photo';
+import { pickPhoto } from '@/features/media/pick-photo';
 import { flattenPages } from '@/lib/paging';
+import { sayError } from '@/lib/say';
 import { useTheme } from '@/theme/theme';
-import {
-  MAX_FRIENDS_COUNT,
-  MAX_TITLE_LENGTH,
-  type PlanDraft,
-  dayOptions,
-  parseDay,
-} from '../logic';
+import { MAX_TITLE_LENGTH, type PlanDraft } from '../logic';
+import { DayField, FriendsCount } from './PlanFields';
 
 interface StepProps {
   draft: PlanDraft;
@@ -32,8 +25,8 @@ interface StepProps {
 
 /** Title, picture, who comes, when and roughly where. */
 export function DetailsStep({ draft, patch, circleId }: StepProps) {
-  const { t, i18n } = useTranslation();
-  const { colors, radius } = useTheme();
+  const { t } = useTranslation();
+  const { radius } = useTheme();
   const friends = useFriends();
   const [tagging, setTagging] = useState(false);
   const friendOptions = flattenPages(friends.data).map((c) => ({
@@ -46,33 +39,9 @@ export function DetailsStep({ draft, patch, circleId }: StepProps) {
       const file = await pickPhoto([4, 3]);
       if (file) patch({ cover: file });
     } catch (e) {
-      Alert.alert(t(errorKey(e)));
+      sayError(e);
     }
   }
-
-  const dayTile = (day: string | null, label: string) => {
-    const selected = draft.day === day;
-    return (
-      <Pressable
-        key={day ?? 'any'}
-        accessibilityRole="radio"
-        accessibilityState={{ checked: selected }}
-        onPress={() => patch({ day })}
-        style={[
-          styles.day,
-          {
-            borderRadius: radius.md,
-            borderColor: selected ? colors.primary : colors.border,
-            backgroundColor: selected ? colors.primarySoft : colors.surface,
-          },
-        ]}
-      >
-        <AppText variant="bodyStrong" color={selected ? 'primary' : 'text'} align="center">
-          {label}
-        </AppText>
-      </Pressable>
-    );
-  };
 
   return (
     <>
@@ -109,45 +78,10 @@ export function DetailsStep({ draft, patch, circleId }: StepProps) {
         />
       ) : null}
 
-      <Card style={styles.stepper}>
-        <View style={styles.flex}>
-          <AppText variant="bodyStrong">{t('plans.create.friendsCount')}</AppText>
-          <AppText variant="caption" color="textSecondary">
-            {draft.friendsCount === 0
-              ? t('plans.create.justMe')
-              : t('plans.bringing', { count: draft.friendsCount })}
-          </AppText>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('plans.create.fewer')}
-          disabled={draft.friendsCount === 0}
-          onPress={() => patch({ friendsCount: draft.friendsCount - 1 })}
-          hitSlop={8}
-        >
-          <Ionicons
-            name="remove-circle-outline"
-            size={34}
-            color={draft.friendsCount === 0 ? colors.border : colors.primary}
-          />
-        </Pressable>
-        <AppText variant="heading" style={styles.count} align="center">
-          {draft.friendsCount}
-        </AppText>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('plans.create.more')}
-          disabled={draft.friendsCount === MAX_FRIENDS_COUNT}
-          onPress={() => patch({ friendsCount: draft.friendsCount + 1 })}
-          hitSlop={8}
-        >
-          <Ionicons
-            name="add-circle-outline"
-            size={34}
-            color={draft.friendsCount === MAX_FRIENDS_COUNT ? colors.border : colors.primary}
-          />
-        </Pressable>
-      </Card>
+      <FriendsCount
+        count={draft.friendsCount}
+        onChange={(friendsCount) => patch({ friendsCount })}
+      />
 
       <SelectField
         label={t('plans.create.tagLabel')}
@@ -182,23 +116,7 @@ export function DetailsStep({ draft, patch, circleId }: StepProps) {
         />
       </RowGroup>
 
-      <AppText variant="bodyStrong">{t('plans.create.dayLabel')}</AppText>
-      <View style={styles.days}>
-        {dayOptions(new Date()).map((day, index) =>
-          dayTile(
-            day,
-            index === 0
-              ? t('plans.create.today')
-              : index === 1
-                ? t('plans.create.tomorrow')
-                : parseDay(day).toLocaleDateString(i18n.language, {
-                    weekday: 'short',
-                    day: 'numeric',
-                  }),
-          ),
-        )}
-        {dayTile(null, t('plans.anyDay'))}
-      </View>
+      <DayField day={draft.day} onChange={(day) => patch({ day })} />
 
       <TextField
         label={t('plans.create.areaLabel')}
@@ -222,19 +140,6 @@ export function DetailsStep({ draft, patch, circleId }: StepProps) {
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   titleCard: { padding: 14 },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  count: { minWidth: 28 },
   cover: { width: '100%', aspectRatio: 4 / 3 },
-  days: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  day: {
-    width: '31%',
-    flexGrow: 1,
-    minHeight: 48,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 6,
-  },
 });

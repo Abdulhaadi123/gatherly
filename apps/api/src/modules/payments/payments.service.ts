@@ -2,19 +2,31 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { ConfigService } from '@nestjs/config';
 import { encrypt } from '../../common/crypto/encryption.js';
 import type { Env } from '../../config/env.schema.js';
-import { Prisma } from '../../generated/prisma/client.js';
+import { isUniqueViolation } from '../../common/prisma/errors.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import type { AllowedImageType } from '../../infrastructure/storage/object-storage.js';
+import { lockRegistration } from '../events/seats.js';
 import { ImageUploadsService } from '../uploads/image-uploads.service.js';
 import { hostBalance } from './ledger.js';
-import { PROOF_FOLDER, type SubmitPaymentInput } from './payments.schemas.js';
+import {
+  type PayoutAccountInput,
+  PROOF_FOLDER,
+  type SubmitPaymentInput,
+} from './payments.schemas.js';
 
 export const INSTRUCTIONS_KEY = 'payment_instructions';
+const REFUNDABLE_LIMIT = 50;
 
 const nothingToPay = () =>
   new ConflictException({
     code: 'nothing_to_pay',
     message: 'There is no ticket waiting for payment.',
+  });
+
+const refundOpen = () =>
+  new ConflictException({
+    code: 'refund_already_requested',
+    message: 'Your refund is already being handled.',
   });
 
 /**
@@ -72,6 +84,13 @@ export class PaymentsService {
 
     try {
       const payment = await this.prisma.$transaction(async (tx) => {
+        // Two taps at once take turns, and the second one reports the first one's receipt.
+        await lockRegistration(tx, seat.id);
+        const already = await tx.payment.findFirst({
+          where: { registrationId: seat.id, status: { in: ['SUBMITTED', 'VERIFIED'] } },
+          select: { id: true, status: true },
+        });
+        if (already) return already;
         // Claims the seat for this receipt: it can no longer be released as unpaid.
         const claimed = await tx.registration.updateMany({
           where: { id: seat.id, status: 'PAYMENT_PENDING' },
@@ -90,19 +109,49 @@ export class PaymentsService {
             proofKey,
             status: 'SUBMITTED',
           },
-          select: { id: true },
+          select: { id: true, status: true },
         });
       });
-      return { id: payment.id, status: 'SUBMITTED' as const };
+      return { id: payment.id, status: payment.status as 'SUBMITTED' | 'VERIFIED' };
     } catch (error) {
       // One receipt pays for one ticket.
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')
+      if (isUniqueViolation(error))
         throw new ConflictException({
           code: 'reference_used',
           message: 'This transaction number was already used.',
         });
       throw error;
     }
+  }
+
+  /** My ticket payments whose money can still be asked for, newest first. */
+  async refundable(userId: string) {
+    const rows = await this.prisma.payment.findMany({
+      where: {
+        userId,
+        status: 'VERIFIED',
+        eventId: { not: null },
+        // Nothing asked yet, or opened by a cancellation that still needs the account to pay into.
+        refunds: { none: { status: { not: 'REJECTED' }, accountDetailsEncrypted: { not: null } } },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: REFUNDABLE_LIMIT,
+      select: { amountMinor: true, event: { select: { id: true, title: true, startsAt: true } } },
+    });
+    return {
+      items: rows.flatMap(({ amountMinor, event }) =>
+        event
+          ? [
+              {
+                eventId: event.id,
+                title: event.title,
+                startsAt: event.startsAt.toISOString(),
+                amountMinor,
+              },
+            ]
+          : [],
+      ),
+    };
   }
 
   async requestRefund(userId: string, eventId: string, reason: string, accountDetails: string) {
@@ -125,42 +174,41 @@ export class PaymentsService {
     const open = payment.refunds[0];
     // A refund opened by cancelling the event waits for the account to send it to.
     if (open) {
-      if (open.accountDetailsEncrypted)
-        throw new ConflictException({
-          code: 'refund_already_requested',
-          message: 'Your refund is already being handled.',
-        });
+      if (open.accountDetailsEncrypted) throw refundOpen();
       await this.prisma.refundRequest.update({
         where: { id: open.id },
         data: { accountDetailsEncrypted },
       });
       return { id: open.id, status: 'OPEN' as const };
     }
-    const made = await this.prisma.refundRequest.create({
-      data: { paymentId: payment.id, userId, reason, accountDetailsEncrypted },
-      select: { id: true },
-    });
-    return { id: made.id, status: 'OPEN' as const };
+    try {
+      const made = await this.prisma.refundRequest.create({
+        data: { paymentId: payment.id, userId, reason, accountDetailsEncrypted },
+        select: { id: true },
+      });
+      return { id: made.id, status: 'OPEN' as const };
+    } catch (error) {
+      // A partial unique index allows one live refund per payment, however fast someone taps.
+      if (isUniqueViolation(error)) throw refundOpen();
+      throw error;
+    }
   }
 
   async payoutAccount(userId: string) {
     const row = await this.prisma.hostPayoutAccount.findUnique({
       where: { userId },
-      select: { method: true, accountTitle: true, accountLast4: true },
+      select: { provider: true, accountTitle: true, accountLast4: true },
     });
     return {
       account: row
-        ? { method: row.method, accountTitle: row.accountTitle, last4: row.accountLast4 }
+        ? { provider: row.provider, accountTitle: row.accountTitle, last4: row.accountLast4 }
         : null,
     };
   }
 
-  async setPayoutAccount(
-    userId: string,
-    input: { method: 'BANK' | 'WALLET'; accountTitle: string; accountNumber: string },
-  ) {
+  async setPayoutAccount(userId: string, input: PayoutAccountInput) {
     const data = {
-      method: input.method,
+      provider: input.provider,
       accountTitle: input.accountTitle,
       accountNumberEncrypted: encrypt(input.accountNumber, this.key),
       accountLast4: input.accountNumber.slice(-4),

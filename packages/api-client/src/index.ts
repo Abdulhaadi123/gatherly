@@ -32,16 +32,15 @@ export class ApiError extends Error {
     message: string,
     readonly requestId?: string,
     readonly details?: unknown,
+    /** Seconds the server asked for before the next try, when it was too busy. */
+    readonly retryAfter?: number,
   ) {
     super(message);
     this.name = 'ApiError';
   }
 }
 
-/**
- * Turns an openapi-fetch result into data or a thrown ApiError.
- * Works for network-level failures too (status 0, code "network_error").
- */
+/** Turns an openapi-fetch result into data or a thrown ApiError. */
 export function unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T {
   if (result.data !== undefined) return result.data;
   // 204 No Content (logout, delete ...): success with nothing to return.
@@ -49,7 +48,8 @@ export function unwrap<T>(result: { data?: T; error?: unknown; response: Respons
   const status = result.response?.status ?? 0;
   if (isApiErrorBody(result.error)) {
     const { code, message, requestId, details } = result.error.error;
-    throw new ApiError(status, code, message, requestId, details);
+    const wait = Number(result.response?.headers?.get('retry-after'));
+    throw new ApiError(status, code, message, requestId, details, wait > 0 ? wait : undefined);
   }
   throw new ApiError(status, status === 0 ? 'network_error' : 'unknown_error', 'Request failed');
 }
@@ -72,6 +72,13 @@ export function createApiClient({ getAccessToken, getLanguage, ...options }: Api
       const language = getLanguage?.();
       if (language) request.headers.set('Accept-Language', language);
       return request;
+    },
+    // Nothing came back at all. `fetch` throws a bare TypeError for that; name it, so that a screen
+    // can tell the person to check their connection.
+    onError({ error }) {
+      if (error instanceof ApiError || (error as { name?: string } | null)?.name === 'AbortError')
+        return undefined;
+      return new ApiError(0, 'network_error', 'The server could not be reached.');
     },
   };
   client.use(middleware);

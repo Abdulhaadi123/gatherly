@@ -11,10 +11,11 @@ import { Notice } from '@/components/ui/Notice';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { TextField } from '@/components/ui/TextField';
 import { errorKey } from '@/features/auth/errors';
-import { pickPhoto } from '@/features/profile/pick-photo';
-import type { PickedFile } from '@/features/profile/upload';
+import { pickPhoto } from '@/features/media/pick-photo';
+import type { Picture } from '@/features/media/upload';
+import { rupees } from '@/lib/money';
+import { sayError } from '@/lib/say';
 import { useTheme } from '@/theme/theme';
-import { rupees } from './logic';
 import { useEvent, usePaymentInstructions, useSendReceipt } from './queries';
 
 /** Where to send the money, then the transaction number and a picture of the receipt. */
@@ -26,7 +27,7 @@ export function PayScreen({ eventId }: { eventId: string }) {
   const instructions = usePaymentInstructions();
   const send = useSendReceipt(eventId);
   const [reference, setReference] = useState('');
-  const [proof, setProof] = useState<(PickedFile & { sizeBytes: number }) | null>(null);
+  const [proof, setProof] = useState<Picture | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const price = event?.myRegistration?.priceMinor ?? 0;
 
@@ -36,7 +37,7 @@ export function PayScreen({ eventId }: { eventId: string }) {
       const file = await pickPhoto(null);
       if (file) setProof(file);
     } catch (e) {
-      Alert.alert(t(errorKey(e)));
+      sayError(e);
     }
   }
 

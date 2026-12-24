@@ -66,6 +66,21 @@ describe('friend code', () => {
     expect(second.code).not.toBe(first.code);
   });
 
+  it('gives a code its full three days again when it is copied or shared', async () => {
+    const user = await activeUser(ctx);
+    const { code } = (await api(user).post('/me/friend-code').expect(200)).body;
+    const soon = new Date(Date.now() + 60_000);
+    await ctx.prisma.friendInvite.update({ where: { code }, data: { expiresAt: soon } });
+
+    const renewed = (await api(user).post('/me/friend-code/renew').expect(200)).body;
+    expect(renewed.code).toBe(code);
+    expect(new Date(renewed.expiresAt).getTime()).toBeGreaterThan(Date.now() + 2 * 86_400_000);
+
+    // Expired while the page was open: a new code is handed over instead of a dead one.
+    await ctx.prisma.friendInvite.update({ where: { code }, data: { expiresAt: new Date(0) } });
+    expect((await api(user).post('/me/friend-code/renew').expect(200)).body.code).not.toBe(code);
+  });
+
   it('lets a friend find the owner by the code (any letter case) without leaking private data', async () => {
     const owner = await activeUser(ctx, 'Code Owner');
     const seeker = await activeUser(ctx);

@@ -1,9 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { type Href, router } from 'expo-router';
-import { type ReactElement, useEffect } from 'react';
+import { useEffect } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -18,6 +17,7 @@ import { errorKey } from '@/features/auth/errors';
 import { useMe } from '@/features/profile/queries';
 import { cityName } from '@/lib/city';
 import { flattenPages } from '@/lib/paging';
+import { sayError } from '@/lib/say';
 import { useTheme } from '@/theme/theme';
 import { ACTIVITY_ICON, type Activity } from './logic';
 import { PlanCard } from './PlanCard';
@@ -28,7 +28,7 @@ import { useAnswerCard, useDeck, usePlans, useResetSkips } from './queries';
 const SUGGESTIONS: Activity[] = ['coffee', 'walk', 'games', 'work_study'];
 
 /** The Plans tab of Discover: one waiting plan at a time, or a few easy ways to make one. */
-export function CityPlans({ header }: { header: ReactElement }) {
+export function CityPlans() {
   const { colors, layout } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -48,7 +48,14 @@ export function CityPlans({ header }: { header: ReactElement }) {
     <ScrollView
       contentContainerStyle={{
         gap: 12,
-        paddingBottom: layout.tabBarHeight + layout.meetButtonLift + insets.bottom + 90,
+        // A lone card sits in the middle of what is left of the screen.
+        flexGrow: 1,
+        justifyContent: plans.length > 0 ? 'center' : 'flex-start',
+        paddingBottom:
+          layout.tabBarHeight +
+          layout.meetButtonLift +
+          insets.bottom +
+          (plans.length > 0 ? 24 : 90),
       }}
       showsVerticalScrollIndicator={false}
       refreshControl={
@@ -59,7 +66,6 @@ export function CityPlans({ header }: { header: ReactElement }) {
         />
       }
     >
-      {header}
       <View style={{ paddingHorizontal: layout.screenPadding, gap: 12 }}>
         {deck.isPending || (plans.length === 0 && hasNextPage) ? (
           <ActivityIndicator color={colors.primary} style={{ margin: 32 }} />
@@ -74,10 +80,7 @@ export function CityPlans({ header }: { header: ReactElement }) {
           <PlanDeck
             plans={plans}
             onChoose={(plan, choice) =>
-              answer.mutate(
-                { planId: plan.id, choice },
-                { onError: (e) => Alert.alert(t(errorKey(e))) },
-              )
+              answer.mutate({ planId: plan.id, choice }, { onError: sayError })
             }
           />
         ) : (
@@ -88,9 +91,7 @@ export function CityPlans({ header }: { header: ReactElement }) {
                 variant="secondary"
                 label={t('plans.deck.again')}
                 loading={reset.isPending}
-                onPress={() =>
-                  reset.mutate(undefined, { onError: (e) => Alert.alert(t(errorKey(e))) })
-                }
+                onPress={() => reset.mutate(undefined, { onError: sayError })}
               />
             ) : null}
           </>

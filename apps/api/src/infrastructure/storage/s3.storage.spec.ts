@@ -1,3 +1,4 @@
+import { S3Client } from '@aws-sdk/client-s3';
 import type { ConfigService } from '@nestjs/config';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../../config/env.schema.js';
@@ -38,5 +39,23 @@ describe('S3Storage.createDownloadUrl', () => {
     expect(await at('10:30:01')).not.toBe(first);
     expect(first).toContain('X-Amz-Date=20260501T100000Z');
     expect(first).toContain('X-Amz-Expires=3600');
+    expect(first).toMatch(
+      /^https:\/\/media\.s3\.ap-south-1\.amazonaws\.com\/users\/u1\/photos\/a\.jpg\?/,
+    );
+  });
+});
+
+describe('S3Storage.put', () => {
+  it('stores a file of our own with its type', async () => {
+    const send = vi.spyOn(S3Client.prototype, 'send').mockResolvedValue({} as never);
+    const bytes = Buffer.from('a picture');
+    await new S3Storage(config).put('app/cover.jpg', bytes, 'image/jpeg');
+    expect(send.mock.calls[0]![0].input).toEqual({
+      Bucket: 'media',
+      Key: 'app/cover.jpg',
+      Body: bytes,
+      ContentType: 'image/jpeg',
+    });
+    send.mockRestore();
   });
 });

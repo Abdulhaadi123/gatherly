@@ -23,7 +23,9 @@
     "db:validate": "prisma validate",
     "db:seed": "pnpm build && node dist/scripts/seed.js",
     "admin:create": "pnpm build && node dist/scripts/create-admin.js",
-    "dev:stack": "pnpm build && node dist/dev/dev-stack.js"
+    "dev:stack": "pnpm build && node dist/dev/dev-stack.js",
+    "load:local": "pnpm build && node dist/dev/load/local.js",
+    "load:profile": "pnpm build && node dist/dev/load/profile.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1189.0",
@@ -49,12 +51,14 @@
     "pino-http": "^11.0.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
+    "word-list": "4.1.0",
     "ws": "8.23.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
     "@electric-sql/pglite-socket": "^0.3.4",
+    "@electric-sql/pglite-tools": "0.5.3",
     "@nestjs/cli": "^12.0.0",
     "@nestjs/schematics": "^12.0.0",
     "@nestjs/testing": "^12.0.1",

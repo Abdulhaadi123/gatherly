@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { MAX_AGE, MIN_AGE, ageOn } from '../../common/utils/age.js';
 import { ALLOWED_IMAGE_TYPES } from '../../infrastructure/storage/object-storage.js';
 import { displayNameSchema, languageSchema } from '../auth/auth.schemas.js';
+import { userSummarySchema } from '../directory/user-summary.service.js';
 
 // ── Requests ────────────────────────────────────────────────────────────────────────
 const optionalText = (max: number) =>
@@ -18,6 +19,9 @@ const birthDateSchema = z.iso.date().refine((value) => {
 }, `You must be between ${MIN_AGE} and ${MAX_AGE}`);
 
 export const updateProfileSchema = z.object({
+  displayName: displayNameSchema
+    .optional()
+    .describe('Only until the profile is first sent for review; after that, a change request'),
   bio: optionalText(500).optional(),
   university: optionalText(80).optional(),
   workplace: optionalText(80).optional(),
@@ -72,6 +76,7 @@ export const updateSettingsSchema = z
     readReceipts: z.boolean(),
     showActiveStatus: z.boolean(),
     activityToFriends: z.boolean(),
+    messagesBeforeMatch: z.boolean(),
     weeklyRecap: z.boolean(),
     shareDistance: z.boolean(),
     darkMode: z.enum(['system', 'light', 'dark']),
@@ -142,7 +147,17 @@ export const meSchema = z.object({
       ])
       .nullable(),
   }),
+  stats: z
+    .object({
+      meetups: z.number().int(),
+      plansCreated: z.number().int(),
+      circles: z.number().int(),
+    })
+    .describe('The counters on the own profile'),
+  memberSince: z.iso.datetime(),
   trustScore: z.number(),
+  /** How many members have scored me; 0 reads as "New". */
+  trustCount: z.number().int(),
   isPhotoVerified: z.boolean(),
   hostRating: z.object({ average: z.number(), count: z.number().int() }),
   pendingChangeRequests: z.array(z.enum(['NAME', 'GENDER'])),
@@ -162,6 +177,20 @@ export const uploadTicketSchema = z.object({
 
 export const settingsSchema = updateSettingsSchema.required();
 
+/** The body may be missing: older apps send none. */
+export const completeOnboardingSchema = z.preprocess(
+  (body) => body ?? {},
+  z.object({
+    /** From a member who invites me: I am let in without waiting. */
+    referralCode: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z0-9]{8}$/, 'A referral code has 8 letters and numbers')
+      .optional(),
+  }),
+);
+
 export const changeRequestSchema = z.object({
   id: z.uuid(),
   field: z.enum(['NAME', 'GENDER']),
@@ -169,4 +198,14 @@ export const changeRequestSchema = z.object({
   status: z.enum(['PENDING', 'APPROVED', 'REJECTED']),
   reason: z.string().nullable(),
   createdAt: z.iso.datetime(),
+});
+
+const count = z.number().int();
+export const activityCountsSchema = z.object({
+  events: count,
+  circles: count,
+  people: count,
+  photos: count,
+  /** Whom I write with most, in private chats. */
+  closest: z.object({ user: userSummarySchema, messages: count }).nullable(),
 });

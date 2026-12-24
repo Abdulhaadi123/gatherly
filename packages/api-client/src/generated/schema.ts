@@ -225,6 +225,1125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/chats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My chats of one tab, most recently active first */
+        get: operations["ChatController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many chats have something new */
+        get: operations["ChatController_unread_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The chat with a person, or of an event, a plan or the Lounge */
+        post: operations["ChatController_open_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a group of connections */
+        post: operations["ChatController_createGroup_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/media-upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A signed slot to upload a picture or voice note */
+        post: operations["ChatController_mediaTicket_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One chat: its name, what I may do, and who has seen it */
+        get: operations["ChatController_detail_v1"];
+        put?: never;
+        post?: never;
+        /** Delete the chat for me: emptied, and off my list until a new message */
+        delete: operations["ChatController_clear_v1"];
+        options?: never;
+        head?: never;
+        /** Rename a group (admins) */
+        patch: operations["ChatController_rename_v1"];
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who is in the chat */
+        get: operations["ChatController_members_v1"];
+        put?: never;
+        /** Add connections to a group (admins) */
+        post: operations["ChatController_addMembers_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/members/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove someone (admins), or leave the group */
+        delete: operations["ChatController_removeMember_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/mute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Silence this chat for a while, or turn it back on */
+        put: operations["ChatController_mute_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** I have seen everything up to this message */
+        put: operations["ChatController_read_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Messages, newest first; older with `before`, up to one with `until`, newer with `after` */
+        get: operations["ChatController_history_v1"];
+        put?: never;
+        /** Send a message */
+        post: operations["ChatController_send_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Messages of this chat with these words, newest first */
+        get: operations["ChatController_search_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/messages/{messageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One message, as it is now */
+        get: operations["ChatController_one_v1"];
+        put?: never;
+        post?: never;
+        /** Remove my message (or any, as an admin of the chat) */
+        delete: operations["ChatController_remove_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/messages/{messageId}/reactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Add or take back a reaction */
+        put: operations["ChatController_react_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/messages/{messageId}/vote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set my vote in a poll */
+        put: operations["ChatController_vote_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/messages/{messageId}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report a message to the moderators */
+        post: operations["ChatController_report_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/friends/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Circles and events my friends joined this week */
+        get: operations["FriendsController_friendActivity_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/friend-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** My 8-character friend code (valid 3 days) */
+        post: operations["FriendsController_myCode_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/friend-code/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Copying or sharing my code: it is valid for 3 days from now */
+        post: operations["FriendsController_renewCode_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/friends/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Find a person by their friend code */
+        post: operations["FriendsController_lookup_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My connections */
+        get: operations["FriendsController_friends_v1"];
+        put?: never;
+        /** Send a connection request (or accept, if they already asked me) */
+        post: operations["FriendsController_request_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Requests waiting for my answer */
+        get: operations["FriendsController_incoming_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/sent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Requests I sent that are still waiting */
+        get: operations["FriendsController_sent_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/{id}/respond": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept or decline a request I received */
+        post: operations["FriendsController_respond_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/connections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a connection or cancel a request */
+        delete: operations["FriendsController_remove_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/users/{id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Block a person (also ends any connection) */
+        put: operations["FriendsController_block_v1"];
+        post?: never;
+        /** Unblock a person */
+        delete: operations["FriendsController_unblock_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/blocked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People I blocked */
+        get: operations["FriendsController_blocked_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/users/{id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report a person to the moderators */
+        post: operations["FriendsController_report_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My notifications, newest first */
+        get: operations["NotificationsController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Number for the bell badge */
+        get: operations["NotificationsController_unread_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark some (ids) or all notifications as read */
+        post: operations["NotificationsController_markRead_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register this phone for push notifications */
+        post: operations["NotificationsController_register_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/devices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Stop push notifications to this phone (call on log out) */
+        delete: operations["NotificationsController_remove_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/circles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suggested circles: your city first, biggest first (search and filter) */
+        get: operations["CirclesController_discover_v1"];
+        put?: never;
+        /** Submit a new circle for approval */
+        post: operations["CirclesController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/circles/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Circles I belong to, asked to join, or created */
+        get: operations["CirclesController_mine_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/circles/cover-upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Step 1 of creating a circle: a signed slot for its cover picture */
+        post: operations["CirclesController_coverTicket_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/circles/{circleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One circle: description, skill, who runs it, how I relate to it */
+        get: operations["CirclesController_detail_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change what a circle says about itself, and who may just walk in */
+        patch: operations["CirclesController_update_v1"];
+        trace?: never;
+    };
+    "/v1/circles/{circleId}/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Join a circle, or ask to join when it asks for approval */
+        post: operations["CirclesController_join_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/circles/{circleId}/membership": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Leave a circle, or take back a request */
+        delete: operations["CirclesController_leave_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/circles/{circleId}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People in the circle, in the order they joined; or found by name */
+        get: operations["CirclesController_members_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/circles/{circleId}/members/{userId}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose who helps run the circle (its owner only) */
+        put: operations["CirclesController_setRole_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/circles/{circleId}/members/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Put someone out; they cannot come back until they are let back */
+        delete: operations["CirclesController_removeMember_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/circles/{circleId}/removed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People who were put out (circle admins only) */
+        get: operations["CirclesController_removed_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/circles/{circleId}/removed/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Let someone who was put out join again (circle admins only) */
+        delete: operations["CirclesController_letBack_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/circles/{circleId}/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People waiting to be let in (circle admins only) */
+        get: operations["CirclesController_requests_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/circles/{circleId}/requests/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Let someone in, or turn them down (circle admins only) */
+        post: operations["CirclesController_decide_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/circles/{circleId}/invitable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My connections, marked: can invite / already in / already invited */
+        get: operations["CirclesController_invitable_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/circles/{circleId}/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Invite connections to the circle (each one once) */
+        post: operations["CirclesController_invite_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Events in my city, of one circle, or the ones I am going to */
+        get: operations["EventsController_list_v1"];
+        put?: never;
+        /** Publish an event */
+        post: operations["EventsController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/hosting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Events I host or co-host */
+        get: operations["EventsController_hosting_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Areas of my city with events coming up, busiest first */
+        get: operations["EventsController_areas_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/top-hosts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Best-rated hosts in my city */
+        get: operations["EventsController_topHosts_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/cover-upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A signed slot to upload the cover picture of an event */
+        post: operations["EventsController_coverTicket_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One event */
+        get: operations["EventsController_detail_v1"];
+        put?: never;
+        post?: never;
+        /** Cancel my event; paid tickets get refund requests */
+        delete: operations["EventsController_cancel_v1"];
+        options?: never;
+        head?: never;
+        /** Change my event before it starts */
+        patch: operations["EventsController_update_v1"];
+        trace?: never;
+    };
+    "/v1/events/{eventId}/registration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** RSVP or ask for a ticket (repeating it changes nothing) */
+        post: operations["EventsController_register_v1"];
+        /** Take my request back or give up my free seat */
+        delete: operations["EventsController_leave_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/attendees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who asked, who has to pay, who is coming (hosts only) */
+        get: operations["EventsController_attendees_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/attendees/{registrationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept or decline a request (hosts only) */
+        post: operations["EventsController_decide_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/co-host": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept or decline being a co-host */
+        post: operations["EventsController_coHost_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask connections to come */
+        post: operations["EventsController_invite_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What people said after the event, newest first */
+        get: operations["EventsController_eventReviews_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rate the host of an event I attended */
+        post: operations["EventsController_review_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/reviews/{reviewId}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report a review to the moderators */
+        post: operations["EventsController_reportReview_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report an event to the moderators */
+        post: operations["EventsController_report_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/compliments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who was at this event with me, to say something nice to */
+        get: operations["ComplimentsController_people_v1"];
+        put?: never;
+        /** Give a compliment to somebody who was there */
+        post: operations["ComplimentsController_give_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/compliments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The compliments I got; from whom, with Premium */
+        get: operations["ComplimentsController_received_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/auth/login": {
         parameters: {
             query?: never;
@@ -286,6 +1405,23 @@ export interface paths {
         put?: never;
         /** Finish two-factor setup with a code from the app; returns a full-access token */
         post: operations["AdminAccountController_confirm_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve several waiting profiles; says which could not be */
+        post: operations["AdminUsersController_approveMany_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -394,6 +1530,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/users/{id}/warn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Warn: the person is told why, nothing else changes */
+        post: operations["AdminUsersController_warn_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users/{id}/mute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mute: no posting or messaging for a while */
+        post: operations["AdminUsersController_mute_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users/{id}/unmute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lift a mute early */
+        post: operations["AdminUsersController_unmute_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users/{id}/tier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change the member's tier */
+        post: operations["AdminUsersController_tier_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/users/{id}/restore": {
         parameters: {
             query?: never;
@@ -405,6 +1609,57 @@ export interface paths {
         put?: never;
         /** Lift a suspension or ban */
         post: operations["AdminUsersController_restore_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users/{id}/erase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete the account for somebody who asked for it by mail */
+        post: operations["AdminUsersController_erase_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Members, activity and the last 30 days */
+        get: operations["AdminQueuesController_overview_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/waiting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How much waits in each queue (null: not this role’s work) */
+        get: operations["AdminQueuesController_counts_v1"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -785,15 +2040,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/notifications": {
+    "/v1/admin/posts": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** My notifications, newest first */
-        get: operations["NotificationsController_list_v1"];
+        /** Global posts, newest first, and the pinned one */
+        get: operations["AdminPostsController_list_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -802,58 +2057,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/notifications/unread-count": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Number for the bell badge */
-        get: operations["NotificationsController_unread_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/notifications/read": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Mark some (ids) or all notifications as read */
-        post: operations["NotificationsController_markRead_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/devices": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Register this phone for push notifications */
-        post: operations["NotificationsController_register_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/devices/{id}": {
+    "/v1/admin/posts/{id}/pinned": {
         parameters: {
             query?: never;
             header?: never;
@@ -863,8 +2067,336 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Stop push notifications to this phone (call on log out) */
-        delete: operations["NotificationsController_remove_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Keep a global post on top for everybody, or stop */
+        patch: operations["AdminPostsController_pin_v1"];
+        trace?: never;
+    };
+    "/v1/admin/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Meet Plus subscriptions, newest first */
+        get: operations["AdminMeetController_subscriptions_v1"];
+        put?: never;
+        /** Give someone a Meet plan or a boost */
+        post: operations["AdminMeetController_grant_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/boosts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Profile boosts and what they brought, newest first */
+        get: operations["AdminMeetController_boosts_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/face-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Selfies to compare with profile photos */
+        get: operations["AdminTrustController_faceChecks_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/face-checks/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Same person: give the verified tick */
+        post: operations["AdminTrustController_approveFaceCheck_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/face-checks/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Turn the selfie down, with a reason the person reads */
+        post: operations["AdminTrustController_rejectFaceCheck_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** People asking for a suspension or ban to be looked at again */
+        get: operations["AdminTrustController_appeals_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/appeals/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lift the suspension or ban and tell them by email */
+        post: operations["AdminTrustController_acceptAppeal_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/appeals/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Keep the decision and tell them why by email */
+        post: operations["AdminTrustController_rejectAppeal_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/listings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Things for sale, by status; the waiting ones oldest first */
+        get: operations["AdminThriftController_list_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/listings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Let it be sold, turn it down, or take it off */
+        patch: operations["AdminThriftController_decide_v1"];
+        trace?: never;
+    };
+    "/v1/admin/growth/picture-upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A signed slot for the picture of a promo or a logo */
+        post: operations["AdminGrowthController_pictureTicket_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/growth/promos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every promo, newest first */
+        get: operations["AdminGrowthController_promos_v1"];
+        put?: never;
+        /** Put an offer in the Promos list */
+        post: operations["AdminGrowthController_createPromo_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/growth/promos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Show or hide a promo */
+        patch: operations["AdminGrowthController_switchPromo_v1"];
+        trace?: never;
+    };
+    "/v1/admin/growth/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Notifications to everybody, the weekly recaps among them */
+        get: operations["AdminGrowthController_campaigns_v1"];
+        put?: never;
+        /** Notify a city or everybody, now or later */
+        post: operations["AdminGrowthController_createCampaign_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/growth/campaigns/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop it, also half way */
+        post: operations["AdminGrowthController_cancelCampaign_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/growth/support": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The bank details and sponsors on the "Help Gatherly grow" page */
+        get: operations["AdminGrowthController_support_v1"];
+        /** Where people who want to help send money. Empty: nowhere */
+        put: operations["AdminGrowthController_setSupport_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/growth/sponsors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a business that helps */
+        post: operations["AdminGrowthController_createSponsor_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/growth/sponsors/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Show or hide a sponsor */
+        patch: operations["AdminGrowthController_switchSponsor_v1"];
+        trace?: never;
+    };
+    "/v1/admin/blocked-words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What nobody may write where others read it */
+        get: operations["AdminWordsController_list_v1"];
+        /** Replace the list; it applies everywhere within a minute */
+        put: operations["AdminWordsController_replace_v1"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -949,6 +2481,23 @@ export interface paths {
         get?: never;
         /** Replace my conversation starters (max 3, 200 characters each) */
         put: operations["ProfileController_prompts_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How much I did: events attended, circles, connections, event pictures, and whom I write with most */
+        get: operations["ProfileController_activityCounts_v1"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1044,6 +2593,23 @@ export interface paths {
         patch: operations["PhotosController_setMain_v1"];
         trace?: never;
     };
+    "/v1/me/referral": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My code to let one friend in without waiting for approval */
+        get: operations["ReferralsController_mine_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/users/{id}": {
         parameters: {
             query?: never;
@@ -1061,67 +2627,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/me/friend-code": {
+    "/v1/users/{id}/plans": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        put?: never;
-        /** My 8-character friend code (valid 3 days) */
-        post: operations["FriendsController_myCode_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/friends/lookup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Find a person by their friend code */
-        post: operations["FriendsController_lookup_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/connections": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** My connections */
-        get: operations["FriendsController_friends_v1"];
-        put?: never;
-        /** Send a connection request (or accept, if they already asked me) */
-        post: operations["FriendsController_request_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/connections/requests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Requests waiting for my answer */
-        get: operations["FriendsController_incoming_v1"];
+        /** Plans someone made that I may see, newest first */
+        get: operations["UsersController_plansOf_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1130,15 +2644,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/connections/sent": {
+    "/v1/users/{id}/posts": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Requests I sent that are still waiting */
-        get: operations["FriendsController_sent_v1"];
+        /** Posts someone wrote under their own name that I may read */
+        get: operations["UsersController_postsOf_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1147,67 +2661,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/connections/{id}/respond": {
+    "/v1/users/{id}/comments": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        put?: never;
-        /** Accept or decline a request I received */
-        post: operations["FriendsController_respond_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/connections/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Remove a connection or cancel a request */
-        delete: operations["FriendsController_remove_v1"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/users/{id}/block": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Block a person (also ends any connection) */
-        put: operations["FriendsController_block_v1"];
-        post?: never;
-        /** Unblock a person */
-        delete: operations["FriendsController_unblock_v1"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/blocked": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** People I blocked */
-        get: operations["FriendsController_blocked_v1"];
+        /** Comments someone wrote under their own name that I may read */
+        get: operations["UsersController_commentsOf_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1216,360 +2678,16 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/users/{id}/report": {
+    "/v1/posts/comments/mine": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Comments and replies I wrote */
+        get: operations["PostCommentsController_myComments_v1"];
         put?: never;
-        /** Report a person to the moderators */
-        post: operations["FriendsController_report_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/circles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Suggested circles: your city first, biggest first (search and filter) */
-        get: operations["CirclesController_discover_v1"];
-        put?: never;
-        /** Submit a new circle for approval */
-        post: operations["CirclesController_create_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/circles/mine": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Circles I belong to, asked to join, or created */
-        get: operations["CirclesController_mine_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/circles/cover-upload-url": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Step 1 of creating a circle: a signed slot for its cover picture */
-        post: operations["CirclesController_coverTicket_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/circles/{circleId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One circle: description, skill, who runs it, how I relate to it */
-        get: operations["CirclesController_detail_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/circles/{circleId}/join": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Join a circle, or ask to join when it asks for approval */
-        post: operations["CirclesController_join_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/circles/{circleId}/membership": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Leave a circle, or take back a request */
-        delete: operations["CirclesController_leave_v1"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/circles/{circleId}/members": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** People in the circle, in the order they joined */
-        get: operations["CirclesController_members_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/circles/{circleId}/requests": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** People waiting to be let in (circle admins only) */
-        get: operations["CirclesController_requests_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/circles/{circleId}/requests/{userId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Let someone in, or turn them down (circle admins only) */
-        post: operations["CirclesController_decide_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/circles/{circleId}/invitable": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** My connections, marked: can invite / already in / already invited */
-        get: operations["CirclesController_invitable_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/circles/{circleId}/invites": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Invite connections to the circle (each one once) */
-        post: operations["CirclesController_invite_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/posts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The activity feed of my city, or the posts of one circle */
-        get: operations["PostsController_feed_v1"];
-        put?: never;
-        /** Write a post */
-        post: operations["PostsController_create_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/posts/mine": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Posts I wrote, including anonymous ones */
-        get: operations["PostsController_mine_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/posts/liked": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Posts I liked */
-        get: operations["PostsController_liked_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/posts/image-upload-url": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** A signed slot to upload a picture for a post or a comment */
-        post: operations["PostsController_imageTicket_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/posts/{postId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One post */
-        get: operations["PostsController_get_v1"];
-        put?: never;
-        post?: never;
-        /** Delete my post */
-        delete: operations["PostsController_remove_v1"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/posts/{postId}/report": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Report a post to the moderators */
-        post: operations["PostsController_report_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/posts/{postId}/like": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Like a post (repeating it changes nothing) */
-        put: operations["PostsController_like_v1"];
-        post?: never;
-        /** Take my like back */
-        delete: operations["PostsController_unlike_v1"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/posts/{postId}/likes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Who liked the post */
-        get: operations["PostsController_likers_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/posts/{postId}/poll-vote": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Set my vote in the poll of a post */
-        put: operations["PostsController_vote_v1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1585,10 +2703,10 @@ export interface paths {
             cookie?: never;
         };
         /** Comments on a post, oldest first */
-        get: operations["PostsController_listComments_v1"];
+        get: operations["PostCommentsController_listComments_v1"];
         put?: never;
         /** Comment on a post */
-        post: operations["PostsController_addComment_v1"];
+        post: operations["PostCommentsController_addComment_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1604,10 +2722,10 @@ export interface paths {
         };
         get?: never;
         /** Like a comment (repeating it changes nothing) */
-        put: operations["PostsController_likeComment_v1"];
+        put: operations["PostCommentsController_likeComment_v1"];
         post?: never;
         /** Take my like on a comment back */
-        delete: operations["PostsController_unlikeComment_v1"];
+        delete: operations["PostCommentsController_unlikeComment_v1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1624,7 +2742,7 @@ export interface paths {
         put?: never;
         post?: never;
         /** Delete my comment */
-        delete: operations["PostsController_removeComment_v1"];
+        delete: operations["PostCommentsController_removeComment_v1"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1640,7 +2758,77 @@ export interface paths {
         get?: never;
         put?: never;
         /** Report a comment to the moderators */
-        post: operations["PostsController_reportComment_v1"];
+        post: operations["PostCommentsController_reportComment_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/plans/{planId}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What people say about a plan, oldest first */
+        get: operations["PlanCommentsController_list_v1"];
+        put?: never;
+        /** Say something about a plan */
+        post: operations["PlanCommentsController_add_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/plans/{planId}/comments/{commentId}/like": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Like a comment (repeating it changes nothing) */
+        put: operations["PlanCommentsController_like_v1"];
+        post?: never;
+        /** Take my like on a comment back */
+        delete: operations["PlanCommentsController_unlike_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/plans/{planId}/comments/{commentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete my comment */
+        delete: operations["PlanCommentsController_remove_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/plans/{planId}/comments/{commentId}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report a comment to the moderators */
+        post: operations["PlanCommentsController_report_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1782,7 +2970,8 @@ export interface paths {
         delete: operations["PlansController_cancel_v1"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** Give my plan another picture, or stop taking answers */
+        patch: operations["PlansController_update_v1"];
         trace?: never;
     };
     "/v1/plans/{planId}/join": {
@@ -1887,50 +3076,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/events": {
+    "/v1/posts": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Events in my city, of one circle, or the ones I am going to */
-        get: operations["EventsController_list_v1"];
+        /** The activity feed of my city, or the posts of one circle */
+        get: operations["PostsController_feed_v1"];
         put?: never;
-        /** Publish an event */
-        post: operations["EventsController_create_v1"];
+        /** Write a post */
+        post: operations["PostsController_create_v1"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/events/hosting": {
+    "/v1/posts/mine": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Events I host or co-host */
-        get: operations["EventsController_hosting_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/events/top-hosts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Best-rated hosts in my city */
-        get: operations["EventsController_topHosts_v1"];
+        /** Posts I wrote, including anonymous ones */
+        get: operations["PostsController_mine_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1939,7 +3111,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/events/cover-upload-url": {
+    "/v1/posts/liked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Posts I liked */
+        get: operations["PostsController_liked_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/posts/image-upload-url": {
         parameters: {
             query?: never;
             header?: never;
@@ -1948,8 +3137,133 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** A signed slot to upload the cover picture of an event */
-        post: operations["EventsController_coverTicket_v1"];
+        /** A signed slot to upload a picture for a post or a comment */
+        post: operations["PostsController_imageTicket_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/posts/video-upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A signed slot to upload the video of a post */
+        post: operations["PostsController_videoTicket_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/posts/{postId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One post */
+        get: operations["PostsController_get_v1"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete my post, or one in a circle I run
+         * @description A post of mine that people answered stays for them, anonymous and without pictures.
+         */
+        delete: operations["PostsController_remove_v1"];
+        options?: never;
+        head?: never;
+        /** Change the words of my post */
+        patch: operations["PostsController_update_v1"];
+        trace?: never;
+    };
+    "/v1/posts/{postId}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What an edited post said before, for whoever may read it */
+        get: operations["PostsController_history_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/posts/{postId}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report a post to the moderators */
+        post: operations["PostsController_report_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/posts/{postId}/like": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Like a post (repeating it changes nothing) */
+        put: operations["PostsController_like_v1"];
+        post?: never;
+        /** Take my like back */
+        delete: operations["PostsController_unlike_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/posts/{postId}/likes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who liked the post */
+        get: operations["PostsController_likers_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/posts/{postId}/poll-vote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set my vote in the poll of a post */
+        put: operations["PostsController_vote_v1"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1966,7 +3280,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** A signed slot to upload a picture for a photo wall */
-        post: operations["EventsController_photoTicket_v1"];
+        post: operations["EventMediaController_photoTicket_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1981,97 +3295,9 @@ export interface paths {
             cookie?: never;
         };
         /** Pictures from the events of a circle, newest first */
-        get: operations["EventsController_circlePhotos_v1"];
+        get: operations["EventMediaController_circlePhotos_v1"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/events/{eventId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One event */
-        get: operations["EventsController_detail_v1"];
-        put?: never;
-        post?: never;
-        /** Cancel my event; paid tickets get refund requests */
-        delete: operations["EventsController_cancel_v1"];
-        options?: never;
-        head?: never;
-        /** Change my event before it starts */
-        patch: operations["EventsController_update_v1"];
-        trace?: never;
-    };
-    "/v1/events/{eventId}/registration": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** RSVP or ask for a ticket (repeating it changes nothing) */
-        post: operations["EventsController_register_v1"];
-        /** Take my request back or give up my free seat */
-        delete: operations["EventsController_leave_v1"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/events/{eventId}/attendees": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Who asked, who has to pay, who is coming (hosts only) */
-        get: operations["EventsController_attendees_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/events/{eventId}/attendees/{registrationId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Accept or decline a request (hosts only) */
-        post: operations["EventsController_decide_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/events/{eventId}/co-host": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Accept or decline being a co-host */
-        post: operations["EventsController_coHost_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2086,10 +3312,10 @@ export interface paths {
             cookie?: never;
         };
         /** The photo wall of an event, newest first */
-        get: operations["EventsController_wall_v1"];
+        get: operations["EventMediaController_wall_v1"];
         put?: never;
         /** Add an uploaded picture to the wall (attendees only) */
-        post: operations["EventsController_addPhoto_v1"];
+        post: operations["EventMediaController_addPhoto_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2107,13 +3333,31 @@ export interface paths {
         put?: never;
         post?: never;
         /** Remove a picture I added, or any picture of my event */
-        delete: operations["EventsController_removePhoto_v1"];
+        delete: operations["EventMediaController_removePhoto_v1"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/events/{eventId}/invites": {
+    "/v1/events/{eventId}/clips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Clips from an event, newest first */
+        get: operations["EventMediaController_clips_v1"];
+        put?: never;
+        /** Share an uploaded clip from the event (attendees only) */
+        post: operations["EventMediaController_addClip_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/events/{eventId}/clips/{clipId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2122,23 +3366,40 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Ask connections to come */
-        post: operations["EventsController_invite_v1"];
-        delete?: never;
+        post?: never;
+        /** Remove a clip I shared, or any clip of my event */
+        delete: operations["EventMediaController_removeClip_v1"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/events/{eventId}/reviews": {
+    "/v1/chats/{chatId}/games": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** What people said about the host */
-        get: operations["EventsController_hostReviews_v1"];
+        get?: never;
+        put?: never;
+        /** Challenge this chat to a game; the first to accept plays */
+        post: operations["GamesController_challenge_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chatId}/games/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The newest game in this chat that I play or can still join */
+        get: operations["GamesController_current_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2147,24 +3408,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/events/{eventId}/review": {
+    "/v1/games/leaderboard": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** The best players of a game in my country */
+        get: operations["GamesController_leaderboard_v1"];
         put?: never;
-        /** Rate the host of an event I attended */
-        post: operations["EventsController_review_v1"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/events/{eventId}/report": {
+    "/v1/games/{gameId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A game as I may see it now */
+        get: operations["GamesController_view_v1"];
+        put?: never;
+        post?: never;
+        /** Take back or decline a challenge, or leave a lobby */
+        delete: operations["GamesController_cancel_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/games/{gameId}/join": {
         parameters: {
             query?: never;
             header?: never;
@@ -2173,8 +3452,128 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Report an event to the moderators */
-        post: operations["EventsController_report_v1"];
+        /** Accept a challenge, or sit down for a group game */
+        post: operations["GamesController_join_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/games/{gameId}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a group game with everybody who joined */
+        post: operations["GamesController_start_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/games/{gameId}/moves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Play. The answer is the game after the move */
+        post: operations["GamesController_play_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/games/{gameId}/resign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give up a duel; the other player wins */
+        post: operations["GamesController_resign_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/users/{userId}/trust-score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Give, or change, my score of somebody out of 5 */
+        put: operations["TrustScoresController_rate_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/face-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where my photo verification stands */
+        get: operations["FaceCheckController_status_v1"];
+        put?: never;
+        /** Send the uploaded selfie to be compared with my main photo */
+        post: operations["FaceCheckController_submit_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/face-check/upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A signed slot to upload the selfie */
+        post: operations["FaceCheckController_upload_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask for a suspension or ban to be looked at again */
+        post: operations["AppealsController_submit_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2226,6 +3625,23 @@ export interface paths {
         put?: never;
         /** Send the receipt for my ticket (repeating it changes nothing) */
         post: operations["PaymentsController_submit_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/payments/refundable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My ticket payments I can still ask a refund for */
+        get: operations["PaymentsController_refundable_v1"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2284,15 +3700,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/chats": {
+    "/v1/circles/{circleId}/voice": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** My chats of one tab, most recently active first */
-        get: operations["ChatController_list_v1"];
+        /** Who is in the voice room (members) */
+        get: operations["VoiceController_room_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2301,24 +3717,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/chats/unread-count": {
+    "/v1/circles/{circleId}/voice/join": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** How many chats have something new */
-        get: operations["ChatController_unread_v1"];
+        get?: never;
         put?: never;
+        /** Take one of the ten places, microphone off */
+        post: operations["VoiceController_join_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/circles/{circleId}/voice/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** I am still here, and my microphone is on or off. Every 15 seconds */
+        put: operations["VoiceController_here_v1"];
         post?: never;
-        delete?: never;
+        /** Leave the voice room */
+        delete: operations["VoiceController_leave_v1"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/chats/open": {
+    "/v1/circles/{circleId}/voice/participants/{userId}/mute": {
         parameters: {
             query?: never;
             header?: never;
@@ -2327,85 +3761,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** The chat with a person, or of a circle, event or plan */
-        post: operations["ChatController_open_v1"];
+        /** Turn somebody's microphone off (admins) */
+        post: operations["VoiceController_mute_v1"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/chats/groups": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Start a group of connections */
-        post: operations["ChatController_createGroup_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/chats/media-upload-url": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** A signed slot to upload a picture or voice note */
-        post: operations["ChatController_mediaTicket_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/chats/{chatId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One chat: its name, what I may do, and who has seen it */
-        get: operations["ChatController_detail_v1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Rename a group (admins) */
-        patch: operations["ChatController_rename_v1"];
-        trace?: never;
-    };
-    "/v1/chats/{chatId}/members": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Who is in the chat */
-        get: operations["ChatController_members_v1"];
-        put?: never;
-        /** Add connections to a group (admins) */
-        post: operations["ChatController_addMembers_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/chats/{chatId}/members/{userId}": {
+    "/v1/circles/{circleId}/voice/participants/{userId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -2415,118 +3779,14 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Remove someone (admins), or leave the group */
-        delete: operations["ChatController_removeMember_v1"];
+        /** Take somebody out of the room for a while (admins) */
+        delete: operations["VoiceController_remove_v1"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/chats/{chatId}/mute": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Silence this chat for a while, or turn it back on */
-        put: operations["ChatController_mute_v1"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/chats/{chatId}/read": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** I have seen everything up to this message */
-        put: operations["ChatController_read_v1"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/chats/{chatId}/messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Messages, newest first; older with `before`, newer with `after` */
-        get: operations["ChatController_history_v1"];
-        put?: never;
-        /** Send a message */
-        post: operations["ChatController_send_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/chats/{chatId}/messages/{messageId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One message, as it is now */
-        get: operations["ChatController_one_v1"];
-        put?: never;
-        post?: never;
-        /** Remove my message (or any, as an admin of the chat) */
-        delete: operations["ChatController_remove_v1"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/chats/{chatId}/messages/{messageId}/reactions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Add or take back a reaction */
-        put: operations["ChatController_react_v1"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/chats/{chatId}/messages/{messageId}/vote": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Set my vote in a poll */
-        put: operations["ChatController_vote_v1"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/chats/{chatId}/messages/{messageId}/report": {
+    "/v1/chats/{chatId}/call": {
         parameters: {
             query?: never;
             header?: never;
@@ -2535,8 +3795,452 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Report a message to the moderators */
-        post: operations["ChatController_report_v1"];
+        /** Call the other person of this chat */
+        post: operations["CallsController_start_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/calls/{callId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of my calls as it is now */
+        get: operations["CallsController_one_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/calls/{callId}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pick up, or come back into a call that is going on */
+        post: operations["CallsController_answer_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/calls/{callId}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hang up, say no, or stop ringing */
+        post: operations["CallsController_end_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where I stand: likes left, Meet Plus, boost and the counts */
+        get: operations["MeetController_status_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meet/deck": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The next people to show */
+        get: operations["MeetController_deck_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meet/swipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Like or pass */
+        post: operations["MeetController_swipe_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meet/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Message someone before matching (Meet Premium, 10 a month) */
+        post: operations["MeetController_message_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meet/travel/cities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cities of my country that Travel Mode can go to */
+        get: operations["MeetController_travelCities_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meet/travel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Browse another city (the first day is free), or go back home */
+        put: operations["MeetController_goTo_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meet/liked-you": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who liked me and has no answer yet (monthly Plus or Premium) */
+        get: operations["MeetController_likedYou_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meet/viewers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Who opened my profile (Meet Plus) */
+        get: operations["MeetController_viewers_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meet/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My own card as others see it */
+        get: operations["MeetController_preview_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meet/location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Where I am, for distances (only while I share them) */
+        put: operations["MeetController_location_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meet/boost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a boost: 12 hours near the top of decks */
+        post: operations["MeetController_boost_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billing/webhook/revenuecat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Store events: subscriptions and boosts sold */
+        post: operations["BillingController_revenuecat_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/gifs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GIFs for these words, or the popular ones */
+        get: operations["GifsController_find_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/thrift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What is for sale in my city, newest first (and search) */
+        get: operations["ThriftController_browse_v1"];
+        put?: never;
+        /** Offer something for sale; it is listed once a moderator approves it */
+        post: operations["ThriftController_create_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/thrift/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My listings, whatever became of them */
+        get: operations["ThriftController_mine_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/thrift/photo-upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Step 1 of selling something: a signed slot for its picture */
+        post: operations["ThriftController_photoTicket_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/thrift/{listingId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One item and who sells it */
+        get: operations["ThriftController_detail_v1"];
+        put?: never;
+        post?: never;
+        /** Take my item off the list */
+        delete: operations["ThriftController_remove_v1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/thrift/{listingId}/sold": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark my item as sold */
+        post: operations["ThriftController_sold_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/thrift/{listingId}/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open a chat with the seller; the two need not be connected */
+        post: operations["ThriftController_contact_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/thrift/{listingId}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report an item to the moderators */
+        post: operations["ThriftController_report_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/promos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Offers running now in my city */
+        get: operations["GrowthController_promos_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/support": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How to help with advertising in my city, and who already does */
+        get: operations["GrowthController_support_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/recaps/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Last week in my city: its numbers, who stood out, and my own week */
+        get: operations["RecapsController_latest_v1"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3239,125 +4943,10 @@ export interface operations {
             };
         };
     };
-    AdminLoginController_login_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    email: string;
-                    password: string;
-                    totp?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        token: string;
-                        expiresIn: number;
-                        requiresTwoFactorSetup: boolean;
-                    };
-                };
-            };
-        };
-    };
-    AdminAccountController_me_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        email: string;
-                        displayName: string;
-                        /** @enum {string} */
-                        role: "SUPER_ADMIN" | "ADMIN" | "MODERATOR" | "FINANCE" | "SUPPORT";
-                        twoFactorEnabled: boolean;
-                    };
-                };
-            };
-        };
-    };
-    AdminAccountController_setup_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        secret: string;
-                        otpauthUrl: string;
-                    };
-                };
-            };
-        };
-    };
-    AdminAccountController_confirm_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    code: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        token: string;
-                        expiresIn: number;
-                        requiresTwoFactorSetup: boolean;
-                    };
-                };
-            };
-        };
-    };
-    AdminUsersController_list_v1: {
+    ChatController_list_v1: {
         parameters: {
             query?: {
-                status?: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
-                /** @description Name or email */
-                q?: string;
+                tab?: "people" | "circles" | "events";
                 cursor?: string;
                 limit?: number;
             };
@@ -3375,1022 +4964,26 @@ export interface operations {
                 content: {
                     "application/json": {
                         items: {
-                            /** Format: uuid */
-                            id: string;
-                            displayName: string;
-                            email: string;
                             /** @enum {string} */
-                            status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
-                            city: string | null;
-                            profileCompletion: number;
-                            emailVerified: boolean;
-                            onboardingCompleted: boolean;
-                            photoCount: number;
-                            openReports: number;
-                            /** Format: date-time */
-                            createdAt: string;
-                        }[];
-                        nextCursor: string | null;
-                    };
-                };
-            };
-        };
-    };
-    AdminUsersController_detail_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        email: string;
-                        displayName: string;
-                        /** @enum {string} */
-                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
-                        emailVerified: boolean;
-                        onboardingCompleted: boolean;
-                        /** @enum {string} */
-                        language: "en" | "ar";
-                        bio: string | null;
-                        university: string | null;
-                        workplace: string | null;
-                        city: {
+                            kind: "direct" | "group" | "event" | "plan" | "circle";
                             /** Format: uuid */
-                            id: string;
-                            name: string;
-                            nameAr: string | null;
-                        } | null;
-                        dateOfBirth: string | null;
-                        ageRange: string | null;
-                        /** @enum {string|null} */
-                        gender: "MALE" | "FEMALE" | "OTHER" | null;
-                        photos: {
+                            conversationId: string | null;
                             /** Format: uuid */
-                            id: string;
-                            url: string;
-                            position: number;
-                            isMain: boolean;
-                            /** @enum {string} */
-                            status: "PENDING" | "APPROVED" | "REJECTED";
-                        }[];
-                        teach: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        learn: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        interests: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        prompts: {
-                            /** Format: uuid */
-                            questionId: string;
-                            question: string;
-                            answer: string;
-                            position: number;
-                        }[];
-                        completion: {
-                            percent: number;
-                            /** @enum {string|null} */
-                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
-                        };
-                        trustScore: number;
-                        isPhotoVerified: boolean;
-                        hostRating: {
-                            average: number;
-                            count: number;
-                        };
-                        pendingChangeRequests: ("NAME" | "GENDER")[];
-                        /** @description Why the profile was sent back, if an admin asked for changes */
-                        lastApprovalNote: string | null;
-                        statusReason: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                        /** Format: date-time */
-                        lastActiveAt: string | null;
-                        /** Format: date-time */
-                        approvedAt: string | null;
-                        openReports: number;
-                        activeSessions: number;
-                    };
-                };
-            };
-        };
-    };
-    AdminUsersController_approve_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        /** @enum {string} */
-                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
-                    };
-                };
-            };
-        };
-    };
-    AdminUsersController_requestChanges_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    reason: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        /** @enum {string} */
-                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
-                    };
-                };
-            };
-        };
-    };
-    AdminUsersController_suspend_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    reason: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        /** @enum {string} */
-                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
-                    };
-                };
-            };
-        };
-    };
-    AdminUsersController_ban_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    reason: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        /** @enum {string} */
-                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
-                    };
-                };
-            };
-        };
-    };
-    AdminUsersController_restore_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    reason?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        /** @enum {string} */
-                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
-                    };
-                };
-            };
-        };
-    };
-    AdminQueuesController_takeDown_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    resolution?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        /** @enum {string} */
-                        status: "ACTIONED";
-                    };
-                };
-            };
-        };
-    };
-    AdminQueuesController_requests_v1: {
-        parameters: {
-            query?: {
-                status?: "PENDING" | "APPROVED" | "REJECTED";
-                cursor?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: {
-                            /** Format: uuid */
-                            id: string;
-                            /** @enum {string} */
-                            field: "NAME" | "GENDER";
-                            currentValue: string | null;
-                            newValue: string;
-                            /** @enum {string} */
-                            status: "PENDING" | "APPROVED" | "REJECTED";
-                            reason: string | null;
-                            user: {
-                                /** Format: uuid */
-                                id: string;
-                                displayName: string;
-                                email: string;
-                            };
-                            /** Format: date-time */
-                            createdAt: string;
-                        }[];
-                        nextCursor: string | null;
-                    };
-                };
-            };
-        };
-    };
-    AdminQueuesController_decide_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @enum {string} */
-                    decision: "approve" | "reject";
-                    reason?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        /** @enum {string} */
-                        status: "APPROVED" | "REJECTED";
-                    };
-                };
-            };
-        };
-    };
-    AdminQueuesController_reports_v1: {
-        parameters: {
-            query?: {
-                status?: "OPEN" | "REVIEWING" | "ACTIONED" | "DISMISSED";
-                cursor?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: {
-                            /** Format: uuid */
-                            id: string;
-                            targetType: string;
-                            /** Format: uuid */
-                            targetId: string;
-                            targetName: string | null;
-                            reason: string;
-                            details: string | null;
-                            /** @enum {string} */
-                            status: "OPEN" | "REVIEWING" | "ACTIONED" | "DISMISSED";
-                            resolution: string | null;
-                            reporter: {
-                                /** Format: uuid */
-                                id: string;
-                                displayName: string;
-                            };
-                            content: {
-                                text: string;
-                                author: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    displayName: string;
-                                };
-                                anonymous: boolean;
-                                removed: boolean;
-                            } | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                        }[];
-                        nextCursor: string | null;
-                    };
-                };
-            };
-        };
-    };
-    AdminQueuesController_resolve_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @enum {string} */
-                    status: "REVIEWING" | "ACTIONED" | "DISMISSED";
-                    resolution?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        /** @enum {string} */
-                        status: "REVIEWING" | "ACTIONED" | "DISMISSED";
-                    };
-                };
-            };
-        };
-    };
-    AdminCirclesController_list_v1: {
-        parameters: {
-            query?: {
-                status?: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
-                cursor?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: {
-                            /** Format: uuid */
-                            id: string;
-                            name: string;
-                            description: string;
-                            category: string;
-                            skill: string | null;
-                            city: string;
-                            coverUrl: string;
-                            showCreator: boolean;
-                            requiresApproval: boolean;
-                            /** @enum {string} */
-                            status: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
-                            memberCount: number;
-                            reviewNote: string | null;
-                            createdBy: {
-                                /** Format: uuid */
-                                id: string;
-                                displayName: string;
-                                email: string;
-                            };
-                            /** Format: date-time */
-                            createdAt: string;
-                        }[];
-                        nextCursor: string | null;
-                    };
-                };
-            };
-        };
-    };
-    AdminCirclesController_decide_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @enum {string} */
-                    decision: "approve" | "reject";
-                    reason?: string;
-                    requiresApproval?: boolean;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        /** @enum {string} */
-                        status: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
-                    };
-                };
-            };
-        };
-    };
-    AdminCirclesController_archive_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    reason?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        /** @enum {string} */
-                        status: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
-                    };
-                };
-            };
-        };
-    };
-    AdminAuditController_list_v1: {
-        parameters: {
-            query?: {
-                entityType?: string;
-                entityId?: string;
-                adminId?: string;
-                cursor?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: {
-                            /** Format: uuid */
-                            id: string;
-                            action: string;
-                            entityType: string;
-                            entityId: string | null;
-                            metadata: {
-                                [key: string]: unknown;
-                            } | null;
-                            admin: {
-                                /** Format: uuid */
-                                id: string;
-                                displayName: string;
-                            };
-                            /** Format: date-time */
-                            createdAt: string;
-                        }[];
-                        nextCursor: string | null;
-                    };
-                };
-            };
-        };
-    };
-    AdminPaymentsController_payments_v1: {
-        parameters: {
-            query?: {
-                status?: "SUBMITTED" | "VERIFIED" | "FAILED" | "REFUNDED";
-                cursor?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: {
-                            /** Format: uuid */
-                            id: string;
-                            status: string;
-                            amountMinor: number;
-                            reference: string | null;
-                            proofUrl: string | null;
-                            user: {
-                                /** Format: uuid */
-                                id: string;
-                                displayName: string;
-                                email: string;
-                            };
-                            event: {
-                                /** Format: uuid */
-                                id: string;
-                                title: string;
-                            } | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                        }[];
-                        nextCursor: string | null;
-                    };
-                };
-            };
-        };
-    };
-    AdminPaymentsController_verify_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        status: string;
-                    };
-                };
-            };
-        };
-    };
-    AdminPaymentsController_reject_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    reason?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        status: string;
-                    };
-                };
-            };
-        };
-    };
-    AdminPaymentsController_refunds_v1: {
-        parameters: {
-            query?: {
-                status?: "OPEN" | "APPROVED" | "REJECTED" | "PAID";
-                cursor?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: {
-                            /** Format: uuid */
-                            id: string;
-                            status: string;
-                            reason: string;
-                            amountMinor: number;
-                            accountDetails: string | null;
-                            user: {
-                                /** Format: uuid */
-                                id: string;
-                                displayName: string;
-                                email: string;
-                            };
-                            event: {
-                                /** Format: uuid */
-                                id: string;
-                                title: string;
-                            } | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                        }[];
-                        nextCursor: string | null;
-                    };
-                };
-            };
-        };
-    };
-    AdminPaymentsController_approve_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        status: string;
-                    };
-                };
-            };
-        };
-    };
-    AdminPaymentsController_refuse_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        status: string;
-                    };
-                };
-            };
-        };
-    };
-    AdminPaymentsController_refunded_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        status: string;
-                    };
-                };
-            };
-        };
-    };
-    AdminPaymentsController_due_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: {
-                            host: {
-                                /** Format: uuid */
-                                id: string;
-                                displayName: string;
-                                email: string;
-                            };
-                            availableMinor: number;
-                            account: {
-                                method: string;
-                                accountTitle: string;
-                                accountNumber: string;
-                            } | null;
-                        }[];
-                    };
-                };
-            };
-        };
-    };
-    AdminPaymentsController_pay_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** Format: uuid */
-                    hostId: string;
-                    reference: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        amountMinor: number;
-                    };
-                };
-            };
-        };
-    };
-    AdminPaymentsController_instructions_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    instructions: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @enum {boolean} */
-                        ok: true;
-                    };
-                };
-            };
-        };
-    };
-    AdminEventsController_list_v1: {
-        parameters: {
-            query?: {
-                when?: "upcoming" | "past";
-                q?: string;
-                cursor?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: {
-                            /** Format: uuid */
-                            id: string;
+                            refId: string;
                             title: string;
-                            host: {
-                                /** Format: uuid */
-                                id: string;
-                                displayName: string;
-                                email: string;
+                            imageUrl: string | null;
+                            lastMessage: {
+                                kind: string;
+                                text: string;
+                                senderName: string | null;
+                                isMine: boolean;
+                                event: string | null;
+                                /** Format: date-time */
+                                at: string;
                             } | null;
-                            city: string;
-                            /** Format: date-time */
-                            startsAt: string;
-                            status: string;
-                            isPaid: boolean;
-                            isFeatured: boolean;
-                            attendeeCount: number;
-                            openReports: number;
+                            unread: number;
+                            muted: boolean;
+                            activeNow: boolean;
                         }[];
                         nextCursor: string | null;
                     };
@@ -4398,109 +4991,7 @@ export interface operations {
             };
         };
     };
-    AdminEventsController_feature_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    featured: boolean;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @enum {boolean} */
-                        ok: true;
-                    };
-                };
-            };
-        };
-    };
-    AdminEventsController_cancel_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    reason?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @enum {boolean} */
-                        ok: true;
-                    };
-                };
-            };
-        };
-    };
-    NotificationsController_list_v1: {
-        parameters: {
-            query?: {
-                /** @description Opaque cursor from the previous page */
-                cursor?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: {
-                            /** Format: uuid */
-                            id: string;
-                            type: string;
-                            title: string | null;
-                            body: string | null;
-                            data: {
-                                [key: string]: unknown;
-                            } | null;
-                            /** Format: date-time */
-                            readAt: string | null;
-                            /** Format: date-time */
-                            createdAt: string;
-                        }[];
-                        nextCursor: string | null;
-                    };
-                };
-            };
-        };
-    };
-    NotificationsController_unread_v1: {
+    ChatController_unread_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -4522,37 +5013,7 @@ export interface operations {
             };
         };
     };
-    NotificationsController_markRead_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    ids?: string[];
-                    /** @enum {boolean} */
-                    all?: true;
-                };
-            };
-        };
-        responses: {
-            /** @description How many were marked */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        count: number;
-                    };
-                };
-            };
-        };
-    };
-    NotificationsController_register_v1: {
+    ChatController_open_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -4563,161 +5024,9 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    platform: "ios" | "android";
-                    pushToken: string;
-                    appVersion?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        platform: string;
-                        appVersion: string | null;
-                    };
-                };
-            };
-        };
-    };
-    NotificationsController_remove_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ProfileController_me_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        email: string;
-                        displayName: string;
-                        /** @enum {string} */
-                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
-                        emailVerified: boolean;
-                        onboardingCompleted: boolean;
-                        /** @enum {string} */
-                        language: "en" | "ar";
-                        bio: string | null;
-                        university: string | null;
-                        workplace: string | null;
-                        city: {
-                            /** Format: uuid */
-                            id: string;
-                            name: string;
-                            nameAr: string | null;
-                        } | null;
-                        dateOfBirth: string | null;
-                        ageRange: string | null;
-                        /** @enum {string|null} */
-                        gender: "MALE" | "FEMALE" | "OTHER" | null;
-                        photos: {
-                            /** Format: uuid */
-                            id: string;
-                            url: string;
-                            position: number;
-                            isMain: boolean;
-                            /** @enum {string} */
-                            status: "PENDING" | "APPROVED" | "REJECTED";
-                        }[];
-                        teach: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        learn: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        interests: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        prompts: {
-                            /** Format: uuid */
-                            questionId: string;
-                            question: string;
-                            answer: string;
-                            position: number;
-                        }[];
-                        completion: {
-                            percent: number;
-                            /** @enum {string|null} */
-                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
-                        };
-                        trustScore: number;
-                        isPhotoVerified: boolean;
-                        hostRating: {
-                            average: number;
-                            count: number;
-                        };
-                        pendingChangeRequests: ("NAME" | "GENDER")[];
-                        /** @description Why the profile was sent back, if an admin asked for changes */
-                        lastApprovalNote: string | null;
-                    };
-                };
-            };
-        };
-    };
-    ProfileController_update_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    bio?: string | null;
-                    university?: string | null;
-                    workplace?: string | null;
+                    kind: "direct" | "event" | "plan" | "circle";
                     /** Format: uuid */
-                    cityId?: string | null;
-                    /** Format: date */
-                    dateOfBirth?: string;
-                    /** @enum {string} */
-                    gender?: "MALE" | "FEMALE" | "OTHER";
-                    /** @enum {string} */
-                    language?: "en" | "ar";
+                    refId: string;
                 };
             };
         };
@@ -4730,174 +5039,13 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** Format: uuid */
-                        id: string;
-                        email: string;
-                        displayName: string;
-                        /** @enum {string} */
-                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
-                        emailVerified: boolean;
-                        onboardingCompleted: boolean;
-                        /** @enum {string} */
-                        language: "en" | "ar";
-                        bio: string | null;
-                        university: string | null;
-                        workplace: string | null;
-                        city: {
-                            /** Format: uuid */
-                            id: string;
-                            name: string;
-                            nameAr: string | null;
-                        } | null;
-                        dateOfBirth: string | null;
-                        ageRange: string | null;
-                        /** @enum {string|null} */
-                        gender: "MALE" | "FEMALE" | "OTHER" | null;
-                        photos: {
-                            /** Format: uuid */
-                            id: string;
-                            url: string;
-                            position: number;
-                            isMain: boolean;
-                            /** @enum {string} */
-                            status: "PENDING" | "APPROVED" | "REJECTED";
-                        }[];
-                        teach: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        learn: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        interests: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        prompts: {
-                            /** Format: uuid */
-                            questionId: string;
-                            question: string;
-                            answer: string;
-                            position: number;
-                        }[];
-                        completion: {
-                            percent: number;
-                            /** @enum {string|null} */
-                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
-                        };
-                        trustScore: number;
-                        isPhotoVerified: boolean;
-                        hostRating: {
-                            average: number;
-                            count: number;
-                        };
-                        pendingChangeRequests: ("NAME" | "GENDER")[];
-                        /** @description Why the profile was sent back, if an admin asked for changes */
-                        lastApprovalNote: string | null;
+                        conversationId: string;
                     };
                 };
             };
         };
     };
-    ProfileController_completeOnboarding_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        email: string;
-                        displayName: string;
-                        /** @enum {string} */
-                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
-                        emailVerified: boolean;
-                        onboardingCompleted: boolean;
-                        /** @enum {string} */
-                        language: "en" | "ar";
-                        bio: string | null;
-                        university: string | null;
-                        workplace: string | null;
-                        city: {
-                            /** Format: uuid */
-                            id: string;
-                            name: string;
-                            nameAr: string | null;
-                        } | null;
-                        dateOfBirth: string | null;
-                        ageRange: string | null;
-                        /** @enum {string|null} */
-                        gender: "MALE" | "FEMALE" | "OTHER" | null;
-                        photos: {
-                            /** Format: uuid */
-                            id: string;
-                            url: string;
-                            position: number;
-                            isMain: boolean;
-                            /** @enum {string} */
-                            status: "PENDING" | "APPROVED" | "REJECTED";
-                        }[];
-                        teach: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        learn: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        interests: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        prompts: {
-                            /** Format: uuid */
-                            questionId: string;
-                            question: string;
-                            answer: string;
-                            position: number;
-                        }[];
-                        completion: {
-                            percent: number;
-                            /** @enum {string|null} */
-                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
-                        };
-                        trustScore: number;
-                        isPhotoVerified: boolean;
-                        hostRating: {
-                            average: number;
-                            count: number;
-                        };
-                        pendingChangeRequests: ("NAME" | "GENDER")[];
-                        /** @description Why the profile was sent back, if an admin asked for changes */
-                        lastApprovalNote: string | null;
-                    };
-                };
-            };
-        };
-    };
-    ProfileController_skills_v1: {
+    ChatController_createGroup_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -4907,445 +5055,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    teach: string[];
-                    learn: string[];
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        email: string;
-                        displayName: string;
-                        /** @enum {string} */
-                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
-                        emailVerified: boolean;
-                        onboardingCompleted: boolean;
-                        /** @enum {string} */
-                        language: "en" | "ar";
-                        bio: string | null;
-                        university: string | null;
-                        workplace: string | null;
-                        city: {
-                            /** Format: uuid */
-                            id: string;
-                            name: string;
-                            nameAr: string | null;
-                        } | null;
-                        dateOfBirth: string | null;
-                        ageRange: string | null;
-                        /** @enum {string|null} */
-                        gender: "MALE" | "FEMALE" | "OTHER" | null;
-                        photos: {
-                            /** Format: uuid */
-                            id: string;
-                            url: string;
-                            position: number;
-                            isMain: boolean;
-                            /** @enum {string} */
-                            status: "PENDING" | "APPROVED" | "REJECTED";
-                        }[];
-                        teach: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        learn: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        interests: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        prompts: {
-                            /** Format: uuid */
-                            questionId: string;
-                            question: string;
-                            answer: string;
-                            position: number;
-                        }[];
-                        completion: {
-                            percent: number;
-                            /** @enum {string|null} */
-                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
-                        };
-                        trustScore: number;
-                        isPhotoVerified: boolean;
-                        hostRating: {
-                            average: number;
-                            count: number;
-                        };
-                        pendingChangeRequests: ("NAME" | "GENDER")[];
-                        /** @description Why the profile was sent back, if an admin asked for changes */
-                        lastApprovalNote: string | null;
-                    };
-                };
-            };
-        };
-    };
-    ProfileController_interests_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    interestIds: string[];
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        email: string;
-                        displayName: string;
-                        /** @enum {string} */
-                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
-                        emailVerified: boolean;
-                        onboardingCompleted: boolean;
-                        /** @enum {string} */
-                        language: "en" | "ar";
-                        bio: string | null;
-                        university: string | null;
-                        workplace: string | null;
-                        city: {
-                            /** Format: uuid */
-                            id: string;
-                            name: string;
-                            nameAr: string | null;
-                        } | null;
-                        dateOfBirth: string | null;
-                        ageRange: string | null;
-                        /** @enum {string|null} */
-                        gender: "MALE" | "FEMALE" | "OTHER" | null;
-                        photos: {
-                            /** Format: uuid */
-                            id: string;
-                            url: string;
-                            position: number;
-                            isMain: boolean;
-                            /** @enum {string} */
-                            status: "PENDING" | "APPROVED" | "REJECTED";
-                        }[];
-                        teach: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        learn: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        interests: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        prompts: {
-                            /** Format: uuid */
-                            questionId: string;
-                            question: string;
-                            answer: string;
-                            position: number;
-                        }[];
-                        completion: {
-                            percent: number;
-                            /** @enum {string|null} */
-                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
-                        };
-                        trustScore: number;
-                        isPhotoVerified: boolean;
-                        hostRating: {
-                            average: number;
-                            count: number;
-                        };
-                        pendingChangeRequests: ("NAME" | "GENDER")[];
-                        /** @description Why the profile was sent back, if an admin asked for changes */
-                        lastApprovalNote: string | null;
-                    };
-                };
-            };
-        };
-    };
-    ProfileController_prompts_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    answers: {
-                        /** Format: uuid */
-                        questionId: string;
-                        answer: string;
-                    }[];
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        email: string;
-                        displayName: string;
-                        /** @enum {string} */
-                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
-                        emailVerified: boolean;
-                        onboardingCompleted: boolean;
-                        /** @enum {string} */
-                        language: "en" | "ar";
-                        bio: string | null;
-                        university: string | null;
-                        workplace: string | null;
-                        city: {
-                            /** Format: uuid */
-                            id: string;
-                            name: string;
-                            nameAr: string | null;
-                        } | null;
-                        dateOfBirth: string | null;
-                        ageRange: string | null;
-                        /** @enum {string|null} */
-                        gender: "MALE" | "FEMALE" | "OTHER" | null;
-                        photos: {
-                            /** Format: uuid */
-                            id: string;
-                            url: string;
-                            position: number;
-                            isMain: boolean;
-                            /** @enum {string} */
-                            status: "PENDING" | "APPROVED" | "REJECTED";
-                        }[];
-                        teach: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        learn: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        interests: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        prompts: {
-                            /** Format: uuid */
-                            questionId: string;
-                            question: string;
-                            answer: string;
-                            position: number;
-                        }[];
-                        completion: {
-                            percent: number;
-                            /** @enum {string|null} */
-                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
-                        };
-                        trustScore: number;
-                        isPhotoVerified: boolean;
-                        hostRating: {
-                            average: number;
-                            count: number;
-                        };
-                        pendingChangeRequests: ("NAME" | "GENDER")[];
-                        /** @description Why the profile was sent back, if an admin asked for changes */
-                        lastApprovalNote: string | null;
-                    };
-                };
-            };
-        };
-    };
-    ProfileController_getSettings_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        pushMessages: boolean;
-                        pushAllMention: boolean;
-                        pushConnections: boolean;
-                        pushCommunities: boolean;
-                        pushEvents: boolean;
-                        pushGames: boolean;
-                        pushDiscovery: boolean;
-                        emailUpcomingEvents: boolean;
-                        emailPlanReplies: boolean;
-                        showOnMeet: boolean;
-                        smallGroupActivities: boolean;
-                        readReceipts: boolean;
-                        showActiveStatus: boolean;
-                        activityToFriends: boolean;
-                        weeklyRecap: boolean;
-                        shareDistance: boolean;
-                        /** @enum {string} */
-                        darkMode: "system" | "light" | "dark";
-                    };
-                };
-            };
-        };
-    };
-    ProfileController_updateSettings_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    pushMessages?: boolean;
-                    pushAllMention?: boolean;
-                    pushConnections?: boolean;
-                    pushCommunities?: boolean;
-                    pushEvents?: boolean;
-                    pushGames?: boolean;
-                    pushDiscovery?: boolean;
-                    emailUpcomingEvents?: boolean;
-                    emailPlanReplies?: boolean;
-                    showOnMeet?: boolean;
-                    smallGroupActivities?: boolean;
-                    readReceipts?: boolean;
-                    showActiveStatus?: boolean;
-                    activityToFriends?: boolean;
-                    weeklyRecap?: boolean;
-                    shareDistance?: boolean;
-                    /** @enum {string} */
-                    darkMode?: "system" | "light" | "dark";
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        pushMessages: boolean;
-                        pushAllMention: boolean;
-                        pushConnections: boolean;
-                        pushCommunities: boolean;
-                        pushEvents: boolean;
-                        pushGames: boolean;
-                        pushDiscovery: boolean;
-                        emailUpcomingEvents: boolean;
-                        emailPlanReplies: boolean;
-                        showOnMeet: boolean;
-                        smallGroupActivities: boolean;
-                        readReceipts: boolean;
-                        showActiveStatus: boolean;
-                        activityToFriends: boolean;
-                        weeklyRecap: boolean;
-                        shareDistance: boolean;
-                        /** @enum {string} */
-                        darkMode: "system" | "light" | "dark";
-                    };
-                };
-            };
-        };
-    };
-    ProfileController_listRequests_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        /** @enum {string} */
-                        field: "NAME" | "GENDER";
-                        newValue: string;
-                        /** @enum {string} */
-                        status: "PENDING" | "APPROVED" | "REJECTED";
-                        reason: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
-                    }[];
-                };
-            };
-        };
-    };
-    ProfileController_createRequest_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @enum {string} */
-                    field: "NAME";
-                    newValue: string;
-                } | {
-                    /** @enum {string} */
-                    field: "GENDER";
-                    /** @enum {string} */
-                    newValue: "MALE" | "FEMALE" | "OTHER";
+                    title: string;
+                    memberIds: string[];
                 };
             };
         };
@@ -5358,21 +5069,13 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** Format: uuid */
-                        id: string;
-                        /** @enum {string} */
-                        field: "NAME" | "GENDER";
-                        newValue: string;
-                        /** @enum {string} */
-                        status: "PENDING" | "APPROVED" | "REJECTED";
-                        reason: string | null;
-                        /** Format: date-time */
-                        createdAt: string;
+                        conversationId: string;
                     };
                 };
             };
         };
     };
-    PhotosController_uploadUrl_v1: {
+    ChatController_mediaTicket_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -5383,7 +5086,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    contentType: "image/jpeg" | "image/png" | "image/webp";
+                    contentType: "image/jpeg" | "image/png" | "image/webp" | "video/mp4" | "video/quicktime" | "audio/mp4" | "audio/m4a" | "audio/aac" | "audio/mpeg" | "audio/webm";
                     sizeBytes: number;
                 };
             };
@@ -5407,17 +5110,367 @@ export interface operations {
             };
         };
     };
-    PhotosController_register_v1: {
+    ChatController_detail_v1: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        conversationId: string;
+                        /** @enum {string} */
+                        kind: "direct" | "group" | "event" | "plan" | "circle";
+                        /** Format: uuid */
+                        refId: string;
+                        title: string;
+                        imageUrl: string | null;
+                        memberCount: number;
+                        isAdmin: boolean;
+                        canSend: boolean;
+                        /** @enum {string|null} */
+                        closedReason: "blocked" | "not_connected" | "closed" | null;
+                        muted: boolean;
+                        alerts: boolean;
+                        activeNow: boolean;
+                        /** Format: uuid */
+                        seenMessageId: string | null;
+                    };
+                };
+            };
+        };
+    };
+    ChatController_clear_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_rename_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
             cookie?: never;
         };
         requestBody: {
             content: {
                 "application/json": {
-                    key: string;
+                    title: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_members_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            isAdmin: boolean;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    ChatController_addMembers_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    userIds: string[];
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_removeMember_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_mute_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    hours: number | null;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_read_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    messageId: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_history_v1: {
+        parameters: {
+            query?: {
+                before?: string;
+                until?: string;
+                after?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            conversationId: string;
+                            /** @enum {string} */
+                            kind: "TEXT" | "IMAGE" | "GIF" | "VOICE" | "VIDEO" | "POLL" | "GAME" | "SYSTEM";
+                            body: string;
+                            mediaUrl: string | null;
+                            posterUrl: string | null;
+                            durationMs: number | null;
+                            sender: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            } | null;
+                            /** @enum {string|null} */
+                            senderRole: "host" | null;
+                            isMine: boolean;
+                            deleted: boolean;
+                            mentionsAll: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                            replyTo: {
+                                /** Format: uuid */
+                                id: string;
+                                text: string;
+                                senderName: string | null;
+                            } | null;
+                            reactions: {
+                                emoji: string;
+                                count: number;
+                                mine: boolean;
+                            }[];
+                            poll: {
+                                allowMultiple: boolean;
+                                totalVotes: number;
+                                options: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    text: string;
+                                    voteCount: number;
+                                    votedByMe: boolean;
+                                }[];
+                            } | null;
+                            game: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                type: "EIGHT_BALL_POOL" | "CONNECT_FOUR" | "SCRABBLE" | "SEQUENCE" | "LUDO" | "HANGMAN" | "DRAW_AND_GUESS" | "BULLSEYE" | "DOTS_AND_BOXES" | "KNOCKOUT" | "CHESS" | "TRIVIA_NIGHT" | "HOT_TAKES";
+                                /** @enum {string} */
+                                status: "CHALLENGE_OPEN" | "ACTIVE" | "FINISHED" | "CANCELLED";
+                                clock: string | null;
+                                /** Format: uuid */
+                                createdById: string;
+                                /** Format: uuid */
+                                turnUserId: string | null;
+                                players: {
+                                    user: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        displayName: string;
+                                        photoUrl: string | null;
+                                        city: string | null;
+                                        ageRange: string | null;
+                                        isPhotoVerified: boolean;
+                                    };
+                                    /** @enum {string|null} */
+                                    result: "WIN" | "LOSS" | "DRAW" | null;
+                                    score: number;
+                                }[];
+                                playerCount: number;
+                                joined: boolean;
+                            } | null;
+                            system: {
+                                event: string;
+                                actorName: string | null;
+                                targetName: string | null;
+                            } | null;
+                        }[];
+                        hasMore: boolean;
+                    };
+                };
+            };
+        };
+    };
+    ChatController_send_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default TEXT
+                     * @enum {string}
+                     */
+                    kind?: "TEXT" | "IMAGE" | "GIF" | "VOICE" | "VIDEO" | "POLL";
+                    /** @default  */
+                    body?: string;
+                    mediaKey?: string;
+                    posterKey?: string;
+                    gifUrl?: string;
+                    durationMs?: number;
+                    poll?: {
+                        options: string[];
+                        /** @default false */
+                        allowMultiple?: boolean;
+                    };
+                    /** Format: uuid */
+                    replyToId?: string;
+                    /** Format: uuid */
+                    clientId?: string;
                 };
             };
         };
@@ -5431,86 +5484,210 @@ export interface operations {
                     "application/json": {
                         /** Format: uuid */
                         id: string;
-                        email: string;
-                        displayName: string;
+                        /** Format: uuid */
+                        conversationId: string;
                         /** @enum {string} */
-                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
-                        emailVerified: boolean;
-                        onboardingCompleted: boolean;
-                        /** @enum {string} */
-                        language: "en" | "ar";
-                        bio: string | null;
-                        university: string | null;
-                        workplace: string | null;
-                        city: {
+                        kind: "TEXT" | "IMAGE" | "GIF" | "VOICE" | "VIDEO" | "POLL" | "GAME" | "SYSTEM";
+                        body: string;
+                        mediaUrl: string | null;
+                        posterUrl: string | null;
+                        durationMs: number | null;
+                        sender: {
                             /** Format: uuid */
                             id: string;
-                            name: string;
-                            nameAr: string | null;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
                         } | null;
-                        dateOfBirth: string | null;
-                        ageRange: string | null;
                         /** @enum {string|null} */
-                        gender: "MALE" | "FEMALE" | "OTHER" | null;
-                        photos: {
+                        senderRole: "host" | null;
+                        isMine: boolean;
+                        deleted: boolean;
+                        mentionsAll: boolean;
+                        /** Format: date-time */
+                        createdAt: string;
+                        replyTo: {
                             /** Format: uuid */
                             id: string;
-                            url: string;
-                            position: number;
-                            isMain: boolean;
-                            /** @enum {string} */
-                            status: "PENDING" | "APPROVED" | "REJECTED";
-                        }[];
-                        teach: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        learn: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        interests: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        prompts: {
-                            /** Format: uuid */
-                            questionId: string;
-                            question: string;
-                            answer: string;
-                            position: number;
-                        }[];
-                        completion: {
-                            percent: number;
-                            /** @enum {string|null} */
-                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
-                        };
-                        trustScore: number;
-                        isPhotoVerified: boolean;
-                        hostRating: {
-                            average: number;
+                            text: string;
+                            senderName: string | null;
+                        } | null;
+                        reactions: {
+                            emoji: string;
                             count: number;
-                        };
-                        pendingChangeRequests: ("NAME" | "GENDER")[];
-                        /** @description Why the profile was sent back, if an admin asked for changes */
-                        lastApprovalNote: string | null;
+                            mine: boolean;
+                        }[];
+                        poll: {
+                            allowMultiple: boolean;
+                            totalVotes: number;
+                            options: {
+                                /** Format: uuid */
+                                id: string;
+                                text: string;
+                                voteCount: number;
+                                votedByMe: boolean;
+                            }[];
+                        } | null;
+                        game: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            type: "EIGHT_BALL_POOL" | "CONNECT_FOUR" | "SCRABBLE" | "SEQUENCE" | "LUDO" | "HANGMAN" | "DRAW_AND_GUESS" | "BULLSEYE" | "DOTS_AND_BOXES" | "KNOCKOUT" | "CHESS" | "TRIVIA_NIGHT" | "HOT_TAKES";
+                            /** @enum {string} */
+                            status: "CHALLENGE_OPEN" | "ACTIVE" | "FINISHED" | "CANCELLED";
+                            clock: string | null;
+                            /** Format: uuid */
+                            createdById: string;
+                            /** Format: uuid */
+                            turnUserId: string | null;
+                            players: {
+                                user: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    displayName: string;
+                                    photoUrl: string | null;
+                                    city: string | null;
+                                    ageRange: string | null;
+                                    isPhotoVerified: boolean;
+                                };
+                                /** @enum {string|null} */
+                                result: "WIN" | "LOSS" | "DRAW" | null;
+                                score: number;
+                            }[];
+                            playerCount: number;
+                            joined: boolean;
+                        } | null;
+                        system: {
+                            event: string;
+                            actorName: string | null;
+                            targetName: string | null;
+                        } | null;
                     };
                 };
             };
         };
     };
-    PhotosController_remove_v1: {
+    ChatController_search_v1: {
+        parameters: {
+            query: {
+                q: string;
+                before?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            conversationId: string;
+                            /** @enum {string} */
+                            kind: "TEXT" | "IMAGE" | "GIF" | "VOICE" | "VIDEO" | "POLL" | "GAME" | "SYSTEM";
+                            body: string;
+                            mediaUrl: string | null;
+                            posterUrl: string | null;
+                            durationMs: number | null;
+                            sender: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            } | null;
+                            /** @enum {string|null} */
+                            senderRole: "host" | null;
+                            isMine: boolean;
+                            deleted: boolean;
+                            mentionsAll: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                            replyTo: {
+                                /** Format: uuid */
+                                id: string;
+                                text: string;
+                                senderName: string | null;
+                            } | null;
+                            reactions: {
+                                emoji: string;
+                                count: number;
+                                mine: boolean;
+                            }[];
+                            poll: {
+                                allowMultiple: boolean;
+                                totalVotes: number;
+                                options: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    text: string;
+                                    voteCount: number;
+                                    votedByMe: boolean;
+                                }[];
+                            } | null;
+                            game: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                type: "EIGHT_BALL_POOL" | "CONNECT_FOUR" | "SCRABBLE" | "SEQUENCE" | "LUDO" | "HANGMAN" | "DRAW_AND_GUESS" | "BULLSEYE" | "DOTS_AND_BOXES" | "KNOCKOUT" | "CHESS" | "TRIVIA_NIGHT" | "HOT_TAKES";
+                                /** @enum {string} */
+                                status: "CHALLENGE_OPEN" | "ACTIVE" | "FINISHED" | "CANCELLED";
+                                clock: string | null;
+                                /** Format: uuid */
+                                createdById: string;
+                                /** Format: uuid */
+                                turnUserId: string | null;
+                                players: {
+                                    user: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        displayName: string;
+                                        photoUrl: string | null;
+                                        city: string | null;
+                                        ageRange: string | null;
+                                        isPhotoVerified: boolean;
+                                    };
+                                    /** @enum {string|null} */
+                                    result: "WIN" | "LOSS" | "DRAW" | null;
+                                    score: number;
+                                }[];
+                                playerCount: number;
+                                joined: boolean;
+                            } | null;
+                            system: {
+                                event: string;
+                                actorName: string | null;
+                                targetName: string | null;
+                            } | null;
+                        }[];
+                        hasMore: boolean;
+                    };
+                };
+            };
+        };
+    };
+    ChatController_one_v1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                chatId: string;
+                messageId: string;
             };
             cookie?: never;
         };
@@ -5525,94 +5702,127 @@ export interface operations {
                     "application/json": {
                         /** Format: uuid */
                         id: string;
-                        email: string;
-                        displayName: string;
+                        /** Format: uuid */
+                        conversationId: string;
                         /** @enum {string} */
-                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
-                        emailVerified: boolean;
-                        onboardingCompleted: boolean;
-                        /** @enum {string} */
-                        language: "en" | "ar";
-                        bio: string | null;
-                        university: string | null;
-                        workplace: string | null;
-                        city: {
+                        kind: "TEXT" | "IMAGE" | "GIF" | "VOICE" | "VIDEO" | "POLL" | "GAME" | "SYSTEM";
+                        body: string;
+                        mediaUrl: string | null;
+                        posterUrl: string | null;
+                        durationMs: number | null;
+                        sender: {
                             /** Format: uuid */
                             id: string;
-                            name: string;
-                            nameAr: string | null;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
                         } | null;
-                        dateOfBirth: string | null;
-                        ageRange: string | null;
                         /** @enum {string|null} */
-                        gender: "MALE" | "FEMALE" | "OTHER" | null;
-                        photos: {
+                        senderRole: "host" | null;
+                        isMine: boolean;
+                        deleted: boolean;
+                        mentionsAll: boolean;
+                        /** Format: date-time */
+                        createdAt: string;
+                        replyTo: {
                             /** Format: uuid */
                             id: string;
-                            url: string;
-                            position: number;
-                            isMain: boolean;
-                            /** @enum {string} */
-                            status: "PENDING" | "APPROVED" | "REJECTED";
-                        }[];
-                        teach: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        learn: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        interests: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        prompts: {
-                            /** Format: uuid */
-                            questionId: string;
-                            question: string;
-                            answer: string;
-                            position: number;
-                        }[];
-                        completion: {
-                            percent: number;
-                            /** @enum {string|null} */
-                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
-                        };
-                        trustScore: number;
-                        isPhotoVerified: boolean;
-                        hostRating: {
-                            average: number;
+                            text: string;
+                            senderName: string | null;
+                        } | null;
+                        reactions: {
+                            emoji: string;
                             count: number;
-                        };
-                        pendingChangeRequests: ("NAME" | "GENDER")[];
-                        /** @description Why the profile was sent back, if an admin asked for changes */
-                        lastApprovalNote: string | null;
+                            mine: boolean;
+                        }[];
+                        poll: {
+                            allowMultiple: boolean;
+                            totalVotes: number;
+                            options: {
+                                /** Format: uuid */
+                                id: string;
+                                text: string;
+                                voteCount: number;
+                                votedByMe: boolean;
+                            }[];
+                        } | null;
+                        game: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            type: "EIGHT_BALL_POOL" | "CONNECT_FOUR" | "SCRABBLE" | "SEQUENCE" | "LUDO" | "HANGMAN" | "DRAW_AND_GUESS" | "BULLSEYE" | "DOTS_AND_BOXES" | "KNOCKOUT" | "CHESS" | "TRIVIA_NIGHT" | "HOT_TAKES";
+                            /** @enum {string} */
+                            status: "CHALLENGE_OPEN" | "ACTIVE" | "FINISHED" | "CANCELLED";
+                            clock: string | null;
+                            /** Format: uuid */
+                            createdById: string;
+                            /** Format: uuid */
+                            turnUserId: string | null;
+                            players: {
+                                user: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    displayName: string;
+                                    photoUrl: string | null;
+                                    city: string | null;
+                                    ageRange: string | null;
+                                    isPhotoVerified: boolean;
+                                };
+                                /** @enum {string|null} */
+                                result: "WIN" | "LOSS" | "DRAW" | null;
+                                score: number;
+                            }[];
+                            playerCount: number;
+                            joined: boolean;
+                        } | null;
+                        system: {
+                            event: string;
+                            actorName: string | null;
+                            targetName: string | null;
+                        } | null;
                     };
                 };
             };
         };
     };
-    PhotosController_setMain_v1: {
+    ChatController_remove_v1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                id: string;
+                chatId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ChatController_react_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+                messageId: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
                 "application/json": {
-                    /** @enum {boolean} */
-                    isMain: true;
+                    /** @enum {string} */
+                    emoji: "👍" | "❤️" | "😂" | "😮" | "😢" | "🙏" | "🔥" | "🎉";
+                    on: boolean;
                 };
             };
         };
@@ -5626,89 +5836,242 @@ export interface operations {
                     "application/json": {
                         /** Format: uuid */
                         id: string;
-                        email: string;
-                        displayName: string;
+                        /** Format: uuid */
+                        conversationId: string;
                         /** @enum {string} */
-                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
-                        emailVerified: boolean;
-                        onboardingCompleted: boolean;
-                        /** @enum {string} */
-                        language: "en" | "ar";
-                        bio: string | null;
-                        university: string | null;
-                        workplace: string | null;
-                        city: {
+                        kind: "TEXT" | "IMAGE" | "GIF" | "VOICE" | "VIDEO" | "POLL" | "GAME" | "SYSTEM";
+                        body: string;
+                        mediaUrl: string | null;
+                        posterUrl: string | null;
+                        durationMs: number | null;
+                        sender: {
                             /** Format: uuid */
                             id: string;
-                            name: string;
-                            nameAr: string | null;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
                         } | null;
-                        dateOfBirth: string | null;
-                        ageRange: string | null;
                         /** @enum {string|null} */
-                        gender: "MALE" | "FEMALE" | "OTHER" | null;
-                        photos: {
+                        senderRole: "host" | null;
+                        isMine: boolean;
+                        deleted: boolean;
+                        mentionsAll: boolean;
+                        /** Format: date-time */
+                        createdAt: string;
+                        replyTo: {
                             /** Format: uuid */
                             id: string;
-                            url: string;
-                            position: number;
-                            isMain: boolean;
-                            /** @enum {string} */
-                            status: "PENDING" | "APPROVED" | "REJECTED";
-                        }[];
-                        teach: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        learn: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        interests: {
-                            /** Format: uuid */
-                            id: string;
-                            slug: string;
-                            name: string;
-                        }[];
-                        prompts: {
-                            /** Format: uuid */
-                            questionId: string;
-                            question: string;
-                            answer: string;
-                            position: number;
-                        }[];
-                        completion: {
-                            percent: number;
-                            /** @enum {string|null} */
-                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
-                        };
-                        trustScore: number;
-                        isPhotoVerified: boolean;
-                        hostRating: {
-                            average: number;
+                            text: string;
+                            senderName: string | null;
+                        } | null;
+                        reactions: {
+                            emoji: string;
                             count: number;
-                        };
-                        pendingChangeRequests: ("NAME" | "GENDER")[];
-                        /** @description Why the profile was sent back, if an admin asked for changes */
-                        lastApprovalNote: string | null;
+                            mine: boolean;
+                        }[];
+                        poll: {
+                            allowMultiple: boolean;
+                            totalVotes: number;
+                            options: {
+                                /** Format: uuid */
+                                id: string;
+                                text: string;
+                                voteCount: number;
+                                votedByMe: boolean;
+                            }[];
+                        } | null;
+                        game: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            type: "EIGHT_BALL_POOL" | "CONNECT_FOUR" | "SCRABBLE" | "SEQUENCE" | "LUDO" | "HANGMAN" | "DRAW_AND_GUESS" | "BULLSEYE" | "DOTS_AND_BOXES" | "KNOCKOUT" | "CHESS" | "TRIVIA_NIGHT" | "HOT_TAKES";
+                            /** @enum {string} */
+                            status: "CHALLENGE_OPEN" | "ACTIVE" | "FINISHED" | "CANCELLED";
+                            clock: string | null;
+                            /** Format: uuid */
+                            createdById: string;
+                            /** Format: uuid */
+                            turnUserId: string | null;
+                            players: {
+                                user: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    displayName: string;
+                                    photoUrl: string | null;
+                                    city: string | null;
+                                    ageRange: string | null;
+                                    isPhotoVerified: boolean;
+                                };
+                                /** @enum {string|null} */
+                                result: "WIN" | "LOSS" | "DRAW" | null;
+                                score: number;
+                            }[];
+                            playerCount: number;
+                            joined: boolean;
+                        } | null;
+                        system: {
+                            event: string;
+                            actorName: string | null;
+                            targetName: string | null;
+                        } | null;
                     };
                 };
             };
         };
     };
-    UsersController_get_v1: {
+    ChatController_vote_v1: {
         parameters: {
-            query?: {
-                lang?: "en" | "ar";
-            };
+            query?: never;
             header?: never;
             path: {
-                id: string;
+                chatId: string;
+                messageId: string;
             };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    optionIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        conversationId: string;
+                        /** @enum {string} */
+                        kind: "TEXT" | "IMAGE" | "GIF" | "VOICE" | "VIDEO" | "POLL" | "GAME" | "SYSTEM";
+                        body: string;
+                        mediaUrl: string | null;
+                        posterUrl: string | null;
+                        durationMs: number | null;
+                        sender: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        } | null;
+                        /** @enum {string|null} */
+                        senderRole: "host" | null;
+                        isMine: boolean;
+                        deleted: boolean;
+                        mentionsAll: boolean;
+                        /** Format: date-time */
+                        createdAt: string;
+                        replyTo: {
+                            /** Format: uuid */
+                            id: string;
+                            text: string;
+                            senderName: string | null;
+                        } | null;
+                        reactions: {
+                            emoji: string;
+                            count: number;
+                            mine: boolean;
+                        }[];
+                        poll: {
+                            allowMultiple: boolean;
+                            totalVotes: number;
+                            options: {
+                                /** Format: uuid */
+                                id: string;
+                                text: string;
+                                voteCount: number;
+                                votedByMe: boolean;
+                            }[];
+                        } | null;
+                        game: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            type: "EIGHT_BALL_POOL" | "CONNECT_FOUR" | "SCRABBLE" | "SEQUENCE" | "LUDO" | "HANGMAN" | "DRAW_AND_GUESS" | "BULLSEYE" | "DOTS_AND_BOXES" | "KNOCKOUT" | "CHESS" | "TRIVIA_NIGHT" | "HOT_TAKES";
+                            /** @enum {string} */
+                            status: "CHALLENGE_OPEN" | "ACTIVE" | "FINISHED" | "CANCELLED";
+                            clock: string | null;
+                            /** Format: uuid */
+                            createdById: string;
+                            /** Format: uuid */
+                            turnUserId: string | null;
+                            players: {
+                                user: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    displayName: string;
+                                    photoUrl: string | null;
+                                    city: string | null;
+                                    ageRange: string | null;
+                                    isPhotoVerified: boolean;
+                                };
+                                /** @enum {string|null} */
+                                result: "WIN" | "LOSS" | "DRAW" | null;
+                                score: number;
+                            }[];
+                            playerCount: number;
+                            joined: boolean;
+                        } | null;
+                        system: {
+                            event: string;
+                            actorName: string | null;
+                            targetName: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    ChatController_report_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    reason: "spam" | "harassment" | "fake_profile" | "inappropriate_photos" | "underage" | "scam" | "other";
+                    details?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        ok: true;
+                    };
+                };
+            };
+        };
+    };
+    FriendsController_friendActivity_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -5720,47 +6083,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        displayName: string;
-                        ageRange: string | null;
-                        city: string | null;
-                        bio: string | null;
-                        university: string | null;
-                        workplace: string | null;
-                        photos: {
-                            /** Format: uuid */
-                            id: string;
-                            url: string;
-                            isMain: boolean;
-                        }[];
-                        teach: string[];
-                        learn: string[];
-                        interests: string[];
-                        prompts: {
-                            question: string;
-                            answer: string;
-                        }[];
-                        isPhotoVerified: boolean;
-                        trustScore: number;
-                        hostRating: {
-                            average: number;
-                            count: number;
-                        };
-                        /** Format: date-time */
-                        memberSince: string;
-                        relationship: {
+                        items: {
                             /** @enum {string} */
-                            state: "none" | "connected" | "request_sent" | "request_received";
+                            kind: "circle" | "event";
                             /** Format: uuid */
-                            connectionId: string | null;
-                        };
+                            refId: string;
+                            name: string;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            /** Format: date-time */
+                            at: string;
+                        }[];
                     };
                 };
             };
         };
     };
     FriendsController_myCode_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description 8 characters, valid for 3 days */
+                        code: string;
+                        /** Format: date-time */
+                        expiresAt: string;
+                    };
+                };
+            };
+        };
+    };
+    FriendsController_renewCode_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -6153,6 +6524,152 @@ export interface operations {
             };
         };
     };
+    NotificationsController_list_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            type: string;
+                            title: string | null;
+                            body: string | null;
+                            data: {
+                                [key: string]: unknown;
+                            } | null;
+                            imageUrl: string | null;
+                            /** Format: date-time */
+                            readAt: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    NotificationsController_unread_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        count: number;
+                    };
+                };
+            };
+        };
+    };
+    NotificationsController_markRead_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ids?: string[];
+                    /** @enum {boolean} */
+                    all?: true;
+                };
+            };
+        };
+        responses: {
+            /** @description How many were marked */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        count: number;
+                    };
+                };
+            };
+        };
+    };
+    NotificationsController_register_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    platform: "ios" | "android";
+                    pushToken: string;
+                    appVersion?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        platform: string;
+                        appVersion: string | null;
+                    };
+                };
+            };
+        };
+    };
+    NotificationsController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     CirclesController_discover_v1: {
         parameters: {
             query?: {
@@ -6199,6 +6716,7 @@ export interface operations {
                             status: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
                             /** @enum {string} */
                             myStatus: "none" | "member" | "admin" | "owner" | "requested";
+                            isLounge: boolean;
                         }[];
                         nextCursor: string | null;
                     };
@@ -6253,6 +6771,7 @@ export interface operations {
                         status: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
                         /** @enum {string} */
                         myStatus: "none" | "member" | "admin" | "owner" | "requested";
+                        isLounge: boolean;
                         description: string;
                         skill: {
                             /** Format: uuid */
@@ -6317,6 +6836,7 @@ export interface operations {
                             status: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
                             /** @enum {string} */
                             myStatus: "none" | "member" | "admin" | "owner" | "requested";
+                            isLounge: boolean;
                         }[];
                         nextCursor: string | null;
                     };
@@ -6395,6 +6915,82 @@ export interface operations {
                         status: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
                         /** @enum {string} */
                         myStatus: "none" | "member" | "admin" | "owner" | "requested";
+                        isLounge: boolean;
+                        description: string;
+                        skill: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                        } | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        runBy: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        } | null;
+                        reviewNote: string | null;
+                        pendingRequests: number;
+                        canInvite: boolean;
+                    };
+                };
+            };
+        };
+    };
+    CirclesController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    description?: string;
+                    /** @enum {string} */
+                    category?: "TECHNOLOGY" | "BUSINESS" | "ARTS_CULTURE" | "SPORTS_FITNESS" | "EDUCATION" | "SOCIAL" | "HOBBIES" | "GAMING" | "FOOD_COOKING" | "TRAVEL_OUTDOORS" | "WELLNESS" | "OTHER";
+                    /** Format: uuid */
+                    skillId?: string | null;
+                    coverKey?: string;
+                    showCreator?: boolean;
+                    requiresApproval?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        /** @enum {string} */
+                        category: "TECHNOLOGY" | "BUSINESS" | "ARTS_CULTURE" | "SPORTS_FITNESS" | "EDUCATION" | "SOCIAL" | "HOBBIES" | "GAMING" | "FOOD_COOKING" | "TRAVEL_OUTDOORS" | "WELLNESS" | "OTHER";
+                        coverUrl: string;
+                        memberCount: number;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        };
+                        requiresApproval: boolean;
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
+                        /** @enum {string} */
+                        myStatus: "none" | "member" | "admin" | "owner" | "requested";
+                        isLounge: boolean;
                         description: string;
                         skill: {
                             /** Format: uuid */
@@ -6476,6 +7072,7 @@ export interface operations {
                 /** @description Opaque cursor from the previous page */
                 cursor?: string;
                 limit?: number;
+                q?: string;
             };
             header?: never;
             path: {
@@ -6510,6 +7107,114 @@ export interface operations {
                         nextCursor: string | null;
                     };
                 };
+            };
+        };
+    };
+    CirclesController_setRole_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circleId: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    role: "ADMIN" | "MEMBER";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CirclesController_removeMember_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circleId: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CirclesController_removed_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                circleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            /** Format: date-time */
+                            removedAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    CirclesController_letBack_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circleId: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -6658,12 +7363,18 @@ export interface operations {
             };
         };
     };
-    PostsController_feed_v1: {
+    EventsController_list_v1: {
         parameters: {
             query?: {
+                when?: "upcoming" | "past";
+                category?: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
                 circleId?: string;
-                sort?: "recommended" | "latest";
-                global?: boolean | ("true" | "false");
+                hostId?: string;
+                going?: string;
+                /** @description Part of an event title, a host name or a circle name */
+                q?: string;
+                /** @description A search shortcut: also find events of that kind */
+                topic?: "coffee" | "boardGames" | "art" | "sports";
                 cursor?: string;
                 limit?: number;
             };
@@ -6683,13 +7394,27 @@ export interface operations {
                         items: {
                             /** Format: uuid */
                             id: string;
-                            body: string;
+                            title: string;
+                            /** @enum {string} */
+                            category: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
+                            coverUrl: string;
                             /** Format: date-time */
-                            createdAt: string;
-                            isAnonymous: boolean;
-                            isGlobal: boolean;
-                            isMine: boolean;
-                            author: {
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            area: string;
+                            city: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                nameAr: string | null;
+                            };
+                            circle: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            } | null;
+                            host: {
                                 /** Format: uuid */
                                 id: string;
                                 displayName: string;
@@ -6697,33 +7422,30 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
-                                isNew: boolean;
                             } | null;
-                            city: {
+                            isHostless: boolean;
+                            /** @enum {string} */
+                            audience: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
+                            isPaid: boolean;
+                            fromPriceMinor: number | null;
+                            capacity: number | null;
+                            attendeeCount: number;
+                            pendingCount: number;
+                            isFeatured: boolean;
+                            /** @enum {string} */
+                            status: "PUBLISHED" | "CANCELLED" | "ENDED";
+                            /** @enum {string} */
+                            myStatus: "host" | "cohost" | "none" | "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                            rating: {
+                                average: number;
+                                count: number;
+                            } | null;
+                            quote: string | null;
+                            skill: {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
                                 nameAr: string | null;
-                            } | null;
-                            circle: {
-                                /** Format: uuid */
-                                id: string;
-                                name: string;
-                            } | null;
-                            imageUrls: string[];
-                            likeCount: number;
-                            commentCount: number;
-                            likedByMe: boolean;
-                            poll: {
-                                allowMultiple: boolean;
-                                totalVotes: number;
-                                options: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    text: string;
-                                    voteCount: number;
-                                    votedByMe: boolean;
-                                }[];
                             } | null;
                         }[];
                         nextCursor: string | null;
@@ -6732,7 +7454,7 @@ export interface operations {
             };
         };
     };
-    PostsController_create_v1: {
+    EventsController_create_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -6742,20 +7464,44 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    title: string;
                     /** @default  */
-                    body?: string;
+                    description?: string;
+                    /** @enum {string} */
+                    category: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
+                    /** Format: uuid */
+                    skillId?: string;
                     /** Format: uuid */
                     circleId?: string;
+                    /** Format: date-time */
+                    startsAt: string;
+                    /** Format: date-time */
+                    endsAt: string;
+                    area: string;
+                    venue: string;
+                    coverKey?: string;
+                    /**
+                     * @default EVERYONE
+                     * @enum {string}
+                     */
+                    audience?: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
+                    /** @default 4 */
+                    registrationClosesHoursBefore?: number;
+                    capacity?: number;
                     /** @default false */
-                    isAnonymous?: boolean;
-                    /** @default false */
-                    isGlobal?: boolean;
-                    imageKey?: string;
-                    poll?: {
-                        /** @default false */
-                        allowMultiple?: boolean;
-                        options: string[];
-                    };
+                    requiresApproval?: boolean;
+                    /** @default [] */
+                    ticketTypes?: {
+                        name: string;
+                        priceMinor: number;
+                        quantity?: number;
+                    }[];
+                    /** @default [] */
+                    coHostIds?: string[];
+                    /** Format: uuid */
+                    duplicatedFromId?: string;
+                    /** @enum {boolean} */
+                    conductAccepted: true;
                 };
             };
         };
@@ -6769,13 +7515,27 @@ export interface operations {
                     "application/json": {
                         /** Format: uuid */
                         id: string;
-                        body: string;
+                        title: string;
+                        /** @enum {string} */
+                        category: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
+                        coverUrl: string;
                         /** Format: date-time */
-                        createdAt: string;
-                        isAnonymous: boolean;
-                        isGlobal: boolean;
-                        isMine: boolean;
-                        author: {
+                        startsAt: string;
+                        /** Format: date-time */
+                        endsAt: string;
+                        area: string;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        };
+                        circle: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                        } | null;
+                        host: {
                             /** Format: uuid */
                             id: string;
                             displayName: string;
@@ -6783,112 +7543,84 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
-                            isNew: boolean;
                         } | null;
-                        city: {
+                        isHostless: boolean;
+                        /** @enum {string} */
+                        audience: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
+                        isPaid: boolean;
+                        fromPriceMinor: number | null;
+                        capacity: number | null;
+                        attendeeCount: number;
+                        pendingCount: number;
+                        isFeatured: boolean;
+                        /** @enum {string} */
+                        status: "PUBLISHED" | "CANCELLED" | "ENDED";
+                        /** @enum {string} */
+                        myStatus: "host" | "cohost" | "none" | "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                        rating: {
+                            average: number;
+                            count: number;
+                        } | null;
+                        quote: string | null;
+                        skill: {
                             /** Format: uuid */
                             id: string;
                             name: string;
                             nameAr: string | null;
                         } | null;
-                        circle: {
+                        description: string;
+                        venue: string | null;
+                        coHosts: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        }[];
+                        ticketTypes: {
                             /** Format: uuid */
                             id: string;
                             name: string;
-                        } | null;
-                        imageUrls: string[];
-                        likeCount: number;
-                        commentCount: number;
-                        likedByMe: boolean;
-                        poll: {
-                            allowMultiple: boolean;
-                            totalVotes: number;
-                            options: {
-                                /** Format: uuid */
-                                id: string;
-                                text: string;
-                                voteCount: number;
-                                votedByMe: boolean;
-                            }[];
-                        } | null;
-                    };
-                };
-            };
-        };
-    };
-    PostsController_mine_v1: {
-        parameters: {
-            query?: {
-                cursor?: string;
-                limit?: number;
-                in?: "feed" | "circle";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: {
+                            priceMinor: number;
+                            left: number | null;
+                        }[];
+                        requiresApproval: boolean;
+                        /** Format: date-time */
+                        registrationClosesAt: string;
+                        registrationOpen: boolean;
+                        started: boolean;
+                        hostRating: {
+                            average: number | null;
+                            count: number;
+                        };
+                        myRegistration: {
                             /** Format: uuid */
                             id: string;
-                            body: string;
+                            /** @enum {string} */
+                            status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                            /** Format: uuid */
+                            ticketTypeId: string | null;
+                            priceMinor: number | null;
                             /** Format: date-time */
-                            createdAt: string;
-                            isAnonymous: boolean;
-                            isGlobal: boolean;
-                            isMine: boolean;
-                            author: {
+                            paymentDueAt: string | null;
+                            payment: {
                                 /** Format: uuid */
                                 id: string;
-                                displayName: string;
-                                photoUrl: string | null;
-                                city: string | null;
-                                ageRange: string | null;
-                                isPhotoVerified: boolean;
-                                isNew: boolean;
+                                /** @enum {string} */
+                                status: "PENDING" | "SUBMITTED" | "VERIFIED" | "FAILED" | "REFUNDED" | "PARTIALLY_REFUNDED";
                             } | null;
-                            city: {
-                                /** Format: uuid */
-                                id: string;
-                                name: string;
-                                nameAr: string | null;
-                            } | null;
-                            circle: {
-                                /** Format: uuid */
-                                id: string;
-                                name: string;
-                            } | null;
-                            imageUrls: string[];
-                            likeCount: number;
-                            commentCount: number;
-                            likedByMe: boolean;
-                            poll: {
-                                allowMultiple: boolean;
-                                totalVotes: number;
-                                options: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    text: string;
-                                    voteCount: number;
-                                    votedByMe: boolean;
-                                }[];
-                            } | null;
-                        }[];
-                        nextCursor: string | null;
+                        } | null;
+                        myRating: number | null;
+                        coHostInvite: boolean;
+                        pendingRequests: number;
                     };
                 };
             };
         };
     };
-    PostsController_liked_v1: {
+    EventsController_hosting_v1: {
         parameters: {
             query?: {
                 cursor?: string;
@@ -6910,13 +7642,27 @@ export interface operations {
                         items: {
                             /** Format: uuid */
                             id: string;
-                            body: string;
+                            title: string;
+                            /** @enum {string} */
+                            category: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
+                            coverUrl: string;
                             /** Format: date-time */
-                            createdAt: string;
-                            isAnonymous: boolean;
-                            isGlobal: boolean;
-                            isMine: boolean;
-                            author: {
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            area: string;
+                            city: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                nameAr: string | null;
+                            };
+                            circle: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            } | null;
+                            host: {
                                 /** Format: uuid */
                                 id: string;
                                 displayName: string;
@@ -6924,33 +7670,30 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
-                                isNew: boolean;
                             } | null;
-                            city: {
+                            isHostless: boolean;
+                            /** @enum {string} */
+                            audience: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
+                            isPaid: boolean;
+                            fromPriceMinor: number | null;
+                            capacity: number | null;
+                            attendeeCount: number;
+                            pendingCount: number;
+                            isFeatured: boolean;
+                            /** @enum {string} */
+                            status: "PUBLISHED" | "CANCELLED" | "ENDED";
+                            /** @enum {string} */
+                            myStatus: "host" | "cohost" | "none" | "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                            rating: {
+                                average: number;
+                                count: number;
+                            } | null;
+                            quote: string | null;
+                            skill: {
                                 /** Format: uuid */
                                 id: string;
                                 name: string;
                                 nameAr: string | null;
-                            } | null;
-                            circle: {
-                                /** Format: uuid */
-                                id: string;
-                                name: string;
-                            } | null;
-                            imageUrls: string[];
-                            likeCount: number;
-                            commentCount: number;
-                            likedByMe: boolean;
-                            poll: {
-                                allowMultiple: boolean;
-                                totalVotes: number;
-                                options: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    text: string;
-                                    voteCount: number;
-                                    votedByMe: boolean;
-                                }[];
                             } | null;
                         }[];
                         nextCursor: string | null;
@@ -6959,7 +7702,63 @@ export interface operations {
             };
         };
     };
-    PostsController_imageTicket_v1: {
+    EventsController_areas_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: string[];
+                    };
+                };
+            };
+        };
+    };
+    EventsController_topHosts_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            average: number;
+                            count: number;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    EventsController_coverTicket_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -6969,8 +7768,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** @enum {string} */
-                    purpose: "post" | "comment";
                     /** @enum {string} */
                     contentType: "image/jpeg" | "image/png" | "image/webp";
                     sizeBytes: number;
@@ -6996,12 +7793,12 @@ export interface operations {
             };
         };
     };
-    PostsController_get_v1: {
+    EventsController_detail_v1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                postId: string;
+                eventId: string;
             };
             cookie?: never;
         };
@@ -7016,13 +7813,27 @@ export interface operations {
                     "application/json": {
                         /** Format: uuid */
                         id: string;
-                        body: string;
+                        title: string;
+                        /** @enum {string} */
+                        category: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
+                        coverUrl: string;
                         /** Format: date-time */
-                        createdAt: string;
-                        isAnonymous: boolean;
-                        isGlobal: boolean;
-                        isMine: boolean;
-                        author: {
+                        startsAt: string;
+                        /** Format: date-time */
+                        endsAt: string;
+                        area: string;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        };
+                        circle: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                        } | null;
+                        host: {
                             /** Format: uuid */
                             id: string;
                             displayName: string;
@@ -7030,45 +7841,89 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
-                            isNew: boolean;
                         } | null;
-                        city: {
+                        isHostless: boolean;
+                        /** @enum {string} */
+                        audience: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
+                        isPaid: boolean;
+                        fromPriceMinor: number | null;
+                        capacity: number | null;
+                        attendeeCount: number;
+                        pendingCount: number;
+                        isFeatured: boolean;
+                        /** @enum {string} */
+                        status: "PUBLISHED" | "CANCELLED" | "ENDED";
+                        /** @enum {string} */
+                        myStatus: "host" | "cohost" | "none" | "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                        rating: {
+                            average: number;
+                            count: number;
+                        } | null;
+                        quote: string | null;
+                        skill: {
                             /** Format: uuid */
                             id: string;
                             name: string;
                             nameAr: string | null;
                         } | null;
-                        circle: {
+                        description: string;
+                        venue: string | null;
+                        coHosts: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        }[];
+                        ticketTypes: {
                             /** Format: uuid */
                             id: string;
                             name: string;
-                        } | null;
-                        imageUrls: string[];
-                        likeCount: number;
-                        commentCount: number;
-                        likedByMe: boolean;
-                        poll: {
-                            allowMultiple: boolean;
-                            totalVotes: number;
-                            options: {
+                            priceMinor: number;
+                            left: number | null;
+                        }[];
+                        requiresApproval: boolean;
+                        /** Format: date-time */
+                        registrationClosesAt: string;
+                        registrationOpen: boolean;
+                        started: boolean;
+                        hostRating: {
+                            average: number | null;
+                            count: number;
+                        };
+                        myRegistration: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                            /** Format: uuid */
+                            ticketTypeId: string | null;
+                            priceMinor: number | null;
+                            /** Format: date-time */
+                            paymentDueAt: string | null;
+                            payment: {
                                 /** Format: uuid */
                                 id: string;
-                                text: string;
-                                voteCount: number;
-                                votedByMe: boolean;
-                            }[];
+                                /** @enum {string} */
+                                status: "PENDING" | "SUBMITTED" | "VERIFIED" | "FAILED" | "REFUNDED" | "PARTIALLY_REFUNDED";
+                            } | null;
                         } | null;
+                        myRating: number | null;
+                        coHostInvite: boolean;
+                        pendingRequests: number;
                     };
                 };
             };
         };
     };
-    PostsController_remove_v1: {
+    EventsController_cancel_v1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                postId: string;
+                eventId: string;
             };
             cookie?: never;
         };
@@ -7082,12 +7937,422 @@ export interface operations {
             };
         };
     };
-    PostsController_report_v1: {
+    EventsController_update_v1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                postId: string;
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title?: string;
+                    description?: string;
+                    area?: string;
+                    venue?: string;
+                    coverKey?: string;
+                    /** Format: date-time */
+                    startsAt?: string;
+                    /** Format: date-time */
+                    endsAt?: string;
+                    capacity?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                        /** @enum {string} */
+                        category: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
+                        coverUrl: string;
+                        /** Format: date-time */
+                        startsAt: string;
+                        /** Format: date-time */
+                        endsAt: string;
+                        area: string;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        };
+                        circle: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                        } | null;
+                        host: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        } | null;
+                        isHostless: boolean;
+                        /** @enum {string} */
+                        audience: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
+                        isPaid: boolean;
+                        fromPriceMinor: number | null;
+                        capacity: number | null;
+                        attendeeCount: number;
+                        pendingCount: number;
+                        isFeatured: boolean;
+                        /** @enum {string} */
+                        status: "PUBLISHED" | "CANCELLED" | "ENDED";
+                        /** @enum {string} */
+                        myStatus: "host" | "cohost" | "none" | "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                        rating: {
+                            average: number;
+                            count: number;
+                        } | null;
+                        quote: string | null;
+                        skill: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        } | null;
+                        description: string;
+                        venue: string | null;
+                        coHosts: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        }[];
+                        ticketTypes: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            priceMinor: number;
+                            left: number | null;
+                        }[];
+                        requiresApproval: boolean;
+                        /** Format: date-time */
+                        registrationClosesAt: string;
+                        registrationOpen: boolean;
+                        started: boolean;
+                        hostRating: {
+                            average: number | null;
+                            count: number;
+                        };
+                        myRegistration: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                            /** Format: uuid */
+                            ticketTypeId: string | null;
+                            priceMinor: number | null;
+                            /** Format: date-time */
+                            paymentDueAt: string | null;
+                            payment: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                status: "PENDING" | "SUBMITTED" | "VERIFIED" | "FAILED" | "REFUNDED" | "PARTIALLY_REFUNDED";
+                            } | null;
+                        } | null;
+                        myRating: number | null;
+                        coHostInvite: boolean;
+                        pendingRequests: number;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_register_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    ticketTypeId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                    };
+                };
+            };
+        };
+    };
+    EventsController_leave_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                    };
+                };
+            };
+        };
+    };
+    EventsController_attendees_v1: {
+        parameters: {
+            query?: {
+                status?: "requested" | "payment_pending" | "confirmed";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            registrationId: string;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            /** @enum {string} */
+                            status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                            /** Format: date-time */
+                            requestedAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_decide_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+                registrationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "accept" | "decline";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                    };
+                };
+            };
+        };
+    };
+    EventsController_coHost_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "accept" | "decline";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsController_invite_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    userIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        invited: number;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_eventReviews_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            rating: number;
+                            body: string | null;
+                            author: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            } | null;
+                            isMine: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    EventsController_review_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    rating: number;
+                    body?: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EventsController_reportReview_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+                reviewId: string;
             };
             cookie?: never;
         };
@@ -7115,57 +8380,40 @@ export interface operations {
             };
         };
     };
-    PostsController_like_v1: {
+    EventsController_report_v1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                postId: string;
+                eventId: string;
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    reason: "spam" | "harassment" | "fake_profile" | "inappropriate_photos" | "underage" | "scam" | "other";
+                    details?: string;
+                };
+            };
+        };
         responses: {
             /** @description OK */
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        likeCount: number;
-                        likedByMe: boolean;
+                        /** @enum {boolean} */
+                        ok: true;
                     };
                 };
             };
         };
     };
-    PostsController_unlike_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                postId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        likeCount: number;
-                        likedByMe: boolean;
-                    };
-                };
-            };
-        };
-    };
-    PostsController_likers_v1: {
+    ComplimentsController_people_v1: {
         parameters: {
             query?: {
                 /** @description Opaque cursor from the previous page */
@@ -7174,8 +8422,268 @@ export interface operations {
             };
             header?: never;
             path: {
-                postId: string;
+                eventId: string;
             };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            /** @enum {string|null} */
+                            given: "GREAT_ENERGY" | "KIND" | "FUNNY" | "GOOD_LISTENER" | "INTERESTING" | "WELCOMING" | null;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    ComplimentsController_give_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    userId: string;
+                    /** @enum {string} */
+                    kind: "GREAT_ENERGY" | "KIND" | "FUNNY" | "GOOD_LISTENER" | "INTERESTING" | "WELCOMING";
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ComplimentsController_received_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "GREAT_ENERGY" | "KIND" | "FUNNY" | "GOOD_LISTENER" | "INTERESTING" | "WELCOMING";
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                            from: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            } | null;
+                        }[];
+                        nextCursor: string | null;
+                        seesWho: boolean;
+                    };
+                };
+            };
+        };
+    };
+    AdminLoginController_login_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                    password: string;
+                    totp?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        token: string;
+                        expiresIn: number;
+                        requiresTwoFactorSetup: boolean;
+                    };
+                };
+            };
+        };
+    };
+    AdminAccountController_me_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        email: string;
+                        displayName: string;
+                        /** @enum {string} */
+                        role: "SUPER_ADMIN" | "ADMIN" | "MODERATOR" | "FINANCE" | "SUPPORT";
+                        twoFactorEnabled: boolean;
+                    };
+                };
+            };
+        };
+    };
+    AdminAccountController_setup_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        secret: string;
+                        otpauthUrl: string;
+                    };
+                };
+            };
+        };
+    };
+    AdminAccountController_confirm_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        token: string;
+                        expiresIn: number;
+                        requiresTwoFactorSetup: boolean;
+                    };
+                };
+            };
+        };
+    };
+    AdminUsersController_approveMany_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    ids: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        approved: string[];
+                        skipped: string[];
+                    };
+                };
+            };
+        };
+    };
+    AdminUsersController_list_v1: {
+        parameters: {
+            query?: {
+                status?: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                /** @description Name or email */
+                q?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -7191,10 +8699,17 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             displayName: string;
-                            photoUrl: string | null;
+                            email: string;
+                            /** @enum {string} */
+                            status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
                             city: string | null;
-                            ageRange: string | null;
-                            isPhotoVerified: boolean;
+                            profileCompletion: number;
+                            emailVerified: boolean;
+                            onboardingCompleted: boolean;
+                            photoCount: number;
+                            openReports: number;
+                            /** Format: date-time */
+                            createdAt: string;
                         }[];
                         nextCursor: string | null;
                     };
@@ -7202,19 +8717,167 @@ export interface operations {
             };
         };
     };
-    PostsController_vote_v1: {
+    AdminUsersController_detail_v1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                postId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        email: string;
+                        displayName: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                        emailVerified: boolean;
+                        onboardingCompleted: boolean;
+                        /** @enum {string} */
+                        language: "en" | "ar";
+                        bio: string | null;
+                        university: string | null;
+                        workplace: string | null;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        } | null;
+                        dateOfBirth: string | null;
+                        ageRange: string | null;
+                        /** @enum {string|null} */
+                        gender: "MALE" | "FEMALE" | "OTHER" | null;
+                        photos: {
+                            /** Format: uuid */
+                            id: string;
+                            url: string;
+                            position: number;
+                            isMain: boolean;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                        }[];
+                        teach: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        learn: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        interests: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        prompts: {
+                            /** Format: uuid */
+                            questionId: string;
+                            question: string;
+                            answer: string;
+                            position: number;
+                        }[];
+                        completion: {
+                            percent: number;
+                            /** @enum {string|null} */
+                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
+                        };
+                        /** @description The counters on the own profile */
+                        stats: {
+                            meetups: number;
+                            plansCreated: number;
+                            circles: number;
+                        };
+                        /** Format: date-time */
+                        memberSince: string;
+                        trustScore: number;
+                        trustCount: number;
+                        isPhotoVerified: boolean;
+                        hostRating: {
+                            average: number;
+                            count: number;
+                        };
+                        pendingChangeRequests: ("NAME" | "GENDER")[];
+                        /** @description Why the profile was sent back, if an admin asked for changes */
+                        lastApprovalNote: string | null;
+                        statusReason: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        lastActiveAt: string | null;
+                        /** Format: date-time */
+                        approvedAt: string | null;
+                        openReports: number;
+                        activeSessions: number;
+                        tier: number;
+                        /** Format: date-time */
+                        mutedUntil: string | null;
+                        warnings: number;
+                        invitedBy: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminUsersController_approve_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                    };
+                };
+            };
+        };
+    };
+    AdminUsersController_requestChanges_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
                 "application/json": {
-                    optionIds: string[];
+                    reason: string;
                 };
             };
         };
@@ -7226,21 +8889,3659 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        allowMultiple: boolean;
-                        totalVotes: number;
-                        options: {
-                            /** Format: uuid */
-                            id: string;
-                            text: string;
-                            voteCount: number;
-                            votedByMe: boolean;
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                    };
+                };
+            };
+        };
+    };
+    AdminUsersController_suspend_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                    };
+                };
+            };
+        };
+    };
+    AdminUsersController_ban_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                    };
+                };
+            };
+        };
+    };
+    AdminUsersController_warn_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                    };
+                };
+            };
+        };
+    };
+    AdminUsersController_mute_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                    hours: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                    };
+                };
+            };
+        };
+    };
+    AdminUsersController_unmute_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                    };
+                };
+            };
+        };
+    };
+    AdminUsersController_tier_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    tier: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                    };
+                };
+            };
+        };
+    };
+    AdminUsersController_restore_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                    };
+                };
+            };
+        };
+    };
+    AdminUsersController_erase_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                    email: string;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminQueuesController_overview_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date-time */
+                        countedAt: string;
+                        members: number;
+                        activeToday: number;
+                        activeWeek: number;
+                        activeMonth: number;
+                        days: {
+                            /** Format: date */
+                            day: string;
+                            signUps: number;
+                            posts: number;
+                            plans: number;
+                            seats: number;
+                        }[];
+                        cities: {
+                            name: string;
+                            members: number;
                         }[];
                     };
                 };
             };
         };
     };
-    PostsController_listComments_v1: {
+    AdminQueuesController_counts_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        profiles: number | null;
+                        circles: number | null;
+                        listings: number | null;
+                        changeRequests: number | null;
+                        reports: number | null;
+                        faceChecks: number | null;
+                        appeals: number | null;
+                        payments: number | null;
+                        refunds: number | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminQueuesController_takeDown_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    resolution?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "ACTIONED";
+                    };
+                };
+            };
+        };
+    };
+    AdminQueuesController_requests_v1: {
+        parameters: {
+            query?: {
+                status?: "PENDING" | "APPROVED" | "REJECTED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            field: "NAME" | "GENDER";
+                            currentValue: string | null;
+                            newValue: string;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                            reason: string | null;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                email: string;
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminQueuesController_decide_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "approve" | "reject";
+                    reason?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "APPROVED" | "REJECTED";
+                    };
+                };
+            };
+        };
+    };
+    AdminQueuesController_reports_v1: {
+        parameters: {
+            query?: {
+                status?: "OPEN" | "REVIEWING" | "ACTIONED" | "DISMISSED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            targetType: string;
+                            /** Format: uuid */
+                            targetId: string;
+                            targetName: string | null;
+                            reason: string;
+                            details: string | null;
+                            /** @enum {string} */
+                            status: "OPEN" | "REVIEWING" | "ACTIONED" | "DISMISSED";
+                            resolution: string | null;
+                            reporter: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                            };
+                            content: {
+                                text: string;
+                                author: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    displayName: string;
+                                } | null;
+                                anonymous: boolean;
+                                removed: boolean;
+                                media: {
+                                    /** @enum {string} */
+                                    kind: "image" | "video" | "audio";
+                                    url: string;
+                                }[];
+                            } | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminQueuesController_resolve_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "REVIEWING" | "ACTIONED" | "DISMISSED";
+                    resolution?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "REVIEWING" | "ACTIONED" | "DISMISSED";
+                    };
+                };
+            };
+        };
+    };
+    AdminCirclesController_list_v1: {
+        parameters: {
+            query?: {
+                status?: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            description: string;
+                            category: string;
+                            skill: string | null;
+                            city: string;
+                            coverUrl: string;
+                            showCreator: boolean;
+                            requiresApproval: boolean;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
+                            memberCount: number;
+                            reviewNote: string | null;
+                            createdBy: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                email: string;
+                            } | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminCirclesController_decide_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "approve" | "reject";
+                    reason?: string;
+                    requiresApproval?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
+                    };
+                };
+            };
+        };
+    };
+    AdminCirclesController_archive_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
+                    };
+                };
+            };
+        };
+    };
+    AdminAuditController_list_v1: {
+        parameters: {
+            query?: {
+                entityType?: string;
+                entityId?: string;
+                adminId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            action: string;
+                            entityType: string;
+                            entityId: string | null;
+                            metadata: {
+                                [key: string]: unknown;
+                            } | null;
+                            admin: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_payments_v1: {
+        parameters: {
+            query?: {
+                status?: "SUBMITTED" | "VERIFIED" | "FAILED" | "REFUNDED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            status: string;
+                            amountMinor: number;
+                            reference: string | null;
+                            proofUrl: string | null;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                email: string;
+                            };
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            } | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_verify_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        status: string;
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_reject_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        status: string;
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_refunds_v1: {
+        parameters: {
+            query?: {
+                status?: "OPEN" | "APPROVED" | "REJECTED" | "PAID";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            status: string;
+                            reason: string;
+                            amountMinor: number;
+                            accountDetails: string | null;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                email: string;
+                            };
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            } | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_approve_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        status: string;
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_refuse_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        status: string;
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_refunded_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        status: string;
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_due_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            host: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                email: string;
+                            };
+                            availableMinor: number;
+                            account: {
+                                provider: string;
+                                accountTitle: string;
+                                accountNumber: string;
+                            } | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_pay_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    hostId: string;
+                    reference: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        amountMinor: number;
+                    };
+                };
+            };
+        };
+    };
+    AdminPaymentsController_instructions_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    instructions: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        ok: true;
+                    };
+                };
+            };
+        };
+    };
+    AdminEventsController_list_v1: {
+        parameters: {
+            query?: {
+                when?: "upcoming" | "past";
+                q?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            host: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                email: string;
+                            } | null;
+                            city: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            status: string;
+                            isPaid: boolean;
+                            isFeatured: boolean;
+                            tier: number | null;
+                            attendeeCount: number;
+                            openReports: number;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminEventsController_feature_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    featured: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        ok: true;
+                    };
+                };
+            };
+        };
+    };
+    AdminEventsController_cancel_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        ok: true;
+                    };
+                };
+            };
+        };
+    };
+    AdminPostsController_list_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            body: string;
+                            author: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                            };
+                            isAnonymous: boolean;
+                            city: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            likeCount: number;
+                            commentCount: number;
+                        }[];
+                        nextCursor: string | null;
+                        pinned: {
+                            /** Format: uuid */
+                            id: string;
+                            body: string;
+                            author: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                            };
+                            isAnonymous: boolean;
+                            city: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            likeCount: number;
+                            commentCount: number;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminPostsController_pin_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    pinned: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        ok: true;
+                    };
+                };
+            };
+        };
+    };
+    AdminMeetController_subscriptions_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                email: string;
+                            };
+                            /** @enum {string} */
+                            plan: "WEEKLY" | "MONTHLY" | "PREMIUM";
+                            /** @enum {string} */
+                            store: "GOOGLE_PLAY" | "APPLE";
+                            /** @enum {string} */
+                            status: "ACTIVE" | "GRACE" | "EXPIRED" | "CANCELLED" | "REFUNDED";
+                            autoRenew: boolean;
+                            granted: boolean;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminMeetController_grant_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                    /** @enum {string} */
+                    grant: "weekly" | "monthly" | "premium" | "boost";
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+        };
+    };
+    AdminMeetController_boosts_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                email: string;
+                            };
+                            /** @enum {string} */
+                            audience: "EVERYONE" | "WOMEN" | "MEN";
+                            minAge: number | null;
+                            maxAge: number | null;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            impressions: number;
+                            likesGained: number;
+                            passesGained: number;
+                            granted: boolean;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminTrustController_faceChecks_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+                status?: "PENDING" | "APPROVED" | "REJECTED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                            reason: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                email: string;
+                            };
+                            photoUrl: string | null;
+                            selfieUrl: string | null;
+                            photoChanged: boolean;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminTrustController_approveFaceCheck_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "APPROVED" | "REJECTED";
+                    };
+                };
+            };
+        };
+    };
+    AdminTrustController_rejectFaceCheck_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "APPROVED" | "REJECTED";
+                    };
+                };
+            };
+        };
+    };
+    AdminTrustController_appeals_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+                status?: "PENDING" | "APPROVED" | "REJECTED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                            message: string;
+                            reply: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                email: string;
+                                status: string;
+                                statusReason: string | null;
+                            };
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminTrustController_acceptAppeal_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "APPROVED" | "REJECTED";
+                    };
+                };
+            };
+        };
+    };
+    AdminTrustController_rejectAppeal_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "APPROVED" | "REJECTED";
+                    };
+                };
+            };
+        };
+    };
+    AdminThriftController_list_v1: {
+        parameters: {
+            query?: {
+                status?: "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "REMOVED";
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            priceMinor: number;
+                            currency: string;
+                            photoUrl: string;
+                            city: string;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "REMOVED";
+                            reviewNote: string | null;
+                            seller: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminThriftController_decide_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    decision: "approve" | "reject" | "remove";
+                    reason?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "REMOVED";
+                    };
+                };
+            };
+        };
+    };
+    AdminGrowthController_pictureTicket_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    kind: "promo" | "sponsor";
+                    /** @enum {string} */
+                    contentType: "image/jpeg" | "image/png" | "image/webp";
+                    sizeBytes: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        url: string;
+                        fields: {
+                            [key: string]: string;
+                        };
+                        key: string;
+                        expiresInSeconds: number;
+                    };
+                };
+            };
+        };
+    };
+    AdminGrowthController_promos_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            body: string | null;
+                            imageUrl: string | null;
+                            link: string | null;
+                            city: string | null;
+                            /** Format: date-time */
+                            startsAt: string;
+                            /** Format: date-time */
+                            endsAt: string;
+                            isActive: boolean;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminGrowthController_createPromo_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                    body?: string;
+                    imageKey?: string;
+                    link?: string;
+                    /** Format: uuid */
+                    cityId: string | null;
+                    /** Format: date-time */
+                    startsAt: string;
+                    /** Format: date-time */
+                    endsAt: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+        };
+    };
+    AdminGrowthController_switchPromo_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    isActive: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+        };
+    };
+    AdminGrowthController_campaigns_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            type: string;
+                            name: string;
+                            title: string | null;
+                            body: string | null;
+                            route: string | null;
+                            city: string | null;
+                            /** @enum {string} */
+                            status: "SCHEDULED" | "SENDING" | "SENT" | "CANCELLED";
+                            /** Format: date-time */
+                            scheduledFor: string;
+                            sentCount: number;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    AdminGrowthController_createCampaign_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    title: string;
+                    body: string;
+                    route?: string;
+                    /** Format: uuid */
+                    cityId: string | null;
+                    /** Format: date-time */
+                    scheduledFor?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+        };
+    };
+    AdminGrowthController_cancelCampaign_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+        };
+    };
+    AdminGrowthController_support_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        instructions: string;
+                        sponsors: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            logoUrl: string | null;
+                            link: string | null;
+                            city: string | null;
+                            isActive: boolean;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    AdminGrowthController_setSupport_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    instructions: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        ok: true;
+                    };
+                };
+            };
+        };
+    };
+    AdminGrowthController_createSponsor_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    logoKey?: string;
+                    link?: string;
+                    /** Format: uuid */
+                    cityId: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+        };
+    };
+    AdminGrowthController_switchSponsor_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    isActive: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                    };
+                };
+            };
+        };
+    };
+    AdminWordsController_list_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        words: string[];
+                    };
+                };
+            };
+        };
+    };
+    AdminWordsController_replace_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    words: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        ok: true;
+                    };
+                };
+            };
+        };
+    };
+    ProfileController_me_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        email: string;
+                        displayName: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                        emailVerified: boolean;
+                        onboardingCompleted: boolean;
+                        /** @enum {string} */
+                        language: "en" | "ar";
+                        bio: string | null;
+                        university: string | null;
+                        workplace: string | null;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        } | null;
+                        dateOfBirth: string | null;
+                        ageRange: string | null;
+                        /** @enum {string|null} */
+                        gender: "MALE" | "FEMALE" | "OTHER" | null;
+                        photos: {
+                            /** Format: uuid */
+                            id: string;
+                            url: string;
+                            position: number;
+                            isMain: boolean;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                        }[];
+                        teach: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        learn: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        interests: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        prompts: {
+                            /** Format: uuid */
+                            questionId: string;
+                            question: string;
+                            answer: string;
+                            position: number;
+                        }[];
+                        completion: {
+                            percent: number;
+                            /** @enum {string|null} */
+                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
+                        };
+                        /** @description The counters on the own profile */
+                        stats: {
+                            meetups: number;
+                            plansCreated: number;
+                            circles: number;
+                        };
+                        /** Format: date-time */
+                        memberSince: string;
+                        trustScore: number;
+                        trustCount: number;
+                        isPhotoVerified: boolean;
+                        hostRating: {
+                            average: number;
+                            count: number;
+                        };
+                        pendingChangeRequests: ("NAME" | "GENDER")[];
+                        /** @description Why the profile was sent back, if an admin asked for changes */
+                        lastApprovalNote: string | null;
+                    };
+                };
+            };
+        };
+    };
+    ProfileController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description Only until the profile is first sent for review; after that, a change request */
+                    displayName?: string;
+                    bio?: string | null;
+                    university?: string | null;
+                    workplace?: string | null;
+                    /** Format: uuid */
+                    cityId?: string | null;
+                    /** Format: date */
+                    dateOfBirth?: string;
+                    /** @enum {string} */
+                    gender?: "MALE" | "FEMALE" | "OTHER";
+                    /** @enum {string} */
+                    language?: "en" | "ar";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        email: string;
+                        displayName: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                        emailVerified: boolean;
+                        onboardingCompleted: boolean;
+                        /** @enum {string} */
+                        language: "en" | "ar";
+                        bio: string | null;
+                        university: string | null;
+                        workplace: string | null;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        } | null;
+                        dateOfBirth: string | null;
+                        ageRange: string | null;
+                        /** @enum {string|null} */
+                        gender: "MALE" | "FEMALE" | "OTHER" | null;
+                        photos: {
+                            /** Format: uuid */
+                            id: string;
+                            url: string;
+                            position: number;
+                            isMain: boolean;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                        }[];
+                        teach: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        learn: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        interests: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        prompts: {
+                            /** Format: uuid */
+                            questionId: string;
+                            question: string;
+                            answer: string;
+                            position: number;
+                        }[];
+                        completion: {
+                            percent: number;
+                            /** @enum {string|null} */
+                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
+                        };
+                        /** @description The counters on the own profile */
+                        stats: {
+                            meetups: number;
+                            plansCreated: number;
+                            circles: number;
+                        };
+                        /** Format: date-time */
+                        memberSince: string;
+                        trustScore: number;
+                        trustCount: number;
+                        isPhotoVerified: boolean;
+                        hostRating: {
+                            average: number;
+                            count: number;
+                        };
+                        pendingChangeRequests: ("NAME" | "GENDER")[];
+                        /** @description Why the profile was sent back, if an admin asked for changes */
+                        lastApprovalNote: string | null;
+                    };
+                };
+            };
+        };
+    };
+    ProfileController_completeOnboarding_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    referralCode?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        email: string;
+                        displayName: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                        emailVerified: boolean;
+                        onboardingCompleted: boolean;
+                        /** @enum {string} */
+                        language: "en" | "ar";
+                        bio: string | null;
+                        university: string | null;
+                        workplace: string | null;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        } | null;
+                        dateOfBirth: string | null;
+                        ageRange: string | null;
+                        /** @enum {string|null} */
+                        gender: "MALE" | "FEMALE" | "OTHER" | null;
+                        photos: {
+                            /** Format: uuid */
+                            id: string;
+                            url: string;
+                            position: number;
+                            isMain: boolean;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                        }[];
+                        teach: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        learn: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        interests: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        prompts: {
+                            /** Format: uuid */
+                            questionId: string;
+                            question: string;
+                            answer: string;
+                            position: number;
+                        }[];
+                        completion: {
+                            percent: number;
+                            /** @enum {string|null} */
+                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
+                        };
+                        /** @description The counters on the own profile */
+                        stats: {
+                            meetups: number;
+                            plansCreated: number;
+                            circles: number;
+                        };
+                        /** Format: date-time */
+                        memberSince: string;
+                        trustScore: number;
+                        trustCount: number;
+                        isPhotoVerified: boolean;
+                        hostRating: {
+                            average: number;
+                            count: number;
+                        };
+                        pendingChangeRequests: ("NAME" | "GENDER")[];
+                        /** @description Why the profile was sent back, if an admin asked for changes */
+                        lastApprovalNote: string | null;
+                    };
+                };
+            };
+        };
+    };
+    ProfileController_skills_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    teach: string[];
+                    learn: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        email: string;
+                        displayName: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                        emailVerified: boolean;
+                        onboardingCompleted: boolean;
+                        /** @enum {string} */
+                        language: "en" | "ar";
+                        bio: string | null;
+                        university: string | null;
+                        workplace: string | null;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        } | null;
+                        dateOfBirth: string | null;
+                        ageRange: string | null;
+                        /** @enum {string|null} */
+                        gender: "MALE" | "FEMALE" | "OTHER" | null;
+                        photos: {
+                            /** Format: uuid */
+                            id: string;
+                            url: string;
+                            position: number;
+                            isMain: boolean;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                        }[];
+                        teach: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        learn: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        interests: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        prompts: {
+                            /** Format: uuid */
+                            questionId: string;
+                            question: string;
+                            answer: string;
+                            position: number;
+                        }[];
+                        completion: {
+                            percent: number;
+                            /** @enum {string|null} */
+                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
+                        };
+                        /** @description The counters on the own profile */
+                        stats: {
+                            meetups: number;
+                            plansCreated: number;
+                            circles: number;
+                        };
+                        /** Format: date-time */
+                        memberSince: string;
+                        trustScore: number;
+                        trustCount: number;
+                        isPhotoVerified: boolean;
+                        hostRating: {
+                            average: number;
+                            count: number;
+                        };
+                        pendingChangeRequests: ("NAME" | "GENDER")[];
+                        /** @description Why the profile was sent back, if an admin asked for changes */
+                        lastApprovalNote: string | null;
+                    };
+                };
+            };
+        };
+    };
+    ProfileController_interests_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    interestIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        email: string;
+                        displayName: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                        emailVerified: boolean;
+                        onboardingCompleted: boolean;
+                        /** @enum {string} */
+                        language: "en" | "ar";
+                        bio: string | null;
+                        university: string | null;
+                        workplace: string | null;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        } | null;
+                        dateOfBirth: string | null;
+                        ageRange: string | null;
+                        /** @enum {string|null} */
+                        gender: "MALE" | "FEMALE" | "OTHER" | null;
+                        photos: {
+                            /** Format: uuid */
+                            id: string;
+                            url: string;
+                            position: number;
+                            isMain: boolean;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                        }[];
+                        teach: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        learn: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        interests: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        prompts: {
+                            /** Format: uuid */
+                            questionId: string;
+                            question: string;
+                            answer: string;
+                            position: number;
+                        }[];
+                        completion: {
+                            percent: number;
+                            /** @enum {string|null} */
+                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
+                        };
+                        /** @description The counters on the own profile */
+                        stats: {
+                            meetups: number;
+                            plansCreated: number;
+                            circles: number;
+                        };
+                        /** Format: date-time */
+                        memberSince: string;
+                        trustScore: number;
+                        trustCount: number;
+                        isPhotoVerified: boolean;
+                        hostRating: {
+                            average: number;
+                            count: number;
+                        };
+                        pendingChangeRequests: ("NAME" | "GENDER")[];
+                        /** @description Why the profile was sent back, if an admin asked for changes */
+                        lastApprovalNote: string | null;
+                    };
+                };
+            };
+        };
+    };
+    ProfileController_prompts_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    answers: {
+                        /** Format: uuid */
+                        questionId: string;
+                        answer: string;
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        email: string;
+                        displayName: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                        emailVerified: boolean;
+                        onboardingCompleted: boolean;
+                        /** @enum {string} */
+                        language: "en" | "ar";
+                        bio: string | null;
+                        university: string | null;
+                        workplace: string | null;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        } | null;
+                        dateOfBirth: string | null;
+                        ageRange: string | null;
+                        /** @enum {string|null} */
+                        gender: "MALE" | "FEMALE" | "OTHER" | null;
+                        photos: {
+                            /** Format: uuid */
+                            id: string;
+                            url: string;
+                            position: number;
+                            isMain: boolean;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                        }[];
+                        teach: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        learn: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        interests: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        prompts: {
+                            /** Format: uuid */
+                            questionId: string;
+                            question: string;
+                            answer: string;
+                            position: number;
+                        }[];
+                        completion: {
+                            percent: number;
+                            /** @enum {string|null} */
+                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
+                        };
+                        /** @description The counters on the own profile */
+                        stats: {
+                            meetups: number;
+                            plansCreated: number;
+                            circles: number;
+                        };
+                        /** Format: date-time */
+                        memberSince: string;
+                        trustScore: number;
+                        trustCount: number;
+                        isPhotoVerified: boolean;
+                        hostRating: {
+                            average: number;
+                            count: number;
+                        };
+                        pendingChangeRequests: ("NAME" | "GENDER")[];
+                        /** @description Why the profile was sent back, if an admin asked for changes */
+                        lastApprovalNote: string | null;
+                    };
+                };
+            };
+        };
+    };
+    ProfileController_activityCounts_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        events: number;
+                        circles: number;
+                        people: number;
+                        photos: number;
+                        closest: {
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            messages: number;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    ProfileController_getSettings_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        pushMessages: boolean;
+                        pushAllMention: boolean;
+                        pushConnections: boolean;
+                        pushCommunities: boolean;
+                        pushEvents: boolean;
+                        pushGames: boolean;
+                        pushDiscovery: boolean;
+                        emailUpcomingEvents: boolean;
+                        emailPlanReplies: boolean;
+                        showOnMeet: boolean;
+                        smallGroupActivities: boolean;
+                        readReceipts: boolean;
+                        showActiveStatus: boolean;
+                        activityToFriends: boolean;
+                        messagesBeforeMatch: boolean;
+                        weeklyRecap: boolean;
+                        shareDistance: boolean;
+                        /** @enum {string} */
+                        darkMode: "system" | "light" | "dark";
+                    };
+                };
+            };
+        };
+    };
+    ProfileController_updateSettings_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    pushMessages?: boolean;
+                    pushAllMention?: boolean;
+                    pushConnections?: boolean;
+                    pushCommunities?: boolean;
+                    pushEvents?: boolean;
+                    pushGames?: boolean;
+                    pushDiscovery?: boolean;
+                    emailUpcomingEvents?: boolean;
+                    emailPlanReplies?: boolean;
+                    showOnMeet?: boolean;
+                    smallGroupActivities?: boolean;
+                    readReceipts?: boolean;
+                    showActiveStatus?: boolean;
+                    activityToFriends?: boolean;
+                    messagesBeforeMatch?: boolean;
+                    weeklyRecap?: boolean;
+                    shareDistance?: boolean;
+                    /** @enum {string} */
+                    darkMode?: "system" | "light" | "dark";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        pushMessages: boolean;
+                        pushAllMention: boolean;
+                        pushConnections: boolean;
+                        pushCommunities: boolean;
+                        pushEvents: boolean;
+                        pushGames: boolean;
+                        pushDiscovery: boolean;
+                        emailUpcomingEvents: boolean;
+                        emailPlanReplies: boolean;
+                        showOnMeet: boolean;
+                        smallGroupActivities: boolean;
+                        readReceipts: boolean;
+                        showActiveStatus: boolean;
+                        activityToFriends: boolean;
+                        messagesBeforeMatch: boolean;
+                        weeklyRecap: boolean;
+                        shareDistance: boolean;
+                        /** @enum {string} */
+                        darkMode: "system" | "light" | "dark";
+                    };
+                };
+            };
+        };
+    };
+    ProfileController_listRequests_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        field: "NAME" | "GENDER";
+                        newValue: string;
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "REJECTED";
+                        reason: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                    }[];
+                };
+            };
+        };
+    };
+    ProfileController_createRequest_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    field: "NAME";
+                    newValue: string;
+                } | {
+                    /** @enum {string} */
+                    field: "GENDER";
+                    /** @enum {string} */
+                    newValue: "MALE" | "FEMALE" | "OTHER";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        field: "NAME" | "GENDER";
+                        newValue: string;
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "REJECTED";
+                        reason: string | null;
+                        /** Format: date-time */
+                        createdAt: string;
+                    };
+                };
+            };
+        };
+    };
+    PhotosController_uploadUrl_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    contentType: "image/jpeg" | "image/png" | "image/webp";
+                    sizeBytes: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        url: string;
+                        fields: {
+                            [key: string]: string;
+                        };
+                        key: string;
+                        expiresInSeconds: number;
+                    };
+                };
+            };
+        };
+    };
+    PhotosController_register_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    key: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        email: string;
+                        displayName: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                        emailVerified: boolean;
+                        onboardingCompleted: boolean;
+                        /** @enum {string} */
+                        language: "en" | "ar";
+                        bio: string | null;
+                        university: string | null;
+                        workplace: string | null;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        } | null;
+                        dateOfBirth: string | null;
+                        ageRange: string | null;
+                        /** @enum {string|null} */
+                        gender: "MALE" | "FEMALE" | "OTHER" | null;
+                        photos: {
+                            /** Format: uuid */
+                            id: string;
+                            url: string;
+                            position: number;
+                            isMain: boolean;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                        }[];
+                        teach: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        learn: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        interests: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        prompts: {
+                            /** Format: uuid */
+                            questionId: string;
+                            question: string;
+                            answer: string;
+                            position: number;
+                        }[];
+                        completion: {
+                            percent: number;
+                            /** @enum {string|null} */
+                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
+                        };
+                        /** @description The counters on the own profile */
+                        stats: {
+                            meetups: number;
+                            plansCreated: number;
+                            circles: number;
+                        };
+                        /** Format: date-time */
+                        memberSince: string;
+                        trustScore: number;
+                        trustCount: number;
+                        isPhotoVerified: boolean;
+                        hostRating: {
+                            average: number;
+                            count: number;
+                        };
+                        pendingChangeRequests: ("NAME" | "GENDER")[];
+                        /** @description Why the profile was sent back, if an admin asked for changes */
+                        lastApprovalNote: string | null;
+                    };
+                };
+            };
+        };
+    };
+    PhotosController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        email: string;
+                        displayName: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                        emailVerified: boolean;
+                        onboardingCompleted: boolean;
+                        /** @enum {string} */
+                        language: "en" | "ar";
+                        bio: string | null;
+                        university: string | null;
+                        workplace: string | null;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        } | null;
+                        dateOfBirth: string | null;
+                        ageRange: string | null;
+                        /** @enum {string|null} */
+                        gender: "MALE" | "FEMALE" | "OTHER" | null;
+                        photos: {
+                            /** Format: uuid */
+                            id: string;
+                            url: string;
+                            position: number;
+                            isMain: boolean;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                        }[];
+                        teach: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        learn: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        interests: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        prompts: {
+                            /** Format: uuid */
+                            questionId: string;
+                            question: string;
+                            answer: string;
+                            position: number;
+                        }[];
+                        completion: {
+                            percent: number;
+                            /** @enum {string|null} */
+                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
+                        };
+                        /** @description The counters on the own profile */
+                        stats: {
+                            meetups: number;
+                            plansCreated: number;
+                            circles: number;
+                        };
+                        /** Format: date-time */
+                        memberSince: string;
+                        trustScore: number;
+                        trustCount: number;
+                        isPhotoVerified: boolean;
+                        hostRating: {
+                            average: number;
+                            count: number;
+                        };
+                        pendingChangeRequests: ("NAME" | "GENDER")[];
+                        /** @description Why the profile was sent back, if an admin asked for changes */
+                        lastApprovalNote: string | null;
+                    };
+                };
+            };
+        };
+    };
+    PhotosController_setMain_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {boolean} */
+                    isMain: true;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        email: string;
+                        displayName: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                        emailVerified: boolean;
+                        onboardingCompleted: boolean;
+                        /** @enum {string} */
+                        language: "en" | "ar";
+                        bio: string | null;
+                        university: string | null;
+                        workplace: string | null;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        } | null;
+                        dateOfBirth: string | null;
+                        ageRange: string | null;
+                        /** @enum {string|null} */
+                        gender: "MALE" | "FEMALE" | "OTHER" | null;
+                        photos: {
+                            /** Format: uuid */
+                            id: string;
+                            url: string;
+                            position: number;
+                            isMain: boolean;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED";
+                        }[];
+                        teach: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        learn: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        interests: {
+                            /** Format: uuid */
+                            id: string;
+                            slug: string;
+                            name: string;
+                        }[];
+                        prompts: {
+                            /** Format: uuid */
+                            questionId: string;
+                            question: string;
+                            answer: string;
+                            position: number;
+                        }[];
+                        completion: {
+                            percent: number;
+                            /** @enum {string|null} */
+                            nextStep: "add_photo" | "add_bio" | "add_city" | "add_birthday" | "add_learn" | "add_teach" | "add_prompt" | "add_work" | "add_interests" | null;
+                        };
+                        /** @description The counters on the own profile */
+                        stats: {
+                            meetups: number;
+                            plansCreated: number;
+                            circles: number;
+                        };
+                        /** Format: date-time */
+                        memberSince: string;
+                        trustScore: number;
+                        trustCount: number;
+                        isPhotoVerified: boolean;
+                        hostRating: {
+                            average: number;
+                            count: number;
+                        };
+                        pendingChangeRequests: ("NAME" | "GENDER")[];
+                        /** @description Why the profile was sent back, if an admin asked for changes */
+                        lastApprovalNote: string | null;
+                    };
+                };
+            };
+        };
+    };
+    ReferralsController_mine_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        code: string | null;
+                        used: boolean;
+                        /** Format: date-time */
+                        availableAt: string | null;
+                    };
+                };
+            };
+        };
+    };
+    UsersController_get_v1: {
+        parameters: {
+            query?: {
+                lang?: "en" | "ar";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        displayName: string;
+                        ageRange: string | null;
+                        city: string | null;
+                        bio: string | null;
+                        university: string | null;
+                        workplace: string | null;
+                        photos: {
+                            /** Format: uuid */
+                            id: string;
+                            url: string;
+                            isMain: boolean;
+                        }[];
+                        teach: string[];
+                        learn: string[];
+                        interests: string[];
+                        prompts: {
+                            question: string;
+                            answer: string;
+                        }[];
+                        isPhotoVerified: boolean;
+                        trust: {
+                            average: number;
+                            count: number;
+                            mine: number | null;
+                            canRate: boolean;
+                        };
+                        badges: ("verified_host" | "top_rated_host" | "community_admin")[];
+                        adminOf: string | null;
+                        ranking: {
+                            /** @enum {string} */
+                            type: "EIGHT_BALL_POOL" | "CONNECT_FOUR" | "SCRABBLE" | "SEQUENCE" | "LUDO" | "HANGMAN" | "DRAW_AND_GUESS" | "BULLSEYE" | "DOTS_AND_BOXES" | "KNOCKOUT" | "CHESS" | "TRIVIA_NIGHT" | "HOT_TAKES";
+                            rank: number;
+                        } | null;
+                        hostRating: {
+                            average: number;
+                            count: number;
+                        };
+                        /** Format: date-time */
+                        memberSince: string;
+                        relationship: {
+                            /** @enum {string} */
+                            state: "none" | "connected" | "request_sent" | "request_received";
+                            /** Format: uuid */
+                            connectionId: string | null;
+                        };
+                    };
+                };
+            };
+        };
+    };
+    UsersController_plansOf_v1: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "REGULAR" | "SKILL_EXCHANGE";
+                            /** @enum {string|null} */
+                            activity: "coffee" | "food" | "sports" | "games" | "walk" | "custom" | "cinema" | "work_study" | "badminton" | "padel" | "cricket" | "football" | "gym" | "book_club" | null;
+                            activityCustom: string | null;
+                            skill: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                nameAr: string | null;
+                            } | null;
+                            /** @enum {string|null} */
+                            skillMode: "TEACH" | "LEARN" | "PRACTICE" | null;
+                            title: string;
+                            coverUrl: string | null;
+                            author: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            friendsCount: number;
+                            friendsOnly: boolean;
+                            firstTimersWelcome: boolean;
+                            day: string | null;
+                            area: string | null;
+                            city: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                nameAr: string | null;
+                            };
+                            circle: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                            } | null;
+                            /** @enum {string} */
+                            status: "ACTIVE" | "EXPIRED" | "CANCELLED";
+                            isOpen: boolean;
+                            /** Format: date-time */
+                            expiresAt: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            joinedCount: number;
+                            interestedCount: number;
+                            commentCount: number;
+                            /** @enum {string} */
+                            myStatus: "author" | "none" | "requested" | "joined" | "declined";
+                            taggedMe: boolean;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    UsersController_postsOf_v1: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            body: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            isEdited: boolean;
+                            isAnonymous: boolean;
+                            isGlobal: boolean;
+                            isPinned: boolean;
+                            isMine: boolean;
+                            isLeft: boolean;
+                            author: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                                isNew: boolean;
+                            } | null;
+                            city: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                nameAr: string | null;
+                            } | null;
+                            circle: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                coverUrl: string;
+                            } | null;
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            } | null;
+                            linkPreview: {
+                                url: string;
+                                host: string;
+                                title: string;
+                                description: string | null;
+                            } | null;
+                            imageUrls: string[];
+                            videoUrl: string | null;
+                            likeCount: number;
+                            commentCount: number;
+                            likedByMe: boolean;
+                            poll: {
+                                allowMultiple: boolean;
+                                totalVotes: number;
+                                options: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    text: string;
+                                    voteCount: number;
+                                    votedByMe: boolean;
+                                }[];
+                            } | null;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    UsersController_commentsOf_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            postId: string | null;
+                            /** Format: uuid */
+                            planId: string | null;
+                            body: string;
+                            hasImage: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                            snippet: string;
+                            circleName: string | null;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    PostCommentsController_myComments_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            postId: string | null;
+                            /** Format: uuid */
+                            planId: string | null;
+                            body: string;
+                            hasImage: boolean;
+                            /** Format: date-time */
+                            createdAt: string;
+                            snippet: string;
+                            circleName: string | null;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    PostCommentsController_listComments_v1: {
         parameters: {
             query?: {
                 parentId?: string;
@@ -7292,7 +12593,7 @@ export interface operations {
             };
         };
     };
-    PostsController_addComment_v1: {
+    PostCommentsController_addComment_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -7306,9 +12607,224 @@ export interface operations {
                 "application/json": {
                     /** @default  */
                     body?: string;
+                    imageKey?: string;
+                    gifUrl?: string;
+                    /** Format: uuid */
+                    parentId?: string;
                     /** @default false */
                     isAnonymous?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        parentId: string | null;
+                        likeCount: number;
+                        likedByMe: boolean;
+                        replyCount: number;
+                        body: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        isAnonymous: boolean;
+                        isMine: boolean;
+                        author: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        } | null;
+                        imageUrl: string | null;
+                    };
+                };
+            };
+        };
+    };
+    PostCommentsController_likeComment_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+                commentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        likeCount: number;
+                        likedByMe: boolean;
+                    };
+                };
+            };
+        };
+    };
+    PostCommentsController_unlikeComment_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+                commentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        likeCount: number;
+                        likedByMe: boolean;
+                    };
+                };
+            };
+        };
+    };
+    PostCommentsController_removeComment_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+                commentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PostCommentsController_reportComment_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+                commentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    reason: "spam" | "harassment" | "fake_profile" | "inappropriate_photos" | "underage" | "scam" | "other";
+                    details?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        ok: true;
+                    };
+                };
+            };
+        };
+    };
+    PlanCommentsController_list_v1: {
+        parameters: {
+            query?: {
+                parentId?: string;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            parentId: string | null;
+                            likeCount: number;
+                            likedByMe: boolean;
+                            replyCount: number;
+                            body: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            isAnonymous: boolean;
+                            isMine: boolean;
+                            author: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            } | null;
+                            imageUrl: string | null;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    PlanCommentsController_add_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default  */
+                    body?: string;
                     imageKey?: string;
+                    gifUrl?: string;
                     /** Format: uuid */
                     parentId?: string;
                 };
@@ -7349,12 +12865,12 @@ export interface operations {
             };
         };
     };
-    PostsController_likeComment_v1: {
+    PlanCommentsController_like_v1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                postId: string;
+                planId: string;
                 commentId: string;
             };
             cookie?: never;
@@ -7375,12 +12891,12 @@ export interface operations {
             };
         };
     };
-    PostsController_unlikeComment_v1: {
+    PlanCommentsController_unlike_v1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                postId: string;
+                planId: string;
                 commentId: string;
             };
             cookie?: never;
@@ -7401,12 +12917,12 @@ export interface operations {
             };
         };
     };
-    PostsController_removeComment_v1: {
+    PlanCommentsController_remove_v1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                postId: string;
+                planId: string;
                 commentId: string;
             };
             cookie?: never;
@@ -7421,12 +12937,12 @@ export interface operations {
             };
         };
     };
-    PostsController_reportComment_v1: {
+    PlanCommentsController_report_v1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                postId: string;
+                planId: string;
                 commentId: string;
             };
             cookie?: never;
@@ -7524,12 +13040,14 @@ export interface operations {
                             } | null;
                             /** @enum {string} */
                             status: "ACTIVE" | "EXPIRED" | "CANCELLED";
+                            isOpen: boolean;
                             /** Format: date-time */
                             expiresAt: string;
                             /** Format: date-time */
                             createdAt: string;
                             joinedCount: number;
                             interestedCount: number;
+                            commentCount: number;
                             /** @enum {string} */
                             myStatus: "author" | "none" | "requested" | "joined" | "declined";
                             taggedMe: boolean;
@@ -7561,7 +13079,7 @@ export interface operations {
                     friendsCount?: number;
                     /** @default [] */
                     taggedFriendIds?: string[];
-                    /** @default true */
+                    /** @default false */
                     friendsOnly?: boolean;
                     /** @default false */
                     firstTimersWelcome?: boolean;
@@ -7583,7 +13101,7 @@ export interface operations {
                     friendsCount?: number;
                     /** @default [] */
                     taggedFriendIds?: string[];
-                    /** @default true */
+                    /** @default false */
                     friendsOnly?: boolean;
                     /** @default false */
                     firstTimersWelcome?: boolean;
@@ -7647,12 +13165,14 @@ export interface operations {
                         } | null;
                         /** @enum {string} */
                         status: "ACTIVE" | "EXPIRED" | "CANCELLED";
+                        isOpen: boolean;
                         /** Format: date-time */
                         expiresAt: string;
                         /** Format: date-time */
                         createdAt: string;
                         joinedCount: number;
                         interestedCount: number;
+                        commentCount: number;
                         /** @enum {string} */
                         myStatus: "author" | "none" | "requested" | "joined" | "declined";
                         taggedMe: boolean;
@@ -7744,12 +13264,14 @@ export interface operations {
                             } | null;
                             /** @enum {string} */
                             status: "ACTIVE" | "EXPIRED" | "CANCELLED";
+                            isOpen: boolean;
                             /** Format: date-time */
                             expiresAt: string;
                             /** Format: date-time */
                             createdAt: string;
                             joinedCount: number;
                             interestedCount: number;
+                            commentCount: number;
                             /** @enum {string} */
                             myStatus: "author" | "none" | "requested" | "joined" | "declined";
                             taggedMe: boolean;
@@ -7861,12 +13383,14 @@ export interface operations {
                             } | null;
                             /** @enum {string} */
                             status: "ACTIVE" | "EXPIRED" | "CANCELLED";
+                            isOpen: boolean;
                             /** Format: date-time */
                             expiresAt: string;
                             /** Format: date-time */
                             createdAt: string;
                             joinedCount: number;
                             interestedCount: number;
+                            commentCount: number;
                             /** @enum {string} */
                             myStatus: "author" | "none" | "requested" | "joined" | "declined";
                             taggedMe: boolean;
@@ -7941,12 +13465,14 @@ export interface operations {
                             } | null;
                             /** @enum {string} */
                             status: "ACTIVE" | "EXPIRED" | "CANCELLED";
+                            isOpen: boolean;
                             /** Format: date-time */
                             expiresAt: string;
                             /** Format: date-time */
                             createdAt: string;
                             joinedCount: number;
                             interestedCount: number;
+                            commentCount: number;
                             /** @enum {string} */
                             myStatus: "author" | "none" | "requested" | "joined" | "declined";
                             taggedMe: boolean;
@@ -8054,12 +13580,14 @@ export interface operations {
                         } | null;
                         /** @enum {string} */
                         status: "ACTIVE" | "EXPIRED" | "CANCELLED";
+                        isOpen: boolean;
                         /** Format: date-time */
                         expiresAt: string;
                         /** Format: date-time */
                         createdAt: string;
                         joinedCount: number;
                         interestedCount: number;
+                        commentCount: number;
                         /** @enum {string} */
                         myStatus: "author" | "none" | "requested" | "joined" | "declined";
                         taggedMe: boolean;
@@ -8103,6 +13631,110 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    PlansController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                planId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    coverKey?: string;
+                    isOpen?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        kind: "REGULAR" | "SKILL_EXCHANGE";
+                        /** @enum {string|null} */
+                        activity: "coffee" | "food" | "sports" | "games" | "walk" | "custom" | "cinema" | "work_study" | "badminton" | "padel" | "cricket" | "football" | "gym" | "book_club" | null;
+                        activityCustom: string | null;
+                        skill: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        } | null;
+                        /** @enum {string|null} */
+                        skillMode: "TEACH" | "LEARN" | "PRACTICE" | null;
+                        title: string;
+                        coverUrl: string | null;
+                        author: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        };
+                        friendsCount: number;
+                        friendsOnly: boolean;
+                        firstTimersWelcome: boolean;
+                        day: string | null;
+                        area: string | null;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        };
+                        circle: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                        } | null;
+                        /** @enum {string} */
+                        status: "ACTIVE" | "EXPIRED" | "CANCELLED";
+                        isOpen: boolean;
+                        /** Format: date-time */
+                        expiresAt: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        joinedCount: number;
+                        interestedCount: number;
+                        commentCount: number;
+                        /** @enum {string} */
+                        myStatus: "author" | "none" | "requested" | "joined" | "declined";
+                        taggedMe: boolean;
+                        withFriends: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        }[];
+                        participants: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        }[];
+                        pendingRequests: number;
+                    };
+                };
             };
         };
     };
@@ -8295,18 +13927,12 @@ export interface operations {
             };
         };
     };
-    EventsController_list_v1: {
+    PostsController_feed_v1: {
         parameters: {
             query?: {
-                when?: "upcoming" | "past";
-                category?: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
                 circleId?: string;
-                hostId?: string;
-                going?: string;
-                /** @description Part of an event title */
-                q?: string;
-                /** @description A search shortcut: also find events of that kind */
-                topic?: "coffee" | "boardGames" | "art" | "sports";
+                sort?: "recommended" | "latest";
+                global?: boolean | ("true" | "false");
                 cursor?: string;
                 limit?: number;
             };
@@ -8326,27 +13952,16 @@ export interface operations {
                         items: {
                             /** Format: uuid */
                             id: string;
-                            title: string;
-                            /** @enum {string} */
-                            category: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
-                            coverUrl: string;
+                            body: string;
                             /** Format: date-time */
-                            startsAt: string;
-                            /** Format: date-time */
-                            endsAt: string;
-                            area: string;
-                            city: {
-                                /** Format: uuid */
-                                id: string;
-                                name: string;
-                                nameAr: string | null;
-                            };
-                            circle: {
-                                /** Format: uuid */
-                                id: string;
-                                name: string;
-                            } | null;
-                            host: {
+                            createdAt: string;
+                            isEdited: boolean;
+                            isAnonymous: boolean;
+                            isGlobal: boolean;
+                            isPinned: boolean;
+                            isMine: boolean;
+                            isLeft: boolean;
+                            author: {
                                 /** Format: uuid */
                                 id: string;
                                 displayName: string;
@@ -8354,18 +13969,47 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             } | null;
-                            /** @enum {string} */
-                            audience: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
-                            isPaid: boolean;
-                            fromPriceMinor: number | null;
-                            capacity: number | null;
-                            attendeeCount: number;
-                            isFeatured: boolean;
-                            /** @enum {string} */
-                            status: "PUBLISHED" | "CANCELLED" | "ENDED";
-                            /** @enum {string} */
-                            myStatus: "host" | "cohost" | "none" | "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                            city: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                nameAr: string | null;
+                            } | null;
+                            circle: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                coverUrl: string;
+                            } | null;
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            } | null;
+                            linkPreview: {
+                                url: string;
+                                host: string;
+                                title: string;
+                                description: string | null;
+                            } | null;
+                            imageUrls: string[];
+                            videoUrl: string | null;
+                            likeCount: number;
+                            commentCount: number;
+                            likedByMe: boolean;
+                            poll: {
+                                allowMultiple: boolean;
+                                totalVotes: number;
+                                options: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    text: string;
+                                    voteCount: number;
+                                    votedByMe: boolean;
+                                }[];
+                            } | null;
                         }[];
                         nextCursor: string | null;
                     };
@@ -8373,7 +14017,7 @@ export interface operations {
             };
         };
     };
-    EventsController_create_v1: {
+    PostsController_create_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -8383,43 +14027,21 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    title: string;
-                    description: string;
-                    /** @enum {string} */
-                    category: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
-                    /** Format: uuid */
-                    skillId?: string;
+                    /** @default  */
+                    body?: string;
                     /** Format: uuid */
                     circleId?: string;
-                    /** Format: date-time */
-                    startsAt: string;
-                    /** Format: date-time */
-                    endsAt: string;
-                    area: string;
-                    venue: string;
-                    coverKey?: string;
-                    /**
-                     * @default EVERYONE
-                     * @enum {string}
-                     */
-                    audience?: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
-                    /** @default 4 */
-                    registrationClosesHoursBefore?: number;
-                    capacity?: number;
                     /** @default false */
-                    requiresApproval?: boolean;
-                    /** @default [] */
-                    ticketTypes?: {
-                        name: string;
-                        priceMinor: number;
-                        quantity?: number;
-                    }[];
-                    /** @default [] */
-                    coHostIds?: string[];
-                    /** Format: uuid */
-                    duplicatedFromId?: string;
-                    /** @enum {boolean} */
-                    conductAccepted: true;
+                    isAnonymous?: boolean;
+                    /** @default false */
+                    isGlobal?: boolean;
+                    imageKey?: string;
+                    videoKey?: string;
+                    poll?: {
+                        /** @default false */
+                        allowMultiple?: boolean;
+                        options: string[];
+                    };
                 };
             };
         };
@@ -8433,104 +14055,158 @@ export interface operations {
                     "application/json": {
                         /** Format: uuid */
                         id: string;
-                        title: string;
-                        /** @enum {string} */
-                        category: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
-                        coverUrl: string;
+                        body: string;
                         /** Format: date-time */
-                        startsAt: string;
-                        /** Format: date-time */
-                        endsAt: string;
-                        area: string;
+                        createdAt: string;
+                        isEdited: boolean;
+                        isAnonymous: boolean;
+                        isGlobal: boolean;
+                        isPinned: boolean;
+                        isMine: boolean;
+                        isLeft: boolean;
+                        author: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                            isNew: boolean;
+                        } | null;
                         city: {
                             /** Format: uuid */
                             id: string;
                             name: string;
                             nameAr: string | null;
-                        };
+                        } | null;
                         circle: {
                             /** Format: uuid */
                             id: string;
                             name: string;
+                            coverUrl: string;
                         } | null;
-                        host: {
+                        event: {
                             /** Format: uuid */
                             id: string;
-                            displayName: string;
-                            photoUrl: string | null;
-                            city: string | null;
-                            ageRange: string | null;
-                            isPhotoVerified: boolean;
+                            title: string;
                         } | null;
-                        /** @enum {string} */
-                        audience: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
-                        isPaid: boolean;
-                        fromPriceMinor: number | null;
-                        capacity: number | null;
-                        attendeeCount: number;
-                        isFeatured: boolean;
-                        /** @enum {string} */
-                        status: "PUBLISHED" | "CANCELLED" | "ENDED";
-                        /** @enum {string} */
-                        myStatus: "host" | "cohost" | "none" | "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
-                        description: string;
-                        venue: string | null;
-                        skill: {
-                            /** Format: uuid */
-                            id: string;
-                            name: string;
-                            nameAr: string | null;
+                        linkPreview: {
+                            url: string;
+                            host: string;
+                            title: string;
+                            description: string | null;
                         } | null;
-                        coHosts: {
-                            /** Format: uuid */
-                            id: string;
-                            displayName: string;
-                            photoUrl: string | null;
-                            city: string | null;
-                            ageRange: string | null;
-                            isPhotoVerified: boolean;
-                        }[];
-                        ticketTypes: {
-                            /** Format: uuid */
-                            id: string;
-                            name: string;
-                            priceMinor: number;
-                            left: number | null;
-                        }[];
-                        requiresApproval: boolean;
-                        /** Format: date-time */
-                        registrationClosesAt: string;
-                        registrationOpen: boolean;
-                        started: boolean;
-                        hostRating: {
-                            average: number | null;
-                            count: number;
-                        };
-                        myRegistration: {
-                            /** Format: uuid */
-                            id: string;
-                            /** @enum {string} */
-                            status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
-                            /** Format: uuid */
-                            ticketTypeId: string | null;
-                            priceMinor: number | null;
-                            /** Format: date-time */
-                            paymentDueAt: string | null;
-                            payment: {
+                        imageUrls: string[];
+                        videoUrl: string | null;
+                        likeCount: number;
+                        commentCount: number;
+                        likedByMe: boolean;
+                        poll: {
+                            allowMultiple: boolean;
+                            totalVotes: number;
+                            options: {
                                 /** Format: uuid */
                                 id: string;
-                                /** @enum {string} */
-                                status: "PENDING" | "SUBMITTED" | "VERIFIED" | "FAILED" | "REFUNDED" | "PARTIALLY_REFUNDED";
-                            } | null;
+                                text: string;
+                                voteCount: number;
+                                votedByMe: boolean;
+                            }[];
                         } | null;
-                        coHostInvite: boolean;
-                        pendingRequests: number;
                     };
                 };
             };
         };
     };
-    EventsController_hosting_v1: {
+    PostsController_mine_v1: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+                in?: "feed" | "circle";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            body: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            isEdited: boolean;
+                            isAnonymous: boolean;
+                            isGlobal: boolean;
+                            isPinned: boolean;
+                            isMine: boolean;
+                            isLeft: boolean;
+                            author: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                                isNew: boolean;
+                            } | null;
+                            city: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                nameAr: string | null;
+                            } | null;
+                            circle: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                coverUrl: string;
+                            } | null;
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            } | null;
+                            linkPreview: {
+                                url: string;
+                                host: string;
+                                title: string;
+                                description: string | null;
+                            } | null;
+                            imageUrls: string[];
+                            videoUrl: string | null;
+                            likeCount: number;
+                            commentCount: number;
+                            likedByMe: boolean;
+                            poll: {
+                                allowMultiple: boolean;
+                                totalVotes: number;
+                                options: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    text: string;
+                                    voteCount: number;
+                                    votedByMe: boolean;
+                                }[];
+                            } | null;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    PostsController_liked_v1: {
         parameters: {
             query?: {
                 cursor?: string;
@@ -8552,27 +14228,16 @@ export interface operations {
                         items: {
                             /** Format: uuid */
                             id: string;
-                            title: string;
-                            /** @enum {string} */
-                            category: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
-                            coverUrl: string;
+                            body: string;
                             /** Format: date-time */
-                            startsAt: string;
-                            /** Format: date-time */
-                            endsAt: string;
-                            area: string;
-                            city: {
-                                /** Format: uuid */
-                                id: string;
-                                name: string;
-                                nameAr: string | null;
-                            };
-                            circle: {
-                                /** Format: uuid */
-                                id: string;
-                                name: string;
-                            } | null;
-                            host: {
+                            createdAt: string;
+                            isEdited: boolean;
+                            isAnonymous: boolean;
+                            isGlobal: boolean;
+                            isPinned: boolean;
+                            isMine: boolean;
+                            isLeft: boolean;
+                            author: {
                                 /** Format: uuid */
                                 id: string;
                                 displayName: string;
@@ -8580,18 +14245,47 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             } | null;
-                            /** @enum {string} */
-                            audience: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
-                            isPaid: boolean;
-                            fromPriceMinor: number | null;
-                            capacity: number | null;
-                            attendeeCount: number;
-                            isFeatured: boolean;
-                            /** @enum {string} */
-                            status: "PUBLISHED" | "CANCELLED" | "ENDED";
-                            /** @enum {string} */
-                            myStatus: "host" | "cohost" | "none" | "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                            city: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                nameAr: string | null;
+                            } | null;
+                            circle: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                coverUrl: string;
+                            } | null;
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            } | null;
+                            linkPreview: {
+                                url: string;
+                                host: string;
+                                title: string;
+                                description: string | null;
+                            } | null;
+                            imageUrls: string[];
+                            videoUrl: string | null;
+                            likeCount: number;
+                            commentCount: number;
+                            likedByMe: boolean;
+                            poll: {
+                                allowMultiple: boolean;
+                                totalVotes: number;
+                                options: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    text: string;
+                                    voteCount: number;
+                                    votedByMe: boolean;
+                                }[];
+                            } | null;
                         }[];
                         nextCursor: string | null;
                     };
@@ -8599,11 +14293,276 @@ export interface operations {
             };
         };
     };
-    EventsController_topHosts_v1: {
+    PostsController_imageTicket_v1: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    purpose: "post" | "comment";
+                    /** @enum {string} */
+                    contentType: "image/jpeg" | "image/png" | "image/webp";
+                    sizeBytes: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        url: string;
+                        fields: {
+                            [key: string]: string;
+                        };
+                        key: string;
+                        expiresInSeconds: number;
+                    };
+                };
+            };
+        };
+    };
+    PostsController_videoTicket_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    contentType: "video/mp4" | "video/quicktime";
+                    sizeBytes: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        url: string;
+                        fields: {
+                            [key: string]: string;
+                        };
+                        key: string;
+                        expiresInSeconds: number;
+                    };
+                };
+            };
+        };
+    };
+    PostsController_get_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        body: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        isEdited: boolean;
+                        isAnonymous: boolean;
+                        isGlobal: boolean;
+                        isPinned: boolean;
+                        isMine: boolean;
+                        isLeft: boolean;
+                        author: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                            isNew: boolean;
+                        } | null;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        } | null;
+                        circle: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            coverUrl: string;
+                        } | null;
+                        event: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                        } | null;
+                        linkPreview: {
+                            url: string;
+                            host: string;
+                            title: string;
+                            description: string | null;
+                        } | null;
+                        imageUrls: string[];
+                        videoUrl: string | null;
+                        likeCount: number;
+                        commentCount: number;
+                        likedByMe: boolean;
+                        poll: {
+                            allowMultiple: boolean;
+                            totalVotes: number;
+                            options: {
+                                /** Format: uuid */
+                                id: string;
+                                text: string;
+                                voteCount: number;
+                                votedByMe: boolean;
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    PostsController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PostsController_update_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    body: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        body: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        isEdited: boolean;
+                        isAnonymous: boolean;
+                        isGlobal: boolean;
+                        isPinned: boolean;
+                        isMine: boolean;
+                        isLeft: boolean;
+                        author: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                            isNew: boolean;
+                        } | null;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        } | null;
+                        circle: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            coverUrl: string;
+                        } | null;
+                        event: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                        } | null;
+                        linkPreview: {
+                            url: string;
+                            host: string;
+                            title: string;
+                            description: string | null;
+                        } | null;
+                        imageUrls: string[];
+                        videoUrl: string | null;
+                        likeCount: number;
+                        commentCount: number;
+                        likedByMe: boolean;
+                        poll: {
+                            allowMultiple: boolean;
+                            totalVotes: number;
+                            options: {
+                                /** Format: uuid */
+                                id: string;
+                                text: string;
+                                voteCount: number;
+                                votedByMe: boolean;
+                            }[];
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    PostsController_history_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -8616,24 +14575,174 @@ export interface operations {
                 content: {
                     "application/json": {
                         items: {
-                            user: {
-                                /** Format: uuid */
-                                id: string;
-                                displayName: string;
-                                photoUrl: string | null;
-                                city: string | null;
-                                ageRange: string | null;
-                                isPhotoVerified: boolean;
-                            };
-                            average: number;
-                            count: number;
+                            body: string;
+                            /** Format: date-time */
+                            writtenAt: string;
                         }[];
                     };
                 };
             };
         };
     };
-    EventsController_coverTicket_v1: {
+    PostsController_report_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    reason: "spam" | "harassment" | "fake_profile" | "inappropriate_photos" | "underage" | "scam" | "other";
+                    details?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        ok: true;
+                    };
+                };
+            };
+        };
+    };
+    PostsController_like_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        likeCount: number;
+                        likedByMe: boolean;
+                    };
+                };
+            };
+        };
+    };
+    PostsController_unlike_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        likeCount: number;
+                        likedByMe: boolean;
+                    };
+                };
+            };
+        };
+    };
+    PostsController_likers_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    PostsController_vote_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    optionIds: string[];
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        allowMultiple: boolean;
+                        totalVotes: number;
+                        options: {
+                            /** Format: uuid */
+                            id: string;
+                            text: string;
+                            voteCount: number;
+                            votedByMe: boolean;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    EventMediaController_photoTicket_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -8668,42 +14777,7 @@ export interface operations {
             };
         };
     };
-    EventsController_photoTicket_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @enum {string} */
-                    contentType: "image/jpeg" | "image/png" | "image/webp";
-                    sizeBytes: number;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        url: string;
-                        fields: {
-                            [key: string]: string;
-                        };
-                        key: string;
-                        expiresInSeconds: number;
-                    };
-                };
-            };
-        };
-    };
-    EventsController_circlePhotos_v1: {
+    EventMediaController_circlePhotos_v1: {
         parameters: {
             query?: {
                 /** @description Opaque cursor from the previous page */
@@ -8750,442 +14824,7 @@ export interface operations {
             };
         };
     };
-    EventsController_detail_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                eventId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        title: string;
-                        /** @enum {string} */
-                        category: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
-                        coverUrl: string;
-                        /** Format: date-time */
-                        startsAt: string;
-                        /** Format: date-time */
-                        endsAt: string;
-                        area: string;
-                        city: {
-                            /** Format: uuid */
-                            id: string;
-                            name: string;
-                            nameAr: string | null;
-                        };
-                        circle: {
-                            /** Format: uuid */
-                            id: string;
-                            name: string;
-                        } | null;
-                        host: {
-                            /** Format: uuid */
-                            id: string;
-                            displayName: string;
-                            photoUrl: string | null;
-                            city: string | null;
-                            ageRange: string | null;
-                            isPhotoVerified: boolean;
-                        } | null;
-                        /** @enum {string} */
-                        audience: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
-                        isPaid: boolean;
-                        fromPriceMinor: number | null;
-                        capacity: number | null;
-                        attendeeCount: number;
-                        isFeatured: boolean;
-                        /** @enum {string} */
-                        status: "PUBLISHED" | "CANCELLED" | "ENDED";
-                        /** @enum {string} */
-                        myStatus: "host" | "cohost" | "none" | "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
-                        description: string;
-                        venue: string | null;
-                        skill: {
-                            /** Format: uuid */
-                            id: string;
-                            name: string;
-                            nameAr: string | null;
-                        } | null;
-                        coHosts: {
-                            /** Format: uuid */
-                            id: string;
-                            displayName: string;
-                            photoUrl: string | null;
-                            city: string | null;
-                            ageRange: string | null;
-                            isPhotoVerified: boolean;
-                        }[];
-                        ticketTypes: {
-                            /** Format: uuid */
-                            id: string;
-                            name: string;
-                            priceMinor: number;
-                            left: number | null;
-                        }[];
-                        requiresApproval: boolean;
-                        /** Format: date-time */
-                        registrationClosesAt: string;
-                        registrationOpen: boolean;
-                        started: boolean;
-                        hostRating: {
-                            average: number | null;
-                            count: number;
-                        };
-                        myRegistration: {
-                            /** Format: uuid */
-                            id: string;
-                            /** @enum {string} */
-                            status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
-                            /** Format: uuid */
-                            ticketTypeId: string | null;
-                            priceMinor: number | null;
-                            /** Format: date-time */
-                            paymentDueAt: string | null;
-                            payment: {
-                                /** Format: uuid */
-                                id: string;
-                                /** @enum {string} */
-                                status: "PENDING" | "SUBMITTED" | "VERIFIED" | "FAILED" | "REFUNDED" | "PARTIALLY_REFUNDED";
-                            } | null;
-                        } | null;
-                        coHostInvite: boolean;
-                        pendingRequests: number;
-                    };
-                };
-            };
-        };
-    };
-    EventsController_cancel_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                eventId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EventsController_update_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                eventId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    title?: string;
-                    description?: string;
-                    area?: string;
-                    venue?: string;
-                    coverKey?: string;
-                    /** Format: date-time */
-                    startsAt?: string;
-                    /** Format: date-time */
-                    endsAt?: string;
-                    capacity?: number;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        title: string;
-                        /** @enum {string} */
-                        category: "SOCIAL" | "GAMES" | "FOOD_DRINK" | "ARTS_CRAFTS" | "SPORTS" | "OUTDOORS" | "LEARNING" | "MUSIC";
-                        coverUrl: string;
-                        /** Format: date-time */
-                        startsAt: string;
-                        /** Format: date-time */
-                        endsAt: string;
-                        area: string;
-                        city: {
-                            /** Format: uuid */
-                            id: string;
-                            name: string;
-                            nameAr: string | null;
-                        };
-                        circle: {
-                            /** Format: uuid */
-                            id: string;
-                            name: string;
-                        } | null;
-                        host: {
-                            /** Format: uuid */
-                            id: string;
-                            displayName: string;
-                            photoUrl: string | null;
-                            city: string | null;
-                            ageRange: string | null;
-                            isPhotoVerified: boolean;
-                        } | null;
-                        /** @enum {string} */
-                        audience: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
-                        isPaid: boolean;
-                        fromPriceMinor: number | null;
-                        capacity: number | null;
-                        attendeeCount: number;
-                        isFeatured: boolean;
-                        /** @enum {string} */
-                        status: "PUBLISHED" | "CANCELLED" | "ENDED";
-                        /** @enum {string} */
-                        myStatus: "host" | "cohost" | "none" | "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
-                        description: string;
-                        venue: string | null;
-                        skill: {
-                            /** Format: uuid */
-                            id: string;
-                            name: string;
-                            nameAr: string | null;
-                        } | null;
-                        coHosts: {
-                            /** Format: uuid */
-                            id: string;
-                            displayName: string;
-                            photoUrl: string | null;
-                            city: string | null;
-                            ageRange: string | null;
-                            isPhotoVerified: boolean;
-                        }[];
-                        ticketTypes: {
-                            /** Format: uuid */
-                            id: string;
-                            name: string;
-                            priceMinor: number;
-                            left: number | null;
-                        }[];
-                        requiresApproval: boolean;
-                        /** Format: date-time */
-                        registrationClosesAt: string;
-                        registrationOpen: boolean;
-                        started: boolean;
-                        hostRating: {
-                            average: number | null;
-                            count: number;
-                        };
-                        myRegistration: {
-                            /** Format: uuid */
-                            id: string;
-                            /** @enum {string} */
-                            status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
-                            /** Format: uuid */
-                            ticketTypeId: string | null;
-                            priceMinor: number | null;
-                            /** Format: date-time */
-                            paymentDueAt: string | null;
-                            payment: {
-                                /** Format: uuid */
-                                id: string;
-                                /** @enum {string} */
-                                status: "PENDING" | "SUBMITTED" | "VERIFIED" | "FAILED" | "REFUNDED" | "PARTIALLY_REFUNDED";
-                            } | null;
-                        } | null;
-                        coHostInvite: boolean;
-                        pendingRequests: number;
-                    };
-                };
-            };
-        };
-    };
-    EventsController_register_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                eventId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** Format: uuid */
-                    ticketTypeId?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        /** @enum {string} */
-                        status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
-                    };
-                };
-            };
-        };
-    };
-    EventsController_leave_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                eventId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        /** @enum {string} */
-                        status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
-                    };
-                };
-            };
-        };
-    };
-    EventsController_attendees_v1: {
-        parameters: {
-            query?: {
-                status?: "requested" | "payment_pending" | "confirmed";
-                cursor?: string;
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                eventId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: {
-                            /** Format: uuid */
-                            registrationId: string;
-                            user: {
-                                /** Format: uuid */
-                                id: string;
-                                displayName: string;
-                                photoUrl: string | null;
-                                city: string | null;
-                                ageRange: string | null;
-                                isPhotoVerified: boolean;
-                            };
-                            /** @enum {string} */
-                            status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
-                            /** Format: date-time */
-                            requestedAt: string;
-                        }[];
-                        nextCursor: string | null;
-                    };
-                };
-            };
-        };
-    };
-    EventsController_decide_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                eventId: string;
-                registrationId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @enum {string} */
-                    decision: "accept" | "decline";
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        /** @enum {string} */
-                        status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
-                    };
-                };
-            };
-        };
-    };
-    EventsController_coHost_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                eventId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @enum {string} */
-                    decision: "accept" | "decline";
-                };
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EventsController_wall_v1: {
+    EventMediaController_wall_v1: {
         parameters: {
             query?: {
                 /** @description Opaque cursor from the previous page */
@@ -9232,7 +14871,7 @@ export interface operations {
             };
         };
     };
-    EventsController_addPhoto_v1: {
+    EventMediaController_addPhoto_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -9257,7 +14896,7 @@ export interface operations {
             };
         };
     };
-    EventsController_removePhoto_v1: {
+    EventMediaController_removePhoto_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -9277,37 +14916,7 @@ export interface operations {
             };
         };
     };
-    EventsController_invite_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                eventId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    userIds: string[];
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        invited: number;
-                    };
-                };
-            };
-        };
-    };
-    EventsController_hostReviews_v1: {
+    EventMediaController_clips_v1: {
         parameters: {
             query?: {
                 /** @description Opaque cursor from the previous page */
@@ -9332,8 +14941,15 @@ export interface operations {
                         items: {
                             /** Format: uuid */
                             id: string;
-                            rating: number;
-                            body: string | null;
+                            body: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            isEdited: boolean;
+                            isAnonymous: boolean;
+                            isGlobal: boolean;
+                            isPinned: boolean;
+                            isMine: boolean;
+                            isLeft: boolean;
                             author: {
                                 /** Format: uuid */
                                 id: string;
@@ -9342,9 +14958,48 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             } | null;
-                            /** Format: date-time */
-                            createdAt: string;
+                            city: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                nameAr: string | null;
+                            } | null;
+                            circle: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                coverUrl: string;
+                            } | null;
+                            event: {
+                                /** Format: uuid */
+                                id: string;
+                                title: string;
+                            } | null;
+                            linkPreview: {
+                                url: string;
+                                host: string;
+                                title: string;
+                                description: string | null;
+                            } | null;
+                            imageUrls: string[];
+                            videoUrl: string | null;
+                            likeCount: number;
+                            commentCount: number;
+                            likedByMe: boolean;
+                            poll: {
+                                allowMultiple: boolean;
+                                totalVotes: number;
+                                options: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    text: string;
+                                    voteCount: number;
+                                    votedByMe: boolean;
+                                }[];
+                            } | null;
+                            canRemove: boolean;
                         }[];
                         nextCursor: string | null;
                     };
@@ -9352,7 +15007,7 @@ export interface operations {
             };
         };
     };
-    EventsController_review_v1: {
+    EventMediaController_addClip_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -9364,11 +15019,96 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    rating: number;
-                    body?: string;
+                    videoKey: string;
+                    imageKey?: string;
                 };
             };
         };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        body: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        isEdited: boolean;
+                        isAnonymous: boolean;
+                        isGlobal: boolean;
+                        isPinned: boolean;
+                        isMine: boolean;
+                        isLeft: boolean;
+                        author: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                            isNew: boolean;
+                        } | null;
+                        city: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            nameAr: string | null;
+                        } | null;
+                        circle: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            coverUrl: string;
+                        } | null;
+                        event: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                        } | null;
+                        linkPreview: {
+                            url: string;
+                            host: string;
+                            title: string;
+                            description: string | null;
+                        } | null;
+                        imageUrls: string[];
+                        videoUrl: string | null;
+                        likeCount: number;
+                        commentCount: number;
+                        likedByMe: boolean;
+                        poll: {
+                            allowMultiple: boolean;
+                            totalVotes: number;
+                            options: {
+                                /** Format: uuid */
+                                id: string;
+                                text: string;
+                                voteCount: number;
+                                votedByMe: boolean;
+                            }[];
+                        } | null;
+                        canRemove: boolean;
+                    };
+                };
+            };
+        };
+    };
+    EventMediaController_removeClip_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                eventId: string;
+                clipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             204: {
                 headers: {
@@ -9378,12 +15118,12 @@ export interface operations {
             };
         };
     };
-    EventsController_report_v1: {
+    GamesController_challenge_v1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                eventId: string;
+                chatId: string;
             };
             cookie?: never;
         };
@@ -9391,8 +15131,2200 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    reason: "spam" | "harassment" | "fake_profile" | "inappropriate_photos" | "underage" | "scam" | "other";
-                    details?: string;
+                    type: "EIGHT_BALL_POOL" | "CONNECT_FOUR" | "SCRABBLE" | "SEQUENCE" | "LUDO" | "HANGMAN" | "DRAW_AND_GUESS" | "BULLSEYE" | "DOTS_AND_BOXES" | "KNOCKOUT" | "CHESS" | "TRIVIA_NIGHT" | "HOT_TAKES";
+                    /** @enum {string} */
+                    clock?: "blitz" | "rapid";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        conversationId: string;
+                        /** @enum {string} */
+                        kind: "TEXT" | "IMAGE" | "GIF" | "VOICE" | "VIDEO" | "POLL" | "GAME" | "SYSTEM";
+                        body: string;
+                        mediaUrl: string | null;
+                        posterUrl: string | null;
+                        durationMs: number | null;
+                        sender: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        } | null;
+                        /** @enum {string|null} */
+                        senderRole: "host" | null;
+                        isMine: boolean;
+                        deleted: boolean;
+                        mentionsAll: boolean;
+                        /** Format: date-time */
+                        createdAt: string;
+                        replyTo: {
+                            /** Format: uuid */
+                            id: string;
+                            text: string;
+                            senderName: string | null;
+                        } | null;
+                        reactions: {
+                            emoji: string;
+                            count: number;
+                            mine: boolean;
+                        }[];
+                        poll: {
+                            allowMultiple: boolean;
+                            totalVotes: number;
+                            options: {
+                                /** Format: uuid */
+                                id: string;
+                                text: string;
+                                voteCount: number;
+                                votedByMe: boolean;
+                            }[];
+                        } | null;
+                        game: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            type: "EIGHT_BALL_POOL" | "CONNECT_FOUR" | "SCRABBLE" | "SEQUENCE" | "LUDO" | "HANGMAN" | "DRAW_AND_GUESS" | "BULLSEYE" | "DOTS_AND_BOXES" | "KNOCKOUT" | "CHESS" | "TRIVIA_NIGHT" | "HOT_TAKES";
+                            /** @enum {string} */
+                            status: "CHALLENGE_OPEN" | "ACTIVE" | "FINISHED" | "CANCELLED";
+                            clock: string | null;
+                            /** Format: uuid */
+                            createdById: string;
+                            /** Format: uuid */
+                            turnUserId: string | null;
+                            players: {
+                                user: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    displayName: string;
+                                    photoUrl: string | null;
+                                    city: string | null;
+                                    ageRange: string | null;
+                                    isPhotoVerified: boolean;
+                                };
+                                /** @enum {string|null} */
+                                result: "WIN" | "LOSS" | "DRAW" | null;
+                                score: number;
+                            }[];
+                            playerCount: number;
+                            joined: boolean;
+                        } | null;
+                        system: {
+                            event: string;
+                            actorName: string | null;
+                            targetName: string | null;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    GamesController_current_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        gameId: string | null;
+                    };
+                };
+            };
+        };
+    };
+    GamesController_leaderboard_v1: {
+        parameters: {
+            query: {
+                type: "EIGHT_BALL_POOL" | "CONNECT_FOUR" | "SCRABBLE" | "SEQUENCE" | "LUDO" | "HANGMAN" | "DRAW_AND_GUESS" | "BULLSEYE" | "DOTS_AND_BOXES" | "KNOCKOUT" | "CHESS" | "TRIVIA_NIGHT" | "HOT_TAKES";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            rank: number;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            score: number;
+                        }[];
+                        /** @enum {string} */
+                        unit: "wins" | "points";
+                    };
+                };
+            };
+        };
+    };
+    GamesController_view_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gameId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        conversationId: string;
+                        version: number;
+                        /** @enum {string} */
+                        type: "EIGHT_BALL_POOL" | "CONNECT_FOUR" | "SCRABBLE" | "SEQUENCE" | "LUDO" | "HANGMAN" | "DRAW_AND_GUESS" | "BULLSEYE" | "DOTS_AND_BOXES" | "KNOCKOUT" | "CHESS" | "TRIVIA_NIGHT" | "HOT_TAKES";
+                        /** @enum {string} */
+                        status: "CHALLENGE_OPEN" | "ACTIVE" | "FINISHED" | "CANCELLED";
+                        /** Format: uuid */
+                        createdById: string;
+                        clock: string | null;
+                        players: {
+                            seat: number;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            /** @enum {string|null} */
+                            result: "WIN" | "LOSS" | "DRAW" | null;
+                            score: number;
+                        }[];
+                        mySeat: number | null;
+                        active: number[];
+                        view: ({
+                            /** @enum {string} */
+                            game: "BULLSEYE";
+                            width: number;
+                            height: number;
+                            radius: number;
+                            line: number;
+                            target: {
+                                x: number;
+                                y: number;
+                            };
+                            rings: {
+                                radius: number;
+                                points: number;
+                            }[];
+                            pucks: {
+                                id: number;
+                                x: number;
+                                y: number;
+                            }[];
+                            left: number[];
+                            next: number;
+                            scores: number[];
+                            throws: number;
+                            last: {
+                                seat: number;
+                                before: {
+                                    id: number;
+                                    x: number;
+                                    y: number;
+                                }[];
+                                replay: {
+                                    friction: number;
+                                    course: number[][];
+                                    gone: {
+                                        id: number;
+                                        at: number;
+                                    }[];
+                                    seconds: number;
+                                };
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "CHESS";
+                            board: string;
+                            white: number;
+                            /** @enum {string} */
+                            clock: "blitz" | "rapid";
+                            left: number[];
+                            running: boolean;
+                            check: boolean;
+                            last: {
+                                from: number;
+                                to: number;
+                            } | null;
+                            moves: string[];
+                            legal: {
+                                from: number;
+                                to: number;
+                                promotes: boolean;
+                            }[];
+                            drawOffer: number | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "CONNECT_FOUR";
+                            cells: number[];
+                            last: number | null;
+                            line: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "DOTS_AND_BOXES";
+                            side: number;
+                            lines: number[];
+                            boxes: number[];
+                            last: number | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "DRAW_AND_GUESS";
+                            round: number;
+                            rounds: number;
+                            /** @enum {string} */
+                            phase: "ready" | "choose" | "draw" | "show";
+                            drawer: number;
+                            ready: boolean[];
+                            choices: {
+                                en: string;
+                                ar: string;
+                            }[];
+                            word: {
+                                en: string;
+                                ar: string;
+                            } | null;
+                            hint: {
+                                en: number[];
+                                ar: number[];
+                            } | null;
+                            strokes: {
+                                colour: number;
+                                width: number;
+                                points: string;
+                            }[];
+                            guesses: string[];
+                            solved: boolean;
+                            msLeft: number | null;
+                            scores: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "HANGMAN";
+                            /** @enum {string} */
+                            phase: "set_word" | "guess";
+                            lives: number;
+                            myWord: string | null;
+                            mine: {
+                                letters: (string | null)[];
+                                tried: string;
+                                mistakes: number;
+                                solved: boolean;
+                                done: boolean;
+                            } | null;
+                            theirs: {
+                                letters: (string | null)[];
+                                tried: string;
+                                mistakes: number;
+                                solved: boolean;
+                                done: boolean;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "HOT_TAKES";
+                            round: number;
+                            rounds: number;
+                            open: boolean;
+                            take: {
+                                en: string;
+                                ar: string;
+                            } | null;
+                            mine: {
+                                agree: boolean;
+                                guess: boolean;
+                            } | null;
+                            result: {
+                                agree: number;
+                                disagree: number;
+                                points: number;
+                            } | null;
+                            answered: number;
+                            msLeft: number | null;
+                            openMs: number;
+                            scores: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "KNOCKOUT";
+                            size: number;
+                            radius: number;
+                            floor: number;
+                            pucks: {
+                                id: number;
+                                x: number;
+                                y: number;
+                            }[];
+                            round: number;
+                            rounds: number;
+                            ready: boolean[];
+                            last: {
+                                round: number;
+                                radius: number;
+                                before: {
+                                    id: number;
+                                    x: number;
+                                    y: number;
+                                }[];
+                                replay: {
+                                    friction: number;
+                                    course: number[][];
+                                    gone: {
+                                        id: number;
+                                        at: number;
+                                    }[];
+                                    seconds: number;
+                                };
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "LUDO";
+                            tokens: number[][];
+                            die: number | null;
+                            movable: number[];
+                            last: {
+                                seat: number;
+                                die: number;
+                                token: number | null;
+                                captured: boolean;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "EIGHT_BALL_POOL";
+                            width: number;
+                            height: number;
+                            radius: number;
+                            balls: {
+                                id: number;
+                                x: number;
+                                y: number;
+                            }[];
+                            groups: ("solid" | "stripe")[] | null;
+                            inHand: boolean;
+                            headLine: number | null;
+                            shots: number;
+                            last: {
+                                seat: number;
+                                before: {
+                                    id: number;
+                                    x: number;
+                                    y: number;
+                                }[];
+                                replay: {
+                                    friction: number;
+                                    course: number[][];
+                                    gone: {
+                                        id: number;
+                                        at: number;
+                                    }[];
+                                    seconds: number;
+                                };
+                                potted: number[];
+                                foul: string | null;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "SEQUENCE";
+                            side: number;
+                            layout: string[];
+                            chips: number[];
+                            rows: {
+                                seat: number;
+                                cells: number[];
+                            }[];
+                            rowsToWin: number;
+                            hand: {
+                                card: string;
+                                cells: number[];
+                            }[];
+                            canSwap: boolean;
+                            last: {
+                                seat: number;
+                                card: string;
+                                cell: number;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "TRIVIA_NIGHT";
+                            round: number;
+                            rounds: number;
+                            open: boolean;
+                            question: {
+                                en: string;
+                                ar: string;
+                            } | null;
+                            answers: {
+                                en: string;
+                                ar: string;
+                            }[];
+                            right: number | null;
+                            myChoice: number | null;
+                            myPoints: number;
+                            answered: number;
+                            msLeft: number | null;
+                            openMs: number;
+                            scores: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "SCRABBLE";
+                            size: number;
+                            premium: string;
+                            cells: ({
+                                letter: string;
+                                blank: boolean;
+                                value: number;
+                            } | null)[];
+                            rack: {
+                                letter: string;
+                                value: number;
+                            }[];
+                            left: number;
+                            scores: number[];
+                            last: {
+                                seat: number;
+                                /** @enum {string} */
+                                kind: "word" | "swap" | "pass";
+                                words: string[];
+                                points: number;
+                                cells: number[];
+                            } | null;
+                        }) | null;
+                        outcome: {
+                            winners: number[];
+                            scores: number[];
+                            reason: string;
+                        } | null;
+                        changesIn: number | null;
+                        minPlayers: number;
+                        maxPlayers: number;
+                    };
+                };
+            };
+        };
+    };
+    GamesController_cancel_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gameId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GamesController_join_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gameId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        conversationId: string;
+                        version: number;
+                        /** @enum {string} */
+                        type: "EIGHT_BALL_POOL" | "CONNECT_FOUR" | "SCRABBLE" | "SEQUENCE" | "LUDO" | "HANGMAN" | "DRAW_AND_GUESS" | "BULLSEYE" | "DOTS_AND_BOXES" | "KNOCKOUT" | "CHESS" | "TRIVIA_NIGHT" | "HOT_TAKES";
+                        /** @enum {string} */
+                        status: "CHALLENGE_OPEN" | "ACTIVE" | "FINISHED" | "CANCELLED";
+                        /** Format: uuid */
+                        createdById: string;
+                        clock: string | null;
+                        players: {
+                            seat: number;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            /** @enum {string|null} */
+                            result: "WIN" | "LOSS" | "DRAW" | null;
+                            score: number;
+                        }[];
+                        mySeat: number | null;
+                        active: number[];
+                        view: ({
+                            /** @enum {string} */
+                            game: "BULLSEYE";
+                            width: number;
+                            height: number;
+                            radius: number;
+                            line: number;
+                            target: {
+                                x: number;
+                                y: number;
+                            };
+                            rings: {
+                                radius: number;
+                                points: number;
+                            }[];
+                            pucks: {
+                                id: number;
+                                x: number;
+                                y: number;
+                            }[];
+                            left: number[];
+                            next: number;
+                            scores: number[];
+                            throws: number;
+                            last: {
+                                seat: number;
+                                before: {
+                                    id: number;
+                                    x: number;
+                                    y: number;
+                                }[];
+                                replay: {
+                                    friction: number;
+                                    course: number[][];
+                                    gone: {
+                                        id: number;
+                                        at: number;
+                                    }[];
+                                    seconds: number;
+                                };
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "CHESS";
+                            board: string;
+                            white: number;
+                            /** @enum {string} */
+                            clock: "blitz" | "rapid";
+                            left: number[];
+                            running: boolean;
+                            check: boolean;
+                            last: {
+                                from: number;
+                                to: number;
+                            } | null;
+                            moves: string[];
+                            legal: {
+                                from: number;
+                                to: number;
+                                promotes: boolean;
+                            }[];
+                            drawOffer: number | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "CONNECT_FOUR";
+                            cells: number[];
+                            last: number | null;
+                            line: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "DOTS_AND_BOXES";
+                            side: number;
+                            lines: number[];
+                            boxes: number[];
+                            last: number | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "DRAW_AND_GUESS";
+                            round: number;
+                            rounds: number;
+                            /** @enum {string} */
+                            phase: "ready" | "choose" | "draw" | "show";
+                            drawer: number;
+                            ready: boolean[];
+                            choices: {
+                                en: string;
+                                ar: string;
+                            }[];
+                            word: {
+                                en: string;
+                                ar: string;
+                            } | null;
+                            hint: {
+                                en: number[];
+                                ar: number[];
+                            } | null;
+                            strokes: {
+                                colour: number;
+                                width: number;
+                                points: string;
+                            }[];
+                            guesses: string[];
+                            solved: boolean;
+                            msLeft: number | null;
+                            scores: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "HANGMAN";
+                            /** @enum {string} */
+                            phase: "set_word" | "guess";
+                            lives: number;
+                            myWord: string | null;
+                            mine: {
+                                letters: (string | null)[];
+                                tried: string;
+                                mistakes: number;
+                                solved: boolean;
+                                done: boolean;
+                            } | null;
+                            theirs: {
+                                letters: (string | null)[];
+                                tried: string;
+                                mistakes: number;
+                                solved: boolean;
+                                done: boolean;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "HOT_TAKES";
+                            round: number;
+                            rounds: number;
+                            open: boolean;
+                            take: {
+                                en: string;
+                                ar: string;
+                            } | null;
+                            mine: {
+                                agree: boolean;
+                                guess: boolean;
+                            } | null;
+                            result: {
+                                agree: number;
+                                disagree: number;
+                                points: number;
+                            } | null;
+                            answered: number;
+                            msLeft: number | null;
+                            openMs: number;
+                            scores: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "KNOCKOUT";
+                            size: number;
+                            radius: number;
+                            floor: number;
+                            pucks: {
+                                id: number;
+                                x: number;
+                                y: number;
+                            }[];
+                            round: number;
+                            rounds: number;
+                            ready: boolean[];
+                            last: {
+                                round: number;
+                                radius: number;
+                                before: {
+                                    id: number;
+                                    x: number;
+                                    y: number;
+                                }[];
+                                replay: {
+                                    friction: number;
+                                    course: number[][];
+                                    gone: {
+                                        id: number;
+                                        at: number;
+                                    }[];
+                                    seconds: number;
+                                };
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "LUDO";
+                            tokens: number[][];
+                            die: number | null;
+                            movable: number[];
+                            last: {
+                                seat: number;
+                                die: number;
+                                token: number | null;
+                                captured: boolean;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "EIGHT_BALL_POOL";
+                            width: number;
+                            height: number;
+                            radius: number;
+                            balls: {
+                                id: number;
+                                x: number;
+                                y: number;
+                            }[];
+                            groups: ("solid" | "stripe")[] | null;
+                            inHand: boolean;
+                            headLine: number | null;
+                            shots: number;
+                            last: {
+                                seat: number;
+                                before: {
+                                    id: number;
+                                    x: number;
+                                    y: number;
+                                }[];
+                                replay: {
+                                    friction: number;
+                                    course: number[][];
+                                    gone: {
+                                        id: number;
+                                        at: number;
+                                    }[];
+                                    seconds: number;
+                                };
+                                potted: number[];
+                                foul: string | null;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "SEQUENCE";
+                            side: number;
+                            layout: string[];
+                            chips: number[];
+                            rows: {
+                                seat: number;
+                                cells: number[];
+                            }[];
+                            rowsToWin: number;
+                            hand: {
+                                card: string;
+                                cells: number[];
+                            }[];
+                            canSwap: boolean;
+                            last: {
+                                seat: number;
+                                card: string;
+                                cell: number;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "TRIVIA_NIGHT";
+                            round: number;
+                            rounds: number;
+                            open: boolean;
+                            question: {
+                                en: string;
+                                ar: string;
+                            } | null;
+                            answers: {
+                                en: string;
+                                ar: string;
+                            }[];
+                            right: number | null;
+                            myChoice: number | null;
+                            myPoints: number;
+                            answered: number;
+                            msLeft: number | null;
+                            openMs: number;
+                            scores: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "SCRABBLE";
+                            size: number;
+                            premium: string;
+                            cells: ({
+                                letter: string;
+                                blank: boolean;
+                                value: number;
+                            } | null)[];
+                            rack: {
+                                letter: string;
+                                value: number;
+                            }[];
+                            left: number;
+                            scores: number[];
+                            last: {
+                                seat: number;
+                                /** @enum {string} */
+                                kind: "word" | "swap" | "pass";
+                                words: string[];
+                                points: number;
+                                cells: number[];
+                            } | null;
+                        }) | null;
+                        outcome: {
+                            winners: number[];
+                            scores: number[];
+                            reason: string;
+                        } | null;
+                        changesIn: number | null;
+                        minPlayers: number;
+                        maxPlayers: number;
+                    };
+                };
+            };
+        };
+    };
+    GamesController_start_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gameId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        conversationId: string;
+                        version: number;
+                        /** @enum {string} */
+                        type: "EIGHT_BALL_POOL" | "CONNECT_FOUR" | "SCRABBLE" | "SEQUENCE" | "LUDO" | "HANGMAN" | "DRAW_AND_GUESS" | "BULLSEYE" | "DOTS_AND_BOXES" | "KNOCKOUT" | "CHESS" | "TRIVIA_NIGHT" | "HOT_TAKES";
+                        /** @enum {string} */
+                        status: "CHALLENGE_OPEN" | "ACTIVE" | "FINISHED" | "CANCELLED";
+                        /** Format: uuid */
+                        createdById: string;
+                        clock: string | null;
+                        players: {
+                            seat: number;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            /** @enum {string|null} */
+                            result: "WIN" | "LOSS" | "DRAW" | null;
+                            score: number;
+                        }[];
+                        mySeat: number | null;
+                        active: number[];
+                        view: ({
+                            /** @enum {string} */
+                            game: "BULLSEYE";
+                            width: number;
+                            height: number;
+                            radius: number;
+                            line: number;
+                            target: {
+                                x: number;
+                                y: number;
+                            };
+                            rings: {
+                                radius: number;
+                                points: number;
+                            }[];
+                            pucks: {
+                                id: number;
+                                x: number;
+                                y: number;
+                            }[];
+                            left: number[];
+                            next: number;
+                            scores: number[];
+                            throws: number;
+                            last: {
+                                seat: number;
+                                before: {
+                                    id: number;
+                                    x: number;
+                                    y: number;
+                                }[];
+                                replay: {
+                                    friction: number;
+                                    course: number[][];
+                                    gone: {
+                                        id: number;
+                                        at: number;
+                                    }[];
+                                    seconds: number;
+                                };
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "CHESS";
+                            board: string;
+                            white: number;
+                            /** @enum {string} */
+                            clock: "blitz" | "rapid";
+                            left: number[];
+                            running: boolean;
+                            check: boolean;
+                            last: {
+                                from: number;
+                                to: number;
+                            } | null;
+                            moves: string[];
+                            legal: {
+                                from: number;
+                                to: number;
+                                promotes: boolean;
+                            }[];
+                            drawOffer: number | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "CONNECT_FOUR";
+                            cells: number[];
+                            last: number | null;
+                            line: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "DOTS_AND_BOXES";
+                            side: number;
+                            lines: number[];
+                            boxes: number[];
+                            last: number | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "DRAW_AND_GUESS";
+                            round: number;
+                            rounds: number;
+                            /** @enum {string} */
+                            phase: "ready" | "choose" | "draw" | "show";
+                            drawer: number;
+                            ready: boolean[];
+                            choices: {
+                                en: string;
+                                ar: string;
+                            }[];
+                            word: {
+                                en: string;
+                                ar: string;
+                            } | null;
+                            hint: {
+                                en: number[];
+                                ar: number[];
+                            } | null;
+                            strokes: {
+                                colour: number;
+                                width: number;
+                                points: string;
+                            }[];
+                            guesses: string[];
+                            solved: boolean;
+                            msLeft: number | null;
+                            scores: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "HANGMAN";
+                            /** @enum {string} */
+                            phase: "set_word" | "guess";
+                            lives: number;
+                            myWord: string | null;
+                            mine: {
+                                letters: (string | null)[];
+                                tried: string;
+                                mistakes: number;
+                                solved: boolean;
+                                done: boolean;
+                            } | null;
+                            theirs: {
+                                letters: (string | null)[];
+                                tried: string;
+                                mistakes: number;
+                                solved: boolean;
+                                done: boolean;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "HOT_TAKES";
+                            round: number;
+                            rounds: number;
+                            open: boolean;
+                            take: {
+                                en: string;
+                                ar: string;
+                            } | null;
+                            mine: {
+                                agree: boolean;
+                                guess: boolean;
+                            } | null;
+                            result: {
+                                agree: number;
+                                disagree: number;
+                                points: number;
+                            } | null;
+                            answered: number;
+                            msLeft: number | null;
+                            openMs: number;
+                            scores: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "KNOCKOUT";
+                            size: number;
+                            radius: number;
+                            floor: number;
+                            pucks: {
+                                id: number;
+                                x: number;
+                                y: number;
+                            }[];
+                            round: number;
+                            rounds: number;
+                            ready: boolean[];
+                            last: {
+                                round: number;
+                                radius: number;
+                                before: {
+                                    id: number;
+                                    x: number;
+                                    y: number;
+                                }[];
+                                replay: {
+                                    friction: number;
+                                    course: number[][];
+                                    gone: {
+                                        id: number;
+                                        at: number;
+                                    }[];
+                                    seconds: number;
+                                };
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "LUDO";
+                            tokens: number[][];
+                            die: number | null;
+                            movable: number[];
+                            last: {
+                                seat: number;
+                                die: number;
+                                token: number | null;
+                                captured: boolean;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "EIGHT_BALL_POOL";
+                            width: number;
+                            height: number;
+                            radius: number;
+                            balls: {
+                                id: number;
+                                x: number;
+                                y: number;
+                            }[];
+                            groups: ("solid" | "stripe")[] | null;
+                            inHand: boolean;
+                            headLine: number | null;
+                            shots: number;
+                            last: {
+                                seat: number;
+                                before: {
+                                    id: number;
+                                    x: number;
+                                    y: number;
+                                }[];
+                                replay: {
+                                    friction: number;
+                                    course: number[][];
+                                    gone: {
+                                        id: number;
+                                        at: number;
+                                    }[];
+                                    seconds: number;
+                                };
+                                potted: number[];
+                                foul: string | null;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "SEQUENCE";
+                            side: number;
+                            layout: string[];
+                            chips: number[];
+                            rows: {
+                                seat: number;
+                                cells: number[];
+                            }[];
+                            rowsToWin: number;
+                            hand: {
+                                card: string;
+                                cells: number[];
+                            }[];
+                            canSwap: boolean;
+                            last: {
+                                seat: number;
+                                card: string;
+                                cell: number;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "TRIVIA_NIGHT";
+                            round: number;
+                            rounds: number;
+                            open: boolean;
+                            question: {
+                                en: string;
+                                ar: string;
+                            } | null;
+                            answers: {
+                                en: string;
+                                ar: string;
+                            }[];
+                            right: number | null;
+                            myChoice: number | null;
+                            myPoints: number;
+                            answered: number;
+                            msLeft: number | null;
+                            openMs: number;
+                            scores: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "SCRABBLE";
+                            size: number;
+                            premium: string;
+                            cells: ({
+                                letter: string;
+                                blank: boolean;
+                                value: number;
+                            } | null)[];
+                            rack: {
+                                letter: string;
+                                value: number;
+                            }[];
+                            left: number;
+                            scores: number[];
+                            last: {
+                                seat: number;
+                                /** @enum {string} */
+                                kind: "word" | "swap" | "pass";
+                                words: string[];
+                                points: number;
+                                cells: number[];
+                            } | null;
+                        }) | null;
+                        outcome: {
+                            winners: number[];
+                            scores: number[];
+                            reason: string;
+                        } | null;
+                        changesIn: number | null;
+                        minPlayers: number;
+                        maxPlayers: number;
+                    };
+                };
+            };
+        };
+    };
+    GamesController_play_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gameId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    move: {
+                        /** @enum {string} */
+                        game: "BULLSEYE";
+                        x: number;
+                        dx: number;
+                        dy: number;
+                        power: number;
+                    } | {
+                        /** @enum {string} */
+                        game: "CHESS";
+                        from?: number;
+                        to?: number;
+                        /** @enum {string} */
+                        promotion?: "q" | "r" | "b" | "n";
+                        /** @enum {string} */
+                        draw?: "offer" | "accept" | "decline";
+                    } | {
+                        /** @enum {string} */
+                        game: "CONNECT_FOUR";
+                        column: number;
+                    } | {
+                        /** @enum {string} */
+                        game: "DOTS_AND_BOXES";
+                        line: number;
+                    } | {
+                        /** @enum {string} */
+                        game: "DRAW_AND_GUESS";
+                        /** @enum {boolean} */
+                        ready?: true;
+                        choose?: number;
+                        stroke?: {
+                            colour: number;
+                            width: number;
+                            points: string;
+                        };
+                        /** @enum {boolean} */
+                        undo?: true;
+                        /** @enum {boolean} */
+                        clear?: true;
+                        guess?: string;
+                    } | {
+                        /** @enum {string} */
+                        game: "HANGMAN";
+                        word?: string;
+                        letter?: string;
+                    } | {
+                        /** @enum {string} */
+                        game: "HOT_TAKES";
+                        round: number;
+                        agree: boolean;
+                        guess: boolean;
+                    } | {
+                        /** @enum {string} */
+                        game: "KNOCKOUT";
+                        flicks: {
+                            puck: number;
+                            dx: number;
+                            dy: number;
+                            power: number;
+                        }[];
+                    } | {
+                        /** @enum {string} */
+                        game: "LUDO";
+                        token?: number;
+                    } | {
+                        /** @enum {string} */
+                        game: "EIGHT_BALL_POOL";
+                        dx: number;
+                        dy: number;
+                        power: number;
+                        cue?: {
+                            x: number;
+                            y: number;
+                        };
+                    } | {
+                        /** @enum {string} */
+                        game: "SEQUENCE";
+                        card: string;
+                        cell?: number;
+                    } | {
+                        /** @enum {string} */
+                        game: "TRIVIA_NIGHT";
+                        round: number;
+                        choice: number;
+                    } | {
+                        /** @enum {string} */
+                        game: "SCRABBLE";
+                        place?: {
+                            cell: number;
+                            letter: string;
+                            /** @default false */
+                            blank?: boolean;
+                        }[];
+                        swap?: string[];
+                        /** @enum {boolean} */
+                        pass?: true;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        conversationId: string;
+                        version: number;
+                        /** @enum {string} */
+                        type: "EIGHT_BALL_POOL" | "CONNECT_FOUR" | "SCRABBLE" | "SEQUENCE" | "LUDO" | "HANGMAN" | "DRAW_AND_GUESS" | "BULLSEYE" | "DOTS_AND_BOXES" | "KNOCKOUT" | "CHESS" | "TRIVIA_NIGHT" | "HOT_TAKES";
+                        /** @enum {string} */
+                        status: "CHALLENGE_OPEN" | "ACTIVE" | "FINISHED" | "CANCELLED";
+                        /** Format: uuid */
+                        createdById: string;
+                        clock: string | null;
+                        players: {
+                            seat: number;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            /** @enum {string|null} */
+                            result: "WIN" | "LOSS" | "DRAW" | null;
+                            score: number;
+                        }[];
+                        mySeat: number | null;
+                        active: number[];
+                        view: ({
+                            /** @enum {string} */
+                            game: "BULLSEYE";
+                            width: number;
+                            height: number;
+                            radius: number;
+                            line: number;
+                            target: {
+                                x: number;
+                                y: number;
+                            };
+                            rings: {
+                                radius: number;
+                                points: number;
+                            }[];
+                            pucks: {
+                                id: number;
+                                x: number;
+                                y: number;
+                            }[];
+                            left: number[];
+                            next: number;
+                            scores: number[];
+                            throws: number;
+                            last: {
+                                seat: number;
+                                before: {
+                                    id: number;
+                                    x: number;
+                                    y: number;
+                                }[];
+                                replay: {
+                                    friction: number;
+                                    course: number[][];
+                                    gone: {
+                                        id: number;
+                                        at: number;
+                                    }[];
+                                    seconds: number;
+                                };
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "CHESS";
+                            board: string;
+                            white: number;
+                            /** @enum {string} */
+                            clock: "blitz" | "rapid";
+                            left: number[];
+                            running: boolean;
+                            check: boolean;
+                            last: {
+                                from: number;
+                                to: number;
+                            } | null;
+                            moves: string[];
+                            legal: {
+                                from: number;
+                                to: number;
+                                promotes: boolean;
+                            }[];
+                            drawOffer: number | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "CONNECT_FOUR";
+                            cells: number[];
+                            last: number | null;
+                            line: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "DOTS_AND_BOXES";
+                            side: number;
+                            lines: number[];
+                            boxes: number[];
+                            last: number | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "DRAW_AND_GUESS";
+                            round: number;
+                            rounds: number;
+                            /** @enum {string} */
+                            phase: "ready" | "choose" | "draw" | "show";
+                            drawer: number;
+                            ready: boolean[];
+                            choices: {
+                                en: string;
+                                ar: string;
+                            }[];
+                            word: {
+                                en: string;
+                                ar: string;
+                            } | null;
+                            hint: {
+                                en: number[];
+                                ar: number[];
+                            } | null;
+                            strokes: {
+                                colour: number;
+                                width: number;
+                                points: string;
+                            }[];
+                            guesses: string[];
+                            solved: boolean;
+                            msLeft: number | null;
+                            scores: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "HANGMAN";
+                            /** @enum {string} */
+                            phase: "set_word" | "guess";
+                            lives: number;
+                            myWord: string | null;
+                            mine: {
+                                letters: (string | null)[];
+                                tried: string;
+                                mistakes: number;
+                                solved: boolean;
+                                done: boolean;
+                            } | null;
+                            theirs: {
+                                letters: (string | null)[];
+                                tried: string;
+                                mistakes: number;
+                                solved: boolean;
+                                done: boolean;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "HOT_TAKES";
+                            round: number;
+                            rounds: number;
+                            open: boolean;
+                            take: {
+                                en: string;
+                                ar: string;
+                            } | null;
+                            mine: {
+                                agree: boolean;
+                                guess: boolean;
+                            } | null;
+                            result: {
+                                agree: number;
+                                disagree: number;
+                                points: number;
+                            } | null;
+                            answered: number;
+                            msLeft: number | null;
+                            openMs: number;
+                            scores: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "KNOCKOUT";
+                            size: number;
+                            radius: number;
+                            floor: number;
+                            pucks: {
+                                id: number;
+                                x: number;
+                                y: number;
+                            }[];
+                            round: number;
+                            rounds: number;
+                            ready: boolean[];
+                            last: {
+                                round: number;
+                                radius: number;
+                                before: {
+                                    id: number;
+                                    x: number;
+                                    y: number;
+                                }[];
+                                replay: {
+                                    friction: number;
+                                    course: number[][];
+                                    gone: {
+                                        id: number;
+                                        at: number;
+                                    }[];
+                                    seconds: number;
+                                };
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "LUDO";
+                            tokens: number[][];
+                            die: number | null;
+                            movable: number[];
+                            last: {
+                                seat: number;
+                                die: number;
+                                token: number | null;
+                                captured: boolean;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "EIGHT_BALL_POOL";
+                            width: number;
+                            height: number;
+                            radius: number;
+                            balls: {
+                                id: number;
+                                x: number;
+                                y: number;
+                            }[];
+                            groups: ("solid" | "stripe")[] | null;
+                            inHand: boolean;
+                            headLine: number | null;
+                            shots: number;
+                            last: {
+                                seat: number;
+                                before: {
+                                    id: number;
+                                    x: number;
+                                    y: number;
+                                }[];
+                                replay: {
+                                    friction: number;
+                                    course: number[][];
+                                    gone: {
+                                        id: number;
+                                        at: number;
+                                    }[];
+                                    seconds: number;
+                                };
+                                potted: number[];
+                                foul: string | null;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "SEQUENCE";
+                            side: number;
+                            layout: string[];
+                            chips: number[];
+                            rows: {
+                                seat: number;
+                                cells: number[];
+                            }[];
+                            rowsToWin: number;
+                            hand: {
+                                card: string;
+                                cells: number[];
+                            }[];
+                            canSwap: boolean;
+                            last: {
+                                seat: number;
+                                card: string;
+                                cell: number;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "TRIVIA_NIGHT";
+                            round: number;
+                            rounds: number;
+                            open: boolean;
+                            question: {
+                                en: string;
+                                ar: string;
+                            } | null;
+                            answers: {
+                                en: string;
+                                ar: string;
+                            }[];
+                            right: number | null;
+                            myChoice: number | null;
+                            myPoints: number;
+                            answered: number;
+                            msLeft: number | null;
+                            openMs: number;
+                            scores: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "SCRABBLE";
+                            size: number;
+                            premium: string;
+                            cells: ({
+                                letter: string;
+                                blank: boolean;
+                                value: number;
+                            } | null)[];
+                            rack: {
+                                letter: string;
+                                value: number;
+                            }[];
+                            left: number;
+                            scores: number[];
+                            last: {
+                                seat: number;
+                                /** @enum {string} */
+                                kind: "word" | "swap" | "pass";
+                                words: string[];
+                                points: number;
+                                cells: number[];
+                            } | null;
+                        }) | null;
+                        outcome: {
+                            winners: number[];
+                            scores: number[];
+                            reason: string;
+                        } | null;
+                        changesIn: number | null;
+                        minPlayers: number;
+                        maxPlayers: number;
+                    };
+                };
+            };
+        };
+    };
+    GamesController_resign_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gameId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        conversationId: string;
+                        version: number;
+                        /** @enum {string} */
+                        type: "EIGHT_BALL_POOL" | "CONNECT_FOUR" | "SCRABBLE" | "SEQUENCE" | "LUDO" | "HANGMAN" | "DRAW_AND_GUESS" | "BULLSEYE" | "DOTS_AND_BOXES" | "KNOCKOUT" | "CHESS" | "TRIVIA_NIGHT" | "HOT_TAKES";
+                        /** @enum {string} */
+                        status: "CHALLENGE_OPEN" | "ACTIVE" | "FINISHED" | "CANCELLED";
+                        /** Format: uuid */
+                        createdById: string;
+                        clock: string | null;
+                        players: {
+                            seat: number;
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            /** @enum {string|null} */
+                            result: "WIN" | "LOSS" | "DRAW" | null;
+                            score: number;
+                        }[];
+                        mySeat: number | null;
+                        active: number[];
+                        view: ({
+                            /** @enum {string} */
+                            game: "BULLSEYE";
+                            width: number;
+                            height: number;
+                            radius: number;
+                            line: number;
+                            target: {
+                                x: number;
+                                y: number;
+                            };
+                            rings: {
+                                radius: number;
+                                points: number;
+                            }[];
+                            pucks: {
+                                id: number;
+                                x: number;
+                                y: number;
+                            }[];
+                            left: number[];
+                            next: number;
+                            scores: number[];
+                            throws: number;
+                            last: {
+                                seat: number;
+                                before: {
+                                    id: number;
+                                    x: number;
+                                    y: number;
+                                }[];
+                                replay: {
+                                    friction: number;
+                                    course: number[][];
+                                    gone: {
+                                        id: number;
+                                        at: number;
+                                    }[];
+                                    seconds: number;
+                                };
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "CHESS";
+                            board: string;
+                            white: number;
+                            /** @enum {string} */
+                            clock: "blitz" | "rapid";
+                            left: number[];
+                            running: boolean;
+                            check: boolean;
+                            last: {
+                                from: number;
+                                to: number;
+                            } | null;
+                            moves: string[];
+                            legal: {
+                                from: number;
+                                to: number;
+                                promotes: boolean;
+                            }[];
+                            drawOffer: number | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "CONNECT_FOUR";
+                            cells: number[];
+                            last: number | null;
+                            line: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "DOTS_AND_BOXES";
+                            side: number;
+                            lines: number[];
+                            boxes: number[];
+                            last: number | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "DRAW_AND_GUESS";
+                            round: number;
+                            rounds: number;
+                            /** @enum {string} */
+                            phase: "ready" | "choose" | "draw" | "show";
+                            drawer: number;
+                            ready: boolean[];
+                            choices: {
+                                en: string;
+                                ar: string;
+                            }[];
+                            word: {
+                                en: string;
+                                ar: string;
+                            } | null;
+                            hint: {
+                                en: number[];
+                                ar: number[];
+                            } | null;
+                            strokes: {
+                                colour: number;
+                                width: number;
+                                points: string;
+                            }[];
+                            guesses: string[];
+                            solved: boolean;
+                            msLeft: number | null;
+                            scores: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "HANGMAN";
+                            /** @enum {string} */
+                            phase: "set_word" | "guess";
+                            lives: number;
+                            myWord: string | null;
+                            mine: {
+                                letters: (string | null)[];
+                                tried: string;
+                                mistakes: number;
+                                solved: boolean;
+                                done: boolean;
+                            } | null;
+                            theirs: {
+                                letters: (string | null)[];
+                                tried: string;
+                                mistakes: number;
+                                solved: boolean;
+                                done: boolean;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "HOT_TAKES";
+                            round: number;
+                            rounds: number;
+                            open: boolean;
+                            take: {
+                                en: string;
+                                ar: string;
+                            } | null;
+                            mine: {
+                                agree: boolean;
+                                guess: boolean;
+                            } | null;
+                            result: {
+                                agree: number;
+                                disagree: number;
+                                points: number;
+                            } | null;
+                            answered: number;
+                            msLeft: number | null;
+                            openMs: number;
+                            scores: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "KNOCKOUT";
+                            size: number;
+                            radius: number;
+                            floor: number;
+                            pucks: {
+                                id: number;
+                                x: number;
+                                y: number;
+                            }[];
+                            round: number;
+                            rounds: number;
+                            ready: boolean[];
+                            last: {
+                                round: number;
+                                radius: number;
+                                before: {
+                                    id: number;
+                                    x: number;
+                                    y: number;
+                                }[];
+                                replay: {
+                                    friction: number;
+                                    course: number[][];
+                                    gone: {
+                                        id: number;
+                                        at: number;
+                                    }[];
+                                    seconds: number;
+                                };
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "LUDO";
+                            tokens: number[][];
+                            die: number | null;
+                            movable: number[];
+                            last: {
+                                seat: number;
+                                die: number;
+                                token: number | null;
+                                captured: boolean;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "EIGHT_BALL_POOL";
+                            width: number;
+                            height: number;
+                            radius: number;
+                            balls: {
+                                id: number;
+                                x: number;
+                                y: number;
+                            }[];
+                            groups: ("solid" | "stripe")[] | null;
+                            inHand: boolean;
+                            headLine: number | null;
+                            shots: number;
+                            last: {
+                                seat: number;
+                                before: {
+                                    id: number;
+                                    x: number;
+                                    y: number;
+                                }[];
+                                replay: {
+                                    friction: number;
+                                    course: number[][];
+                                    gone: {
+                                        id: number;
+                                        at: number;
+                                    }[];
+                                    seconds: number;
+                                };
+                                potted: number[];
+                                foul: string | null;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "SEQUENCE";
+                            side: number;
+                            layout: string[];
+                            chips: number[];
+                            rows: {
+                                seat: number;
+                                cells: number[];
+                            }[];
+                            rowsToWin: number;
+                            hand: {
+                                card: string;
+                                cells: number[];
+                            }[];
+                            canSwap: boolean;
+                            last: {
+                                seat: number;
+                                card: string;
+                                cell: number;
+                            } | null;
+                        } | {
+                            /** @enum {string} */
+                            game: "TRIVIA_NIGHT";
+                            round: number;
+                            rounds: number;
+                            open: boolean;
+                            question: {
+                                en: string;
+                                ar: string;
+                            } | null;
+                            answers: {
+                                en: string;
+                                ar: string;
+                            }[];
+                            right: number | null;
+                            myChoice: number | null;
+                            myPoints: number;
+                            answered: number;
+                            msLeft: number | null;
+                            openMs: number;
+                            scores: number[];
+                        } | {
+                            /** @enum {string} */
+                            game: "SCRABBLE";
+                            size: number;
+                            premium: string;
+                            cells: ({
+                                letter: string;
+                                blank: boolean;
+                                value: number;
+                            } | null)[];
+                            rack: {
+                                letter: string;
+                                value: number;
+                            }[];
+                            left: number;
+                            scores: number[];
+                            last: {
+                                seat: number;
+                                /** @enum {string} */
+                                kind: "word" | "swap" | "pass";
+                                words: string[];
+                                points: number;
+                                cells: number[];
+                            } | null;
+                        }) | null;
+                        outcome: {
+                            winners: number[];
+                            scores: number[];
+                            reason: string;
+                        } | null;
+                        changesIn: number | null;
+                        minPlayers: number;
+                        maxPlayers: number;
+                    };
+                };
+            };
+        };
+    };
+    TrustScoresController_rate_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    score: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        average: number;
+                        count: number;
+                        mine: number | null;
+                        canRate: boolean;
+                    };
+                };
+            };
+        };
+    };
+    FaceCheckController_status_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "none" | "pending" | "approved" | "rejected";
+                        reason: string | null;
+                        /** Format: date-time */
+                        submittedAt: string | null;
+                    };
+                };
+            };
+        };
+    };
+    FaceCheckController_submit_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    key: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "none" | "pending" | "approved" | "rejected";
+                        reason: string | null;
+                        /** Format: date-time */
+                        submittedAt: string | null;
+                    };
+                };
+            };
+        };
+    };
+    FaceCheckController_upload_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    contentType: "image/jpeg" | "image/png" | "image/webp";
+                    sizeBytes: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        url: string;
+                        fields: {
+                            [key: string]: string;
+                        };
+                        key: string;
+                        expiresInSeconds: number;
+                    };
+                };
+            };
+        };
+    };
+    AppealsController_submit_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                    password: string;
+                    message: string;
                 };
             };
         };
@@ -9502,6 +17434,35 @@ export interface operations {
             };
         };
     };
+    PaymentsController_refundable_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            eventId: string;
+                            title: string;
+                            /** Format: date-time */
+                            startsAt: string;
+                            amountMinor: number;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
     PaymentsController_refund_v1: {
         parameters: {
             query?: never;
@@ -9553,8 +17514,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         account: {
-                            /** @enum {string} */
-                            method: "BANK" | "WALLET";
+                            provider: string;
                             accountTitle: string;
                             last4: string;
                         } | null;
@@ -9573,8 +17533,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** @enum {string} */
-                    method: "BANK" | "WALLET";
+                    provider: string;
                     accountTitle: string;
                     accountNumber: string;
                 };
@@ -9589,8 +17548,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         account: {
-                            /** @enum {string} */
-                            method: "BANK" | "WALLET";
+                            provider: string;
                             accountTitle: string;
                             last4: string;
                         } | null;
@@ -9623,10 +17581,924 @@ export interface operations {
             };
         };
     };
-    ChatController_list_v1: {
+    VoiceController_room_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        circleId: string;
+                        available: boolean;
+                        max: number;
+                        participants: {
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            isMuted: boolean;
+                            isMe: boolean;
+                        }[];
+                        joined: boolean;
+                        isAdmin: boolean;
+                    };
+                };
+            };
+        };
+    };
+    VoiceController_join_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        room: {
+                            /** Format: uuid */
+                            circleId: string;
+                            available: boolean;
+                            max: number;
+                            participants: {
+                                user: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    displayName: string;
+                                    photoUrl: string | null;
+                                    city: string | null;
+                                    ageRange: string | null;
+                                    isPhotoVerified: boolean;
+                                };
+                                isMuted: boolean;
+                                isMe: boolean;
+                            }[];
+                            joined: boolean;
+                            isAdmin: boolean;
+                        };
+                        audio: {
+                            /** @enum {string} */
+                            provider: "livekit";
+                            url: string;
+                            token: string;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    VoiceController_here_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    muted: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        circleId: string;
+                        available: boolean;
+                        max: number;
+                        participants: {
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            isMuted: boolean;
+                            isMe: boolean;
+                        }[];
+                        joined: boolean;
+                        isAdmin: boolean;
+                    };
+                };
+            };
+        };
+    };
+    VoiceController_leave_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VoiceController_mute_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circleId: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    VoiceController_remove_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                circleId: string;
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CallsController_start_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chatId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        call: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            conversationId: string;
+                            /** @enum {string} */
+                            status: "RINGING" | "ACTIVE" | "ENDED" | "MISSED" | "DECLINED";
+                            isMine: boolean;
+                            other: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            answeredAt: string | null;
+                        };
+                        audio: {
+                            /** @enum {string} */
+                            provider: "livekit";
+                            url: string;
+                            token: string;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    CallsController_one_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                callId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        conversationId: string;
+                        /** @enum {string} */
+                        status: "RINGING" | "ACTIVE" | "ENDED" | "MISSED" | "DECLINED";
+                        isMine: boolean;
+                        other: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        };
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        answeredAt: string | null;
+                    };
+                };
+            };
+        };
+    };
+    CallsController_answer_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                callId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        call: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            conversationId: string;
+                            /** @enum {string} */
+                            status: "RINGING" | "ACTIVE" | "ENDED" | "MISSED" | "DECLINED";
+                            isMine: boolean;
+                            other: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            answeredAt: string | null;
+                        };
+                        audio: {
+                            /** @enum {string} */
+                            provider: "livekit";
+                            url: string;
+                            token: string;
+                        } | null;
+                    };
+                };
+            };
+        };
+    };
+    CallsController_end_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                callId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeetController_status_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        visible: boolean;
+                        hasPhoto: boolean;
+                        likesLeft: number | null;
+                        messagesLeft: number;
+                        likedYouCount: number;
+                        viewersCount: number;
+                        plus: {
+                            /** @enum {string} */
+                            plan: "weekly" | "monthly" | "premium";
+                            /** Format: date-time */
+                            expiresAt: string;
+                            seesLikedYou: boolean;
+                        } | null;
+                        boost: {
+                            /** Format: date-time */
+                            endsAt: string;
+                            impressions: number;
+                            likesGained: number;
+                            passesGained: number;
+                        } | null;
+                        boostReady: boolean;
+                        travel: {
+                            /** Format: uuid */
+                            cityId: string;
+                            city: string;
+                            /** Format: date-time */
+                            endsAt: string | null;
+                        } | null;
+                        travelTrialAvailable: boolean;
+                    };
+                };
+            };
+        };
+    };
+    MeetController_deck_v1: {
         parameters: {
             query?: {
-                tab?: "people" | "circles" | "events";
+                lang?: "en" | "ar";
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            ageRange: string | null;
+                            city: string | null;
+                            bio: string | null;
+                            university: string | null;
+                            workplace: string | null;
+                            isPhotoVerified: boolean;
+                            recentlyActive: boolean;
+                            distanceKm: number | null;
+                            away: boolean;
+                            takesMessages: boolean;
+                            photos: string[];
+                            teach: string[];
+                            learn: string[];
+                            interests: string[];
+                            prompts: {
+                                question: string;
+                                answer: string;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    MeetController_swipe_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    targetId: string;
+                    /** @enum {string} */
+                    direction: "like" | "pass";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        matched: boolean;
+                        /** Format: uuid */
+                        conversationId: string | null;
+                        likesLeft: number | null;
+                    };
+                };
+            };
+        };
+    };
+    MeetController_message_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    targetId: string;
+                    body: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        conversationId: string;
+                    };
+                };
+            };
+        };
+    };
+    MeetController_travelCities_v1: {
+        parameters: {
+            query?: {
+                lang?: "en" | "ar";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            popular: boolean;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    MeetController_goTo_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    cityId: string | null;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeetController_likedYou_v1: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            /** Format: date-time */
+                            at: string;
+                        }[];
+                        nextCursor: string | null;
+                        count: number;
+                        locked: boolean;
+                    };
+                };
+            };
+        };
+    };
+    MeetController_viewers_v1: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            user: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            };
+                            /** Format: date-time */
+                            at: string;
+                        }[];
+                        nextCursor: string | null;
+                        count: number;
+                        locked: boolean;
+                    };
+                };
+            };
+        };
+    };
+    MeetController_preview_v1: {
+        parameters: {
+            query?: {
+                lang?: "en" | "ar";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        displayName: string;
+                        ageRange: string | null;
+                        city: string | null;
+                        bio: string | null;
+                        university: string | null;
+                        workplace: string | null;
+                        isPhotoVerified: boolean;
+                        recentlyActive: boolean;
+                        distanceKm: number | null;
+                        away: boolean;
+                        takesMessages: boolean;
+                        photos: string[];
+                        teach: string[];
+                        learn: string[];
+                        interests: string[];
+                        prompts: {
+                            question: string;
+                            answer: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    MeetController_location_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    latitude: number;
+                    longitude: number;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeetController_boost_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @default everyone
+                     * @enum {string}
+                     */
+                    audience?: "everyone" | "women" | "men";
+                    minAge?: number;
+                    maxAge?: number;
+                };
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    BillingController_revenuecat_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    event: {
+                        type: string;
+                        app_user_id: string;
+                        product_id: string;
+                        store: string;
+                        transaction_id?: string;
+                        original_transaction_id?: string;
+                        expiration_at_ms?: number | null;
+                        purchased_at_ms?: number | null;
+                        price_in_purchased_currency?: number | null;
+                        currency?: string | null;
+                        cancel_reason?: string | null;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GifsController_find_v1: {
+        parameters: {
+            query?: {
+                q?: string;
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        available: boolean;
+                        items: {
+                            id: string;
+                            title: string;
+                            url: string;
+                            width: number;
+                            height: number;
+                        }[];
+                        nextOffset: number | null;
+                    };
+                };
+            };
+        };
+    };
+    ThriftController_browse_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            priceMinor: number;
+                            currency: string;
+                            photoUrl: string;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "REMOVED";
+                            /** Format: date-time */
+                            createdAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    ThriftController_create_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                    priceMinor: number;
+                    photoKey: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                        priceMinor: number;
+                        currency: string;
+                        photoUrl: string;
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "REMOVED";
+                        /** Format: date-time */
+                        createdAt: string;
+                        reviewNote: string | null;
+                        city: string;
+                        seller: {
+                            /** Format: uuid */
+                            id: string;
+                            displayName: string;
+                            photoUrl: string | null;
+                            city: string | null;
+                            ageRange: string | null;
+                            isPhotoVerified: boolean;
+                        };
+                        isMine: boolean;
+                    };
+                };
+            };
+        };
+    };
+    ThriftController_mine_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
                 cursor?: string;
                 limit?: number;
             };
@@ -9644,25 +18516,17 @@ export interface operations {
                 content: {
                     "application/json": {
                         items: {
-                            /** @enum {string} */
-                            kind: "direct" | "group" | "circle" | "event" | "plan";
                             /** Format: uuid */
-                            conversationId: string | null;
-                            /** Format: uuid */
-                            refId: string;
+                            id: string;
                             title: string;
-                            imageUrl: string | null;
-                            lastMessage: {
-                                kind: string;
-                                text: string;
-                                senderName: string | null;
-                                isMine: boolean;
-                                /** Format: date-time */
-                                at: string;
-                            } | null;
-                            unread: number;
-                            muted: boolean;
-                            activeNow: boolean;
+                            priceMinor: number;
+                            currency: string;
+                            photoUrl: string;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "REMOVED";
+                            /** Format: date-time */
+                            createdAt: string;
+                            reviewNote: string | null;
                         }[];
                         nextCursor: string | null;
                     };
@@ -9670,29 +18534,7 @@ export interface operations {
             };
         };
     };
-    ChatController_unread_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        count: number;
-                    };
-                };
-            };
-        };
-    };
-    ChatController_open_v1: {
+    ThriftController_photoTicket_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -9703,69 +18545,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    kind: "direct" | "circle" | "event" | "plan";
-                    /** Format: uuid */
-                    refId: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        conversationId: string;
-                    };
-                };
-            };
-        };
-    };
-    ChatController_createGroup_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    title: string;
-                    memberIds: string[];
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        conversationId: string;
-                    };
-                };
-            };
-        };
-    };
-    ChatController_mediaTicket_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @enum {string} */
-                    contentType: "image/jpeg" | "image/png" | "image/webp" | "audio/mp4" | "audio/m4a" | "audio/aac" | "audio/mpeg" | "audio/webm";
+                    contentType: "image/jpeg" | "image/png" | "image/webp";
                     sizeBytes: number;
                 };
             };
@@ -9789,12 +18569,12 @@ export interface operations {
             };
         };
     };
-    ChatController_detail_v1: {
+    ThriftController_detail_v1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                chatId: string;
+                listingId: string;
             };
             cookie?: never;
         };
@@ -9808,316 +18588,18 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** Format: uuid */
-                        conversationId: string;
-                        /** @enum {string} */
-                        kind: "direct" | "group" | "circle" | "event" | "plan";
-                        /** Format: uuid */
-                        refId: string;
+                        id: string;
                         title: string;
-                        imageUrl: string | null;
-                        memberCount: number;
-                        isAdmin: boolean;
-                        canSend: boolean;
-                        /** @enum {string|null} */
-                        closedReason: "blocked" | "not_connected" | "closed" | null;
-                        muted: boolean;
-                        activeNow: boolean;
-                        /** Format: uuid */
-                        seenMessageId: string | null;
-                    };
-                };
-            };
-        };
-    };
-    ChatController_rename_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                chatId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    title: string;
-                };
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ChatController_members_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                chatId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: {
-                            user: {
-                                /** Format: uuid */
-                                id: string;
-                                displayName: string;
-                                photoUrl: string | null;
-                                city: string | null;
-                                ageRange: string | null;
-                                isPhotoVerified: boolean;
-                            };
-                            isAdmin: boolean;
-                        }[];
-                    };
-                };
-            };
-        };
-    };
-    ChatController_addMembers_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                chatId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    userIds: string[];
-                };
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ChatController_removeMember_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                chatId: string;
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ChatController_mute_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                chatId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    hours: number | null;
-                };
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ChatController_read_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                chatId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** Format: uuid */
-                    messageId: string;
-                };
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ChatController_history_v1: {
-        parameters: {
-            query?: {
-                before?: string;
-                after?: string;
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                chatId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        items: {
-                            /** Format: uuid */
-                            id: string;
-                            /** Format: uuid */
-                            conversationId: string;
-                            /** @enum {string} */
-                            kind: "TEXT" | "IMAGE" | "GIF" | "VOICE" | "POLL" | "GAME" | "SYSTEM";
-                            body: string;
-                            mediaUrl: string | null;
-                            durationMs: number | null;
-                            sender: {
-                                /** Format: uuid */
-                                id: string;
-                                displayName: string;
-                                photoUrl: string | null;
-                                city: string | null;
-                                ageRange: string | null;
-                                isPhotoVerified: boolean;
-                            } | null;
-                            /** @enum {string|null} */
-                            senderRole: "admin" | "host" | null;
-                            isMine: boolean;
-                            deleted: boolean;
-                            mentionsAll: boolean;
-                            /** Format: date-time */
-                            createdAt: string;
-                            replyTo: {
-                                /** Format: uuid */
-                                id: string;
-                                text: string;
-                                senderName: string | null;
-                            } | null;
-                            reactions: {
-                                emoji: string;
-                                count: number;
-                                mine: boolean;
-                            }[];
-                            poll: {
-                                allowMultiple: boolean;
-                                totalVotes: number;
-                                options: {
-                                    /** Format: uuid */
-                                    id: string;
-                                    text: string;
-                                    voteCount: number;
-                                    votedByMe: boolean;
-                                }[];
-                            } | null;
-                            system: {
-                                event: string;
-                                actorName: string | null;
-                                targetName: string | null;
-                            } | null;
-                        }[];
-                        hasMore: boolean;
-                    };
-                };
-            };
-        };
-    };
-    ChatController_send_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                chatId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /**
-                     * @default TEXT
-                     * @enum {string}
-                     */
-                    kind?: "TEXT" | "IMAGE" | "VOICE" | "POLL";
-                    /** @default  */
-                    body?: string;
-                    mediaKey?: string;
-                    durationMs?: number;
-                    poll?: {
-                        options: string[];
-                        /** @default false */
-                        allowMultiple?: boolean;
-                    };
-                    /** Format: uuid */
-                    replyToId?: string;
-                    /** Format: uuid */
-                    clientId?: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        /** Format: uuid */
-                        conversationId: string;
+                        priceMinor: number;
+                        currency: string;
+                        photoUrl: string;
                         /** @enum {string} */
-                        kind: "TEXT" | "IMAGE" | "GIF" | "VOICE" | "POLL" | "GAME" | "SYSTEM";
-                        body: string;
-                        mediaUrl: string | null;
-                        durationMs: number | null;
-                        sender: {
+                        status: "PENDING" | "APPROVED" | "REJECTED" | "SOLD" | "REMOVED";
+                        /** Format: date-time */
+                        createdAt: string;
+                        reviewNote: string | null;
+                        city: string;
+                        seller: {
                             /** Format: uuid */
                             id: string;
                             displayName: string;
@@ -10125,129 +18607,19 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
-                        } | null;
-                        /** @enum {string|null} */
-                        senderRole: "admin" | "host" | null;
+                        };
                         isMine: boolean;
-                        deleted: boolean;
-                        mentionsAll: boolean;
-                        /** Format: date-time */
-                        createdAt: string;
-                        replyTo: {
-                            /** Format: uuid */
-                            id: string;
-                            text: string;
-                            senderName: string | null;
-                        } | null;
-                        reactions: {
-                            emoji: string;
-                            count: number;
-                            mine: boolean;
-                        }[];
-                        poll: {
-                            allowMultiple: boolean;
-                            totalVotes: number;
-                            options: {
-                                /** Format: uuid */
-                                id: string;
-                                text: string;
-                                voteCount: number;
-                                votedByMe: boolean;
-                            }[];
-                        } | null;
-                        system: {
-                            event: string;
-                            actorName: string | null;
-                            targetName: string | null;
-                        } | null;
                     };
                 };
             };
         };
     };
-    ChatController_one_v1: {
+    ThriftController_remove_v1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                chatId: string;
-                messageId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        /** Format: uuid */
-                        conversationId: string;
-                        /** @enum {string} */
-                        kind: "TEXT" | "IMAGE" | "GIF" | "VOICE" | "POLL" | "GAME" | "SYSTEM";
-                        body: string;
-                        mediaUrl: string | null;
-                        durationMs: number | null;
-                        sender: {
-                            /** Format: uuid */
-                            id: string;
-                            displayName: string;
-                            photoUrl: string | null;
-                            city: string | null;
-                            ageRange: string | null;
-                            isPhotoVerified: boolean;
-                        } | null;
-                        /** @enum {string|null} */
-                        senderRole: "admin" | "host" | null;
-                        isMine: boolean;
-                        deleted: boolean;
-                        mentionsAll: boolean;
-                        /** Format: date-time */
-                        createdAt: string;
-                        replyTo: {
-                            /** Format: uuid */
-                            id: string;
-                            text: string;
-                            senderName: string | null;
-                        } | null;
-                        reactions: {
-                            emoji: string;
-                            count: number;
-                            mine: boolean;
-                        }[];
-                        poll: {
-                            allowMultiple: boolean;
-                            totalVotes: number;
-                            options: {
-                                /** Format: uuid */
-                                id: string;
-                                text: string;
-                                voteCount: number;
-                                votedByMe: boolean;
-                            }[];
-                        } | null;
-                        system: {
-                            event: string;
-                            actorName: string | null;
-                            targetName: string | null;
-                        } | null;
-                    };
-                };
-            };
-        };
-    };
-    ChatController_remove_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                chatId: string;
-                messageId: string;
+                listingId: string;
             };
             cookie?: never;
         };
@@ -10261,25 +18633,35 @@ export interface operations {
             };
         };
     };
-    ChatController_react_v1: {
+    ThriftController_sold_v1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                chatId: string;
-                messageId: string;
+                listingId: string;
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @enum {string} */
-                    emoji: "👍" | "❤️" | "😂" | "😮" | "😢" | "🙏" | "🔥" | "🎉";
-                    on: boolean;
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
                 };
+                content?: never;
             };
         };
+    };
+    ThriftController_contact_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listingId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -10289,151 +18671,18 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** Format: uuid */
-                        id: string;
-                        /** Format: uuid */
                         conversationId: string;
-                        /** @enum {string} */
-                        kind: "TEXT" | "IMAGE" | "GIF" | "VOICE" | "POLL" | "GAME" | "SYSTEM";
-                        body: string;
-                        mediaUrl: string | null;
-                        durationMs: number | null;
-                        sender: {
-                            /** Format: uuid */
-                            id: string;
-                            displayName: string;
-                            photoUrl: string | null;
-                            city: string | null;
-                            ageRange: string | null;
-                            isPhotoVerified: boolean;
-                        } | null;
-                        /** @enum {string|null} */
-                        senderRole: "admin" | "host" | null;
-                        isMine: boolean;
-                        deleted: boolean;
-                        mentionsAll: boolean;
-                        /** Format: date-time */
-                        createdAt: string;
-                        replyTo: {
-                            /** Format: uuid */
-                            id: string;
-                            text: string;
-                            senderName: string | null;
-                        } | null;
-                        reactions: {
-                            emoji: string;
-                            count: number;
-                            mine: boolean;
-                        }[];
-                        poll: {
-                            allowMultiple: boolean;
-                            totalVotes: number;
-                            options: {
-                                /** Format: uuid */
-                                id: string;
-                                text: string;
-                                voteCount: number;
-                                votedByMe: boolean;
-                            }[];
-                        } | null;
-                        system: {
-                            event: string;
-                            actorName: string | null;
-                            targetName: string | null;
-                        } | null;
                     };
                 };
             };
         };
     };
-    ChatController_vote_v1: {
+    ThriftController_report_v1: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                chatId: string;
-                messageId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    optionIds: string[];
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** Format: uuid */
-                        id: string;
-                        /** Format: uuid */
-                        conversationId: string;
-                        /** @enum {string} */
-                        kind: "TEXT" | "IMAGE" | "GIF" | "VOICE" | "POLL" | "GAME" | "SYSTEM";
-                        body: string;
-                        mediaUrl: string | null;
-                        durationMs: number | null;
-                        sender: {
-                            /** Format: uuid */
-                            id: string;
-                            displayName: string;
-                            photoUrl: string | null;
-                            city: string | null;
-                            ageRange: string | null;
-                            isPhotoVerified: boolean;
-                        } | null;
-                        /** @enum {string|null} */
-                        senderRole: "admin" | "host" | null;
-                        isMine: boolean;
-                        deleted: boolean;
-                        mentionsAll: boolean;
-                        /** Format: date-time */
-                        createdAt: string;
-                        replyTo: {
-                            /** Format: uuid */
-                            id: string;
-                            text: string;
-                            senderName: string | null;
-                        } | null;
-                        reactions: {
-                            emoji: string;
-                            count: number;
-                            mine: boolean;
-                        }[];
-                        poll: {
-                            allowMultiple: boolean;
-                            totalVotes: number;
-                            options: {
-                                /** Format: uuid */
-                                id: string;
-                                text: string;
-                                voteCount: number;
-                                votedByMe: boolean;
-                            }[];
-                        } | null;
-                        system: {
-                            event: string;
-                            actorName: string | null;
-                            targetName: string | null;
-                        } | null;
-                    };
-                };
-            };
-        };
-    };
-    ChatController_report_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                chatId: string;
-                messageId: string;
+                listingId: string;
             };
             cookie?: never;
         };
@@ -10456,6 +18705,148 @@ export interface operations {
                     "application/json": {
                         /** @enum {boolean} */
                         ok: true;
+                    };
+                };
+            };
+        };
+    };
+    GrowthController_promos_v1: {
+        parameters: {
+            query?: {
+                /** @description Opaque cursor from the previous page */
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            id: string;
+                            title: string;
+                            body: string | null;
+                            imageUrl: string | null;
+                            link: string | null;
+                            /** Format: date-time */
+                            endsAt: string;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+        };
+    };
+    GrowthController_support_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        instructions: string | null;
+                        sponsors: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            logoUrl: string | null;
+                            link: string | null;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    RecapsController_latest_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        recap: {
+                            city: string;
+                            /** Format: date */
+                            weekStart: string;
+                            /** Format: date */
+                            weekEnd: string;
+                            numbers: {
+                                newMembers: number;
+                                events: number;
+                                guests: number;
+                                posts: number;
+                                plans: number;
+                                games: number;
+                            };
+                            mostActive: {
+                                /** Format: uuid */
+                                id: string;
+                                displayName: string;
+                                photoUrl: string | null;
+                                city: string | null;
+                                ageRange: string | null;
+                                isPhotoVerified: boolean;
+                            }[];
+                            champions: {
+                                /** @enum {string} */
+                                type: "EIGHT_BALL_POOL" | "CONNECT_FOUR" | "SCRABBLE" | "SEQUENCE" | "LUDO" | "HANGMAN" | "DRAW_AND_GUESS" | "BULLSEYE" | "DOTS_AND_BOXES" | "KNOCKOUT" | "CHESS" | "TRIVIA_NIGHT" | "HOT_TAKES";
+                                wins: number;
+                                user: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    displayName: string;
+                                    photoUrl: string | null;
+                                    city: string | null;
+                                    ageRange: string | null;
+                                    isPhotoVerified: boolean;
+                                };
+                            }[];
+                            mine: {
+                                events: number;
+                                connections: number;
+                                gamesWon: number;
+                                messages: number;
+                                closest: {
+                                    user: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        displayName: string;
+                                        photoUrl: string | null;
+                                        city: string | null;
+                                        ageRange: string | null;
+                                        isPhotoVerified: boolean;
+                                    };
+                                    messages: number;
+                                } | null;
+                            };
+                        } | null;
                     };
                 };
             };
@@ -10522,6 +18913,7 @@ export interface operations {
                             status: "PENDING" | "APPROVED" | "REJECTED" | "ARCHIVED";
                             /** @enum {string} */
                             myStatus: "none" | "member" | "admin" | "owner" | "requested";
+                            isLounge: boolean;
                         }[];
                         nextCursor: string | null;
                     };
@@ -10594,12 +18986,14 @@ export interface operations {
                             } | null;
                             /** @enum {string} */
                             status: "ACTIVE" | "EXPIRED" | "CANCELLED";
+                            isOpen: boolean;
                             /** Format: date-time */
                             expiresAt: string;
                             /** Format: date-time */
                             createdAt: string;
                             joinedCount: number;
                             interestedCount: number;
+                            commentCount: number;
                             /** @enum {string} */
                             myStatus: "author" | "none" | "requested" | "joined" | "declined";
                             taggedMe: boolean;
@@ -10662,17 +19056,30 @@ export interface operations {
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
                             } | null;
+                            isHostless: boolean;
                             /** @enum {string} */
                             audience: "EVERYONE" | "MEN_ONLY" | "WOMEN_ONLY";
                             isPaid: boolean;
                             fromPriceMinor: number | null;
                             capacity: number | null;
                             attendeeCount: number;
+                            pendingCount: number;
                             isFeatured: boolean;
                             /** @enum {string} */
                             status: "PUBLISHED" | "CANCELLED" | "ENDED";
                             /** @enum {string} */
                             myStatus: "host" | "cohost" | "none" | "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
+                            rating: {
+                                average: number;
+                                count: number;
+                            } | null;
+                            quote: string | null;
+                            skill: {
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                nameAr: string | null;
+                            } | null;
                         }[];
                         nextCursor: string | null;
                     };
@@ -10811,6 +19218,9 @@ export interface operations {
                         name: string;
                         nameAr: string | null;
                         country: string;
+                        /** @description The city's centre, to find the nearest one */
+                        latitude: number | null;
+                        longitude: number | null;
                     }[];
                 };
             };

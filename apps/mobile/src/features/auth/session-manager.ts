@@ -43,6 +43,9 @@ interface Deps {
 /** Refresh a little early so a request never leaves with a token that expires on the way. */
 const REFRESH_MARGIN_MS = 30_000;
 
+/** Answers that mean this token is no good. "Too many requests" is not one: many phones can share one address. */
+const REFUSED = new Set([400, 401, 403]);
+
 /**
  * Owns the sign-in state: tokens (kept in the phone's secure storage), silent refresh, sign-out.
  * No React Native imports, so the whole behaviour is unit-tested.
@@ -118,11 +121,11 @@ export class SessionManager {
       return this.session;
     } catch (error) {
       // The server refused the token (signed out elsewhere, banned...): this phone is signed out too.
-      if (error instanceof ApiError && error.status >= 400 && error.status < 500) {
+      if (error instanceof ApiError && REFUSED.has(error.status)) {
         await this.signOut();
         return null;
       }
-      throw error; // offline or server trouble: stay signed in and try again later
+      throw error; // offline, too busy or server trouble: stay signed in and try again later
     }
   }
 

@@ -19,11 +19,20 @@ export class SettingsService {
   }
 
   async update(userId: string, input: UpdateSettingsInput) {
-    const settings = await this.prisma.userSettings.upsert({
+    const save = this.prisma.userSettings.upsert({
       where: { userId },
       update: input,
       create: { userId, ...input },
     });
+    if (input.shareDistance !== false) return this.toDto(await save);
+    // Sharing turned off: the position is forgotten, not merely hidden.
+    const [settings] = await this.prisma.$transaction([
+      save,
+      this.prisma.user.update({
+        where: { id: userId },
+        data: { latitude: null, longitude: null },
+      }),
+    ]);
     return this.toDto(settings);
   }
 

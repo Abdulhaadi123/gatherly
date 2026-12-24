@@ -30,7 +30,9 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Public()
-  @Throttle({ default: { limit: 10, ttl: HOUR } })
+  // The limits of signed-out routes are per address, which many people can share (mobile networks, a
+  // campus). Guessing at one account is stopped by its own lock and by the five tries per code.
+  @Throttle({ default: { limit: 60, ttl: HOUR } })
   @Post('email/register')
   @ApiOperation({ summary: 'Create an account with email and password' })
   @ZodBody(registerSchema)
@@ -43,7 +45,7 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle({ default: { limit: 30, ttl: QUARTER_HOUR } })
+  @Throttle({ default: { limit: 100, ttl: QUARTER_HOUR } })
   @HttpCode(HttpStatus.OK)
   @Post('email/login')
   @ApiOperation({ summary: 'Sign in with email and password' })
@@ -57,7 +59,7 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle({ default: { limit: 60, ttl: QUARTER_HOUR } })
+  @Throttle({ default: { limit: 600, ttl: QUARTER_HOUR } })
   @HttpCode(HttpStatus.OK)
   @Post('refresh')
   @ApiOperation({
@@ -119,7 +121,7 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle({ default: { limit: 5, ttl: HOUR } })
+  @Throttle({ default: { limit: 30, ttl: HOUR } })
   @HttpCode(HttpStatus.ACCEPTED)
   @Post('password/forgot')
   @ApiOperation({
@@ -135,7 +137,7 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle({ default: { limit: 10, ttl: QUARTER_HOUR } })
+  @Throttle({ default: { limit: 50, ttl: QUARTER_HOUR } })
   @HttpCode(HttpStatus.OK)
   @Post('password/reset')
   @ApiOperation({ summary: 'Set a new password with the emailed code; signs out every device' })

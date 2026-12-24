@@ -10,7 +10,11 @@ describe('parsePrefs', () => {
     expect(parsePrefs('{"language":"ar","darkMode":"dark","globalPosts":true}')).toEqual({
       globalPosts: true,
       exploreDismissed: false,
-      topicNotes: [],
+      safetyNoteSeen: false,
+      meetHintSeen: false,
+      gameSounds: true,
+      chatTheme: 'classic',
+      deviceId: null,
       language: 'ar',
       darkMode: 'dark',
     });
@@ -22,10 +26,16 @@ describe('parsePrefs', () => {
       darkMode: 'system',
       globalPosts: false,
       exploreDismissed: false,
-      topicNotes: [],
+      safetyNoteSeen: false,
+      meetHintSeen: false,
+      gameSounds: true,
+      chatTheme: 'classic',
+      deviceId: null,
     };
     expect(parsePrefs(null)).toEqual(defaults);
     expect(parsePrefs('not json')).toEqual(defaults);
-    expect(parsePrefs('{"language":"fr","darkMode":"sepia"}')).toEqual(defaults);
+    expect(parsePrefs('{"language":"fr","darkMode":"sepia","chatTheme":"plaid"}')).toEqual(
+      defaults,
+    );
   });
 });

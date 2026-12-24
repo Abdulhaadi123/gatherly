@@ -32,6 +32,10 @@ export class FakeRedis {
     return this.entry(key)?.value ?? null;
   }
 
+  async mget(...keys: string[]): Promise<Array<string | null>> {
+    return keys.map((key) => this.entry(key)?.value ?? null);
+  }
+
   /** Supports `set(key, value)`, `set(key, value, 'EX', seconds)` and `... 'NX'`. */
   async set(key: string, value: string, ...flags: Array<string | number>): Promise<'OK' | null> {
     const nx = flags.includes('NX');

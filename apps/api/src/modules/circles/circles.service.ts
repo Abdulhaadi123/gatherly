@@ -9,6 +9,8 @@ import { isUniqueViolation } from '../../common/prisma/errors.js';
 import { decodeCursor, encodeCursor } from '../../common/pagination/keyset.js';
 import type { Page } from '../../common/pagination/pagination.js';
 import type { SearchTopic } from '../../common/search/topics.js';
+import { inOrder } from '../../common/prisma/in-order.js';
+import { contains } from '../../common/prisma/search.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import type { AllowedImageType } from '../../infrastructure/storage/object-storage.js';
@@ -25,6 +27,9 @@ import {
   type MyStatus,
 } from './circles.schemas.js';
 
+/** Far more circles than anybody is in; it only stops one odd account from slowing its own feed. */
+const MAX_JOINED = 500;
+
 /** What a list needs of a circle: one query, with the city. */
 const cardSelect = {
   id: true,
@@ -35,6 +40,7 @@ const cardSelect = {
   requiresApproval: true,
   status: true,
   cityId: true,
+  isLounge: true,
   city: { select: { id: true, name: true, nameAr: true } },
 } satisfies Prisma.CommunitySelect;
 type CardRow = Prisma.CommunityGetPayload<{ select: typeof cardSelect }>;
@@ -92,9 +98,7 @@ export class CirclesService {
             AND: [
               {
                 OR: [
-                  ...(query.q
-                    ? [{ name: { contains: query.q, mode: 'insensitive' as const } }]
-                    : []),
+                  ...(query.q ? [{ name: contains(query.q) }] : []),
                   ...(query.topic ? [{ category: TOPIC_CATEGORY[query.topic] }] : []),
                 ],
               },
@@ -115,6 +119,8 @@ export class CirclesService {
         where: {
           ...base,
           ...(homeCity ? { cityId: phase === 'c' ? homeCity : { not: homeCity } } : {}),
+          // Another city's Lounge is not something to join.
+          ...(phase === 'c' && homeCity === viewer.cityId ? {} : { isLounge: false }),
           ...(after
             ? {
                 OR: [
@@ -216,7 +222,9 @@ export class CirclesService {
             where: { communityId: circleId, status: 'REQUESTED' },
           })
         : Promise.resolve(0),
-      circle.showCreator ? this.runBy(viewerId, circle.createdById) : Promise.resolve(null),
+      circle.showCreator && circle.createdById
+        ? this.runBy(viewerId, circle.createdById)
+        : Promise.resolve(null),
       this.uploads.url(circle.coverKey),
     ]);
 
@@ -230,6 +238,7 @@ export class CirclesService {
       requiresApproval: circle.requiresApproval,
       status: circle.status,
       myStatus,
+      isLounge: circle.isLounge,
       description: circle.description,
       skill: circle.skill ? { id: circle.skill.id, name: circle.skill.nameEn } : null,
       createdAt: circle.createdAt.toISOString(),
@@ -257,6 +266,14 @@ export class CirclesService {
    * Creates a circle that waits for an admin. The creator is its owner and first member straight away,
    * but nobody else can see it until it is approved. All of it commits together or not at all.
    */
+  async assertSkill(skillId: string): Promise<void> {
+    if ((await this.prisma.skill.count({ where: { id: skillId } })) === 0)
+      throw new BadRequestException({
+        code: 'unknown_skill',
+        message: 'Choose a skill from the list.',
+      });
+  }
+
   async create(userId: string, input: CreateCircleInput): Promise<CircleDetail> {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
@@ -268,17 +285,7 @@ export class CirclesService {
         message: 'Choose your city on your profile first.',
       });
 
-    if (input.skillId) {
-      const skill = await this.prisma.skill.findFirst({
-        where: { id: input.skillId },
-        select: { id: true },
-      });
-      if (!skill)
-        throw new BadRequestException({
-          code: 'unknown_skill',
-          message: 'Choose a skill from the list.',
-        });
-    }
+    if (input.skillId) await this.assertSkill(input.skillId);
 
     // Checked last: it reads storage, and everything above is cheap.
     const coverKey = await this.uploads.verify(userId, COVER_FOLDER, input.coverKey);
@@ -350,6 +357,16 @@ export class CirclesService {
     };
   }
 
+  /** The circles I am in now. People join a handful, so all of them fit in one filter. */
+  async joinedIds(userId: string): Promise<string[]> {
+    const rows = await this.prisma.communityMember.findMany({
+      where: { userId, status: 'ACTIVE', community: { status: 'APPROVED' } },
+      select: { communityId: true },
+      take: MAX_JOINED,
+    });
+    return rows.map((r) => r.communityId);
+  }
+
   /** Cards of the live circles among `ids`, in the order given. */
   async cardsByIds(viewerId: string, ids: string[]): Promise<CircleCard[]> {
     if (ids.length === 0) return [];
@@ -357,14 +374,7 @@ export class CirclesService {
       where: { id: { in: ids }, status: 'APPROVED' },
       select: cardSelect,
     });
-    const byId = new Map(rows.map((row) => [row.id, row]));
-    return this.toCards(
-      viewerId,
-      ids.flatMap((id) => {
-        const row = byId.get(id);
-        return row ? [row] : [];
-      }),
-    );
+    return this.toCards(viewerId, inOrder(ids, rows));
   }
 
   /**
@@ -394,6 +404,22 @@ export class CirclesService {
     if (status === 'BANNED') return { canRead: false, canPost: false };
     const member = status === 'ACTIVE';
     return { canRead: member || !circle.requiresApproval, canPost: member };
+  }
+
+  /** Do they run, or help run, a live circle? */
+  async adminOf(userId: string): Promise<string | null> {
+    const role = await this.prisma.communityMember.findFirst({
+      where: {
+        userId,
+        status: 'ACTIVE',
+        role: { in: ['ADMIN', 'OWNER'] },
+        community: { status: 'APPROVED' },
+      },
+      // The one they have run the longest, so that the name on their profile does not jump around.
+      orderBy: { joinedAt: 'asc' },
+      select: { community: { select: { name: true } } },
+    });
+    return role?.community.name ?? null;
   }
 
   // ── Shared with the other circle services ───────────────────────────────────────
@@ -432,6 +458,7 @@ export class CirclesService {
         requiresApproval: r.requiresApproval,
         status: r.status,
         myStatus: statuses.get(r.id) ?? 'none',
+        isLounge: r.isLounge,
       })),
     );
   }

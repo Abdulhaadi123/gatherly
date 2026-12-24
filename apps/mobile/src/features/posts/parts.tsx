@@ -35,11 +35,12 @@ export function AuthorAvatar({
   );
 }
 
-/** Returns a function that words a timestamp: "Just now", "5m", "3h", "2d" or a date. */
-export function useAge(): (iso: string) => string {
+/** Returns a function that words a timestamp: "Just now", "3 hours ago" or a date. `short`: "3h". */
+export function useAge(short = false): (iso: string) => string {
   const { t, i18n } = useTranslation();
   return (iso) => {
     const age = ageOf(iso, Date.now());
+    if (short && 'count' in age) return t(`posts.short.${age.unit}`, { count: age.count });
     switch (age.unit) {
       case 'now':
         return t('posts.time.now');

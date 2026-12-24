@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { TwoFactorSetup } from '@/components/forms';
+import { TwoFactorSetup } from '@/components/session-forms';
 import { authedApi } from '@/lib/api';
 
 export const metadata: Metadata = { title: 'Two-factor setup' };

@@ -1,3 +1,4 @@
+import type { Ionicons } from '@expo/vector-icons';
 import type { Settings } from '@/features/profile/queries';
 
 /** Keys of `Settings` that are on/off switches. */
@@ -6,6 +7,17 @@ export type BoolKey = {
 }[keyof Settings];
 
 /** Every switch in one list, so the Settings screen is data, not 20 copies of the same JSX. */
+/** The picture beside each notification switch. */
+export const SWITCH_ICONS: Partial<Record<BoolKey, keyof typeof Ionicons.glyphMap>> = {
+  pushMessages: 'chatbubble-outline',
+  pushAllMention: 'at-outline',
+  pushConnections: 'people-outline',
+  pushCommunities: 'people-circle-outline',
+  pushEvents: 'calendar-outline',
+  pushGames: 'game-controller-outline',
+  pushDiscovery: 'compass-outline',
+};
+
 export const NOTIFICATION_SWITCHES: BoolKey[] = [
   'pushMessages',
   'pushAllMention',
@@ -22,5 +34,6 @@ export const PRIVACY_SWITCHES: BoolKey[] = [
   'readReceipts',
   'showActiveStatus',
   'activityToFriends',
+  'messagesBeforeMatch',
   'weeklyRecap',
 ];

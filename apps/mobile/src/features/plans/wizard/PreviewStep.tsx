@@ -5,11 +5,13 @@ import { AppText } from '@/components/ui/AppText';
 import { Card } from '@/components/ui/Card';
 import { useSkills } from '@/features/profile/queries';
 import { useTheme } from '@/theme/theme';
-import { type PlanDraft, parseDay } from '../logic';
+import type { PlanDraft } from '../logic';
+import { usePlanDay } from '../use-plan-day';
 
 /** The plan as others will read it, before it is posted. */
 export function PreviewStep({ draft, circleId }: { draft: PlanDraft; circleId?: string }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const day = usePlanDay('full');
   const { radius } = useTheme();
   const skills = useSkills();
   const what =
@@ -41,13 +43,7 @@ export function PreviewStep({ draft, circleId }: { draft: PlanDraft; circleId?: 
         </AppText>
         <AppText variant="title">{draft.title.trim()}</AppText>
         <AppText color="textSecondary">
-          {draft.day
-            ? parseDay(draft.day).toLocaleDateString(i18n.language, {
-                weekday: 'long',
-                day: 'numeric',
-                month: 'long',
-              })
-            : t('plans.anyDay')}
+          {day(draft.day)}
           {draft.area.trim() ? ` · ${draft.area.trim()}` : ''}
         </AppText>
         {draft.friendsCount > 0 ? (

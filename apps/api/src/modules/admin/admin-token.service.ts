@@ -1,3 +1,4 @@
+import { createSecretKey, type KeyObject } from 'node:crypto';
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SignJWT, errors, jwtVerify } from 'jose';
@@ -9,11 +10,11 @@ const AUDIENCE = 'gatherly-admin';
 /** Admin tokens: different secret and audience from app tokens, so one can never stand in for the other. */
 @Injectable()
 export class AdminTokenService {
-  private readonly key: Uint8Array;
+  private readonly key: KeyObject;
   private readonly ttl: number;
 
   constructor(config: ConfigService<Env, true>) {
-    this.key = new TextEncoder().encode(config.get('JWT_ADMIN_SECRET', { infer: true }));
+    this.key = createSecretKey(config.get('JWT_ADMIN_SECRET', { infer: true }), 'utf8');
     this.ttl = config.get('ADMIN_TOKEN_TTL_SECONDS', { infer: true });
   }
 

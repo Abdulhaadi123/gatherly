@@ -32,6 +32,14 @@ describe('unwrap', () => {
     }
   });
 
+  it('says how long a busy server wants to be left alone', () => {
+    const error = { error: { code: 'busy', message: 'Busy' } };
+    const busy = new Response(null, { status: 503, headers: { 'Retry-After': '4' } });
+    expect(() => unwrap({ error, response: busy })).toThrow(
+      expect.objectContaining({ code: 'busy', retryAfter: 4 }),
+    );
+  });
+
   it('labels a failure with no body', () => {
     expect(() => unwrap({ error: 'oops', response: response(502) })).toThrowError(ApiError);
     try {
@@ -43,6 +51,20 @@ describe('unwrap', () => {
 });
 
 describe('createApiClient', () => {
+  const failing = (error: unknown) =>
+    createApiClient({ baseUrl: 'http://api.test', fetch: () => Promise.reject(error) });
+
+  it('names a dropped connection', async () => {
+    const call = failing(new TypeError('Network request failed')).GET('/v1/cities');
+    await expect(call).rejects.toBeInstanceOf(ApiError);
+    await expect(call).rejects.toMatchObject({ status: 0, code: 'network_error' });
+  });
+
+  it('leaves a request the app itself gave up on as it is', async () => {
+    const stopped = new DOMException('Aborted', 'AbortError');
+    await expect(failing(stopped).GET('/v1/cities')).rejects.toBe(stopped);
+  });
+
   it('adds the bearer token and language to every request', async () => {
     const seen: Request[] = [];
     const client = createApiClient({

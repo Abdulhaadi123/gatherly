@@ -16,11 +16,18 @@ export class ReferenceDataService {
   ) {}
 
   cities() {
-    return this.cached('cities', () =>
+    return this.cached('city-list', () =>
       this.prisma.city.findMany({
         where: { isActive: true },
         orderBy: [{ country: 'asc' }, { name: 'asc' }],
-        select: { id: true, name: true, nameAr: true, country: true },
+        select: {
+          id: true,
+          name: true,
+          nameAr: true,
+          country: true,
+          latitude: true,
+          longitude: true,
+        },
       }),
     );
   }
@@ -73,12 +80,7 @@ export class ReferenceDataService {
     }));
   }
 
-  private async cached<T>(name: string, load: () => Promise<T>): Promise<T> {
-    const key = `refdata:${name}`;
-    const hit = await this.cache.getJson<T>(key);
-    if (hit) return hit;
-    const value = await load();
-    await this.cache.setJson(key, value, TTL_SECONDS);
-    return value;
+  private cached<T>(name: string, load: () => Promise<T>): Promise<T> {
+    return this.cache.remember(`refdata:${name}`, TTL_SECONDS, load);
   }
 }

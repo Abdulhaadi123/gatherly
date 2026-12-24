@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
   Put,
   Query,
@@ -13,7 +14,7 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
-import { type AuthUser, CurrentUser } from '../../common/auth/auth.types.js';
+import { type AuthUser, CurrentUser, Publishes } from '../../common/auth/auth.types.js';
 import { cursorQuerySchema } from '../../common/pagination/pagination.js';
 import { ZodBody, ZodQuery, ZodResponse } from '../../common/zod/zod-http.js';
 import { reportResultSchema, reportSchema } from '../friends/friends.schemas.js';
@@ -31,6 +32,7 @@ import {
   planDeckSchema,
   planPageSchema,
   planRequestPageSchema,
+  updatePlanSchema,
 } from './plans.schemas.js';
 
 const id = z.uuid();
@@ -122,6 +124,7 @@ export class PlansController {
   }
 
   @Post()
+  @Publishes()
   @Throttle({ default: { limit: 15, ttl: HOUR } })
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Post a plan or a skill exchange' })
@@ -139,6 +142,20 @@ export class PlansController {
   @ZodResponse(200, planDetailSchema)
   detail(@CurrentUser() user: AuthUser, @Param('planId', { schema: id }) planId: string) {
     return this.plans.detail(user.id, planId);
+  }
+
+  @Patch(':planId')
+  @Publishes()
+  @Throttle({ default: { limit: 30, ttl: HOUR } })
+  @ApiOperation({ summary: 'Give my plan another picture, or stop taking answers' })
+  @ZodBody(updatePlanSchema)
+  @ZodResponse(200, planDetailSchema)
+  update(
+    @CurrentUser() user: AuthUser,
+    @Param('planId', { schema: id }) planId: string,
+    @Body({ schema: updatePlanSchema }) body: z.infer<typeof updatePlanSchema>,
+  ) {
+    return this.plans.update(user.id, planId, body);
   }
 
   @Delete(':planId')

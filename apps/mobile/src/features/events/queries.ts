@@ -1,18 +1,11 @@
-import { ApiError } from '@gatherly/api-client';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ReportReason } from '@/features/friends/queries';
-import {
-  normalizeImageType,
-  type PickedFile,
-  sendToStorage,
-  type UploadTicket,
-} from '@/features/profile/upload';
+import { type Picture, uploadPicture } from '@/features/media/upload';
 import { api, request } from '@/lib/api';
 import { pagedQuery } from '@/lib/paging';
 import { type changesTo, type EventCategory, type EventDraft, toRequest } from './logic';
 
 const PAGE = 20;
-type Picture = PickedFile & { sizeBytes: number };
 
 export interface EventFilters {
   when?: 'upcoming' | 'past';
@@ -61,6 +54,13 @@ export const useHostedEvents = (enabled = true) =>
 export const useEvent = (eventId: string) =>
   useQuery({ queryKey: ['events', 'detail', eventId], queryFn: () => fetchEvent(eventId) });
 
+/** Areas of my city with events coming up, busiest first. */
+export const useAreas = () =>
+  useQuery({
+    queryKey: ['events', 'areas'],
+    queryFn: () => request(() => api.GET('/v1/events/areas')),
+  });
+
 export const useTopHosts = () =>
   useQuery({
     queryKey: ['events', 'top-hosts'],
@@ -100,37 +100,21 @@ export const useEarnings = () =>
   });
 
 /** After any change to an event or a seat, event lists and pages are read again. */
-function useEventMutation<V, R>(call: (variables: V) => Promise<R>) {
+/** `inFeed`: the change also shows among the posts (a picture from an event is one). */
+function useEventMutation<V, R>(call: (variables: V) => Promise<R>, inFeed = false) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: call,
     onSettled: () => {
       void client.invalidateQueries({ queryKey: ['events'] });
       void client.invalidateQueries({ queryKey: ['notifications'] });
+      if (inFeed) void client.invalidateQueries({ queryKey: ['posts', 'feed'] });
     },
   });
 }
 
-type ContentType = 'image/jpeg' | 'image/png' | 'image/webp';
-
-/** The two-step upload: ask for a signed slot, then send the picture straight to storage. */
-async function upload(
-  ticketFor: (body: {
-    contentType: ContentType;
-    sizeBytes: number;
-  }) => Promise<UploadTicket & { key: string }>,
-  file: Picture,
-): Promise<string> {
-  const contentType = normalizeImageType(file.mimeType, file.uri);
-  if (!contentType)
-    throw new ApiError(400, 'unsupported_image', 'Use a JPEG, PNG or WebP picture.');
-  const ticket = await ticketFor({ contentType, sizeBytes: file.sizeBytes });
-  await sendToStorage(ticket, file, contentType);
-  return ticket.key;
-}
-
 const uploadCover = (file: Picture) =>
-  upload((body) => request(() => api.POST('/v1/events/cover-upload-url', { body })), file);
+  uploadPicture(file, (body) => request(() => api.POST('/v1/events/cover-upload-url', { body })));
 
 export const useCreateEvent = () =>
   useEventMutation(async (draft: EventDraft) => {
@@ -185,9 +169,8 @@ export const useCirclePhotos = (circleId: string) =>
 
 export const useAddPhoto = () =>
   useEventMutation(async (v: { eventId: string; picture: Picture }) => {
-    const key = await upload(
-      (body) => request(() => api.POST('/v1/events/photo-upload-url', { body })),
-      v.picture,
+    const key = await uploadPicture(v.picture, (body) =>
+      request(() => api.POST('/v1/events/photo-upload-url', { body })),
     );
     return request(() =>
       api.POST('/v1/events/{eventId}/photos', {
@@ -195,11 +178,13 @@ export const useAddPhoto = () =>
         body: { key },
       }),
     );
-  });
+  }, true);
 
 export const useRemovePhoto = () =>
-  useEventMutation((v: { eventId: string; photoId: string }) =>
-    request(() => api.DELETE('/v1/events/{eventId}/photos/{photoId}', { params: { path: v } })),
+  useEventMutation(
+    (v: { eventId: string; photoId: string }) =>
+      request(() => api.DELETE('/v1/events/{eventId}/photos/{photoId}', { params: { path: v } })),
+    true,
   );
 
 export const useRegister = (eventId: string) =>
@@ -246,9 +231,8 @@ export const useAnswerCoHost = (eventId: string) =>
 
 export const useSendReceipt = (eventId: string) =>
   useEventMutation(async (v: { reference: string; proof: Picture }) => {
-    const proofKey = await upload(
-      (body) => request(() => api.POST('/v1/payments/proof-upload-url', { body })),
-      v.proof,
+    const proofKey = await uploadPicture(v.proof, (body) =>
+      request(() => api.POST('/v1/payments/proof-upload-url', { body })),
     );
     return request(() =>
       api.POST('/v1/events/{eventId}/payment', {
@@ -258,6 +242,13 @@ export const useSendReceipt = (eventId: string) =>
     );
   });
 
+/** Tickets I paid for and can still ask money back for. */
+export const useRefundable = () =>
+  useQuery({
+    queryKey: ['events', 'refundable'],
+    queryFn: () => request(() => api.GET('/v1/payments/refundable')),
+  });
+
 export const useAskRefund = (eventId: string) =>
   useEventMutation((v: { reason: string; accountDetails: string }) =>
     request(() =>
@@ -265,21 +256,35 @@ export const useAskRefund = (eventId: string) =>
     ),
   );
 
-export const useRateHost = (eventId: string) =>
-  useEventMutation((rating: number) =>
-    request(() =>
-      api.POST('/v1/events/{eventId}/review', { params: { path: { eventId } }, body: { rating } }),
-    ),
+const fetchReviews = (eventId: string, cursor?: string) =>
+  request(() =>
+    api.GET('/v1/events/{eventId}/reviews', {
+      params: { path: { eventId }, query: { cursor, limit: PAGE } },
+    }),
+  );
+export type EventReview = Awaited<ReturnType<typeof fetchReviews>>['items'][number];
+
+export const useEventReviews = (eventId: string) =>
+  useInfiniteQuery(pagedQuery(['events', 'reviews', eventId], (c) => fetchReviews(eventId, c)));
+
+export const useRate = (eventId: string) =>
+  useEventMutation((body: { rating: number; body?: string }) =>
+    request(() => api.POST('/v1/events/{eventId}/review', { params: { path: { eventId } }, body })),
+  );
+
+export const reportReview = (eventId: string, reviewId: string, reason: ReportReason) =>
+  request(() =>
+    api.POST('/v1/events/{eventId}/reviews/{reviewId}/report', {
+      params: { path: { eventId, reviewId } },
+      body: { reason },
+    }),
   );
 
 export function useSavePayoutAccount() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (body: {
-      method: 'BANK' | 'WALLET';
-      accountTitle: string;
-      accountNumber: string;
-    }) => request(() => api.PUT('/v1/me/payout-account', { body })),
+    mutationFn: (body: { provider: string; accountTitle: string; accountNumber: string }) =>
+      request(() => api.PUT('/v1/me/payout-account', { body })),
     onSuccess: (data) => client.setQueryData(['payments', 'payout-account'], data),
   });
 }

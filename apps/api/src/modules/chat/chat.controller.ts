@@ -14,7 +14,12 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
-import { type AuthUser, CurrentUser } from '../../common/auth/auth.types.js';
+import {
+  ChecksWords,
+  type AuthUser,
+  CurrentUser,
+  Publishes,
+} from '../../common/auth/auth.types.js';
 import { ZodBody, ZodQuery, ZodResponse } from '../../common/zod/zod-http.js';
 import { reportResultSchema, reportSchema } from '../friends/friends.schemas.js';
 import { uploadTicketSchema } from '../profile/profile.schemas.js';
@@ -37,6 +42,7 @@ import {
   reactSchema,
   readSchema,
   renameGroupSchema,
+  searchMessagesQuerySchema,
   sendMessageSchema,
 } from './chat.schemas.js';
 import { ConversationsService } from './conversations.service.js';
@@ -76,7 +82,7 @@ export class ChatController {
 
   @Post('open')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'The chat with a person, or of a circle, event or plan' })
+  @ApiOperation({ summary: 'The chat with a person, or of an event, a plan or the Lounge' })
   @ZodBody(openChatSchema)
   @ZodResponse(200, chatIdSchema)
   open(
@@ -87,6 +93,7 @@ export class ChatController {
   }
 
   @Post('groups')
+  @Publishes()
   @Throttle({ default: { limit: 10, ttl: HOUR } })
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Start a group of connections' })
@@ -120,6 +127,7 @@ export class ChatController {
   }
 
   @Patch(':chatId')
+  @ChecksWords()
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Rename a group (admins)' })
   @ZodBody(renameGroupSchema)
@@ -174,6 +182,16 @@ export class ChatController {
     await this.conversations.mute(user.id, chatId, body.hours);
   }
 
+  @Delete(':chatId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete the chat for me: emptied, and off my list until a new message' })
+  async clear(
+    @CurrentUser() user: AuthUser,
+    @Param('chatId', { schema: id }) chatId: string,
+  ): Promise<void> {
+    await this.conversations.clear(user.id, chatId);
+  }
+
   @Put(':chatId/read')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'I have seen everything up to this message' })
@@ -187,7 +205,10 @@ export class ChatController {
   }
 
   @Get(':chatId/messages')
-  @ApiOperation({ summary: 'Messages, newest first; older with `before`, newer with `after`' })
+  @ApiOperation({
+    summary:
+      'Messages, newest first; older with `before`, up to one with `until`, newer with `after`',
+  })
   @ZodQuery(messagesQuerySchema)
   @ZodResponse(200, messagePageSchema)
   history(
@@ -198,7 +219,21 @@ export class ChatController {
     return this.messages.list(user.id, chatId, query);
   }
 
+  @Get(':chatId/search')
+  @Throttle({ default: { limit: 60, ttl: MINUTE } })
+  @ApiOperation({ summary: 'Messages of this chat with these words, newest first' })
+  @ZodQuery(searchMessagesQuerySchema)
+  @ZodResponse(200, messagePageSchema)
+  search(
+    @CurrentUser() user: AuthUser,
+    @Param('chatId', { schema: id }) chatId: string,
+    @Query({ schema: searchMessagesQuerySchema }) query: z.infer<typeof searchMessagesQuerySchema>,
+  ) {
+    return this.messages.search(user.id, chatId, query);
+  }
+
   @Post(':chatId/messages')
+  @Publishes()
   @Throttle({ default: { limit: 90, ttl: MINUTE } })
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Send a message' })

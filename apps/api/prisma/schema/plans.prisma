@@ -38,7 +38,7 @@ model Plan {
   coverKey    String?
   /// How many friends the author brings along.
   friendsCount Int       @default(0) @db.SmallInt
-  friendsOnly Boolean    @default(true)
+  friendsOnly Boolean    @default(false)
   firstTimersWelcome Boolean @default(false)
   /// Optional day within the next 6 days.
   plannedFor  DateTime?  @db.Date
@@ -48,6 +48,9 @@ model Plan {
   skillMode   SkillMode?
   status      PlanStatus @default(ACTIVE)
   expiresAt   DateTime   @db.Timestamptz(3)
+  /// The author takes no more answers. Whoever is in stays in.
+  closedAt    DateTime?  @db.Timestamptz(3)
+  commentCount Int       @default(0)
   createdAt   DateTime   @default(now()) @db.Timestamptz(3)
 
   author    User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
@@ -58,9 +61,10 @@ model Plan {
   taggedFriends PlanTaggedFriend[]
   participants  PlanParticipant[]
   skips         PlanSkip[]
+  comments      Comment[]
   conversations Conversation[]
 
-  @@index([cityId, status, expiresAt])
+  @@index([cityId, status, createdAt(sort: Desc), id(sort: Desc)])
   @@index([authorId, createdAt])
   @@map("plans")
 }

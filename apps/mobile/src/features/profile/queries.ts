@@ -1,10 +1,10 @@
-import { ApiError, unwrap } from '@gatherly/api-client';
+import { type paths, unwrap } from '@gatherly/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { i18n } from '@/i18n';
 import { api, request } from '@/lib/api';
 import { publicApi } from '@/lib/public-api';
 import { session } from '@/lib/session';
-import { normalizeImageType, type PickedFile, sendToStorage } from './upload';
+import { type Picture, uploadPicture } from '@/features/media/upload';
 
 // ── Types derived from the API contract (no hand-written copies to drift) ────────────
 export const fetchMe = () => request(() => api.GET('/v1/me'));
@@ -40,6 +40,12 @@ export function useMe(options: { pollSeconds?: number; enabled?: boolean } = {})
   });
 }
 
+/** My main photo, for the small round pictures of me. */
+export function useMyPhoto(): string | undefined {
+  const photos = useMe().data?.photos;
+  return (photos?.find((p) => p.isMain) ?? photos?.[0])?.url;
+}
+
 /** Mutations return the fresh profile, so the cache is replaced directly: no extra round trip. */
 function useMeMutation<V>(call: (variables: V) => Promise<Me>) {
   const queryClient = useQueryClient();
@@ -50,22 +56,17 @@ function useMeMutation<V>(call: (variables: V) => Promise<Me>) {
   });
 }
 
-export interface ProfileUpdate {
-  bio?: string | null;
-  university?: string | null;
-  workplace?: string | null;
-  cityId?: string | null;
-  /** YYYY-MM-DD. Can be set once. */
-  dateOfBirth?: string;
-  /** Can be set once. */
-  gender?: 'MALE' | 'FEMALE' | 'OTHER';
-  language?: 'en' | 'ar';
-}
+/** Name, birthday and gender are set during sign-up; the server refuses to change them later. */
+export type ProfileUpdate = NonNullable<
+  paths['/v1/me']['patch']['requestBody']
+>['content']['application/json'];
 export const useUpdateMe = () =>
   useMeMutation((body: ProfileUpdate) => request(() => api.PATCH('/v1/me', { body })));
 /** "Finish onboarding": sends the profile for review. The server checks birthday, gender, city and photo again. */
 export const useCompleteOnboarding = () =>
-  useMeMutation(() => request(() => api.POST('/v1/me/onboarding/complete')));
+  useMeMutation((referralCode: string | undefined) =>
+    request(() => api.POST('/v1/me/onboarding/complete', { body: { referralCode } })),
+  );
 export const useReplaceSkills = () =>
   useMeMutation((body: { teach: string[]; learn: string[] }) =>
     request(() => api.PUT('/v1/me/skills', { body })),
@@ -81,15 +82,11 @@ export const useReplacePrompts = () =>
 
 // ── Photos ───────────────────────────────────────────────────────────────────────────
 /** Ask for a signed slot, send the picture straight to storage, then register it. */
-export async function uploadPhoto(file: PickedFile & { sizeBytes: number }): Promise<Me> {
-  const contentType = normalizeImageType(file.mimeType, file.uri);
-  if (!contentType) throw new ApiError(400, 'unsupported_image', 'Use a JPEG, PNG or WebP photo.');
-
-  const ticket = await request(() =>
-    api.POST('/v1/me/photos/upload-url', { body: { contentType, sizeBytes: file.sizeBytes } }),
+export async function uploadPhoto(file: Picture): Promise<Me> {
+  const key = await uploadPicture(file, (body) =>
+    request(() => api.POST('/v1/me/photos/upload-url', { body })),
   );
-  await sendToStorage(ticket, file, contentType);
-  return request(() => api.POST('/v1/me/photos', { body: { key: ticket.key } }));
+  return request(() => api.POST('/v1/me/photos', { body: { key } }));
 }
 
 export const useUploadPhoto = () => useMeMutation(uploadPhoto);
@@ -152,10 +149,12 @@ export function useCreateChangeRequest() {
 
 // ── Reference lists (public, cached for a day on the phone) ─────────────────────────
 const DAY = 24 * 60 * 60 * 1000;
+const fetchCities = async () => unwrap(await publicApi.GET('/v1/cities'));
+export type City = Awaited<ReturnType<typeof fetchCities>>[number];
 export const useCities = () =>
   useQuery({
     queryKey: ['ref', 'cities'],
-    queryFn: async () => unwrap(await publicApi.GET('/v1/cities')),
+    queryFn: fetchCities,
     staleTime: DAY,
   });
 export const useSkills = () =>

@@ -7,6 +7,8 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { answerBusy } from '../http/busy.js';
+import { isDatabaseBusy } from '../prisma/errors.js';
 
 /**
  * The one error shape every client (mobile, admin) can rely on:
@@ -56,6 +58,14 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const res = http.getResponse<Response>();
     const req = http.getRequest<Request & { id?: string }>();
     const requestId = req.id !== undefined ? String(req.id) : undefined;
+
+    // Said as what it is, so that the app asks for a moment instead of reporting a fault, and without a
+    // stack for each of the thousands who may be waiting.
+    if (isDatabaseBusy(exception)) {
+      this.logger.warn({ requestId, reason: (exception as Error).message }, 'Database busy');
+      answerBusy(res, requestId);
+      return;
+    }
 
     const { status, body } = this.toBody(exception, requestId);
 

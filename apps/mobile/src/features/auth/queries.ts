@@ -1,7 +1,7 @@
 import { unwrap } from '@gatherly/api-client';
-import type { QueryClient } from '@tanstack/react-query';
 import { useQuery } from '@tanstack/react-query';
 import { i18n } from '@/i18n';
+import { unregisterPush } from '@/features/notifications/push';
 import { api, request } from '@/lib/api';
 import { publicApi } from '@/lib/public-api';
 import { session } from '@/lib/session';
@@ -50,21 +50,26 @@ export function useLoginMethods() {
   });
 }
 
-/** Signs out this phone: tells the server (best effort), forgets the tokens and every cached screen. */
-export async function signOut(queryClient: QueryClient): Promise<void> {
+/** Signs out this phone: tells the server (best effort) and forgets the tokens. The root clears the cache. */
+export async function signOut(): Promise<void> {
+  await unregisterPush();
   await api.POST('/v1/auth/logout').catch(() => undefined);
   await session.signOut();
-  queryClient.clear();
 }
 
-export async function deactivateAccount(queryClient: QueryClient): Promise<void> {
+/** Signs out every phone and browser, this one too. Throws when the server could not be told. */
+export async function signOutEverywhere(): Promise<void> {
+  await request(() => api.POST('/v1/auth/logout-all'));
+  await session.signOut();
+}
+
+/** Throws, and changes nothing, when the server could not be told. */
+export async function deactivateAccount(): Promise<void> {
   await request(() => api.POST('/v1/me/deactivate'));
   await session.signOut();
-  queryClient.clear();
 }
 
-export async function deleteAccount(password: string, queryClient: QueryClient): Promise<void> {
+export async function deleteAccount(password: string): Promise<void> {
   await request(() => api.POST('/v1/me/delete-account', { body: { password } }));
   await session.signOut();
-  queryClient.clear();
 }

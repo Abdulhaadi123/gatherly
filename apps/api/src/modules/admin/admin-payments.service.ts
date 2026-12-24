@@ -7,7 +7,7 @@ import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { openRefunds } from '../events/cancel-event.js';
 import { releaseSeat } from '../events/seats.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
-import { hostBalance, recordRefund, recordSale } from '../payments/ledger.js';
+import { hostBalance, hostsToPay, recordRefund, recordSale } from '../payments/ledger.js';
 import { INSTRUCTIONS_KEY } from '../payments/payments.service.js';
 import { ImageUploadsService } from '../uploads/image-uploads.service.js';
 import type { AdminPaymentListQuery, AdminRefundListQuery } from './admin-payments.schemas.js';
@@ -19,6 +19,8 @@ interface Actor {
 }
 
 const PAY_AGAIN_MS = 24 * 3_600_000;
+/** The most owed come first; paying them brings up the next. */
+const PAYOUTS_LISTED = 200;
 const person = { select: { id: true, displayName: true, email: true } } as const;
 const eventRef = { select: { id: true, title: true } } as const;
 
@@ -293,35 +295,32 @@ export class AdminPaymentsService {
 
   /** Hosts with money that can be sent now, with the account to send it to. */
   async payoutsDue() {
-    const earners = await this.prisma.ledgerEntry.groupBy({
-      by: ['accountId'],
-      where: { account: 'HOST', reason: 'HOST_EARNING' },
-      orderBy: { accountId: 'asc' },
-      take: 500,
+    const due = await hostsToPay(this.prisma, PAYOUTS_LISTED);
+    const hosts = await this.prisma.user.findMany({
+      where: { id: { in: due.map((d) => d.hostId) } },
+      select: { id: true, displayName: true, email: true, payoutAccount: true },
     });
-    const items = [];
-    for (const { accountId } of earners) {
-      if (!accountId) continue;
-      const { availableMinor } = await hostBalance(this.prisma, accountId);
-      if (availableMinor <= 0) continue;
-      const host = await this.prisma.user.findUniqueOrThrow({
-        where: { id: accountId },
-        select: { id: true, displayName: true, email: true, payoutAccount: true },
-      });
-      const account = host.payoutAccount;
-      items.push({
-        host: { id: host.id, displayName: host.displayName, email: host.email },
-        availableMinor,
-        account: account
-          ? {
-              method: account.method,
-              accountTitle: account.accountTitle,
-              accountNumber: decrypt(account.accountNumberEncrypted, this.key),
-            }
-          : null,
-      });
-    }
-    return { items };
+    const byId = new Map(hosts.map((host) => [host.id, host]));
+    return {
+      items: due.flatMap(({ hostId, availableMinor }) => {
+        const host = byId.get(hostId);
+        if (!host) return [];
+        const account = host.payoutAccount;
+        return [
+          {
+            host: { id: host.id, displayName: host.displayName, email: host.email },
+            availableMinor,
+            account: account
+              ? {
+                  provider: account.provider,
+                  accountTitle: account.accountTitle,
+                  accountNumber: decrypt(account.accountNumberEncrypted, this.key),
+                }
+              : null,
+          },
+        ];
+      }),
+    };
   }
 
   /** Records a transfer of everything available to one host. */

@@ -69,7 +69,7 @@ export class NotificationsController {
     @CurrentUser() user: AuthUser,
     @Body({ schema: registerDeviceSchema }) body: z.infer<typeof registerDeviceSchema>,
   ) {
-    return this.notifications.registerDevice(user.id, body);
+    return this.notifications.registerDevice(user, body);
   }
 
   @Delete('devices/:id')

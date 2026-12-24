@@ -5,8 +5,9 @@ import { type TestContext, createTestContext } from './support/test-app.js';
 
 /**
  * The worst realistic moment from docs/SCALABILITY.md: hundreds of people asking for a seat at one
- * event at once. Exactly the seats that exist are given out, and everyone else is told it is full:
- * nobody gets an error because the database was busy.
+ * event at once. Exactly the seats that exist are given out, and everyone else is told it is full.
+ * They queue for the one connection of this small database as long as it takes; what a real one does
+ * in time is measured on staging.
  */
 let ctx: TestContext;
 

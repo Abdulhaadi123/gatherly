@@ -50,7 +50,7 @@ export const adminPayoutDueSchema = z.object({
       host: person,
       availableMinor: z.number().int(),
       account: z
-        .object({ method: z.string(), accountTitle: z.string(), accountNumber: z.string() })
+        .object({ provider: z.string(), accountTitle: z.string(), accountNumber: z.string() })
         .nullable(),
     }),
   ),

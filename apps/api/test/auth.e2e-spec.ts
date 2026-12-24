@@ -1,6 +1,8 @@
 import { SignJWT } from 'jose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { PASSWORD, activate, lastCode, signUp } from './support/helpers.js';
+import { uuidAt } from '../src/common/utils/uuid-time.js';
+import { MaintenanceService } from '../src/modules/maintenance/maintenance.service.js';
+import { PASSWORD, activate, activeUser, lastCode, signUp } from './support/helpers.js';
 import { type TestContext, createTestContext } from './support/test-app.js';
 
 let ctx: TestContext;
@@ -196,7 +198,10 @@ describe('sign in', () => {
     ).toBe('account_suspended');
 
     const paused = await signUp(ctx);
-    await ctx.prisma.user.update({ where: { id: paused.id }, data: { status: 'DEACTIVATED' } });
+    await ctx.prisma.user.update({
+      where: { id: paused.id },
+      data: { status: 'DEACTIVATED', approvedAt: new Date() },
+    });
     const back = await post('/auth/email/login')
       .send({ email: paused.email, password: paused.password })
       .expect(200);
@@ -283,18 +288,57 @@ describe('refresh tokens', () => {
       .set('Authorization', `Bearer ${next.body.accessToken}`)
       .expect(200);
 
-    // Used again straight away: refused, but not treated as theft (a phone may retry a lost reply).
-    await post('/auth/refresh').send({ refreshToken: user.refreshToken }).expect(401);
     await post('/auth/refresh').send({ refreshToken: next.body.refreshToken }).expect(200);
+    // The first one again, straight away: refused, but not taken for theft.
+    await post('/auth/refresh').send({ refreshToken: user.refreshToken }).expect(401);
+    expect(await ctx.prisma.session.count({ where: { userId: user.id, revokedAt: null } })).toBe(1);
+  });
+
+  /** As if the last refresh of this person had happened a while ago. */
+  const later = (userId: string, ms: number) =>
+    ctx.prisma.session.updateMany({
+      where: { userId, revokedAt: { not: null } },
+      data: { revokedAt: new Date(Date.now() - ms) },
+    });
+
+  it('lets a phone that never got the answer ask again, even an hour later', async () => {
+    const user = await signUp(ctx);
+    const lost = await post('/auth/refresh').send({ refreshToken: user.refreshToken }).expect(200);
+    await later(user.id, 3_600_000);
+
+    const again = await post('/auth/refresh').send({ refreshToken: user.refreshToken }).expect(200);
+    await ctx
+      .http()
+      .get('/v1/auth/methods')
+      .set('Authorization', `Bearer ${again.body.accessToken}`)
+      .expect(200);
+    // Whoever holds the unread answer is not the owner: its access ends, and using it ends everything.
+    await ctx
+      .http()
+      .get('/v1/auth/methods')
+      .set('Authorization', `Bearer ${lost.body.accessToken}`)
+      .expect(401);
+    await later(user.id, 60_000);
+    await post('/auth/refresh').send({ refreshToken: lost.body.refreshToken }).expect(401);
+    await post('/auth/refresh').send({ refreshToken: again.body.refreshToken }).expect(401);
+  });
+
+  it('does not wait for a lost answer for ever', async () => {
+    const user = await signUp(ctx);
+    await post('/auth/refresh').send({ refreshToken: user.refreshToken }).expect(200);
+    await later(user.id, 2 * 86_400_000);
+    await post('/auth/refresh').send({ refreshToken: user.refreshToken }).expect(401);
   });
 
   it('treats reuse of an old token after the grace window as theft and signs everything out', async () => {
     const user = await signUp(ctx);
-    const next = await post('/auth/refresh').send({ refreshToken: user.refreshToken }).expect(200);
-    await ctx.prisma.session.updateMany({
-      where: { userId: user.id, revokedAt: { not: null } },
-      data: { revokedAt: new Date(Date.now() - 60_000) },
-    });
+    const second = await post('/auth/refresh')
+      .send({ refreshToken: user.refreshToken })
+      .expect(200);
+    const next = await post('/auth/refresh')
+      .send({ refreshToken: second.body.refreshToken })
+      .expect(200);
+    await later(user.id, 60_000);
 
     await post('/auth/refresh').send({ refreshToken: user.refreshToken }).expect(401);
     // The thief's replay also killed the real owner's newest token and access token.
@@ -307,13 +351,14 @@ describe('refresh tokens', () => {
     expect(res.body.error.code).toBe('session_revoked');
   });
 
-  it('lets only one of two simultaneous refreshes win', async () => {
+  it('leaves one working session when the same refresh arrives twice at once', async () => {
     const user = await signUp(ctx);
     const results = await Promise.all([
       post('/auth/refresh').send({ refreshToken: user.refreshToken }),
       post('/auth/refresh').send({ refreshToken: user.refreshToken }),
     ]);
-    expect(results.map((r) => r.status).sort((a, b) => a - b)).toEqual([200, 401]);
+    expect(results.map((r) => r.status)).toEqual([200, 200]);
+    expect(await ctx.prisma.session.count({ where: { userId: user.id, revokedAt: null } })).toBe(1);
   });
 
   it('rejects an unknown token', async () => {
@@ -365,6 +410,41 @@ describe('logout', () => {
       .get('/v1/auth/methods')
       .set('Authorization', `Bearer ${other.body.tokens.accessToken}`)
       .expect(401);
+  });
+});
+
+describe('phones that are signed out', () => {
+  it('stop getting what is sent to the person', async () => {
+    const user = await activeUser(ctx);
+    const signIn = async () => {
+      const { body } = await post('/auth/email/login')
+        .send({ email: user.email, password: user.password })
+        .expect(200);
+      return { Authorization: `Bearer ${body.tokens.accessToken}` };
+    };
+    const register = (auth: Record<string, string>, name: string) =>
+      post('/devices')
+        .set(auth)
+        .send({ platform: 'android', pushToken: `ExponentPushToken[${user.id}-${name}]` })
+        .expect(200);
+    const phones = async () =>
+      (await ctx.prisma.device.findMany({ where: { userId: user.id } })).map((d) =>
+        d.pushToken.slice(user.id.length + 19, -1),
+      );
+    const [lost, old] = [await signIn(), await signIn()];
+    await register(user.auth, 'mine');
+    await register(lost, 'lost');
+    await register(old, 'old');
+
+    await post('/auth/logout').set(old).expect(204);
+    expect((await phones()).toSorted()).toEqual(['lost', 'mine']);
+    await post('/auth/password/change')
+      .set(user.auth)
+      .send({ currentPassword: user.password, newPassword: 'another long password 7' })
+      .expect(200);
+    expect(await phones()).toEqual(['mine']);
+    await post('/auth/logout-all').set(user.auth).expect(204);
+    expect(await phones()).toEqual([]);
   });
 });
 
@@ -523,6 +603,50 @@ describe('login methods', () => {
     const user = await signUp(ctx);
     const res = await ctx.http().get('/v1/auth/methods').set(user.auth).expect(200);
     expect(res.body.methods).toEqual([{ provider: 'EMAIL', createdAt: expect.any(String) }]);
+  });
+});
+
+describe('email codes', () => {
+  it('allow five guesses, even when they are all sent at once', async () => {
+    const user = await signUp(ctx);
+    const right = lastCode(ctx, user.email);
+    const wrong = right === '000000' ? '111111' : '000000';
+    const guesses = await Promise.all(
+      Array.from({ length: 8 }, () =>
+        ctx.http().post('/v1/auth/email/verify').set(user.auth).send({ code: wrong }),
+      ),
+    );
+    expect(guesses.every((g) => g.status === 400)).toBe(true);
+    const { attempts } = await ctx.prisma.emailCode.findFirstOrThrow({
+      where: { userId: user.id },
+      select: { attempts: true },
+    });
+    expect(attempts).toBe(5);
+    await ctx.http().post('/v1/auth/email/verify').set(user.auth).send({ code: right }).expect(400);
+  });
+});
+
+describe('housekeeping', () => {
+  it('throws away sessions, codes and notifications nobody can use any more', async () => {
+    const user = await signUp(ctx);
+    const old = new Date(Date.now() - 100 * 86_400_000);
+    await ctx.prisma.session.create({
+      data: { userId: user.id, tokenHash: 'long-gone', expiresAt: old },
+    });
+    await ctx.prisma.notification.createMany({
+      data: [
+        { id: uuidAt(old), userId: user.id, type: 'old_news', createdAt: old },
+        { userId: user.id, type: 'fresh_news' },
+      ],
+    });
+    const swept = await ctx.app.get(MaintenanceService).sweep();
+    expect(swept.sessions).toBeGreaterThanOrEqual(1);
+    expect(await ctx.prisma.session.count({ where: { tokenHash: 'long-gone' } })).toBe(0);
+    expect(
+      (await ctx.prisma.notification.findMany({ where: { userId: user.id } })).map((n) => n.type),
+    ).toEqual(['fresh_news']);
+    // The session in use is untouched.
+    await ctx.http().get('/v1/me').set(user.auth).expect(200);
   });
 });
 

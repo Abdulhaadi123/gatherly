@@ -1,29 +1,16 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ADMIN_SECTIONS, LIVE_NAV, canSee, findSection } from './nav';
+import { NAV, canSee } from './nav';
 
-describe('ADMIN_SECTIONS', () => {
-  it('has unique slugs, so every route resolves to one section', () => {
-    const slugs = ADMIN_SECTIONS.map((s) => s.slug);
-    expect(new Set(slugs).size).toBe(slugs.length);
-  });
-
-  it('ties every placeholder to a later phase and lists what it must cover', () => {
-    for (const section of ADMIN_SECTIONS) {
-      expect(section.phase).toBeGreaterThanOrEqual(2);
-      expect(section.phase).toBeLessThanOrEqual(9);
-      expect(section.features.length).toBeGreaterThan(0);
-    }
-  });
-
-  it('finds a section by slug and returns undefined for unknown ones', () => {
-    expect(findSection('thrift')?.label).toBe('Thrift');
-    expect(findSection('nope')).toBeUndefined();
-    expect(findSection('users')).toBeUndefined(); // a real page now, not a placeholder
-  });
-
-  it('never lets a placeholder claim the address of a live page', () => {
-    const placeholders = new Set(ADMIN_SECTIONS.map((s) => `/${s.slug}`));
-    for (const item of LIVE_NAV) expect(placeholders.has(item.href)).toBe(false);
+describe('NAV', () => {
+  it('lists every address once, and each has a page', () => {
+    expect(new Set(NAV.map((item) => item.href)).size).toBe(NAV.length);
+    for (const { href } of NAV)
+      expect(
+        existsSync(join(import.meta.dirname, '../app/(dashboard)', href, 'page.tsx')),
+        href,
+      ).toBe(true);
   });
 });
 

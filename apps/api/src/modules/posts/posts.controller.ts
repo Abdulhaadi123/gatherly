@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
   Put,
   Query,
@@ -13,29 +14,27 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
-import { type AuthUser, CurrentUser } from '../../common/auth/auth.types.js';
+import { type AuthUser, CurrentUser, Publishes } from '../../common/auth/auth.types.js';
 import { cursorQuerySchema } from '../../common/pagination/pagination.js';
 import { ZodBody, ZodQuery, ZodResponse } from '../../common/zod/zod-http.js';
 import { reportResultSchema, reportSchema } from '../friends/friends.schemas.js';
 import { ReportsService } from '../friends/reports.service.js';
 import { uploadTicketSchema } from '../profile/profile.schemas.js';
-import { CommentsService } from './comments.service.js';
 import { PostsService } from './posts.service.js';
 import {
-  commentListQuerySchema,
-  commentPageSchema,
-  commentSchema,
-  createCommentSchema,
   createPostSchema,
   feedQuerySchema,
   imageUploadRequestSchema,
+  videoUploadRequestSchema,
   likeResultSchema,
   likerPageSchema,
   minePostsQuerySchema,
   myListQuerySchema,
   pollSchema,
+  postHistorySchema,
   postPageSchema,
   postSchema,
+  updatePostSchema,
   voteSchema,
 } from './posts.schemas.js';
 import { ReactionsService } from './reactions.service.js';
@@ -43,7 +42,7 @@ import { ReactionsService } from './reactions.service.js';
 const id = z.uuid();
 const HOUR = 3_600_000;
 
-/** Posts in the activity feed and in circles, with likes, polls and comments. Needs an approved profile. */
+/** Posts in the activity feed and in circles, with likes and polls. Needs an approved profile. */
 @ApiBearerAuth()
 @ApiTags('posts')
 @Controller('posts')
@@ -51,7 +50,6 @@ export class PostsController {
   constructor(
     private readonly posts: PostsService,
     private readonly reactions: ReactionsService,
-    private readonly comments: CommentsService,
     private readonly reports: ReportsService,
   ) {}
 
@@ -101,7 +99,21 @@ export class PostsController {
     return this.posts.imageTicket(user.id, body.purpose, body.contentType, body.sizeBytes);
   }
 
+  @Post('video-upload-url')
+  @Throttle({ default: { limit: 20, ttl: HOUR } })
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'A signed slot to upload the video of a post' })
+  @ZodBody(videoUploadRequestSchema)
+  @ZodResponse(201, uploadTicketSchema)
+  videoTicket(
+    @CurrentUser() user: AuthUser,
+    @Body({ schema: videoUploadRequestSchema }) body: z.infer<typeof videoUploadRequestSchema>,
+  ) {
+    return this.posts.videoTicket(user.id, body.contentType, body.sizeBytes);
+  }
+
   @Post()
+  @Publishes()
   @Throttle({ default: { limit: 20, ttl: HOUR } })
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Write a post' })
@@ -121,9 +133,34 @@ export class PostsController {
     return this.posts.get(user.id, postId);
   }
 
+  @Patch(':postId')
+  @Publishes()
+  @Throttle({ default: { limit: 60, ttl: HOUR } })
+  @ApiOperation({ summary: 'Change the words of my post' })
+  @ZodBody(updatePostSchema)
+  @ZodResponse(200, postSchema)
+  update(
+    @CurrentUser() user: AuthUser,
+    @Param('postId', { schema: id }) postId: string,
+    @Body({ schema: updatePostSchema }) { body }: z.infer<typeof updatePostSchema>,
+  ) {
+    return this.posts.update(user.id, postId, body);
+  }
+
+  @Get(':postId/history')
+  @ApiOperation({ summary: 'What an edited post said before, for whoever may read it' })
+  @ZodResponse(200, postHistorySchema)
+  history(@CurrentUser() user: AuthUser, @Param('postId', { schema: id }) postId: string) {
+    return this.posts.history(user.id, postId);
+  }
+
   @Delete(':postId')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Delete my post' })
+  @ApiOperation({
+    summary: 'Delete my post, or one in a circle I run',
+    description:
+      'A post of mine that people answered stays for them, anonymous and without pictures.',
+  })
   async remove(
     @CurrentUser() user: AuthUser,
     @Param('postId', { schema: id }) postId: string,
@@ -188,84 +225,5 @@ export class PostsController {
     @Body({ schema: voteSchema }) body: z.infer<typeof voteSchema>,
   ) {
     return this.reactions.vote(user.id, postId, body.optionIds);
-  }
-
-  // ── Comments ──────────────────────────────────────────────────────────────────────
-
-  @Get(':postId/comments')
-  @ApiOperation({ summary: 'Comments on a post, oldest first' })
-  @ZodQuery(commentListQuerySchema)
-  @ZodResponse(200, commentPageSchema)
-  listComments(
-    @CurrentUser() user: AuthUser,
-    @Param('postId', { schema: id }) postId: string,
-    @Query({ schema: commentListQuerySchema }) query: z.infer<typeof commentListQuerySchema>,
-  ) {
-    return this.comments.list(user.id, postId, query);
-  }
-
-  @Post(':postId/comments')
-  @Throttle({ default: { limit: 120, ttl: HOUR } })
-  @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Comment on a post' })
-  @ZodBody(createCommentSchema)
-  @ZodResponse(201, commentSchema)
-  addComment(
-    @CurrentUser() user: AuthUser,
-    @Param('postId', { schema: id }) postId: string,
-    @Body({ schema: createCommentSchema }) body: z.infer<typeof createCommentSchema>,
-  ) {
-    return this.comments.add(user.id, postId, body);
-  }
-
-  @Put(':postId/comments/:commentId/like')
-  @Throttle({ default: { limit: 600, ttl: HOUR } })
-  @ApiOperation({ summary: 'Like a comment (repeating it changes nothing)' })
-  @ZodResponse(200, likeResultSchema)
-  likeComment(
-    @CurrentUser() user: AuthUser,
-    @Param('postId', { schema: id }) postId: string,
-    @Param('commentId', { schema: id }) commentId: string,
-  ) {
-    return this.reactions.likeComment(user.id, postId, commentId, true);
-  }
-
-  @Delete(':postId/comments/:commentId/like')
-  @Throttle({ default: { limit: 600, ttl: HOUR } })
-  @ApiOperation({ summary: 'Take my like on a comment back' })
-  @ZodResponse(200, likeResultSchema)
-  unlikeComment(
-    @CurrentUser() user: AuthUser,
-    @Param('postId', { schema: id }) postId: string,
-    @Param('commentId', { schema: id }) commentId: string,
-  ) {
-    return this.reactions.likeComment(user.id, postId, commentId, false);
-  }
-
-  @Delete(':postId/comments/:commentId')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Delete my comment' })
-  async removeComment(
-    @CurrentUser() user: AuthUser,
-    @Param('postId', { schema: id }) postId: string,
-    @Param('commentId', { schema: id }) commentId: string,
-  ): Promise<void> {
-    await this.comments.remove(user.id, postId, commentId);
-  }
-
-  @Post(':postId/comments/:commentId/report')
-  @Throttle({ default: { limit: 30, ttl: HOUR } })
-  @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Report a comment to the moderators' })
-  @ZodBody(reportSchema)
-  @ZodResponse(201, reportResultSchema)
-  async reportComment(
-    @CurrentUser() user: AuthUser,
-    @Param('postId', { schema: id }) postId: string,
-    @Param('commentId', { schema: id }) commentId: string,
-    @Body({ schema: reportSchema }) body: z.infer<typeof reportSchema>,
-  ) {
-    await this.comments.report(user.id, postId, commentId, body.reason, body.details);
-    return { ok: true as const };
   }
 }

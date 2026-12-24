@@ -10,9 +10,19 @@ export function prismaErrorCode(error: unknown): string | null {
 /** A unique index rejected the row (duplicate email, duplicate connection ...). */
 export const isUniqueViolation = (error: unknown): boolean => prismaErrorCode(error) === 'P2002';
 
-/** A foreign key points at a row that does not exist. */
-export const isForeignKeyViolation = (error: unknown): boolean =>
-  prismaErrorCode(error) === 'P2003';
+/** Not reachable, no answer in time, connection lost, no free connection for a query. */
+const BUSY = new Set(['P1001', 'P1002', 'P1008', 'P1017', 'P2024']);
+/** One code for everything about transactions; the rest of it would be a mistake of ours. */
+const TRANSACTION_WAITED = /unable to start a transaction|expired transaction/i;
+/** The pool's own error carries no code. */
+const POOL_WAITED = 'timeout exceeded when trying to connect';
 
-/** `update`/`delete` found no row. */
-export const isRecordNotFound = (error: unknown): boolean => prismaErrorCode(error) === 'P2025';
+/** Nothing is wrong with the request: the database has no room for it now. Trying again helps. */
+export function isDatabaseBusy(error: unknown): boolean {
+  const code = prismaErrorCode(error) ?? '';
+  if (BUSY.has(code)) return true;
+  if (!(error instanceof Error)) return false;
+  return (
+    error.message === POOL_WAITED || (code === 'P2028' && TRANSACTION_WAITED.test(error.message))
+  );
+}

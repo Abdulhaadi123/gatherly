@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { cursorArgs, toPage } from '../../common/pagination/pagination.js';
+import { contains } from '../../common/prisma/search.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { openRefunds } from '../events/cancel-event.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
@@ -27,7 +28,7 @@ export class AdminEventsService {
     const rows = await this.prisma.event.findMany({
       where: {
         endsAt: query.when === 'past' ? { lte: new Date() } : { gt: new Date() },
-        title: query.q ? { contains: query.q, mode: 'insensitive' } : undefined,
+        title: query.q ? contains(query.q) : undefined,
       },
       select: {
         id: true,
@@ -36,6 +37,7 @@ export class AdminEventsService {
         status: true,
         isPaid: true,
         isFeatured: true,
+        minTier: true,
         attendeeCount: true,
         city: { select: { name: true } },
         host: { select: { id: true, displayName: true, email: true } },
@@ -62,6 +64,7 @@ export class AdminEventsService {
       status: r.status,
       isPaid: r.isPaid,
       isFeatured: r.isFeatured,
+      tier: r.minTier,
       attendeeCount: r.attendeeCount,
       openReports: reported.get(r.id) ?? 0,
     }));

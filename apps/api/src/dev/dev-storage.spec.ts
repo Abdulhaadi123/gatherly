@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DevStorage, parseMultipart } from './dev-storage.js';
+import { byteRange, DevStorage, parseMultipart } from './dev-storage.js';
 
 const BOUNDARY = '----test-boundary';
 const form = (parts: { name: string; value: Buffer | string; type?: string; file?: boolean }[]) =>
@@ -37,6 +37,17 @@ describe('parseMultipart', () => {
 
   it('returns nothing for a body without parts', () => {
     expect(parseMultipart(Buffer.from('nothing here'), BOUNDARY)).toEqual([]);
+  });
+});
+
+describe('byteRange', () => {
+  it('reads the part a player asks for and ignores anything odd', () => {
+    expect(byteRange('bytes=0-', 100)).toEqual({ start: 0, end: 99 });
+    expect(byteRange('bytes=10-20', 100)).toEqual({ start: 10, end: 20 });
+    expect(byteRange('bytes=90-500', 100)).toEqual({ start: 90, end: 99 });
+    expect(byteRange('bytes=100-', 100)).toBeNull();
+    expect(byteRange('bytes=-5', 100)).toBeNull();
+    expect(byteRange(undefined, 100)).toBeNull();
   });
 });
 

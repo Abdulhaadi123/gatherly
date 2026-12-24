@@ -22,18 +22,20 @@ export const refundRequestSchema = z.object({
 });
 
 export const payoutAccountInputSchema = z.object({
-  method: z.enum(['BANK', 'WALLET']),
+  /** Which bank or wallet it is. */
+  provider: z.string().trim().min(2).max(60),
   accountTitle: z.string().trim().min(2).max(80),
   accountNumber: z
     .string()
     .trim()
     .regex(/^[A-Za-z0-9]{6,34}$/, 'Letters and numbers only, no spaces'),
 });
+export type PayoutAccountInput = z.infer<typeof payoutAccountInputSchema>;
 
 export const payoutAccountSchema = z.object({
   account: z
     .object({
-      method: z.enum(['BANK', 'WALLET']),
+      provider: z.string(),
       accountTitle: z.string(),
       last4: z.string(),
     })
@@ -48,6 +50,17 @@ export const paymentInstructionsSchema = z.object({
 export const paymentResultSchema = z.object({
   id: z.uuid(),
   status: z.enum(['SUBMITTED', 'VERIFIED']),
+});
+
+export const refundableSchema = z.object({
+  items: z.array(
+    z.object({
+      eventId: z.uuid(),
+      title: z.string(),
+      startsAt: z.iso.datetime(),
+      amountMinor: z.number().int(),
+    }),
+  ),
 });
 
 export const refundResultSchema = z.object({ id: z.uuid(), status: z.enum(['OPEN']) });

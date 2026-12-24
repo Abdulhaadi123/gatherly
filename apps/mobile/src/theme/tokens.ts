@@ -11,17 +11,43 @@ export interface ColorTokens {
   background: string;
   surface: string;
   surfaceMuted: string;
+  /** A quiet filled button: something you may do, beside the thing you probably want. */
+  buttonMuted: string;
   border: string;
   text: string;
   textSecondary: string;
   textOnPrimary: string;
   primary: string;
   primaryPressed: string;
+  /** Where the create button's shine starts. */
+  primaryLight: string;
   primarySoft: string;
+  /** The thin line around something in `primarySoft`. */
+  primaryEdge: string;
   accentBlue: string;
   accentPink: string;
+  /** Rating stars. */
+  accentStar: string;
+  /** The tick of a checked photo. */
+  verified: string;
   danger: string;
+  /** Behind a destructive button that still asks before it acts. */
+  dangerSoft: string;
+  dangerEdge: string;
   success: string;
+  successSoft: string;
+  /** A choice left at its riskier setting: orange text on a pale ground. */
+  warning: string;
+  warningSoft: string;
+  /** Meet Premium: its ink, its pale ground, and the fill of its button. */
+  premium: string;
+  premiumSoft: string;
+  premiumFill: string;
+  /** Alternating rows of the event schedule; white text sits on them. */
+  scheduleA: string;
+  scheduleB: string;
+  /** A second big button beside a purple one, such as the way into a chat; white text on it. */
+  deep: string;
   overlay: string;
   /** Pastel tiles behind the icons of the create menu. */
   tilePeach: string;
@@ -36,17 +62,33 @@ export const colors: Record<ColorScheme, ColorTokens> = {
     background: '#FAF7F2',
     surface: '#FFFFFF',
     surfaceMuted: '#F3EEE6',
+    buttonMuted: '#E9E7ED',
     border: '#E8E2D9',
     text: '#16141C',
     textSecondary: '#6E6A76',
     textOnPrimary: '#FFFFFF',
     primary: '#6B4FD8',
     primaryPressed: '#5A3FC4',
+    primaryLight: '#A78BFA',
     primarySoft: '#ECE8FB',
+    primaryEdge: '#BBAEF0',
     accentBlue: '#A2B1FF',
     accentPink: '#FFB1D0',
+    accentStar: '#F5A623',
+    verified: '#1F7AE0',
     danger: '#D93A3A',
+    dangerSoft: '#FCE8E8',
+    dangerEdge: '#E99C9C',
     success: '#2E9E6B',
+    successSoft: '#DFF3E9',
+    warning: '#B84A24',
+    warningSoft: '#FDE8DF',
+    premium: '#7A4F0A',
+    premiumSoft: '#FFF6E2',
+    premiumFill: '#FFD074',
+    scheduleA: '#6E5E8C',
+    scheduleB: '#7F5A70',
+    deep: '#153151',
     overlay: 'rgba(22, 20, 28, 0.45)',
     tilePeach: '#FFC9A8',
     tileLavender: '#D9CDFA',
@@ -58,17 +100,33 @@ export const colors: Record<ColorScheme, ColorTokens> = {
     background: '#0E0D13',
     surface: '#18171F',
     surfaceMuted: '#22212B',
+    buttonMuted: '#2C2A36',
     border: '#2E2C39',
     text: '#F6F3EE',
     textSecondary: '#A29EAD',
     textOnPrimary: '#FFFFFF',
     primary: '#8A72F0',
     primaryPressed: '#7A62E0',
+    primaryLight: '#B5A3FF',
     primarySoft: '#2A2542',
+    primaryEdge: '#54488F',
     accentBlue: '#7F90E8',
     accentPink: '#E58FB2',
+    accentStar: '#F5B94A',
+    verified: '#5AA5FF',
     danger: '#F06A6A',
+    dangerSoft: '#3A2126',
+    dangerEdge: '#8A4147',
     success: '#4CC38A',
+    successSoft: '#1C352A',
+    warning: '#F08A63',
+    warningSoft: '#3A241B',
+    premium: '#FFD074',
+    premiumSoft: '#322714',
+    premiumFill: '#8A5F12',
+    scheduleA: '#453A5C',
+    scheduleB: '#54394A',
+    deep: '#24507F',
     overlay: 'rgba(0, 0, 0, 0.6)',
     tilePeach: '#5A3D2E',
     tileLavender: '#3B3366',
@@ -122,6 +180,8 @@ export const typography = {
   bodyStrong: { fontSize: 15, lineHeight: 22, weight: 'semibold' },
   button: { fontSize: 16, lineHeight: 20, weight: 'semibold' },
   caption: { fontSize: 13, lineHeight: 18, weight: 'medium' },
+  /** Under a picture in a tight row. */
+  small: { fontSize: 12, lineHeight: 16, weight: 'semibold' },
   label: { fontSize: 12, lineHeight: 16, weight: 'semibold', uppercase: true, letterSpacing: 0.4 },
 } as const satisfies Record<string, TextStyleToken>;
 
@@ -132,7 +192,6 @@ export const layout = {
   tabBarHeight: 76,
   meetButtonSize: 76,
   meetButtonLift: 30,
-  headerAvatar: 38,
   minTouchTarget: 44,
 } as const;
 

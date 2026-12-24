@@ -3,7 +3,6 @@ import { pageSchema } from '../../common/pagination/pagination.js';
 import { emailSchema } from '../auth/auth.schemas.js';
 
 export const ADMIN_ROLES = ['SUPER_ADMIN', 'ADMIN', 'MODERATOR', 'FINANCE', 'SUPPORT'] as const;
-export type AdminRoleName = (typeof ADMIN_ROLES)[number];
 const roleSchema = z.enum(ADMIN_ROLES);
 
 // ── Admin sign-in ───────────────────────────────────────────────────────────────────
@@ -65,8 +64,23 @@ export const adminUserRowSchema = z.object({
 });
 export const adminUserPageSchema = pageSchema(adminUserRowSchema);
 
+/** One page of the queue at a time. */
+export const approveManySchema = z.object({ ids: z.array(z.uuid()).min(1).max(50) });
+export const approveManyResultSchema = z.object({
+  approved: z.array(z.uuid()),
+  /** Decided by somebody else in the meantime, or not finished signing up. */
+  skipped: z.array(z.uuid()),
+});
+
 export const reasonSchema = z.object({ reason: z.string().trim().min(3).max(500) });
 export const optionalReasonSchema = z.object({ reason: z.string().trim().max(500).optional() });
+
+/** The address they wrote from, typed in again as proof that it is the right account. */
+export const eraseUserSchema = reasonSchema.extend({ email: emailSchema });
+
+/** An hour to thirty days. */
+export const muteSchema = reasonSchema.extend({ hours: z.number().int().min(1).max(720) });
+export const tierSchema = z.object({ tier: z.number().int().min(1).max(3) });
 
 export const adminUserActionResultSchema = z.object({ id: z.uuid(), status: userStatus });
 
@@ -112,9 +126,12 @@ export const adminReportSchema = z.object({
   content: z
     .object({
       text: z.string(),
-      author: z.object({ id: z.uuid(), displayName: z.string() }),
+      /** Null for the Lounge of a city, which the app made. */
+      author: z.object({ id: z.uuid(), displayName: z.string() }).nullable(),
       anonymous: z.boolean(),
       removed: z.boolean(),
+      /** The pictures, video or voice note on it, as short-lived signed links. */
+      media: z.array(z.object({ kind: z.enum(['image', 'video', 'audio']), url: z.string() })),
     })
     .nullable(),
   createdAt: z.iso.datetime(),
@@ -166,7 +183,8 @@ export const adminCircleSchema = z.object({
   status: z.enum(['PENDING', 'APPROVED', 'REJECTED', 'ARCHIVED']),
   memberCount: z.number().int(),
   reviewNote: z.string().nullable(),
-  createdBy: z.object({ id: z.uuid(), displayName: z.string(), email: z.string() }),
+  /** Null for the Lounge of a city, which the app made. */
+  createdBy: z.object({ id: z.uuid(), displayName: z.string(), email: z.string() }).nullable(),
   createdAt: z.iso.datetime(),
 });
 export const adminCirclePageSchema = pageSchema(adminCircleSchema);

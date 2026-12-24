@@ -6,7 +6,12 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { ALLOW_PENDING_KEY, type AuthUser, IS_PUBLIC_KEY } from '../../common/auth/auth.types.js';
+import {
+  ALLOW_PENDING_KEY,
+  type AuthUser,
+  IS_PUBLIC_KEY,
+  PUBLISHES_KEY,
+} from '../../common/auth/auth.types.js';
 import { TokenService } from './token.service.js';
 import { UserStateService } from './user-state.service.js';
 
@@ -32,17 +37,19 @@ export class AccessTokenGuard implements CanActivate {
       user?: AuthUser;
     }>();
 
-    const header = request.headers.authorization;
-    const token = header?.startsWith('Bearer ') ? header.slice(7).trim() : null;
-    if (!token)
+    const owner = await this.tokens.ofRequest(request);
+    if (!owner)
       throw new UnauthorizedException({ code: 'unauthorized', message: 'Please sign in.' });
 
-    const { userId, sessionId } = await this.tokens.verifyAccessToken(token);
-    if (await this.tokens.isSessionRevoked(sessionId)) {
+    const { userId, sessionId } = owner;
+    // Asked together: they travel to Redis in one parcel.
+    const [revoked, state] = await Promise.all([
+      this.tokens.isSessionRevoked(sessionId),
+      this.states.get(userId),
+    ]);
+    if (revoked) {
       throw new UnauthorizedException({ code: 'session_revoked', message: 'You were signed out.' });
     }
-
-    const state = await this.states.get(userId);
     if (!state || state.status === 'DELETED' || state.status === 'DEACTIVATED') {
       throw new UnauthorizedException({
         code: 'account_unavailable',
@@ -68,6 +75,18 @@ export class AccessTokenGuard implements CanActivate {
       throw new ForbiddenException({
         code: 'profile_pending_approval',
         message: 'Your profile is waiting for approval.',
+      });
+    }
+
+    if (
+      state.mutedUntil &&
+      Date.parse(state.mutedUntil) > Date.now() &&
+      this.reflector.getAllAndOverride<boolean>(PUBLISHES_KEY, targets)
+    ) {
+      throw new ForbiddenException({
+        code: 'account_muted',
+        message: 'You cannot post or send messages for now.',
+        details: { until: state.mutedUntil },
       });
     }
 

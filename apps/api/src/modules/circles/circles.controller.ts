@@ -6,13 +6,15 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
-import { type AuthUser, CurrentUser } from '../../common/auth/auth.types.js';
+import { type AuthUser, CurrentUser, Publishes } from '../../common/auth/auth.types.js';
 import { cursorQuerySchema } from '../../common/pagination/pagination.js';
 import { ZodBody, ZodQuery, ZodResponse } from '../../common/zod/zod-http.js';
 import { uploadTicketSchema } from '../profile/profile.schemas.js';
@@ -29,14 +31,22 @@ import {
   inviteSchema,
   joinRequestPageSchema,
   memberPageSchema,
+  memberRoleSchema,
   membershipResultSchema,
+  removedPageSchema,
+  updateCircleSchema,
 } from './circles.schemas.js';
+import { CircleManagementService } from './management.service.js';
 import { CircleInvitesService } from './invites.service.js';
 import { CircleMembershipService } from './membership.service.js';
 
 const id = z.uuid();
 /** Member and request lists page by person, so their cursor is a user id (a UUID too). */
 const peopleQuery = cursorQuerySchema;
+const membersQuery = peopleQuery.extend({
+  /** Part of a name. */
+  q: z.string().trim().min(1).max(60).optional(),
+});
 
 /** Circles (communities): browse, create, join, People and invites. Needs an approved profile. */
 @ApiBearerAuth()
@@ -46,6 +56,7 @@ export class CirclesController {
   constructor(
     private readonly circles: CirclesService,
     private readonly membership: CircleMembershipService,
+    private readonly management: CircleManagementService,
     private readonly invites: CircleInvitesService,
   ) {}
 
@@ -87,6 +98,7 @@ export class CirclesController {
   }
 
   @Post()
+  @Publishes()
   @Throttle({ default: { limit: 10, ttl: 3_600_000 } })
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Submit a new circle for approval' })
@@ -108,6 +120,20 @@ export class CirclesController {
 
   // ── Membership ────────────────────────────────────────────────────────────────────
 
+  @Patch(':circleId')
+  @Publishes()
+  @Throttle({ default: { limit: 30, ttl: 3_600_000 } })
+  @ApiOperation({ summary: 'Change what a circle says about itself, and who may just walk in' })
+  @ZodBody(updateCircleSchema)
+  @ZodResponse(200, circleDetailSchema)
+  update(
+    @CurrentUser() user: AuthUser,
+    @Param('circleId', { schema: id }) circleId: string,
+    @Body({ schema: updateCircleSchema }) body: z.infer<typeof updateCircleSchema>,
+  ) {
+    return this.management.update(user.id, circleId, body);
+  }
+
   @Post(':circleId/join')
   @Throttle({ default: { limit: 60, ttl: 3_600_000 } })
   @HttpCode(HttpStatus.OK)
@@ -125,15 +151,62 @@ export class CirclesController {
   }
 
   @Get(':circleId/members')
-  @ApiOperation({ summary: 'People in the circle, in the order they joined' })
-  @ZodQuery(peopleQuery)
+  @ApiOperation({ summary: 'People in the circle, in the order they joined; or found by name' })
+  @ZodQuery(membersQuery)
   @ZodResponse(200, memberPageSchema)
   members(
     @CurrentUser() user: AuthUser,
     @Param('circleId', { schema: id }) circleId: string,
-    @Query({ schema: peopleQuery }) query: z.infer<typeof peopleQuery>,
+    @Query({ schema: membersQuery }) query: z.infer<typeof membersQuery>,
   ) {
-    return this.membership.members(user.id, circleId, query.cursor, query.limit);
+    return this.membership.members(user.id, circleId, query);
+  }
+
+  @Put(':circleId/members/:userId/role')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Choose who helps run the circle (its owner only)' })
+  @ZodBody(memberRoleSchema)
+  async setRole(
+    @CurrentUser() user: AuthUser,
+    @Param('circleId', { schema: id }) circleId: string,
+    @Param('userId', { schema: id }) userId: string,
+    @Body({ schema: memberRoleSchema }) body: z.infer<typeof memberRoleSchema>,
+  ): Promise<void> {
+    await this.management.setRole(user.id, circleId, userId, body.role);
+  }
+
+  @Delete(':circleId/members/:userId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Put someone out; they cannot come back until they are let back' })
+  async removeMember(
+    @CurrentUser() user: AuthUser,
+    @Param('circleId', { schema: id }) circleId: string,
+    @Param('userId', { schema: id }) userId: string,
+  ): Promise<void> {
+    await this.management.remove(user.id, circleId, userId);
+  }
+
+  @Get(':circleId/removed')
+  @ApiOperation({ summary: 'People who were put out (circle admins only)' })
+  @ZodQuery(peopleQuery)
+  @ZodResponse(200, removedPageSchema)
+  removed(
+    @CurrentUser() user: AuthUser,
+    @Param('circleId', { schema: id }) circleId: string,
+    @Query({ schema: peopleQuery }) { cursor, limit }: z.infer<typeof peopleQuery>,
+  ) {
+    return this.membership.removed(user.id, circleId, cursor, limit);
+  }
+
+  @Delete(':circleId/removed/:userId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Let someone who was put out join again (circle admins only)' })
+  async letBack(
+    @CurrentUser() user: AuthUser,
+    @Param('circleId', { schema: id }) circleId: string,
+    @Param('userId', { schema: id }) userId: string,
+  ): Promise<void> {
+    await this.management.letBack(user.id, circleId, userId);
   }
 
   @Get(':circleId/requests')

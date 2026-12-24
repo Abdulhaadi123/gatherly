@@ -1,45 +1,64 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { LinkedText } from '@/components/LinkedText';
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
 import { ZoomableImage } from '@/components/ui/ZoomableImage';
 import { nextVote, share } from '@/features/posts/logic';
+import { PostVideo } from '@/features/posts/PostVideo';
 import { useTheme } from '@/theme/theme';
+import { GameCard, type Rival } from '@/features/games/GameCard';
+import { clockOf } from './logic';
 import type { Message } from './queries';
+import { useBubble } from './use-bubble';
 import { VoiceNote } from './VoiceNote';
 
 interface BubbleProps {
   message: Message;
   /** A direct chat needs no names; bigger chats show who spoke. */
   named: boolean;
+  /** The other person of a direct chat. */
+  rival: Rival | null;
+  myId: string | undefined;
   /** First message of a block from one person. */
   first: boolean;
   seen: boolean;
+  /** What was looked for: it stands out. */
+  found?: boolean;
   onLongPress: () => void;
   onReact: (emoji: string, on: boolean) => void;
   onVote: (optionIds: string[]) => void;
 }
 
+/** These stand on the page's own ground, also when I sent them. */
+const PICTURED = ['IMAGE', 'GIF', 'VIDEO', 'POLL', 'GAME'];
+
 /** One message: a line written by the app, or a bubble with its words, media, poll and reactions. */
 export function MessageBubble({
   message,
   named,
+  rival,
+  myId,
   first,
   seen,
+  found = false,
   onLongPress,
   onReact,
   onVote,
 }: BubbleProps) {
   const { colors, radius } = useTheme();
   const { t, i18n } = useTranslation();
+  const bubble = useBubble();
 
   if (message.kind === 'SYSTEM' && message.system) {
+    const { event } = message.system;
     return (
       <AppText variant="caption" color="textSecondary" align="center" style={styles.system}>
-        {t(`chat.system.${message.system.event}`, {
+        {t(`chat.system.${event === 'call_missed' && message.isMine ? 'call_unanswered' : event}`, {
           actor: message.system.actorName ?? t('chat.someone'),
           target: message.system.targetName ?? t('chat.someone'),
+          length: clockOf(message.durationMs ?? 0),
         })}
       </AppText>
     );
@@ -50,8 +69,8 @@ export function MessageBubble({
     hour: 'numeric',
     minute: '2-digit',
   });
-  const ink = mine ? { color: colors.textOnPrimary } : null;
-  const plain = !message.deleted && (message.kind === 'IMAGE' || message.kind === 'POLL');
+  const ink = mine ? { color: bubble.ink } : null;
+  const plain = !message.deleted && PICTURED.includes(message.kind);
 
   return (
     <View style={[styles.line, mine ? styles.mine : styles.theirs]}>
@@ -66,7 +85,9 @@ export function MessageBubble({
           ) : null}
         </View>
       ) : null}
-      <View style={[styles.column, mine ? styles.endAligned : null]}>
+      <View
+        style={[styles.column, mine ? styles.endAligned : null, message.game ? styles.wide : null]}
+      >
         {!mine && named && first ? (
           <View style={styles.who}>
             <AppText variant="caption" color="textSecondary">
@@ -78,7 +99,7 @@ export function MessageBubble({
                 color="primary"
                 style={[styles.role, { backgroundColor: colors.primarySoft }]}
               >
-                {t(`chat.role.${message.senderRole}`)}
+                {t('chat.role.host')}
               </AppText>
             ) : null}
           </View>
@@ -90,13 +111,17 @@ export function MessageBubble({
             styles.bubble,
             {
               borderRadius: radius.lg,
-              backgroundColor: mine && !plain ? colors.primary : colors.surface,
-              borderColor: mine && !plain ? colors.primary : colors.border,
+              backgroundColor: message.game
+                ? colors.primarySoft
+                : mine && !plain
+                  ? bubble.fill
+                  : colors.surface,
+              borderColor: found ? colors.text : mine && !plain ? bubble.fill : colors.border,
             },
           ]}
         >
           {message.replyTo ? (
-            <View style={[styles.quote, { borderStartColor: mine ? '#FFFFFF' : colors.primary }]}>
+            <View style={[styles.quote, { borderStartColor: mine ? bubble.ink : colors.primary }]}>
               <AppText variant="caption" style={ink} numberOfLines={1}>
                 {message.replyTo.senderName}
               </AppText>
@@ -106,13 +131,23 @@ export function MessageBubble({
             </View>
           ) : null}
           {message.deleted ? (
-            <AppText color={mine ? 'textOnPrimary' : 'textSecondary'} style={styles.removed}>
+            <AppText color="textSecondary" style={[styles.removed, ink]}>
               {t('chat.removed')}
             </AppText>
           ) : null}
           {message.kind === 'IMAGE' && message.mediaUrl ? (
             <View style={styles.picture}>
+              <ZoomableImage uri={message.mediaUrl} aspectRatio={4 / 3} />
+            </View>
+          ) : null}
+          {message.kind === 'GIF' && message.mediaUrl ? (
+            <View style={styles.picture}>
               <ZoomableImage uri={message.mediaUrl} />
+            </View>
+          ) : null}
+          {message.kind === 'VIDEO' && message.mediaUrl ? (
+            <View style={styles.picture}>
+              <PostVideo uri={message.mediaUrl} poster={message.posterUrl ?? undefined} />
             </View>
           ) : null}
           {message.kind === 'VOICE' && message.mediaUrl ? (
@@ -121,9 +156,12 @@ export function MessageBubble({
             </View>
           ) : null}
           {message.body ? (
-            <AppText style={plain ? null : ink} selectable>
+            <LinkedText style={plain ? null : ink} selectable>
               {message.body}
-            </AppText>
+            </LinkedText>
+          ) : null}
+          {message.game ? (
+            <GameCard card={message.game} mine={mine} myId={myId} rival={rival} />
           ) : null}
           {message.poll ? <ChatPoll message={message} onVote={onVote} /> : null}
           <AppText variant="caption" style={[styles.time, plain ? null : ink]}>
@@ -228,6 +266,8 @@ const styles = StyleSheet.create({
   theirs: { justifyContent: 'flex-start' },
   face: { width: 30, marginTop: 18 },
   column: { maxWidth: '82%', gap: 3, alignItems: 'flex-start' },
+  // A game's card: as wide as the longest name needs, whoever sent it.
+  wide: { width: '88%', maxWidth: '88%', alignItems: 'stretch' },
   endAligned: { alignItems: 'flex-end' },
   bubble: { paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, gap: 4 },
   quote: { borderStartWidth: 3, paddingStart: 8 },

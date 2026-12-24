@@ -1,7 +1,6 @@
-import { ApiError } from '@gatherly/api-client';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ReportReason } from '@/features/friends/queries';
-import { normalizeImageType, sendToStorage } from '@/features/profile/upload';
+import { type Picture, uploadPicture } from '@/features/media/upload';
 import { api, request } from '@/lib/api';
 import { pagedQuery } from '@/lib/paging';
 import { type PlanDraft, toRequest } from './logic';
@@ -32,6 +31,18 @@ const myPlans = (path: '/v1/plans/mine' | '/v1/plans/joined', key: string) =>
 /** Plans I made. */
 export const useMyPlans = (enabled = true) =>
   useInfiniteQuery({ ...myPlans('/v1/plans/mine', 'mine'), enabled });
+
+/** Plans somebody made that I may see, for their profile. */
+export const usePlansOf = (userId: string) =>
+  useInfiniteQuery(
+    pagedQuery(['plans', 'list', 'of', userId], (cursor) =>
+      request(() =>
+        api.GET('/v1/users/{id}/plans', {
+          params: { path: { id: userId }, query: { cursor, limit: PAGE } },
+        }),
+      ),
+    ),
+  );
 
 /** Plans I asked to join or am in. */
 export const useJoinedPlans = (enabled = true) =>
@@ -77,20 +88,13 @@ function usePlanMutation<V, R>(call: (variables: V) => Promise<R>) {
   });
 }
 
+export const uploadPlanCover = (picture: Picture) =>
+  uploadPicture(picture, (body) => request(() => api.POST('/v1/plans/cover-upload-url', { body })));
+
 /** Uploads the cover if there is one, then posts the plan. */
 export async function createPlan(input: { draft: PlanDraft; circleId?: string }) {
-  let coverKey: string | undefined;
-  const cover = input.draft.cover;
-  if (cover) {
-    const contentType = normalizeImageType(cover.mimeType, cover.uri);
-    if (!contentType)
-      throw new ApiError(400, 'unsupported_image', 'Use a JPEG, PNG or WebP picture.');
-    const ticket = await request(() =>
-      api.POST('/v1/plans/cover-upload-url', { body: { contentType, sizeBytes: cover.sizeBytes } }),
-    );
-    await sendToStorage(ticket, cover, contentType);
-    coverKey = ticket.key;
-  }
+  const { cover } = input.draft;
+  const coverKey = cover ? await uploadPlanCover(cover) : undefined;
   return request(() =>
     api.POST('/v1/plans', { body: toRequest(input.draft, input.circleId, coverKey) }),
   );
@@ -146,6 +150,11 @@ export const useResetSkips = () =>
 export const useLeavePlan = () =>
   usePlanMutation((planId: string) =>
     request(() => api.DELETE('/v1/plans/{planId}/participation', { params: { path: { planId } } })),
+  );
+
+export const useUpdatePlan = (planId: string) =>
+  usePlanMutation((changes: { coverKey?: string; isOpen?: boolean }) =>
+    request(() => api.PATCH('/v1/plans/{planId}', { params: { path: { planId } }, body: changes })),
   );
 
 export const useCancelPlan = () =>

@@ -25,11 +25,6 @@ enum PaymentPurpose {
   PROFILE_BOOST
 }
 
-enum PayoutMethod {
-  BANK
-  WALLET
-}
-
 enum PayoutStatus {
   PENDING
   SENT
@@ -78,8 +73,6 @@ model Payment {
   /// Object-storage key of the payment screenshot (manual flow).
   proofKey       String?
   status         PaymentStatus   @default(PENDING)
-  /// Prevents a retry from creating a second payment.
-  idempotencyKey String?         @unique
   verifiedById   String?         @db.Uuid
   verifiedAt     DateTime?       @db.Timestamptz(3)
   createdAt      DateTime        @default(now()) @db.Timestamptz(3)
@@ -97,6 +90,8 @@ model Payment {
   @@index([status, createdAt])
   @@index([userId, createdAt])
   @@index([eventId, status])
+  // SQL only: one SUBMITTED or VERIFIED payment per registration ("payments_one_live").
+  @@index([registrationId])
   @@map("payments")
 }
 
@@ -126,7 +121,8 @@ model LedgerEntry {
 model HostPayoutAccount {
   id                     String       @id @default(uuid(7)) @db.Uuid
   userId                 String       @unique @db.Uuid
-  method                 PayoutMethod
+  /// The bank or wallet, as the host wrote it.
+  provider               String
   accountTitle           String
   /// AES-256-GCM ciphertext (key held in the secrets manager, not in the database).
   accountNumberEncrypted String
@@ -181,5 +177,7 @@ model RefundRequest {
 
   @@index([status, createdAt])
   @@index([userId])
+  // SQL only: one refund per payment that was not turned down ("refund_requests_one_live").
+  @@index([paymentId])
   @@map("refund_requests")
 }

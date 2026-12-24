@@ -9,8 +9,9 @@ import { Card } from '@/components/ui/Card';
 import { cityName } from '@/lib/city';
 import { useTheme } from '@/theme/theme';
 import { mediaSource } from '@/lib/media';
-import { ACTIVITY_ICON, parseDay } from './logic';
+import { ACTIVITY_ICON } from './logic';
 import type { Plan } from './queries';
+import { usePlanDay } from './use-plan-day';
 
 export const openPlan = (id: string) => router.push(`/plans/${id}` as Href);
 
@@ -42,15 +43,9 @@ export function planIcon(plan: Pick<Plan, 'kind' | 'activity'>) {
 /** One plan in a list: what and when on top, who made it below. */
 export function PlanCard({ plan }: { plan: Plan }) {
   const { colors, radius } = useTheme();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const what = useWhat();
-  const when = plan.day
-    ? parseDay(plan.day).toLocaleDateString(i18n.language, {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'short',
-      })
-    : t('plans.anyDay');
+  const when = usePlanDay('short')(plan.day);
   const where = plan.area ?? cityName(plan.city);
 
   return (

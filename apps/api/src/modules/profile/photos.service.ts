@@ -38,6 +38,15 @@ export class PhotosService {
     this.maxBytes = config.get('MAX_UPLOAD_BYTES', { infer: true });
   }
 
+  /** The photo shown first, and whether a moderator has let it through. */
+  async mainPhoto(userId: string): Promise<{ id: string; approved: boolean } | null> {
+    const photo = await this.prisma.userPhoto.findFirst({
+      where: { userId, isMain: true },
+      select: { id: true, status: true },
+    });
+    return photo ? { id: photo.id, approved: photo.status === 'APPROVED' } : null;
+  }
+
   /** Step 1: a signed, single-use upload slot. The phone sends the picture straight to storage. */
   async createUploadTicket(
     userId: string,

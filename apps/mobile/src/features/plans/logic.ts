@@ -1,5 +1,7 @@
+import type { Picture } from '@/features/media/upload';
 /** The plan wizard's rules, with no React: the activities, the days on offer and what may be posted. */
 import type { Ionicons } from '@expo/vector-icons';
+import { swipeDirection } from '@/lib/swipe';
 
 export const MAIN_ACTIVITIES = ['coffee', 'food', 'sports', 'games', 'walk', 'custom'] as const;
 export const MORE_ACTIVITIES = [
@@ -48,7 +50,7 @@ export interface PlanDraft {
   skillId: string | null;
   skillMode: SkillMode | null;
   title: string;
-  cover: { uri: string; name: string; mimeType: string; sizeBytes: number } | null;
+  cover: Picture | null;
   friendsCount: number;
   taggedFriendIds: string[];
   friendsOnly: boolean;
@@ -68,7 +70,7 @@ export function emptyDraft(overrides: Partial<PlanDraft> = {}): PlanDraft {
     cover: null,
     friendsCount: 0,
     taggedFriendIds: [],
-    friendsOnly: true,
+    friendsOnly: false,
     firstTimersWelcome: false,
     day: null,
     area: '',
@@ -144,20 +146,10 @@ export function toRequest(draft: PlanDraft, circleId: string | undefined, coverK
 
 export type SwipeChoice = 'join' | 'skip';
 
-/** How far (points) or how fast (points per millisecond) a card must be dragged to count. */
-const SWIPE_DISTANCE = 120;
-const SWIPE_SPEED = 0.8;
-const SWIPE_FLICK_DISTANCE = 40;
-
 /** What a released drag means: towards the end of the line is yes, the other way is a pass. */
 export function swipeChoice(distance: number, speed: number): SwipeChoice | null {
-  const far = Math.abs(distance) >= SWIPE_DISTANCE;
-  const flicked =
-    Math.abs(distance) >= SWIPE_FLICK_DISTANCE &&
-    Math.abs(speed) >= SWIPE_SPEED &&
-    Math.sign(speed) === Math.sign(distance);
-  if (!far && !flicked) return null;
-  return distance > 0 ? 'join' : 'skip';
+  const direction = swipeDirection(distance, speed);
+  return direction === null ? null : direction === 1 ? 'join' : 'skip';
 }
 
 /**

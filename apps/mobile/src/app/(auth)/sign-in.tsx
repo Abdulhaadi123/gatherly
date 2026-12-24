@@ -11,6 +11,7 @@ import { TextField } from '@/components/ui/TextField';
 import { errorKey } from '@/features/auth/errors';
 import { loginWithEmail } from '@/features/auth/queries';
 import { validateAll, validateEmail } from '@/features/auth/validation';
+import { AppealSheet } from '@/features/trust/AppealSheet';
 
 export default function SignInScreen() {
   const { t } = useTranslation();
@@ -18,6 +19,8 @@ export default function SignInScreen() {
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof typeof form, string>>>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [appealing, setAppealing] = useState(false);
+  const refused = error === 'errors.account_suspended' || error === 'errors.account_banned';
 
   async function submit() {
     const errors = validateAll(form, {
@@ -44,6 +47,16 @@ export default function SignInScreen() {
       footer={<Button label={t('auth.signIn')} onPress={submit} loading={busy} />}
     >
       {error ? <Notice tone="error" message={t(error)} /> : null}
+      {refused ? (
+        <Button variant="secondary" label={t('appeal.title')} onPress={() => setAppealing(true)} />
+      ) : null}
+      {appealing ? (
+        <AppealSheet
+          email={form.email}
+          password={form.password}
+          onClose={() => setAppealing(false)}
+        />
+      ) : null}
 
       <TextField
         label={t('auth.email')}

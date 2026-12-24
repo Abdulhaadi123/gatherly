@@ -1,19 +1,43 @@
 import { defineConfig } from 'vitest/config';
 
+/** Timed against the machine: they run one at a time, after everything else has finished. */
+const LOAD = ['test/spike.e2e-spec.ts', 'test/live-load.e2e-spec.ts'];
+
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     globals: true,
     root: './',
-    include: ['test/**/*.e2e-spec.ts'],
-    // Real databases take a moment to start and stop.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'e2e',
+          include: ['test/**/*.e2e-spec.ts'],
+          exclude: LOAD,
+          sequence: { groupOrder: 0 },
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'load',
+          include: LOAD,
+          fileParallelism: false,
+          sequence: { groupOrder: 1 },
+        },
+      },
+    ],
+    // Real databases take a moment to start and stop, and much longer while a virus scanner is busy.
     testTimeout: 30_000,
-    hookTimeout: 60_000,
+    hookTimeout: 180_000,
     // Set before any module is imported: ConfigModule validates at import time.
     env: {
       NODE_ENV: 'test',
       DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
       REDIS_URL: 'redis://localhost:6379',
+      // One connection, as slow as this computer: the tests judge the answers, not the speed.
+      DATABASE_WAIT_MS: '60000',
       APP_MIN_SUPPORTED_VERSION: '1.2.0',
       // High on purpose; test/rate-limit.e2e-spec.ts lowers it for its own app.
       THROTTLE_LIMIT: '100000',

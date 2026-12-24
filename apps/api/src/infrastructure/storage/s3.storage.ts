@@ -2,6 +2,7 @@ import {
   DeleteObjectCommand,
   GetObjectCommand,
   HeadObjectCommand,
+  PutObjectCommand,
   S3Client,
   S3ServiceException,
 } from '@aws-sdk/client-s3';
@@ -10,6 +11,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../../config/env.schema.js';
+import { LinkSigner } from './link-signer.js';
 import { ObjectStorage, type StoredObject, type UploadTicket } from './object-storage.js';
 
 /** S3 (AWS) or any S3-compatible store such as MinIO. Credentials come from the standard AWS chain. */
@@ -19,6 +21,7 @@ export class S3Storage extends ObjectStorage {
   private readonly bucket: string;
   private readonly uploadTtl: number;
   private readonly mediaTtl: number;
+  private signer: Promise<LinkSigner> | null = null;
 
   constructor(config: ConfigService<Env, true>) {
     super();
@@ -51,6 +54,17 @@ export class S3Storage extends ObjectStorage {
     return { url, fields, key: input.key, expiresInSeconds: this.uploadTtl };
   }
 
+  async put(key: string, bytes: Buffer, contentType: string): Promise<void> {
+    await this.client.send(
+      new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+        Body: bytes,
+        ContentType: contentType,
+      }),
+    );
+  }
+
   async head(key: string): Promise<StoredObject | null> {
     try {
       const result = await this.client.send(
@@ -74,9 +88,28 @@ export class S3Storage extends ObjectStorage {
    */
   async createDownloadUrl(key: string): Promise<string> {
     const step = Math.floor(this.mediaTtl / 2) * 1000;
-    return getSignedUrl(this.client, new GetObjectCommand({ Bucket: this.bucket, Key: key }), {
-      expiresIn: this.mediaTtl,
-      signingDate: new Date(Math.floor(Date.now() / step) * step),
+    this.signer ??= this.makeSigner().catch((error: unknown) => {
+      this.signer = null;
+      throw error;
+    });
+    const [signer, identity] = await Promise.all([this.signer, this.client.config.credentials()]);
+    return signer.sign(
+      identity,
+      key,
+      this.mediaTtl,
+      new Date(Math.floor(Date.now() / step) * step),
+    );
+  }
+
+  /** The SDK knows where a bucket lives (region, own endpoint, odd names): it makes the first link. */
+  private async makeSigner(): Promise<LinkSigner> {
+    const { origin, pathname } = new URL(
+      await getSignedUrl(this.client, new GetObjectCommand({ Bucket: this.bucket, Key: 'x' })),
+    );
+    return new LinkSigner({
+      origin,
+      prefix: pathname.slice(0, -'/x'.length),
+      region: await this.client.config.region(),
     });
   }
 

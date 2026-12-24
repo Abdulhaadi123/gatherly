@@ -60,6 +60,11 @@ model City {
   events      Event[]
   posts       Post[]
   listings    ThriftListing[]
+  travellers  MeetTravel[]
+  recaps      CityRecap[]
+  promos      Promo[]
+  campaigns   Campaign[]
+  sponsors    Sponsor[]
 
   @@unique([country, name])
   @@map("cities")
@@ -82,11 +87,17 @@ model User {
   dateOfBirth DateTime? @db.Date
   gender      Gender?
   cityId      String?   @db.Uuid
+  /// Rounded to about a kilometre, and only while distance sharing is on.
+  latitude        Float?
+  longitude       Float?
   language    String    @default("en") @db.VarChar(5)
 
   /// 0-100, drives the "complete your profile" prompts.
   profileCompletion Int       @default(0)
   trustScore        Decimal   @default(0) @db.Decimal(3, 2)
+  trustCount        Int       @default(0)
+  /// While in the future, they cannot post, comment or send messages.
+  mutedUntil        DateTime? @db.Timestamptz(3)
   /// Face check passed. Removed when the main photo changes.
   isPhotoVerified   Boolean   @default(false)
   photoVerifiedAt   DateTime? @db.Timestamptz(3)
@@ -96,6 +107,8 @@ model User {
   /// Why the account is suspended/banned (admin-facing; the app shows a generic message).
   statusReason String?
   approvedAt   DateTime? @db.Timestamptz(3)
+  /// Last "events in your city" email.
+  eventDigestAt DateTime? @db.Timestamptz(3)
   approvedById String?   @db.Uuid
   /// When they ticked "I agree to the Terms, Community Guidelines and Privacy Policy" at sign-up (consent evidence).
   termsAcceptedAt DateTime? @db.Timestamptz(3)
@@ -127,13 +140,14 @@ model User {
   notifications  Notification[]
   savedItems     SavedItem[]
   faceVerifications FaceVerification[]
-  trustEvents    TrustEvent[]
+  trustGiven     TrustRating[] @relation("TrustGiven")
+  trustReceived  TrustRating[] @relation("TrustReceived")
+  appeals        Appeal[]
 
   communitiesCreated Community[] @relation("CommunityCreator")
   communityMemberships CommunityMember[]
   communityInvitesSent     CommunityInvite[] @relation("InviteSender")
   communityInvitesReceived CommunityInvite[] @relation("InviteReceiver")
-  communityPhotos CommunityPhoto[]
   posts         Post[]
   comments      Comment[]
   commentLikes  CommentLike[]
@@ -146,7 +160,6 @@ model User {
   eventsHosted  Event[]
   eventCoHosts  EventCoHost[]
   registrations Registration[]
-  eventPhotos   EventPhoto[]
   reviewsWritten EventReview[] @relation("ReviewAuthor")
   reviewsReceived EventReview[] @relation("ReviewHost")
   payoutAccount HostPayoutAccount?
@@ -154,6 +167,7 @@ model User {
   payouts       Payout[]
   refundRequests RefundRequest[]
   conversationsCreated Conversation[]
+  introductions        Conversation[] @relation("IntroducedBy")
   conversationMemberships ConversationMember[]
   messages      Message[]
   messageReactions MessageReaction[]
@@ -165,14 +179,20 @@ model User {
   profileViewsReceived ProfileView[] @relation("Viewed")
   boosts        MeetBoost[]
   subscriptions Subscription[]
+  meetTravel    MeetTravel?
   listings      ThriftListing[]
   gamePlayers   GamePlayer[]
   gameStats     GameStat[]
-  weeklyRecaps  WeeklyRecap[]
+  voiceSeat     VoiceParticipant?
+  referral      Referral? @relation("ReferralOwner")
+  referredBy    Referral? @relation("ReferralUse")
+  complimentsGiven    EventCompliment[] @relation("ComplimentGiven")
+  complimentsReceived EventCompliment[] @relation("ComplimentReceived")
+  callsMade     Call[]
 
-  @@index([cityId, status])
+  @@index([eventDigestAt])
+  @@index([cityId, status, lastActiveAt(sort: Desc)])
   @@index([status, createdAt])
-  @@index([lastActiveAt])
   @@map("users")
 }
 
@@ -222,12 +242,15 @@ model Session {
   id         String    @id @default(uuid(7)) @db.Uuid
   userId     String    @db.Uuid
   tokenHash  String    @unique
+  /// The phone pushes go to, once it has registered. Not a relation: a phone can change hands.
   deviceId   String?   @db.Uuid
   userAgent  String?
   ip         String?
   createdAt  DateTime  @default(now()) @db.Timestamptz(3)
   expiresAt  DateTime  @db.Timestamptz(3)
   revokedAt  DateTime? @db.Timestamptz(3)
+  /// The session that took over when this one's refresh token was used. Not a relation: sessions are swept.
+  replacedById String? @db.Uuid
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -371,10 +394,15 @@ model UserSettings {
 
   // Privacy
   showOnMeet          Boolean @default(true)
-  smallGroupActivities Boolean @default(true)
+  /// Off until they ask for it: it puts them in a chat with people they do not know.
+  smallGroupActivities Boolean @default(false)
+  /// When they were last put in one.
+  smallGroupAt        DateTime? @db.Timestamptz(3)
   readReceipts        Boolean @default(true)
   showActiveStatus    Boolean @default(true)
   activityToFriends   Boolean @default(true)
+  /// Premium members may write to them on Meet before the two have matched.
+  messagesBeforeMatch Boolean @default(true)
   weeklyRecap         Boolean @default(true)
   shareDistance       Boolean @default(false)
 
@@ -404,6 +432,7 @@ model ProfileChangeRequest {
   reviewedBy AdminUser? @relation(fields: [reviewedById], references: [id])
 
   @@index([status, createdAt])
+  @@index([userId, status])
   @@map("profile_change_requests")
 }
 
@@ -461,6 +490,7 @@ enum ReportTarget {
   MESSAGE
   LISTING
   PHOTO
+  REVIEW
 }
 
 enum ReportStatus {
@@ -528,6 +558,5 @@ model Notification {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt(sort: Desc)])
-  @@index([userId, readAt])
   @@map("notifications")
 }

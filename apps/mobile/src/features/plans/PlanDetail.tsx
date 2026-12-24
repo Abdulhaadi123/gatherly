@@ -1,9 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
-import { type Href, router } from 'expo-router';
-import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { router } from 'expo-router';
+import { type ReactNode, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
+  I18nManager,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -14,49 +17,59 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
+import { Avatar } from '@/components/ui/Avatar';
+import { ActionSheet } from '@/components/ui/ActionSheet';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
-import { ChoiceSheet } from '@/components/ui/ChoiceSheet';
+import { RoundButton } from '@/components/ui/RoundButton';
+import { Dialog } from '@/components/ui/Dialog';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
+import { useStatusBarShade } from '@/components/ui/StatusBarShade';
 import { ZoomableImage } from '@/components/ui/ZoomableImage';
 import { errorKey } from '@/features/auth/errors';
-import { useOpenChat } from '@/features/chat/queries';
+import { commentsKey } from '@/features/comments/queries';
 import { PersonRow } from '@/features/friends/components';
-import { REPORT_REASONS, type ReportReason } from '@/features/friends/queries';
-import { SaveButton } from '@/features/saved/SaveButton';
-import { cityName } from '@/lib/city';
+import { useAge } from '@/features/posts/parts';
+import { ReportSheet } from '@/features/reports/ReportSheet';
+import { useSavedState, useToggleSaved } from '@/features/saved/queries';
+import { sayError } from '@/lib/say';
 import { useTheme } from '@/theme/theme';
-import { parseDay } from './logic';
+import { ChangeCover } from './ChangeCover';
+import { DeletePlan } from './DeletePlan';
+import { OwnerActions } from './OwnerActions';
 import { planIcon, useWhat } from './PlanCard';
+import { PlanFooter } from './PlanFooter';
+import { PlanPicture } from './PlanPicture';
+import { PlanResponses } from './PlanResponses';
 import {
   type PlanDetail as Plan,
   reportPlan,
   useAnswerTag,
-  useCancelPlan,
-  useJoinPlan,
   useLeavePlan,
   usePlan,
 } from './queries';
+import { usePlanDay } from './use-plan-day';
 
-/** A plan's own page: what, when, who, and the one thing this person can do about it. */
+/** The picture's width divided by its height. */
+const PICTURE_RATIO = 1.14;
+
+const leavePage = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)'));
+
+/** A plan's own page: what, when, who, what people ask about it, and a way to join. */
 export function PlanDetail({ planId }: { planId: string }) {
-  const { colors, layout, radius } = useTheme();
-  const { t, i18n } = useTranslation();
+  const { colors } = useTheme();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const query = usePlan(planId);
-  const what = useWhat();
-  const [reporting, setReporting] = useState(false);
-  const plan = query.data;
+  const client = useQueryClient();
+  const plan = usePlan(planId);
 
-  const leavePage = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)'));
-
-  if (!plan) {
+  if (!plan.data)
     return (
       <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
         <ScreenHeader title={t('plans.title')} />
-        {query.isError ? (
+        {plan.isError ? (
           <View style={styles.center}>
-            <AppText align="center">{t(errorKey(query.error))}</AppText>
+            <AppText align="center">{t(errorKey(plan.error))}</AppText>
             <Button label={t('common.back')} variant="secondary" onPress={leavePage} />
           </View>
         ) : (
@@ -64,282 +77,348 @@ export function PlanDetail({ planId }: { planId: string }) {
         )}
       </View>
     );
-  }
+  return (
+    <Loaded
+      plan={plan.data}
+      refreshing={plan.isRefetching}
+      onRefresh={() => {
+        void plan.refetch();
+        void client.invalidateQueries({ queryKey: commentsKey({ planId }) });
+      }}
+    />
+  );
+}
 
-  async function report(reason: ReportReason) {
-    try {
-      await reportPlan(planId, reason);
-      Alert.alert(t('posts.reportedTitle'), t('posts.reportedBody'));
-    } catch (e) {
-      Alert.alert(t(errorKey(e)));
-    }
-  }
+function Loaded({
+  plan,
+  refreshing,
+  onRefresh,
+}: {
+  plan: Plan;
+  refreshing: boolean;
+  onRefresh: () => void;
+}) {
+  const { colors, layout, radius } = useTheme();
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const statusBar = useStatusBarShade((width) => width / PICTURE_RATIO);
+  const what = useWhat();
+  const age = useAge();
+  const [options, setOptions] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const pad = { paddingHorizontal: layout.screenPadding };
+  const active = plan.status === 'ACTIVE';
+  const mine = plan.myStatus === 'author';
+  // Everything else is what its picture shows.
+  const saysMore = plan.kind === 'SKILL_EXCHANGE' || plan.activity === 'custom';
+  const share = () => void Share.share({ message: t('plans.shareMessage', { title: plan.title }) });
 
-  const when = plan.day
-    ? parseDay(plan.day).toLocaleDateString(i18n.language, {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-      })
-    : t('plans.anyDay');
+  // A plan is on for a week at most, so the day alone says when.
+  const when = usePlanDay(active ? 'weekday' : 'full')(plan.day);
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
-      <ScreenHeader
-        title={t(plan.kind === 'SKILL_EXCHANGE' ? 'plans.skillExchange' : 'plans.title')}
-        right={
-          plan.myStatus === 'author' ? undefined : (
-            <View style={styles.headerActions}>
-              <SaveButton kind="plan" targetId={plan.id} />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('posts.report')}
-                onPress={() => setReporting(true)}
-                hitSlop={10}
-                style={styles.headerIcon}
-              >
-                <Ionicons name="flag-outline" size={22} color={colors.text} />
-              </Pressable>
-            </View>
-          )
-        }
-      />
+    <KeyboardAvoidingView
+      style={[styles.root, { backgroundColor: colors.background }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       <ScrollView
         // Being let in (or not) happens from the other person's phone.
         refreshControl={
           <RefreshControl
-            refreshing={query.isRefetching}
-            onRefresh={() => void query.refetch()}
+            refreshing={refreshing}
+            onRefresh={onRefresh}
             tintColor={colors.primary}
+            progressViewOffset={insets.top}
           />
         }
-        contentContainerStyle={[
-          styles.content,
-          { paddingHorizontal: layout.screenPadding, paddingBottom: insets.bottom + 32 },
-        ]}
+        contentContainerStyle={styles.scroll}
+        keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
+        {...statusBar.scrollProps}
       >
-        {plan.coverUrl ? (
-          <ZoomableImage uri={plan.coverUrl} />
-        ) : (
-          <View
-            style={[
-              styles.banner,
-              { borderRadius: radius.lg, backgroundColor: colors.primarySoft },
-            ]}
-          >
-            <Ionicons name={planIcon(plan)} size={56} color={colors.primary} />
-          </View>
-        )}
-
-        <AppText variant="label" color="primary">
-          {what(plan)}
-        </AppText>
-        <AppText variant="title" accessibilityRole="header">
-          {plan.title}
-        </AppText>
-
-        <View style={styles.facts}>
-          <Fact icon="calendar-outline" text={when} />
-          <Fact icon="location-outline" text={plan.area ?? cityName(plan.city)} />
-          {plan.circle ? <Fact icon="albums-outline" text={plan.circle.name} /> : null}
-          {plan.friendsOnly ? <Fact icon="heart-outline" text={t('plans.friendsOnly')} /> : null}
-          {plan.firstTimersWelcome ? (
-            <Fact icon="happy-outline" text={t('plans.firstTimers')} />
-          ) : null}
-          {plan.friendsCount > 0 ? (
-            <Fact
-              icon="person-add-outline"
-              text={t('plans.bringing', { count: plan.friendsCount })}
+        <View style={[styles.picture, { borderRadius: radius.lg }]}>
+          {plan.coverUrl ? (
+            <ZoomableImage uri={plan.coverUrl} aspectRatio={PICTURE_RATIO} rounded={false} />
+          ) : (
+            <PlanPicture plan={plan} size={150} />
+          )}
+          <View style={[styles.back, { top: insets.top + 8, start: layout.screenPadding + 4 }]}>
+            <RoundButton
+              icon={I18nManager.isRTL ? 'chevron-forward' : 'chevron-back'}
+              label={t('common.back')}
+              onPress={leavePage}
             />
+          </View>
+          {mine && active ? (
+            <View style={[styles.back, { top: insets.top + 8, end: layout.screenPadding + 4 }]}>
+              <ChangeCover planId={plan.id} />
+            </View>
           ) : null}
-          <Fact icon="people-outline" text={t('plans.joinedCount', { count: plan.joinedCount })} />
         </View>
-        {plan.area ? (
-          <AppText variant="caption" color="textSecondary">
-            {t('plans.exactPlace')}
+
+        <View style={[styles.content, pad]}>
+          <AppText variant="title" accessibilityRole="header">
+            {plan.title}
           </AppText>
-        ) : null}
+          {plan.taggedMe && active ? <Tagged plan={plan} /> : null}
 
-        <Actions plan={plan} onCancelled={leavePage} />
+          <Card style={styles.card}>
+            <View style={styles.author}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={plan.author.displayName}
+                onPress={() =>
+                  router.push({ pathname: '/users/[id]', params: { id: plan.author.id } })
+                }
+                style={[styles.author, styles.flex]}
+              >
+                <Avatar uri={plan.author.photoUrl} name={plan.author.displayName} size={36} />
+                <View style={styles.flex}>
+                  <AppText variant="bodyStrong" numberOfLines={1}>
+                    {plan.author.displayName}
+                  </AppText>
+                  <AppText variant="caption" color="textSecondary">
+                    {age(plan.createdAt)}
+                  </AppText>
+                </View>
+              </Pressable>
+              <CardButton
+                icon="paper-plane-outline"
+                label={t('plans.sendToFriend')}
+                onPress={share}
+              />
+              {/* Nothing is left to do with my own plan once it is over. */}
+              {mine && !active ? null : (
+                <CardButton
+                  icon="ellipsis-horizontal"
+                  label={t('plans.options')}
+                  onPress={() => setOptions(true)}
+                />
+              )}
+            </View>
 
-        <AppText variant="heading" style={styles.heading}>
-          {t('plans.madeBy')}
-        </AppText>
-        <PersonRow user={plan.author} />
+            <View style={styles.facts}>
+              <Fact label={t('plans.when')} value={when} />
+              <Fact label={t('plans.where')} value={plan.area ?? t('plans.placeOpen')} />
+            </View>
 
-        {plan.withFriends.length > 0 ? (
-          <>
-            <AppText variant="heading" style={styles.heading}>
-              {t('plans.comingWith')}
-            </AppText>
-            {plan.withFriends.map((person) => (
-              <PersonRow key={person.id} user={person} />
-            ))}
-          </>
-        ) : null}
+            <View style={styles.line}>
+              <View
+                style={[
+                  styles.tile,
+                  { backgroundColor: colors.warningSoft, borderRadius: radius.sm },
+                ]}
+              >
+                <Ionicons name="people-outline" size={20} color={colors.warning} />
+              </View>
+              <AppText variant="bodyStrong" style={styles.flex}>
+                {plan.friendsCount > 0
+                  ? t('plans.bringing', { count: plan.friendsCount })
+                  : t('plans.alone')}
+              </AppText>
+            </View>
+            <Divider />
 
-        {plan.participants.length > 0 ? (
-          <>
-            <AppText variant="heading" style={styles.heading}>
-              {t('plans.whoIsIn')}
-            </AppText>
-            {plan.participants.map((person) => (
-              <PersonRow key={person.id} user={person} />
-            ))}
-          </>
-        ) : null}
+            {saysMore ? <Line icon={planIcon(plan)}>{what(plan)}</Line> : null}
+            {plan.circle ? <Line icon="albums-outline">{plan.circle.name}</Line> : null}
+            {plan.friendsOnly ? <Line icon="heart-outline">{t('plans.friendsOnly')}</Line> : null}
+            {plan.firstTimersWelcome ? (
+              <Line icon="happy-outline">{t('plans.firstTimers')}</Line>
+            ) : null}
+            {plan.area && !mine ? (
+              <Line icon="location-outline">{t('plans.exactPlace')}</Line>
+            ) : null}
+            {!active ? (
+              <Line icon="lock-closed-outline">
+                {t(plan.status === 'CANCELLED' ? 'plans.cancelled' : 'plans.over')}
+              </Line>
+            ) : mine ? (
+              <OwnerActions plan={plan} onShare={share} />
+            ) : (
+              <Line icon="people-outline">
+                {plan.isOpen && plan.interestedCount > 0
+                  ? t('plans.responses', { count: plan.interestedCount })
+                  : t(plan.isOpen ? 'plans.openForResponses' : 'plans.closed')}
+              </Line>
+            )}
+            <PlanResponses plan={plan} />
+          </Card>
+
+          <People title={t('plans.comingWith')} people={plan.withFriends} />
+          <People title={t('plans.whoIsIn')} people={plan.participants} />
+        </View>
       </ScrollView>
+      {statusBar.shade}
 
-      <ChoiceSheet
+      {/* My own plan has everything in its card; someone who was tagged answers that first. */}
+      {mine || (plan.taggedMe && active) ? null : <PlanFooter plan={plan} />}
+
+      {options && mine ? <OwnerMenu planId={plan.id} onClose={() => setOptions(false)} /> : null}
+      {options && !mine ? (
+        <Options
+          plan={plan}
+          onClose={() => setOptions(false)}
+          onReport={() => {
+            setOptions(false);
+            setReporting(true);
+          }}
+        />
+      ) : null}
+      <ReportSheet
         visible={reporting}
-        title={t('posts.reportTitle')}
-        options={REPORT_REASONS.filter((r) => r !== 'fake_profile').map((r) => ({
-          id: r,
-          label: t(`users.reasons.${r}`),
-        }))}
-        selected={[]}
-        onChange={([reason]) => reason && void report(reason as ReportReason)}
         onClose={() => setReporting(false)}
+        send={(reason) => reportPlan(plan.id, reason)}
       />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
-function Actions({ plan, onCancelled }: { plan: Plan; onCancelled: () => void }) {
+/** "Sara says you are coming": yes or no, before the name goes on the plan. */
+function Tagged({ plan }: { plan: Plan }) {
   const { t } = useTranslation();
-  const join = useJoinPlan();
-  const leave = useLeavePlan();
-  const cancel = useCancelPlan();
-  const openChat = useOpenChat();
   const answer = useAnswerTag(plan.id);
-  const fail = { onError: (e: unknown) => Alert.alert(t(errorKey(e))) };
-
-  if (plan.status !== 'ACTIVE')
-    return (
-      <AppText color="textSecondary">
-        {t(plan.status === 'CANCELLED' ? 'plans.cancelled' : 'plans.over')}
+  const fail = { onError: sayError };
+  return (
+    <Card style={styles.tagged}>
+      <AppText variant="bodyStrong">
+        {t('plans.taggedYou', { person: plan.author.displayName })}
       </AppText>
-    );
+      <AppText variant="caption" color="textSecondary">
+        {t('plans.taggedHint')}
+      </AppText>
+      <View style={styles.answers}>
+        <View style={styles.flex}>
+          <Button
+            label={t('friends.accept')}
+            loading={answer.isPending}
+            onPress={() => answer.mutate('accept', fail)}
+          />
+        </View>
+        <View style={styles.flex}>
+          <Button
+            variant="secondary"
+            label={t('friends.decline')}
+            disabled={answer.isPending}
+            onPress={() => answer.mutate('decline', fail)}
+          />
+        </View>
+      </View>
+    </Card>
+  );
+}
+
+/** My own plan can only be taken back: what it says stays as people answered to it. */
+function OwnerMenu({ planId, onClose }: { planId: string; onClose: () => void }) {
+  const { t } = useTranslation();
+  const [deleting, setDeleting] = useState(false);
+  if (deleting) return <DeletePlan planId={planId} onDeleted={leavePage} onClose={onClose} />;
+  return (
+    <Dialog title={t('plans.options')} body={t('plans.optionsBody')} onClose={onClose}>
+      <Button variant="dangerSoft" label={t('plans.delete')} onPress={() => setDeleting(true)} />
+      <Button variant="secondary" label={t('common.cancel')} onPress={onClose} />
+    </Dialog>
+  );
+}
+
+/** What is done rarely with somebody else's plan: saving, reporting, leaving. */
+function Options({
+  plan,
+  onClose,
+  onReport,
+}: {
+  plan: Plan;
+  onClose: () => void;
+  onReport: () => void;
+}) {
+  const { t } = useTranslation();
+  const leave = useLeavePlan();
+  const saved = useSavedState('plan', plan.id);
+  const save = useToggleSaved('plan', plan.id);
+  const isSaved = saved.data?.saved ?? false;
+  const active = plan.status === 'ACTIVE';
+  const fail = { onError: sayError };
 
   return (
-    <View style={styles.actions}>
-      {plan.taggedMe ? (
-        <Card style={styles.tagged}>
-          <AppText variant="bodyStrong">
-            {t('plans.taggedYou', { person: plan.author.displayName })}
-          </AppText>
-          <AppText variant="caption" color="textSecondary">
-            {t('plans.taggedHint')}
-          </AppText>
-          <View style={styles.row}>
-            <View style={styles.flex}>
-              <Button
-                label={t('friends.accept')}
-                loading={answer.isPending}
-                onPress={() => answer.mutate('accept', fail)}
-              />
-            </View>
-            <View style={styles.flex}>
-              <Button
-                variant="secondary"
-                label={t('friends.decline')}
-                disabled={answer.isPending}
-                onPress={() => answer.mutate('decline', fail)}
-              />
-            </View>
-          </View>
-        </Card>
-      ) : null}
-
-      {plan.myStatus === 'author' ? (
-        <>
-          {plan.pendingRequests > 0 ? (
-            <Button
-              label={t('plans.seeRequests', { count: plan.pendingRequests })}
-              onPress={() => router.push(`/plans/${plan.id}/requests` as Href)}
-            />
-          ) : null}
-          <Button
-            variant="secondary"
-            label={t('plans.cancel')}
-            loading={cancel.isPending}
-            onPress={() =>
-              Alert.alert(t('plans.cancelTitle'), t('plans.cancelBody'), [
-                { text: t('plans.keep'), style: 'cancel' },
-                {
-                  text: t('plans.cancel'),
-                  style: 'destructive',
-                  onPress: () => cancel.mutate(plan.id, { ...fail, onSuccess: onCancelled }),
-                },
-              ])
-            }
-          />
-        </>
-      ) : null}
-
-      {plan.myStatus === 'author' || plan.myStatus === 'joined' ? (
-        <Button
-          icon="chatbubbles-outline"
-          variant="tonal"
-          label={t('chat.planChat')}
-          loading={openChat.isPending}
-          onPress={() => openChat.mutate({ kind: 'plan', refId: plan.id })}
-        />
-      ) : null}
-
-      {plan.myStatus === 'none' ? (
-        <Button
-          label={t('plans.askToJoin')}
-          loading={join.isPending}
-          onPress={() => join.mutate(plan.id, fail)}
-        />
-      ) : null}
-      {plan.myStatus === 'requested' ? (
-        <Button
-          variant="secondary"
-          label={t('plans.requestSent')}
-          accessibilityHint={t('circles.requestedHint')}
-          loading={leave.isPending}
-          onPress={() => leave.mutate(plan.id, fail)}
-        />
-      ) : null}
-      {plan.myStatus === 'joined' ? (
-        <>
-          <AppText variant="bodyStrong" color="success" align="center">
-            {t('plans.youAreIn')}
-          </AppText>
-          <Button
-            variant="secondary"
-            label={t('plans.leave')}
-            loading={leave.isPending}
-            onPress={() => leave.mutate(plan.id, fail)}
-          />
-        </>
-      ) : null}
-      {plan.myStatus === 'declined' ? (
-        <AppText color="textSecondary" align="center">
-          {t('plans.declined')}
-        </AppText>
-      ) : null}
-
-      <Button
-        variant="secondary"
-        label={t('posts.share')}
-        onPress={() =>
-          void Share.share({ message: t('plans.shareMessage', { title: plan.title }) })
-        }
-      />
-    </View>
+    <ActionSheet
+      title={t('plans.options')}
+      onClose={onClose}
+      actions={[
+        {
+          icon: isSaved ? 'bookmark' : 'bookmark-outline',
+          label: t(isSaved ? 'saved.saved' : 'saved.save'),
+          disabled: !saved.data || save.isPending,
+          onPress: () => save.mutate(!isSaved, fail),
+        },
+        plan.myStatus === 'joined' &&
+          active && {
+            icon: 'exit-outline',
+            label: t('plans.leave'),
+            disabled: leave.isPending,
+            onPress: () => leave.mutate(plan.id, { ...fail, onSuccess: onClose }),
+          },
+        { icon: 'flag-outline', label: t('plans.report'), onPress: onReport },
+      ]}
+    />
   );
 }
 
-function Fact({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; text: string }) {
+function CardButton({
+  icon,
+  label,
+  onPress,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  onPress: () => void;
+}) {
   const { colors } = useTheme();
   return (
-    <View style={styles.fact}>
-      <Ionicons name={icon} size={20} color={colors.textSecondary} />
-      <AppText style={styles.flex}>{text}</AppText>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={8}
+      style={[styles.cardButton, { borderColor: colors.border }]}
+    >
+      <Ionicons name={icon} size={17} color={colors.text} />
+    </Pressable>
+  );
+}
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={[styles.flex, styles.fact]}>
+      <AppText variant="label" color="textSecondary">
+        {label}
+      </AppText>
+      <AppText variant="bodyStrong">{value}</AppText>
+    </View>
+  );
+}
+
+function Line({ icon, children }: { icon: keyof typeof Ionicons.glyphMap; children: ReactNode }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.line}>
+      <Ionicons name={icon} size={18} color={colors.warning} />
+      <AppText style={styles.flex}>{children}</AppText>
+    </View>
+  );
+}
+
+function Divider() {
+  const { colors } = useTheme();
+  return <View style={[styles.divider, { backgroundColor: colors.border }]} />;
+}
+
+function People({ title, people }: { title: string; people: Plan['participants'] }) {
+  if (people.length === 0) return null;
+  return (
+    <View>
+      <AppText variant="heading">{title}</AppText>
+      {people.map((person) => (
+        <PersonRow key={person.id} user={person} />
+      ))}
     </View>
   );
 }
@@ -348,14 +427,25 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
-  headerActions: { flexDirection: 'row' },
-  headerIcon: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  content: { gap: 12 },
-  banner: { height: 160, alignItems: 'center', justifyContent: 'center' },
-  facts: { gap: 10 },
-  fact: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  heading: { marginTop: 10 },
-  actions: { gap: 10, marginTop: 4 },
+  scroll: { paddingBottom: 32 },
+  picture: { aspectRatio: PICTURE_RATIO, overflow: 'hidden' },
+  back: { position: 'absolute' },
+  content: { gap: 18, paddingTop: 18 },
+  card: { gap: 16 },
+  author: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  cardButton: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  facts: { flexDirection: 'row', gap: 12, paddingVertical: 12, paddingStart: 12 },
+  fact: { gap: 6 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  tile: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  divider: { height: 1 },
   tagged: { gap: 10 },
-  row: { flexDirection: 'row', gap: 10 },
+  answers: { flexDirection: 'row', gap: 10 },
 });

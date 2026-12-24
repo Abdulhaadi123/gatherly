@@ -9,5 +9,7 @@ export async function openRefunds(tx: Prisma.TransactionClient, eventId: string)
   if (paid.length > 0)
     await tx.refundRequest.createMany({
       data: paid.map((p) => ({ paymentId: p.id, userId: p.userId, reason: 'event_cancelled' })),
+      // Someone asking for their money at this very moment already has one.
+      skipDuplicates: true,
     });
 }

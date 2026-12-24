@@ -1,10 +1,10 @@
-// ───────────────────────── Face check and trust (Phase 6), Thrift (Phase 8) ─────────────────────────
+// ───────────────────────── Face check, trust and appeals (Phase 6), Thrift (Phase 8) ─────────────────────────
 
 model FaceVerification {
   id           String       @id @default(uuid(7)) @db.Uuid
   userId       String       @db.Uuid
-  /// Selfie taken in the app, private bucket, deleted after the review window.
-  selfieKey    String
+  /// Selfie taken in the app, private bucket. Cleared, and the file deleted, once reviewed.
+  selfieKey    String?
   /// Photo it was compared against.
   photoId      String?      @db.Uuid
   status       ReviewStatus @default(PENDING)
@@ -21,20 +21,42 @@ model FaceVerification {
   @@map("face_verifications")
 }
 
-/// Why a trust score moved. The score on User is the sum of these.
-model TrustEvent {
-  id        String   @id @default(uuid(7)) @db.Uuid
-  userId    String   @db.Uuid
-  delta     Decimal  @db.Decimal(4, 2)
-  /// attended_event, hosted_event, positive_review, report_actioned, verified_photo ...
-  reason    String
-  refId     String?  @db.Uuid
+/// One member's score of another, out of 5. The average, kept on the user, is the "trust score".
+/// Who gave which score is never shown to anybody.
+model TrustRating {
+  raterId   String   @db.Uuid
+  rateeId   String   @db.Uuid
+  score     Int      @db.SmallInt
   createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rater User @relation("TrustGiven", fields: [raterId], references: [id], onDelete: Cascade)
+  ratee User @relation("TrustReceived", fields: [rateeId], references: [id], onDelete: Cascade)
 
-  @@index([userId, createdAt])
-  @@map("trust_events")
+  @@id([raterId, rateeId])
+  @@index([rateeId])
+  @@index([raterId, createdAt])
+  @@map("trust_ratings")
+}
+
+/// A suspended or banned person asking for the decision to be looked at again.
+model Appeal {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  userId       String       @db.Uuid
+  message      String
+  status       ReviewStatus @default(PENDING)
+  /// What the reviewer wrote back.
+  reply        String?
+  reviewedById String?      @db.Uuid
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  reviewedAt   DateTime?    @db.Timestamptz(3)
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy AdminUser? @relation(fields: [reviewedById], references: [id])
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@map("appeals")
 }
 
 enum ListingStatus {
@@ -45,27 +67,33 @@ enum ListingStatus {
   REMOVED
 }
 
-/// Thrift marketplace. The platform only lists items: it handles no payment or delivery.
+/// Something a member sells. The platform only lists it: it handles no payment or delivery.
 model ThriftListing {
   id           String        @id @default(uuid(7)) @db.Uuid
   sellerId     String        @db.Uuid
   cityId       String        @db.Uuid
   title        String
-  description  String?
   /// Minor units. Minimum Rs 300.
   priceMinor   Int
   currency     String        @default("PKR") @db.Char(3)
-  photoKeys    String[]
+  photoKey     String
   status       ListingStatus @default(PENDING)
+  /// Why a moderator turned it down, for the seller.
+  reviewNote   String?
   reviewedById String?       @db.Uuid
+  reviewedAt   DateTime?     @db.Timestamptz(3)
   createdAt    DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
 
-  seller     User       @relation(fields: [sellerId], references: [id], onDelete: Cascade)
-  city       City       @relation(fields: [cityId], references: [id])
-  reviewedBy AdminUser? @relation(fields: [reviewedById], references: [id])
+  seller        User           @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  city          City           @relation(fields: [cityId], references: [id])
+  reviewedBy    AdminUser?     @relation(fields: [reviewedById], references: [id])
+  /// Chats buyers began about it.
+  conversations Conversation[]
 
-  @@index([cityId, status, createdAt(sort: Desc)])
-  @@index([sellerId, status])
+  // Ids carry their time: "newest first" is the end of the index.
+  @@index([cityId, status, id])
+  @@index([sellerId, id])
+  @@index([status, id])
   @@map("thrift_listings")
 }

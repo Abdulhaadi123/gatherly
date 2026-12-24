@@ -87,17 +87,16 @@ model Event {
   coHosts       EventCoHost[]
   ticketTypes   TicketType[]
   registrations Registration[]
-  photos        EventPhoto[]
   reviews       EventReview[]
-  communityPhotos CommunityPhoto[]
+  compliments   EventCompliment[]
   posts         Post[]
   payments      Payment[]
   conversations Conversation[]
 
   @@index([cityId, status, startsAt])
+  @@index([cityId, startsAt(sort: Desc)])
   @@index([communityId, startsAt])
   @@index([hostId, startsAt])
-  @@index([isFeatured, startsAt])
   @@map("events")
 }
 
@@ -144,8 +143,6 @@ model Registration {
   userId       String             @db.Uuid
   ticketTypeId String?            @db.Uuid
   status       RegistrationStatus @default(REQUESTED)
-  /// Client-generated key: a double tap or retry can never create a second row/charge.
-  idempotencyKey String?          @unique
   requestedAt  DateTime           @default(now()) @db.Timestamptz(3)
   approvedAt   DateTime?          @db.Timestamptz(3)
   confirmedAt  DateTime?          @db.Timestamptz(3)
@@ -161,25 +158,11 @@ model Registration {
   @@unique([eventId, userId])
   @@index([userId, status])
   @@index([eventId, status])
+  @@index([ticketTypeId])
   @@map("registrations")
 }
 
 /// Photo wall after the event. Only confirmed attendees may add photos.
-model EventPhoto {
-  id        String       @id @default(uuid(7)) @db.Uuid
-  eventId   String       @db.Uuid
-  userId    String       @db.Uuid
-  key       String
-  status    ReviewStatus @default(APPROVED)
-  createdAt DateTime     @default(now()) @db.Timestamptz(3)
-
-  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([eventId, createdAt])
-  @@map("event_photos")
-}
-
 /// Attendee rates the host. Feeds host rating and the "Top-rated hosts" list.
 model EventReview {
   id         String   @id @default(uuid(7)) @db.Uuid
@@ -197,4 +180,32 @@ model EventReview {
   @@unique([eventId, reviewerId])
   @@index([hostId, createdAt])
   @@map("event_reviews")
+}
+
+enum ComplimentKind {
+  GREAT_ENERGY
+  KIND
+  FUNNY
+  GOOD_LISTENER
+  INTERESTING
+  WELCOMING
+}
+
+/// After an event, somebody who was there says something nice about somebody else who was there.
+/// The receiver sees what was said; who said it is for Premium.
+model EventCompliment {
+  id         String         @id @default(uuid(7)) @db.Uuid
+  eventId    String         @db.Uuid
+  fromUserId String         @db.Uuid
+  toUserId   String         @db.Uuid
+  kind       ComplimentKind
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+
+  event    Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  fromUser User  @relation("ComplimentGiven", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser   User  @relation("ComplimentReceived", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, fromUserId, toUserId])
+  @@index([toUserId, id])
+  @@map("event_compliments")
 }

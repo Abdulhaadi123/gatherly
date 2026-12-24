@@ -1,27 +1,30 @@
+import type { Ionicons } from '@expo/vector-icons';
 import { type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/theme';
+import { Brand } from './Brand';
+import { StepArt, StepBackdrop } from './StepArt';
 import { AppText } from './ui/AppText';
 
 interface WizardFrameProps {
   /** The line under the app name ("A little about you."). Leave out when the step has its own heading. */
   tagline?: string;
+  /** What this step is about, drawn beside the name on a decorated page. */
+  art?: keyof typeof Ionicons.glyphMap;
   /** Step text and progress bar. */
-  progress: ReactNode;
+  progress?: ReactNode;
   children: ReactNode;
   /** Pinned under the content: Back and Continue. */
-  footer: ReactNode;
+  footer?: ReactNode;
 }
 
 /**
  * The shared shell of the sign-up and onboarding steps: app name, tagline, progress, scrolling
  * content that lifts above the keyboard, and a pinned row of buttons.
  */
-export function WizardFrame({ tagline, progress, children, footer }: WizardFrameProps) {
+export function WizardFrame({ tagline, art, progress, children, footer }: WizardFrameProps) {
   const { colors, layout } = useTheme();
-  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
 
   return (
@@ -29,39 +32,46 @@ export function WizardFrame({ tagline, progress, children, footer }: WizardFrame
       style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
+      {art ? <StepBackdrop /> : null}
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingHorizontal: layout.screenPadding }]}
+        contentContainerStyle={[
+          styles.content,
+          {
+            paddingHorizontal: layout.screenPadding,
+            paddingBottom: footer ? 24 : insets.bottom + 24,
+          },
+        ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.brand}>
-          <AppText variant="title" color="primary" accessibilityRole="header">
-            {t('app.name')}
-          </AppText>
-          {tagline ? (
-            <AppText variant="body" color="textSecondary">
-              {tagline}
-            </AppText>
-          ) : null}
+        <View style={styles.top}>
+          <View style={styles.brand}>
+            <Brand />
+            {tagline ? <AppText color="textSecondary">{tagline}</AppText> : null}
+          </View>
+          {art ? <StepArt icon={art} /> : null}
         </View>
         {progress}
         {children}
       </ScrollView>
-      <View
-        style={[
-          styles.footer,
-          { paddingHorizontal: layout.screenPadding, paddingBottom: insets.bottom + 12 },
-        ]}
-      >
-        {footer}
-      </View>
+      {footer ? (
+        <View
+          style={[
+            styles.footer,
+            { paddingHorizontal: layout.screenPadding, paddingBottom: insets.bottom + 12 },
+          ]}
+        >
+          {footer}
+        </View>
+      ) : null}
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { gap: 16, paddingBottom: 24, paddingTop: 20 },
-  brand: { gap: 2 },
+  content: { gap: 16, paddingTop: 28 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  brand: { flex: 1, gap: 8 },
   footer: { paddingTop: 8 },
 });

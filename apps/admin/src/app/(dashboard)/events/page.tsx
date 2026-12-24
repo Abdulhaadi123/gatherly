@@ -1,8 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ConfirmForm, ReasonForm } from '@/components/forms';
-import { Badge, Card, Empty, NextPage, PageTitle, dateTime } from '@/components/ui';
-import { cancelEventAction, featureEventAction } from '@/lib/actions';
+import {
+  Badge,
+  Card,
+  Empty,
+  NextPage,
+  PageTitle,
+  SearchForm,
+  Tabs,
+  dateTime,
+} from '@/components/ui';
+import { cancelEventAction, featureEventAction } from '@/lib/actions/content';
 import { call } from '@/lib/api';
 
 export const metadata: Metadata = { title: 'Events' };
@@ -23,34 +32,15 @@ export default async function EventsPage({ searchParams }: PageProps<'/events'>)
   return (
     <div className="mx-auto max-w-4xl">
       <PageTitle title="Events" />
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        {WHEN.map((w) => (
-          <Link
-            key={w}
-            href={`/events?when=${w}${search}`}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold ${when === w ? 'bg-primary text-white' : 'border border-border'}`}
-          >
-            {w}
-          </Link>
-        ))}
-        <form className="ml-auto flex gap-2" action="/events">
-          <input type="hidden" name="when" value={when} />
-          <input
-            name="q"
-            defaultValue={q}
-            minLength={2}
-            maxLength={60}
-            placeholder="Part of the name"
-            className="rounded-xl border border-border bg-background px-3 py-1.5 text-sm"
-          />
-          <button
-            type="submit"
-            className="rounded-full border border-border px-4 text-sm font-semibold"
-          >
-            Search
-          </button>
-        </form>
-      </div>
+      <Tabs
+        items={WHEN.map((w) => ({
+          href: `/events?when=${w}${search}`,
+          label: w,
+          active: w === when,
+        }))}
+      >
+        <SearchForm action="/events" placeholder="Part of the name" q={q} keep={{ when }} />
+      </Tabs>
 
       {page.items.length === 0 ? (
         <Empty>Nothing here.</Empty>
@@ -66,6 +56,7 @@ export default async function EventsPage({ searchParams }: PageProps<'/events'>)
                 {dateTime(e.startsAt)} · {e.city} · {e.attendeeCount} with a seat
                 {e.isPaid ? ' · paid' : ' · free'}
                 {e.isFeatured ? ' · featured' : ''}
+                {e.tier ? ` · tier ${e.tier} only` : ''}
               </p>
               {e.host ? (
                 <p className="mt-1 text-sm">

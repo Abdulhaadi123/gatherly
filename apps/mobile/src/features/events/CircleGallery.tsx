@@ -1,12 +1,12 @@
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { ChoiceSheet } from '@/components/ui/ChoiceSheet';
-import { errorKey } from '@/features/auth/errors';
-import { pickPhoto } from '@/features/profile/pick-photo';
+import { pickPhoto } from '@/features/media/pick-photo';
 import { flattenPages } from '@/lib/paging';
+import { say, sayError } from '@/lib/say';
 import { PhotoStrip } from './PhotoWall';
 import { useAddPhoto, useCirclePhotos, useEvents } from './queries';
 
@@ -24,10 +24,9 @@ export function CircleGallery({ circleId }: { circleId: string }) {
   async function addTo(eventId: string) {
     try {
       const picture = await pickPhoto([1, 1]);
-      if (picture)
-        add.mutate({ eventId, picture }, { onError: (e) => Alert.alert(t(errorKey(e))) });
+      if (picture) add.mutate({ eventId, picture }, { onError: sayError });
     } catch (e) {
-      Alert.alert(t(errorKey(e)));
+      sayError(e);
     }
   }
 
@@ -47,7 +46,7 @@ export function CircleGallery({ circleId }: { circleId: string }) {
         label={t('events.photos.submit')}
         loading={add.isPending}
         onPress={() =>
-          attended.length > 0 ? setChoosing(true) : Alert.alert(t('events.photos.attendFirst'))
+          attended.length > 0 ? setChoosing(true) : say(t('events.photos.attendFirst'))
         }
       />
       <ChoiceSheet

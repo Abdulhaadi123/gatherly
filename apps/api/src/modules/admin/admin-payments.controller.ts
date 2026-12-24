@@ -11,7 +11,6 @@ import {
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { z } from 'zod';
-import { Client, type ClientInfo } from '../../common/http/client-info.decorator.js';
 import { ZodBody, ZodQuery, ZodResponse } from '../../common/zod/zod-http.js';
 import {
   adminOkSchema,
@@ -26,14 +25,10 @@ import {
   instructionsSchema,
 } from './admin-payments.schemas.js';
 import { AdminPaymentsService } from './admin-payments.service.js';
-import { AdminRoles, AdminRoute, CurrentAdmin, type CurrentAdminInfo } from './admin.decorators.js';
+import { Acting, type Actor, AdminRoles, AdminRoute } from './admin.decorators.js';
 import { optionalReasonSchema } from './admin.schemas.js';
 
 const uuid = z.uuid();
-const actor = (admin: CurrentAdminInfo, client: ClientInfo) => ({
-  adminId: admin.id,
-  ip: client.ip,
-});
 
 @AdminRoute('payments')
 @Controller('admin')
@@ -57,12 +52,8 @@ export class AdminPaymentsController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'The money arrived: confirm the seat' })
   @ZodResponse(200, adminPaymentResultSchema)
-  verify(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
-    @Param('id', { schema: uuid }) id: string,
-  ) {
-    return this.finance.verify(actor(admin, client), id);
+  verify(@Acting() actor: Actor, @Param('id', { schema: uuid }) id: string) {
+    return this.finance.verify(actor, id);
   }
 
   @AdminRoles('ADMIN', 'FINANCE')
@@ -72,12 +63,11 @@ export class AdminPaymentsController {
   @ZodBody(optionalReasonSchema)
   @ZodResponse(200, adminPaymentResultSchema)
   reject(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
+    @Acting() actor: Actor,
     @Param('id', { schema: uuid }) id: string,
     @Body({ schema: optionalReasonSchema }) body: z.infer<typeof optionalReasonSchema>,
   ) {
-    return this.finance.reject(actor(admin, client), id, body.reason);
+    return this.finance.reject(actor, id, body.reason);
   }
 
   @AdminRoles('ADMIN', 'FINANCE')
@@ -97,12 +87,8 @@ export class AdminPaymentsController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Agree to a refund' })
   @ZodResponse(200, adminPaymentResultSchema)
-  approve(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
-    @Param('id', { schema: uuid }) id: string,
-  ) {
-    return this.finance.decideRefund(actor(admin, client), id, 'approve');
+  approve(@Acting() actor: Actor, @Param('id', { schema: uuid }) id: string) {
+    return this.finance.decideRefund(actor, id, 'approve');
   }
 
   @AdminRoles('ADMIN', 'FINANCE')
@@ -110,12 +96,8 @@ export class AdminPaymentsController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Refuse a refund' })
   @ZodResponse(200, adminPaymentResultSchema)
-  refuse(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
-    @Param('id', { schema: uuid }) id: string,
-  ) {
-    return this.finance.decideRefund(actor(admin, client), id, 'reject');
+  refuse(@Acting() actor: Actor, @Param('id', { schema: uuid }) id: string) {
+    return this.finance.decideRefund(actor, id, 'reject');
   }
 
   @AdminRoles('ADMIN', 'FINANCE')
@@ -123,12 +105,8 @@ export class AdminPaymentsController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'The refund has been sent' })
   @ZodResponse(200, adminPaymentResultSchema)
-  refunded(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
-    @Param('id', { schema: uuid }) id: string,
-  ) {
-    return this.finance.markRefunded(actor(admin, client), id);
+  refunded(@Acting() actor: Actor, @Param('id', { schema: uuid }) id: string) {
+    return this.finance.markRefunded(actor, id);
   }
 
   @AdminRoles('ADMIN', 'FINANCE')
@@ -146,11 +124,10 @@ export class AdminPaymentsController {
   @ZodBody(adminPayoutSchema)
   @ZodResponse(201, adminPayoutResultSchema)
   pay(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
+    @Acting() actor: Actor,
     @Body({ schema: adminPayoutSchema }) body: z.infer<typeof adminPayoutSchema>,
   ) {
-    return this.finance.payOut(actor(admin, client), body.hostId, body.reference);
+    return this.finance.payOut(actor, body.hostId, body.reference);
   }
 
   @AdminRoles('ADMIN')
@@ -159,10 +136,9 @@ export class AdminPaymentsController {
   @ZodBody(instructionsSchema)
   @ZodResponse(200, adminOkSchema)
   instructions(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
+    @Acting() actor: Actor,
     @Body({ schema: instructionsSchema }) body: z.infer<typeof instructionsSchema>,
   ) {
-    return this.finance.setInstructions(actor(admin, client), body.instructions);
+    return this.finance.setInstructions(actor, body.instructions);
   }
 }

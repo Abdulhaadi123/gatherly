@@ -43,6 +43,16 @@ export async function call<T>(
   }
 }
 
+/** The API's words, with what is wrong in which field when it checked a form. */
+function wordsOf(error: ApiError): string {
+  const details = Array.isArray(error.details) ? (error.details as unknown[]) : [];
+  const fields = details.flatMap((d) => {
+    const { path, message } = (d ?? {}) as { path?: unknown; message?: unknown };
+    return typeof message === 'string' ? [path ? `${String(path)}: ${message}` : message] : [];
+  });
+  return [error.message, ...fields].join(' ');
+}
+
 /** Like `call`, but returns the error message instead of throwing (for actions that show feedback). */
 export async function attempt<T>(
   run: (api: Api) => Promise<{ data?: T; error?: unknown; response: Response }>,
@@ -50,7 +60,7 @@ export async function attempt<T>(
   try {
     return { ok: true, data: await call(run) };
   } catch (error) {
-    if (error instanceof ApiError) return { ok: false, message: error.message };
+    if (error instanceof ApiError) return { ok: false, message: wordsOf(error) };
     // Redirects (and anything unexpected) must keep propagating.
     throw error;
   }

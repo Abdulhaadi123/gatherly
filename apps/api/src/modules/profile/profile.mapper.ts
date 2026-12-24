@@ -1,20 +1,35 @@
 import { ageOn, ageRange } from '../../common/utils/age.js';
+import { trustOf } from '../../common/utils/trust.js';
 import type { Prisma } from '../../generated/prisma/client.js';
 import type { ObjectStorage } from '../../infrastructure/storage/object-storage.js';
 import { computeCompletion } from './profile-completion.js';
 import type { MeDto } from './profile.schemas.js';
 
-/** Everything `GET /me` needs, loaded in one query graph. */
-export const meInclude = {
-  city: { select: { id: true, name: true, nameAr: true } },
-  photos: { orderBy: { position: 'asc' } },
-  skills: { include: { skill: true }, orderBy: { position: 'asc' } },
-  interests: { include: { interest: true } },
-  prompts: { include: { question: true }, orderBy: { position: 'asc' } },
-  changeRequests: { where: { status: 'PENDING' }, select: { field: true } },
-} satisfies Prisma.UserInclude;
+/** Everything `GET /me` needs, loaded in one query graph. A function because "has happened" means "before now". */
+export const meInclude = (now = new Date()) =>
+  ({
+    city: { select: { id: true, name: true, nameAr: true } },
+    photos: { orderBy: { position: 'asc' } },
+    skills: { include: { skill: true }, orderBy: { position: 'asc' } },
+    interests: { include: { interest: true } },
+    prompts: { include: { question: true }, orderBy: { position: 'asc' } },
+    changeRequests: { where: { status: 'PENDING' }, select: { field: true } },
+    _count: {
+      select: {
+        plans: true,
+        communityMemberships: { where: { status: 'ACTIVE' } },
+        planParticipants: { where: { status: 'JOINED', plan: { expiresAt: { lt: now } } } },
+        registrations: {
+          where: {
+            status: { in: ['CONFIRMED', 'ATTENDED'] },
+            event: { endsAt: { lt: now }, status: { not: 'CANCELLED' } },
+          },
+        },
+      },
+    },
+  }) satisfies Prisma.UserInclude;
 
-export type MeRow = Prisma.UserGetPayload<{ include: typeof meInclude }>;
+export type MeRow = Prisma.UserGetPayload<{ include: ReturnType<typeof meInclude> }>;
 
 const ref = (id: string, slug: string, name: string) => ({ id, slug, name });
 
@@ -46,6 +61,7 @@ export async function toMe(row: MeRow, storage: ObjectStorage): Promise<MeDto> {
     interestCount: row.interests.length,
   });
 
+  const trust = trustOf(row);
   return {
     id: row.id,
     email: row.email,
@@ -82,7 +98,14 @@ export async function toMe(row: MeRow, storage: ObjectStorage): Promise<MeDto> {
       position: p.position,
     })),
     completion: { percent: completion.percent, nextStep: completion.nextStep },
-    trustScore: Number(row.trustScore),
+    stats: {
+      meetups: row._count.planParticipants + row._count.registrations,
+      plansCreated: row._count.plans,
+      circles: row._count.communityMemberships,
+    },
+    memberSince: row.createdAt.toISOString(),
+    trustScore: trust.average,
+    trustCount: trust.count,
     isPhotoVerified: row.isPhotoVerified,
     hostRating: { average: Number(row.hostRatingAvg), count: row.hostRatingCount },
     pendingChangeRequests: row.changeRequests.map((r) => r.field),

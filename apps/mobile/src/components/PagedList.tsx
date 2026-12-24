@@ -1,12 +1,9 @@
-import { type ReactElement } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import type { ComponentProps, ReactElement } from 'react';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTranslation } from 'react-i18next';
-import { AppText } from '@/components/ui/AppText';
-import { Button } from '@/components/ui/Button';
-import { errorKey } from '@/features/auth/errors';
 import { flattenPages } from '@/lib/paging';
 import { useTheme } from '@/theme/theme';
+import { ListStatus } from './ListStatus';
 
 /** What the list needs to know. A cursor-paged query is one; several merged can be one too. */
 export interface PagedSource<T> {
@@ -27,15 +24,28 @@ interface PagedListProps<T> {
   render: (item: T) => ReactElement;
   /** Shown when the list loaded and is empty. */
   emptyText: string;
+  emptyIcon?: ComponentProps<typeof ListStatus>['emptyIcon'];
+  emptyTitle?: string;
+  emptyAction?: ComponentProps<typeof ListStatus>['emptyAction'];
+  /** Scrolls along above the first item, and stays when there are none. */
+  header?: ReactElement;
+  /** Space between items: none for rows that draw their own line. */
+  gap?: number;
 }
 
 /**
  * A full-screen list over a cursor-paged query: loads more near the end, pulls to refresh, and
  * covers the loading, failed and empty states the same way everywhere.
  */
-export function PagedList<T>({ query, keyOf, render, emptyText }: PagedListProps<T>) {
+export function PagedList<T>({
+  query,
+  keyOf,
+  render,
+  header,
+  gap = 12,
+  ...empty
+}: PagedListProps<T>) {
   const { colors, layout } = useTheme();
-  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
 
   return (
@@ -43,7 +53,7 @@ export function PagedList<T>({ query, keyOf, render, emptyText }: PagedListProps
       data={flattenPages(query.data)}
       keyExtractor={keyOf}
       contentContainerStyle={{
-        gap: 12,
+        gap,
         paddingHorizontal: layout.screenPadding,
         paddingTop: 4,
         paddingBottom: insets.bottom + 24,
@@ -61,33 +71,15 @@ export function PagedList<T>({ query, keyOf, render, emptyText }: PagedListProps
       }
       onEndReachedThreshold={0.4}
       renderItem={({ item }) => render(item)}
+      ListHeaderComponent={header}
       ListFooterComponent={
         query.isFetchingNextPage ? (
           <ActivityIndicator color={colors.primary} style={styles.spinner} />
         ) : undefined
       }
-      ListEmptyComponent={
-        query.isPending ? (
-          <ActivityIndicator color={colors.primary} style={styles.spinner} />
-        ) : query.isError ? (
-          <View style={styles.message}>
-            <AppText color="textSecondary" align="center">
-              {t(errorKey(query.error))}
-            </AppText>
-            <Button label={t('common.retry')} onPress={() => void query.refetch()} />
-          </View>
-        ) : (
-          <AppText color="textSecondary" align="center" style={styles.empty}>
-            {emptyText}
-          </AppText>
-        )
-      }
+      ListEmptyComponent={<ListStatus query={query} {...empty} />}
     />
   );
 }
 
-const styles = StyleSheet.create({
-  spinner: { margin: 28 },
-  message: { alignItems: 'center', gap: 12, paddingTop: 36 },
-  empty: { marginTop: 48, paddingHorizontal: 24 },
-});
+const styles = StyleSheet.create({ spinner: { margin: 28 } });

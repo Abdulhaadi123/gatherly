@@ -15,7 +15,8 @@ export const cleanOptions = (options: readonly string[]) =>
 /** Why a post cannot be sent yet, as an i18n key, or null. The server checks the same rules again. */
 export function postProblem(draft: {
   body: string;
-  hasImage: boolean;
+  /** A picture or a video. */
+  hasMedia: boolean;
   poll: PollDraft | null;
 }): string | null {
   if (draft.body.trim().length > MAX_POST_LENGTH) return 'posts.compose.tooLong';
@@ -26,7 +27,7 @@ export function postProblem(draft: {
       return 'posts.compose.pollDuplicates';
     return null;
   }
-  return draft.body.trim() || draft.hasImage ? null : 'posts.compose.empty';
+  return draft.body.trim() || draft.hasMedia ? null : 'posts.compose.empty';
 }
 
 /** What the person's vote becomes after they tap one option. */

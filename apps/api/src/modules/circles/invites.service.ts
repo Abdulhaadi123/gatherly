@@ -22,7 +22,7 @@ export class CircleInvitesService {
   private async inviterCircle(userId: string, circleId: string) {
     const circle = await this.prisma.community.findFirst({
       where: { id: circleId, status: 'APPROVED' },
-      select: { id: true, name: true },
+      select: { id: true, name: true, isLounge: true, cityId: true },
     });
     if (!circle)
       throw new NotFoundException({
@@ -41,11 +41,25 @@ export class CircleInvitesService {
     return circle;
   }
 
+  /** Those who may join: only the people of a city can be asked into its Lounge. */
+  private async welcome(
+    circle: { isLounge: boolean; cityId: string },
+    ids: string[],
+  ): Promise<string[]> {
+    if (!circle.isLounge || ids.length === 0) return ids;
+    const local = await this.prisma.user.findMany({
+      where: { id: { in: ids }, cityId: circle.cityId },
+      select: { id: true },
+    });
+    const here = new Set(local.map((user) => user.id));
+    return ids.filter((id) => here.has(id));
+  }
+
   /** My friends, each marked: can be invited / already in the circle / already invited by me. */
   async invitable(userId: string, circleId: string, query: CursorQuery) {
-    await this.inviterCircle(userId, circleId);
+    const circle = await this.inviterCircle(userId, circleId);
     const page = await this.connections.friendIdsPage(userId, query);
-    const friendIds = page.items;
+    const friendIds = await this.welcome(circle, page.items);
 
     const [inside, invited, people] = await Promise.all([
       this.prisma.communityMember.findMany({
@@ -84,7 +98,10 @@ export class CircleInvitesService {
     const circle = await this.inviterCircle(userId, circleId);
     const wanted = [...new Set(userIds)].filter((id) => id !== userId);
 
-    const friendIds = await this.connections.friendsAmong(userId, wanted);
+    const friendIds = await this.welcome(
+      circle,
+      await this.connections.friendsAmong(userId, wanted),
+    );
     if (friendIds.length === 0) return { invited: 0 };
 
     const [inside, before, sender] = await Promise.all([
@@ -110,14 +127,10 @@ export class CircleInvitesService {
       data: fresh.map((receiverId) => ({ communityId: circleId, senderId: userId, receiverId })),
       skipDuplicates: true,
     });
-    await Promise.all(
-      fresh.map((receiverId) =>
-        this.notifications.notifySafely(receiverId, {
-          type: 'circle_invite',
-          data: { route: `/circles/${circleId}`, name: circle.name, person: sender.displayName },
-        }),
-      ),
-    );
+    await this.notifications.notifyManySafely(fresh, {
+      type: 'circle_invite',
+      data: { route: `/circles/${circleId}`, name: circle.name, person: sender.displayName },
+    });
     return { invited: created.count };
   }
 }

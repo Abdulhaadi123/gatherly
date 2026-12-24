@@ -224,6 +224,32 @@ describe('roles', () => {
   });
 });
 
+describe('work waiting', () => {
+  it('counts each queue, for the people who work on it', async () => {
+    const boss = await adminWith('ADMIN');
+    const before = (await admin(boss).get('/waiting').expect(200)).body;
+    const ready = await signUp(ctx);
+    await ctx.prisma.user.update({
+      where: { id: ready.id },
+      data: { onboardingCompletedAt: new Date() },
+    });
+    // Still signing up: nobody has to look at them yet.
+    await signUp(ctx);
+    const after = (await admin(boss).get('/waiting').expect(200)).body;
+    expect(after.profiles).toBe(before.profiles + 1);
+    expect(Object.values(after).every((n) => typeof n === 'number')).toBe(true);
+
+    const finance = await adminWith('FINANCE');
+    expect((await admin(finance).get('/waiting').expect(200)).body).toMatchObject({
+      profiles: null,
+      reports: null,
+      appeals: null,
+      payments: expect.any(Number),
+      refunds: expect.any(Number),
+    });
+  });
+});
+
 describe('reviewing people', () => {
   it('lists, filters, searches and pages people, with open-report counts', async () => {
     const a = await adminWith('ADMIN');

@@ -7,6 +7,7 @@ export const eventSelect = (viewerId: string) =>
   ({
     id: true,
     hostId: true,
+    isHostless: true,
     title: true,
     category: true,
     coverKey: true,
@@ -22,6 +23,7 @@ export const eventSelect = (viewerId: string) =>
     status: true,
     city: { select: { id: true, name: true, nameAr: true } },
     community: { select: { id: true, name: true } },
+    skill: { select: { id: true, nameEn: true, nameAr: true } },
     ticketTypes: { select: { priceMinor: true }, orderBy: { priceMinor: 'asc' }, take: 1 },
     registrations: { where: { userId: viewerId }, select: { status: true } },
     coHosts: { where: { userId: viewerId, status: 'JOINED' }, select: { userId: true } },
@@ -40,7 +42,15 @@ export const statusAt = (row: { status: EventRow['status']; endsAt: Date }, now:
 
 export function toCard(
   row: EventRow,
-  context: { viewerId: string; host: UserSummary | null; coverUrl: string; now: number },
+  context: {
+    viewerId: string;
+    host: UserSummary | null;
+    coverUrl: string;
+    now: number;
+    rating: EventCard['rating'];
+    quote: string | null;
+    pendingCount: number;
+  },
 ): EventCard {
   const mine = row.registrations[0];
   const myStatus: MyEventStatus =
@@ -62,13 +72,18 @@ export function toCard(
     city: row.city,
     circle: row.community,
     host: context.host,
+    isHostless: row.isHostless,
     audience: row.audience,
     isPaid: row.isPaid,
     fromPriceMinor: row.isPaid ? (row.ticketTypes[0]?.priceMinor ?? null) : null,
     capacity: row.capacity,
     attendeeCount: row.attendeeCount,
+    pendingCount: context.pendingCount,
     isFeatured: row.isFeatured && (!row.featuredUntil || row.featuredUntil.getTime() > context.now),
     status: statusAt(row, context.now),
     myStatus,
+    rating: context.rating,
+    quote: context.quote,
+    skill: row.skill && { id: row.skill.id, name: row.skill.nameEn, nameAr: row.skill.nameAr },
   };
 }

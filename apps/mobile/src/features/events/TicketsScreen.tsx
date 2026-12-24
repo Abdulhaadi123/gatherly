@@ -12,9 +12,9 @@ import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { PlanCard } from '@/features/plans/PlanCard';
 import { type Plan, useJoinedPlans, useMyPlans } from '@/features/plans/queries';
 import { flattenPages } from '@/lib/paging';
+import { rupees } from '@/lib/money';
 import { useTheme } from '@/theme/theme';
 import { EventCard } from './EventCard';
-import { rupees } from './logic';
 import { type EventCard as Listed, useEarnings, useEvents, useHostedEvents } from './queries';
 
 const TABS = ['going', 'hosting', 'past'] as const;

@@ -1,8 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ApproveCircleForm, ReasonForm } from '@/components/forms';
-import { Badge, Card, Empty, NextPage, PageTitle, dateTime } from '@/components/ui';
-import { archiveCircleAction, decideCircleAction } from '@/lib/actions';
+import {
+  Badge,
+  Card,
+  Empty,
+  NextPage,
+  PageTitle,
+  Tabs,
+  dateTime,
+  statusTabs,
+} from '@/components/ui';
+import { archiveCircleAction, decideCircleAction } from '@/lib/actions/content';
 import { call } from '@/lib/api';
 
 export const metadata: Metadata = { title: 'Circles' };
@@ -24,17 +33,7 @@ export default async function CirclesPage({ searchParams }: PageProps<'/circles'
         New circles stay hidden until you approve them. Check the name, the description and the
         cover picture, then publish or send them back with a reason the creator will see.
       </p>
-      <div className="mb-5 flex flex-wrap gap-2">
-        {STATUSES.map((s) => (
-          <Link
-            key={s}
-            href={`/circles?status=${s}`}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold ${status === s ? 'bg-primary text-white' : 'border border-border'}`}
-          >
-            {s.toLowerCase()}
-          </Link>
-        ))}
-      </div>
+      <Tabs items={statusTabs('/circles', STATUSES, status)} />
 
       {page.items.length === 0 ? (
         <Empty>Nothing here.</Empty>
@@ -63,12 +62,18 @@ export default async function CirclesPage({ searchParams }: PageProps<'/circles'
                   </p>
                   <p className="mt-2 text-sm">{c.description}</p>
                   <p className="mt-2 text-xs text-muted">
-                    By{' '}
-                    <Link href={`/users/${c.createdBy.id}`} className="hover:underline">
-                      {c.createdBy.displayName}
-                    </Link>{' '}
-                    ({c.createdBy.email}){c.showCreator ? ', name shown on the circle' : ''} ·{' '}
-                    {dateTime(c.createdAt)}
+                    {c.createdBy ? (
+                      <>
+                        By{' '}
+                        <Link href={`/users/${c.createdBy.id}`} className="hover:underline">
+                          {c.createdBy.displayName}
+                        </Link>{' '}
+                        ({c.createdBy.email}){c.showCreator ? ', name shown on the circle' : ''}
+                      </>
+                    ) : (
+                      'Lounge of the city, made by the app: everybody there is in it'
+                    )}{' '}
+                    · {dateTime(c.createdAt)}
                   </p>
                   {c.reviewNote ? (
                     <p className="mt-2 text-sm">Decision note: {c.reviewNote}</p>

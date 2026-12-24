@@ -23,6 +23,10 @@ export class MemoryStorage extends ObjectStorage {
     };
   }
 
+  async put(key: string, bytes: Buffer, contentType: string): Promise<void> {
+    this.simulateUpload(key, bytes.length, contentType);
+  }
+
   async head(key: string): Promise<StoredObject | null> {
     return this.objects.get(key) ?? null;
   }

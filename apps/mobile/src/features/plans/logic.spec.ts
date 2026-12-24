@@ -75,7 +75,7 @@ describe('toRequest', () => {
       coverKey: undefined,
       friendsCount: 0,
       taggedFriendIds: [],
-      friendsOnly: true,
+      friendsOnly: false,
       firstTimersWelcome: false,
       day: undefined,
       area: undefined,
@@ -84,7 +84,9 @@ describe('toRequest', () => {
   });
 
   it('a plan inside a circle is never friends-only', () => {
-    expect(toRequest(regular, 'circle-1').friendsOnly).toBe(false);
+    const plan = { ...regular, friendsOnly: true };
+    expect(toRequest(plan, undefined).friendsOnly).toBe(true);
+    expect(toRequest(plan, 'circle-1').friendsOnly).toBe(false);
   });
 
   it('a skill exchange carries its skill and mode', () => {

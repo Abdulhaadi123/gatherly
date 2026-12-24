@@ -1,13 +1,44 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ResolutionForm } from '@/components/forms';
-import { Badge, Card, Empty, NextPage, PageTitle, dateTime } from '@/components/ui';
-import { resolveReportAction, takeDownReportAction } from '@/lib/actions';
+import {
+  Badge,
+  Card,
+  Empty,
+  NextPage,
+  PageTitle,
+  Tabs,
+  dateTime,
+  statusTabs,
+} from '@/components/ui';
+import { resolveReportAction, takeDownReportAction } from '@/lib/actions/content';
 import { call } from '@/lib/api';
 
 export const metadata: Metadata = { title: 'Reports' };
 
 const STATUSES = ['OPEN', 'REVIEWING', 'ACTIONED', 'DISMISSED'] as const;
+
+type Media = { kind: 'image' | 'video' | 'audio'; url: string };
+
+/** Signed, short-lived storage links. A video or voice note loads only when it is played. */
+function ReportedMedia({ media }: { media: Media[] }) {
+  return (
+    <div className="mt-3 flex flex-wrap items-start gap-3">
+      {media.map((m) =>
+        m.kind === 'video' ? (
+          <video key={m.url} src={m.url} controls preload="none" className="h-56 rounded-xl" />
+        ) : m.kind === 'audio' ? (
+          <audio key={m.url} src={m.url} controls preload="none" />
+        ) : (
+          <a key={m.url} href={m.url} target="_blank" rel="noreferrer">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={m.url} alt="Reported picture" className="h-56 rounded-xl object-contain" />
+          </a>
+        ),
+      )}
+    </div>
+  );
+}
 
 export default async function ReportsPage({ searchParams }: PageProps<'/reports'>) {
   const params = await searchParams;
@@ -24,17 +55,7 @@ export default async function ReportsPage({ searchParams }: PageProps<'/reports'
         Read what was reported, then take it down or dismiss the report. Suspend or ban from the
         person&apos;s page if needed.
       </p>
-      <div className="mb-5 flex flex-wrap gap-2">
-        {STATUSES.map((s) => (
-          <Link
-            key={s}
-            href={`/reports?status=${s}`}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold ${status === s ? 'bg-primary text-white' : 'border border-border'}`}
-          >
-            {s.toLowerCase()}
-          </Link>
-        ))}
-      </div>
+      <Tabs items={statusTabs('/reports', STATUSES, status)} />
 
       {page.items.length === 0 ? (
         <Empty>No reports here.</Empty>
@@ -59,14 +80,19 @@ export default async function ReportsPage({ searchParams }: PageProps<'/reports'
               </div>
               {r.content ? (
                 <div className="mt-3 rounded-2xl border border-border bg-background p-3">
-                  <p className="whitespace-pre-wrap text-sm">
-                    {r.content.text || 'No text (a picture or a poll).'}
-                  </p>
+                  <p className="whitespace-pre-wrap text-sm">{r.content.text || 'No text.'}</p>
+                  {r.content.media.length > 0 ? <ReportedMedia media={r.content.media} /> : null}
                   <p className="mt-2 text-xs text-muted">
-                    By{' '}
-                    <Link href={`/users/${r.content.author.id}`} className="hover:underline">
-                      {r.content.author.displayName}
-                    </Link>
+                    {r.content.author ? (
+                      <>
+                        By{' '}
+                        <Link href={`/users/${r.content.author.id}`} className="hover:underline">
+                          {r.content.author.displayName}
+                        </Link>
+                      </>
+                    ) : (
+                      'Made by the app'
+                    )}
                     {r.content.anonymous ? ' · posted anonymously' : ''}
                     {r.content.removed ? ' · already removed' : ''}
                   </p>

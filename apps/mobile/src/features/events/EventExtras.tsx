@@ -1,39 +1,24 @@
-import { Alert, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { Alert, I18nManager, Pressable, StyleSheet, View } from 'react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { ChoiceSheet } from '@/components/ui/ChoiceSheet';
-import { errorKey } from '@/features/auth/errors';
 import { useFriends } from '@/features/friends/queries';
-import { pickPhoto } from '@/features/profile/pick-photo';
+import { pickPhoto } from '@/features/media/pick-photo';
 import { flattenPages } from '@/lib/paging';
-import { EventCard } from './EventCard';
+import { say, sayError } from '@/lib/say';
+import { useTheme } from '@/theme/theme';
+import { openEvent } from './EventCard';
 import { PhotoStrip } from './PhotoWall';
-import { type EventDetail, useAddPhoto, useEventPhotos, useEvents, useInvite } from './queries';
+import { type EventCard, useAddPhoto, useEventPhotos, useEvents, useInvite } from './queries';
 
 const MAX_INVITES = 10;
 
-/** Below the description: asking friends along, pictures, the host's earlier events and the rules. */
-export function EventExtras({ event }: { event: EventDetail }) {
-  const { t } = useTranslation();
-
-  return (
-    <>
-      {event.status === 'PUBLISHED' ? <Invite eventId={event.id} /> : null}
-      <Wall event={event} />
-      {event.host ? <MoreFromHost hostId={event.host.id} skip={event.id} /> : null}
-      <Button
-        variant="secondary"
-        icon="shield-checkmark-outline"
-        label={t('events.rules.link')}
-        onPress={() => Alert.alert(t('events.rules.link'), t('events.rules.body'))}
-      />
-    </>
-  );
-}
-
-function Invite({ eventId }: { eventId: string }) {
+/** "Ask someone to come": pick friends and send them this event. */
+export function Invite({ eventId }: { eventId: string }) {
   const { t } = useTranslation();
   const invite = useInvite(eventId);
   const friends = useFriends();
@@ -46,17 +31,21 @@ function Invite({ eventId }: { eventId: string }) {
 
   return (
     <>
-      <Button
-        variant="tonal"
-        icon="person-add-outline"
-        label={t('events.invite.action')}
-        loading={invite.isPending}
-        onPress={() =>
-          options.length > 0
-            ? setOpen(true)
-            : Alert.alert(t('plans.create.noFriendsTitle'), t('plans.create.noFriendsBody'))
-        }
-      />
+      <View style={styles.invite}>
+        <Button
+          icon="person-add-outline"
+          label={t('events.invite.action')}
+          loading={invite.isPending}
+          onPress={() =>
+            options.length > 0
+              ? setOpen(true)
+              : Alert.alert(t('plans.create.noFriendsTitle'), t('plans.create.noFriendsBody'))
+          }
+        />
+        <AppText variant="caption" color="textSecondary" align="center">
+          {t('events.invite.hint')}
+        </AppText>
+      </View>
       <ChoiceSheet
         visible={open}
         title={t('events.invite.action')}
@@ -70,9 +59,9 @@ function Invite({ eventId }: { eventId: string }) {
           invite.mutate(picked, {
             onSuccess: () => {
               setPicked([]);
-              Alert.alert(t('events.invite.sent'));
+              say(t('events.invite.sent'));
             },
-            onError: (e) => Alert.alert(t(errorKey(e))),
+            onError: sayError,
           });
         }}
       />
@@ -80,43 +69,55 @@ function Invite({ eventId }: { eventId: string }) {
   );
 }
 
-function Wall({ event }: { event: EventDetail }) {
+/** The pictures of this event, with a slot to add one for the people who were there. */
+export function Wall({ eventId, canAdd }: { eventId: string; canAdd: boolean }) {
+  const { colors, radius } = useTheme();
   const { t } = useTranslation();
-  const wall = useEventPhotos(event.id);
+  const wall = useEventPhotos(eventId);
   const add = useAddPhoto();
   const photos = flattenPages(wall.data);
-  const wasThere =
-    event.myStatus === 'host' ||
-    event.myStatus === 'cohost' ||
-    event.myStatus === 'confirmed' ||
-    event.myStatus === 'attended';
-  const canAdd = wasThere && event.status !== 'CANCELLED' && event.started;
-  if (photos.length === 0 && !canAdd) return null;
 
   async function choose() {
     try {
       const picture = await pickPhoto([1, 1]);
-      if (picture)
-        add.mutate({ eventId: event.id, picture }, { onError: (e) => Alert.alert(t(errorKey(e))) });
+      if (picture) await add.mutateAsync({ eventId, picture });
     } catch (e) {
-      Alert.alert(t(errorKey(e)));
+      sayError(e);
     }
   }
 
   return (
-    <View style={styles.section}>
-      <AppText variant="heading">{t('events.photos.title')}</AppText>
-      <PhotoStrip
-        photos={photos}
-        onEnd={() => wall.hasNextPage && void wall.fetchNextPage()}
-        onAdd={canAdd ? () => void choose() : undefined}
-      />
-    </View>
+    <Card elevated style={styles.section}>
+      <View>
+        <AppText variant="label" color="primary">
+          {t('events.photos.label')}
+        </AppText>
+        <AppText variant="heading">{t('events.photos.title')}</AppText>
+        <AppText color="textSecondary">{t('events.photos.about')}</AppText>
+      </View>
+      {photos.length > 0 || canAdd ? (
+        <PhotoStrip
+          photos={photos}
+          onEnd={() => wall.hasNextPage && void wall.fetchNextPage()}
+          onAdd={canAdd && !add.isPending ? () => void choose() : undefined}
+        />
+      ) : wall.isSuccess ? (
+        <View style={[styles.empty, { borderColor: colors.border, borderRadius: radius.lg }]}>
+          <Ionicons name="images-outline" size={28} color={colors.text} />
+          <AppText variant="bodyStrong" align="center">
+            {t('events.photos.emptyTitle')}
+          </AppText>
+          <AppText color="textSecondary" align="center">
+            {t('events.photos.emptyBody')}
+          </AppText>
+        </View>
+      ) : null}
+    </Card>
   );
 }
 
-/** The host's earlier events, so a newcomer can see what they are like. */
-function MoreFromHost({ hostId, skip }: { hostId: string; skip: string }) {
+/** The host's earlier events with their pictures, so a newcomer can see what they are like. */
+export function MoreFromHost({ hostId, skip }: { hostId: string; skip: string }) {
   const { t } = useTranslation();
   const past = useEvents({ hostId, when: 'past' });
   const events = flattenPages(past.data)
@@ -126,14 +127,60 @@ function MoreFromHost({ hostId, skip }: { hostId: string; skip: string }) {
 
   return (
     <View style={styles.section}>
-      <AppText variant="heading">{t('events.moreFromHost')}</AppText>
+      <View>
+        <AppText variant="title">{t('events.moreFromHost')}</AppText>
+        <AppText variant="caption" color="textSecondary">
+          {t('events.moreFromHostHint')}
+        </AppText>
+      </View>
       {events.map((event) => (
-        <EventCard key={event.id} event={event} />
+        <PastEvent key={event.id} event={event} />
       ))}
+    </View>
+  );
+}
+
+function PastEvent({ event }: { event: EventCard }) {
+  const { colors } = useTheme();
+  const { i18n } = useTranslation();
+  const wall = useEventPhotos(event.id);
+  const photos = flattenPages(wall.data);
+
+  return (
+    <View style={styles.section}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={event.title}
+        onPress={() => openEvent(event.id)}
+        style={styles.past}
+      >
+        <View style={styles.flex}>
+          <AppText variant="bodyStrong" numberOfLines={1}>
+            {event.title}
+          </AppText>
+          <AppText variant="caption" color="textSecondary">
+            {new Date(event.startsAt).toLocaleDateString(i18n.language, {
+              weekday: 'short',
+              day: 'numeric',
+              month: 'short',
+            })}
+          </AppText>
+        </View>
+        <Ionicons
+          name={I18nManager.isRTL ? 'chevron-back' : 'chevron-forward'}
+          size={20}
+          color={colors.textSecondary}
+        />
+      </Pressable>
+      {photos.length > 0 ? <PhotoStrip photos={photos} /> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   section: { gap: 10 },
+  flex: { flex: 1 },
+  past: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
+  invite: { gap: 8 },
+  empty: { alignItems: 'center', gap: 6, borderWidth: 1.5, borderStyle: 'dashed', padding: 20 },
 });

@@ -1,31 +1,7 @@
 'use client';
 
-import { useActionState, useState } from 'react';
-import {
-  beginTwoFactorAction,
-  confirmTwoFactorAction,
-  loginAction,
-  type FormState,
-} from '@/lib/actions';
-
-const input = 'rounded-xl border border-border bg-background px-3 py-2 text-sm';
-const primary =
-  'rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white disabled:opacity-60';
-
-function Feedback({ state }: { state: FormState }) {
-  return (
-    <>
-      {state.error ? (
-        <p role="alert" className="text-sm text-danger">
-          {state.error}
-        </p>
-      ) : null}
-      {state.done ? <p className="text-sm text-success">{state.done}</p> : null}
-    </>
-  );
-}
-
-type Action = (prev: FormState, data: FormData) => Promise<FormState>;
+import { type ReactNode, startTransition, useActionState, useEffect, useRef } from 'react';
+import { type Action, Feedback, danger as dangerButton, input, primary } from './form-parts';
 
 /** Approve a circle, with the choice of letting people in at once or only after the owner agrees. */
 export function ApproveCircleForm({ action }: { action: Action }) {
@@ -38,6 +14,55 @@ export function ApproveCircleForm({ action }: { action: Action }) {
       </label>
       <button type="submit" disabled={pending} className={primary}>
         {pending ? 'Working…' : 'Approve and publish'}
+      </button>
+      <Feedback state={state} />
+    </form>
+  );
+}
+
+/** A choice from a short list, with an optional reason box, then one button. */
+export function ChoiceForm({
+  action,
+  label,
+  name,
+  choiceLabel,
+  choices,
+  initial,
+  reason,
+}: {
+  action: Action;
+  label: string;
+  name: string;
+  choiceLabel: string;
+  choices: ReadonlyArray<{ value: number; label: string }>;
+  initial?: number;
+  /** Placeholder of the reason box; no box without it. */
+  reason?: string;
+}) {
+  const [state, formAction, pending] = useActionState(action, {});
+  return (
+    <form action={formAction} className="flex flex-col gap-2">
+      <select name={name} defaultValue={initial} className={input} aria-label={choiceLabel}>
+        {choices.map((c) => (
+          <option key={c.value} value={c.value}>
+            {c.label}
+          </option>
+        ))}
+      </select>
+      {reason ? (
+        <textarea
+          name="reason"
+          placeholder={reason}
+          required
+          minLength={3}
+          maxLength={500}
+          rows={2}
+          className={input}
+          aria-label={reason}
+        />
+      ) : null}
+      <button type="submit" disabled={pending} className={primary}>
+        {pending ? 'Working…' : label}
       </button>
       <Feedback state={state} />
     </form>
@@ -73,15 +98,7 @@ export function ReasonForm({
           aria-label={placeholder}
         />
       ) : null}
-      <button
-        type="submit"
-        disabled={pending}
-        className={
-          danger
-            ? 'rounded-full bg-danger px-4 py-2 text-sm font-semibold text-white disabled:opacity-60'
-            : primary
-        }
-      >
+      <button type="submit" disabled={pending} className={danger ? dangerButton : primary}>
         {pending ? 'Working…' : label}
       </button>
       <Feedback state={state} />
@@ -123,113 +140,6 @@ export function ResolutionForm({
   );
 }
 
-export function LoginForm({ expired }: { expired: boolean }) {
-  const [state, formAction, pending] = useActionState(loginAction, {});
-  return (
-    <form
-      action={formAction}
-      className="flex w-full max-w-sm flex-col gap-4 rounded-3xl border border-border bg-surface p-8"
-    >
-      <h1 className="text-2xl font-extrabold">Sign in</h1>
-      {expired ? (
-        <p className="text-sm text-muted">Your session ended. Please sign in again.</p>
-      ) : null}
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        Email
-        <input name="email" type="email" autoComplete="username" required className={input} />
-      </label>
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        Password
-        <input
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          className={input}
-        />
-      </label>
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        Authenticator code
-        <input
-          name="totp"
-          inputMode="numeric"
-          pattern="\d{6}"
-          maxLength={6}
-          autoComplete="one-time-code"
-          placeholder="6 digits (after two-factor is on)"
-          className={input}
-        />
-      </label>
-      <button type="submit" disabled={pending} className={`${primary} py-3`}>
-        {pending ? 'Signing in…' : 'Sign in'}
-      </button>
-      <Feedback state={state} />
-    </form>
-  );
-}
-
-/** Two-factor setup: generate a secret, add it to an authenticator app, confirm with a code. */
-export function TwoFactorSetup() {
-  const [secret, setSecret] = useState<{ secret: string; otpauthUrl: string } | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [state, formAction, pending] = useActionState(confirmTwoFactorAction, {});
-
-  async function start() {
-    setError(null);
-    const result = await beginTwoFactorAction();
-    if ('error' in result && result.error) setError(result.error);
-    else if ('secret' in result && result.secret)
-      setSecret({ secret: result.secret, otpauthUrl: result.otpauthUrl });
-  }
-
-  return (
-    <div className="flex w-full max-w-md flex-col gap-4 rounded-3xl border border-border bg-surface p-8">
-      <h1 className="text-2xl font-extrabold">Set up two-factor</h1>
-      <p className="text-sm text-muted">
-        Admin accounts require an authenticator app (Google Authenticator, 1Password, Authy...).
-      </p>
-      {!secret ? (
-        <button type="button" onClick={start} className={primary}>
-          Generate my secret
-        </button>
-      ) : (
-        <>
-          <p className="text-sm">
-            Add this key to your authenticator app (account type: time-based):
-          </p>
-          <code className="break-all rounded-xl bg-surface-muted p-3 text-sm">{secret.secret}</code>
-          <a href={secret.otpauthUrl} className="text-sm font-semibold text-primary">
-            Open in an authenticator app on this device
-          </a>
-          <form action={formAction} className="flex flex-col gap-3">
-            <label className="flex flex-col gap-1 text-sm font-medium">
-              6-digit code
-              <input
-                name="code"
-                inputMode="numeric"
-                pattern="\d{6}"
-                maxLength={6}
-                required
-                autoComplete="one-time-code"
-                className={input}
-              />
-            </label>
-            <button type="submit" disabled={pending} className={primary}>
-              {pending ? 'Checking…' : 'Confirm and continue'}
-            </button>
-            <Feedback state={state} />
-          </form>
-        </>
-      )}
-      {error ? (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
 /** A single button for a decision that needs no words. Asks first: it moves money. */
 export function ConfirmForm({
   action,
@@ -251,11 +161,7 @@ export function ConfirmForm({
         if (!window.confirm(confirm)) event.preventDefault();
       }}
     >
-      <button
-        type="submit"
-        disabled={pending}
-        className={danger ? `${primary} !bg-danger` : primary}
-      >
+      <button type="submit" disabled={pending} className={danger ? dangerButton : primary}>
         {pending ? 'Working…' : label}
       </button>
       <Feedback state={state} />
@@ -296,5 +202,115 @@ export function TextActionForm({
       </button>
       <Feedback state={state} />
     </form>
+  );
+}
+
+/** Give someone a Meet plan or a profile boost, saying why. */
+export function GrantForm({ action }: { action: Action }) {
+  const [state, formAction, pending] = useActionState(action, {});
+  return (
+    <form action={formAction} className="flex flex-col gap-3">
+      <input
+        name="email"
+        type="email"
+        required
+        placeholder="Their email"
+        className={input}
+        aria-label="Their email"
+      />
+      <select name="grant" className={input} aria-label="What to give" defaultValue="monthly">
+        <option value="weekly">Meet Plus for 7 days</option>
+        <option value="monthly">Meet Plus for 30 days</option>
+        <option value="premium">Meet Premium for 30 days</option>
+        <option value="boost">Profile boost for 12 hours, starting now</option>
+      </select>
+      <textarea
+        name="reason"
+        required
+        minLength={3}
+        maxLength={300}
+        rows={2}
+        placeholder="Why? (kept in the audit log)"
+        className={input}
+        aria-label="Why?"
+      />
+      <button type="submit" disabled={pending} className={primary}>
+        {pending ? 'Working…' : 'Give'}
+      </button>
+      <Feedback state={state} />
+    </form>
+  );
+}
+
+/**
+ * A form whose fields come from the page. What was typed stays when the server says no, and is
+ * cleared once it worked. Times are typed in the admin's own clock and sent as exact moments.
+ */
+export function ActionForm({
+  action,
+  label,
+  confirm,
+  id,
+  keep = false,
+  danger = false,
+  children,
+}: {
+  action: Action;
+  label: string;
+  /** A question to answer first, for what cannot be taken back. */
+  confirm?: string;
+  id?: string;
+  /** Leave the fields filled in after it worked: the form edits something that stays. */
+  keep?: boolean;
+  danger?: boolean;
+  children?: ReactNode;
+}) {
+  const [state, send, pending] = useActionState(action, {});
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state.done && !keep) form.current?.reset();
+  }, [state, keep]);
+
+  return (
+    <form
+      ref={form}
+      id={id}
+      className="flex flex-col gap-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (confirm && !window.confirm(confirm)) return;
+        const data = new FormData(event.currentTarget);
+        for (const field of event.currentTarget.elements)
+          if (field instanceof HTMLInputElement && field.type === 'datetime-local' && field.value)
+            data.set(field.name, new Date(field.value).toISOString());
+        startTransition(() => send(data));
+      }}
+    >
+      {children}
+      <button
+        type="submit"
+        disabled={pending}
+        className={`${danger ? dangerButton : primary} self-start`}
+      >
+        {pending ? 'Working…' : label}
+      </button>
+      <Feedback state={state} />
+    </form>
+  );
+}
+
+/** Ticks every box of a form at once. */
+export function SelectAll({ form, name }: { form: string; name: string }) {
+  return (
+    <input
+      type="checkbox"
+      aria-label="Select everyone on this page"
+      onChange={(event) => {
+        const boxes = document.querySelectorAll<HTMLInputElement>(
+          `input[form="${form}"][name="${name}"]:not(:disabled)`,
+        );
+        for (const box of boxes) box.checked = event.target.checked;
+      }}
+    />
   );
 }

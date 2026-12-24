@@ -30,6 +30,8 @@ class RedisLifecycle implements OnModuleDestroy {
           // Fail a command fast instead of hanging a request while Redis is down.
           maxRetriesPerRequest: 2,
           connectTimeout: 5_000,
+          // What many requests ask in the same moment travels as one parcel.
+          enableAutoPipelining: true,
           retryStrategy: (attempt) => Math.min(attempt * 200, 2_000),
         }),
     },

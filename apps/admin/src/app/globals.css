@@ -1,7 +1,8 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* Same palette as the mobile app (apps/mobile/src/theme/tokens.ts). */
 :root {
+  color-scheme: light dark;
   --background: #faf7f2;
   --surface: #ffffff;
   --surface-muted: #f3eee6;

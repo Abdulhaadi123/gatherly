@@ -10,6 +10,7 @@ import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { UserSummaryService } from '../directory/user-summary.service.js';
 import { ReportsService } from '../friends/reports.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { PlanReplyMailService } from './plan-reply-mail.service.js';
 import { PlansService } from './plans.service.js';
 import type { MyPlanStatus } from './plans.schemas.js';
 
@@ -28,6 +29,7 @@ export class ParticipationService {
     private readonly summaries: UserSummaryService,
     private readonly reports: ReportsService,
     private readonly notifications: NotificationsService,
+    private readonly replyMail: PlanReplyMailService,
   ) {}
 
   /** Ask to join. Idempotent: asking again reports where the request stands. */
@@ -37,15 +39,22 @@ export class ParticipationService {
     if (plan.status !== 'ACTIVE' || plan.expiresAt.getTime() <= Date.now())
       throw new ConflictException({ code: 'plan_over', message: 'This plan is over.' });
 
-    const created = await this.prisma.planParticipant.createMany({
-      data: [{ planId, userId }],
-      skipDuplicates: true,
-    });
+    const created = plan.closedAt
+      ? { count: 0 }
+      : await this.prisma.planParticipant.createMany({
+          data: [{ planId, userId }],
+          skipDuplicates: true,
+        });
     if (created.count === 0) {
-      const mine = await this.prisma.planParticipant.findUniqueOrThrow({
+      const mine = await this.prisma.planParticipant.findUnique({
         where: { planId_userId: { planId, userId } },
         select: { status: true },
       });
+      if (!mine)
+        throw new ConflictException({
+          code: 'plan_closed',
+          message: 'This plan takes no more answers.',
+        });
       return { myStatus: STATUS[mine.status] };
     }
 
@@ -62,6 +71,13 @@ export class ParticipationService {
       },
       { key: `plan_join:${planId}:${userId}`, withinMs: DAY_MS },
     );
+    this.replyMail.send({
+      kind: 'join',
+      planId,
+      authorId: plan.authorId,
+      plan: plan.title,
+      person: displayName,
+    });
     return { myStatus: 'requested' };
   }
 
@@ -78,9 +94,16 @@ export class ParticipationService {
 
   /** Take back a request, or leave a plan. A "no" from the author stays a no. */
   async leave(userId: string, planId: string): Promise<{ myStatus: MyPlanStatus }> {
-    await this.prisma.planParticipant.deleteMany({
-      where: { planId, userId, status: { in: ['REQUESTED', 'JOINED'] } },
-    });
+    await this.prisma.$transaction([
+      this.prisma.planParticipant.deleteMany({
+        where: { planId, userId, status: { in: ['REQUESTED', 'JOINED'] } },
+      }),
+      // A tagged friend who leaves comes off the "coming with them" names too.
+      this.prisma.planTaggedFriend.updateMany({
+        where: { planId, userId, status: 'JOINED' },
+        data: { status: 'DECLINED' },
+      }),
+    ]);
     const mine = await this.prisma.planParticipant.findUnique({
       where: { planId_userId: { planId, userId } },
       select: { status: true },
@@ -132,7 +155,10 @@ export class ParticipationService {
     return { myStatus: STATUS[status] };
   }
 
-  /** A tagged friend says whether their name may appear on the plan. */
+  /**
+   * A tagged friend says whether they are coming. Yes puts their name on the plan and puts them in
+   * it like anyone accepted: counted, and in the plan chat.
+   */
   async answerTag(
     userId: string,
     planId: string,
@@ -140,11 +166,19 @@ export class ParticipationService {
   ): Promise<{ myStatus: MyPlanStatus }> {
     const plan = await this.plans.assertVisible(userId, planId);
     const status = decision === 'accept' ? 'JOINED' : 'DECLINED';
-    const moved = await this.prisma.planTaggedFriend.updateMany({
-      where: { planId, userId, status: 'REQUESTED' },
-      data: { status },
+    await this.prisma.$transaction(async (tx) => {
+      const moved = await tx.planTaggedFriend.updateMany({
+        where: { planId, userId, status: 'REQUESTED' },
+        data: { status },
+      });
+      if (moved.count === 0) throw noRequest();
+      if (decision === 'accept')
+        await tx.planParticipant.upsert({
+          where: { planId_userId: { planId, userId } },
+          create: { planId, userId, status: 'JOINED' },
+          update: { status: 'JOINED' },
+        });
     });
-    if (moved.count === 0) throw noRequest();
     if (decision === 'accept') {
       const { displayName } = await this.prisma.user.findUniqueOrThrow({
         where: { id: userId },

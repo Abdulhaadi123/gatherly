@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { ConfirmForm, ReasonForm, TextActionForm } from '@/components/forms';
-import { Card, Empty, NextPage, PageTitle, dateTime } from '@/components/ui';
+import { Card, Empty, NextPage, PageTitle, Tabs, dateTime, rupees } from '@/components/ui';
 import {
   payOutAction,
   paymentInstructionsAction,
   refundAction,
   rejectPaymentAction,
   verifyPaymentAction,
-} from '@/lib/actions';
+} from '@/lib/actions/money';
 import { call } from '@/lib/api';
 
 export const metadata: Metadata = { title: 'Payments' };
@@ -22,8 +21,6 @@ const LABEL = {
   settings: 'Where buyers pay',
 } as const;
 
-const rupees = (minor: number) => `Rs ${(minor / 100).toLocaleString('en-PK')}`;
-
 export default async function PaymentsPage({ searchParams }: PageProps<'/payments'>) {
   const params = await searchParams;
   const tab = TABS.find((t) => t === params.tab) ?? 'receipts';
@@ -32,17 +29,13 @@ export default async function PaymentsPage({ searchParams }: PageProps<'/payment
   return (
     <div className="mx-auto max-w-4xl">
       <PageTitle title="Payments" />
-      <div className="mb-5 flex flex-wrap gap-2">
-        {TABS.map((t) => (
-          <Link
-            key={t}
-            href={`/payments?tab=${t}`}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === t ? 'bg-primary text-white' : 'border border-border'}`}
-          >
-            {LABEL[t]}
-          </Link>
-        ))}
-      </div>
+      <Tabs
+        items={TABS.map((t) => ({
+          href: `/payments?tab=${t}`,
+          label: LABEL[t],
+          active: t === tab,
+        }))}
+      />
       {tab === 'receipts' ? <Receipts cursor={cursor} /> : null}
       {tab === 'refunds' ? <Refunds status="OPEN" tab={tab} cursor={cursor} /> : null}
       {tab === 'to-send' ? <Refunds status="APPROVED" tab={tab} cursor={cursor} /> : null}
@@ -181,7 +174,7 @@ async function Payouts() {
             </p>
             <p className="text-muted">
               {row.account
-                ? `${row.account.method === 'BANK' ? 'Bank' : 'Wallet'} · ${row.account.accountTitle} · ${row.account.accountNumber}`
+                ? `${row.account.provider} · ${row.account.accountTitle} · ${row.account.accountNumber}`
                 : 'No payout account yet'}
             </p>
           </div>

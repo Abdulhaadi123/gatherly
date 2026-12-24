@@ -1,66 +1,100 @@
 // ───────────────────────── Growth (Phase 8) and admin (Phase 1) ─────────────────────────
 
-model WeeklyRecap {
+/// "Your week in Multan": made once a city on Monday, so its cost follows the cities, not the people.
+model CityRecap {
   id        String   @id @default(uuid(7)) @db.Uuid
-  userId    String   @db.Uuid
+  cityId    String   @db.Uuid
+  /// The Monday the week began, in the city's own time.
   weekStart DateTime @db.Date
-  /// Precomputed numbers: events attended, new connections, most messages with ...
+  /// Numbers and ids only (see recaps.service). Names are looked up on reading, so that somebody who
+  /// left, blocked me or switched this off is never named.
   payload   Json
-  sentAt    DateTime? @db.Timestamptz(3)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  city City @relation(fields: [cityId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, weekStart])
-  @@map("weekly_recaps")
+  @@unique([cityId, weekStart])
+  @@map("city_recaps")
 }
 
+/// An offer in the Promos list.
 model Promo {
   id        String    @id @default(uuid(7)) @db.Uuid
   title     String
   body      String?
   imageKey  String?
-  /// App route to open, e.g. "/events/123".
-  deepLink  String?
+  /// Opened by the card: a screen of the app ("/events/123") or a web page ("https://...").
+  link      String?
+  /// Null: everywhere.
   cityId    String?   @db.Uuid
   startsAt  DateTime  @db.Timestamptz(3)
   endsAt    DateTime  @db.Timestamptz(3)
   isActive  Boolean   @default(true)
   createdAt DateTime  @default(now()) @db.Timestamptz(3)
 
+  city City? @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
   @@index([isActive, startsAt, endsAt])
   @@map("promos")
 }
 
+/// A notification to many people at once. Sent in batches; `cursor` is how far it got, so a restart
+/// goes on where it stopped and nobody hears it twice.
 model Campaign {
   id           String    @id @default(uuid(7)) @db.Uuid
+  /// The kind of notification people get: `campaign` (its own words) or `weekly_recap`.
+  type         String    @default("campaign")
+  /// For the admins only.
   name         String
-  title        String
-  body         String
-  deepLink     String?
-  /// Who gets it, as a stored filter: { "cityId": "...", "minTier": 1 }
-  audience     Json
-  scheduledFor DateTime? @db.Timestamptz(3)
-  sentAt       DateTime? @db.Timestamptz(3)
+  title        String?
+  body         String?
+  /// The screen it opens.
+  route        String?
+  /// Who gets it. Null: everywhere.
+  cityId       String?   @db.Uuid
+  scheduledFor DateTime  @db.Timestamptz(3)
+  /// The last person reached; people are taken in the order of their id.
+  cursor       String?   @db.Uuid
   sentCount    Int       @default(0)
+  sentAt       DateTime? @db.Timestamptz(3)
+  cancelledAt  DateTime? @db.Timestamptz(3)
   createdById  String?   @db.Uuid
   createdAt    DateTime  @default(now()) @db.Timestamptz(3)
 
-  @@index([scheduledFor])
+  city City? @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  // Two partial indexes live in the migration: what is still to be sent, and the admins' own list.
   @@map("campaigns")
 }
 
-/// Local sponsors behind "Support advertising in your city".
+/// Local businesses shown under "Help Gatherly grow".
 model Sponsor {
   id        String   @id @default(uuid(7)) @db.Uuid
   name      String
+  /// Null: everywhere.
   cityId    String?  @db.Uuid
   logoKey   String?
   link      String?
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 
+  city City? @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
   @@map("sponsors")
+}
+
+/// "Invite one friend": a member's code lets one person in without waiting for a moderator.
+model Referral {
+  ownerId   String    @id @db.Uuid
+  code      String    @unique @db.VarChar(12)
+  usedById  String?   @unique @db.Uuid
+  usedAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  owner  User  @relation("ReferralOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  usedBy User? @relation("ReferralUse", fields: [usedById], references: [id], onDelete: SetNull)
+
+  @@map("referrals")
 }
 
 /// Business rules that change without a deploy: platform fee, minimum ticket price...
@@ -102,6 +136,7 @@ model AdminUser {
   payoutsPaid           Payout[]
   refundsHandled        RefundRequest[]
   faceVerificationsReviewed FaceVerification[]
+  appealsReviewed       Appeal[]
   listingsReviewed      ThriftListing[]
   auditLogs             AdminAuditLog[]
 

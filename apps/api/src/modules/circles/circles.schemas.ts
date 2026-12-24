@@ -29,6 +29,16 @@ export const COVER_FOLDER = 'circle-covers';
 export const wordCount = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
 // ── Requests ────────────────────────────────────────────────────────────────────────
+const descriptionSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(600)
+  .refine(
+    (v) => wordCount(v) <= MAX_DESCRIPTION_WORDS,
+    `Use at most ${MAX_DESCRIPTION_WORDS} words`,
+  );
+
 export const createCircleSchema = z.object({
   name: z
     .string()
@@ -41,15 +51,7 @@ export const createCircleSchema = z.object({
         .max(MAX_NAME_LENGTH)
         .regex(/^[^\p{C}]+$/u, 'Invalid characters'),
     ),
-  description: z
-    .string()
-    .trim()
-    .min(1)
-    .max(600)
-    .refine(
-      (v) => wordCount(v) <= MAX_DESCRIPTION_WORDS,
-      `Use at most ${MAX_DESCRIPTION_WORDS} words`,
-    ),
+  description: descriptionSchema,
   category: categorySchema,
   /** A skill, or null for "Not targeting a specific skill". The key itself is required: the person must choose. */
   skillId: z.uuid().nullable(),
@@ -57,6 +59,22 @@ export const createCircleSchema = z.object({
   showCreator: z.boolean(),
 });
 export type CreateCircleInput = z.infer<typeof createCircleSchema>;
+
+export const updateCircleSchema = z
+  .object({
+    description: descriptionSchema,
+    category: categorySchema,
+    skillId: z.uuid().nullable(),
+    coverKey: z.string().min(10).max(300),
+    showCreator: z.boolean(),
+    /** Turning it off lets in everybody who is waiting. */
+    requiresApproval: z.boolean(),
+  })
+  .partial()
+  .refine((circle) => Object.keys(circle).length > 0, 'Change at least one thing');
+export type UpdateCircleInput = z.infer<typeof updateCircleSchema>;
+
+export const memberRoleSchema = z.object({ role: z.enum(['ADMIN', 'MEMBER']) });
 
 export const coverUploadRequestSchema = z.object({
   contentType: z.enum(ALLOWED_IMAGE_TYPES),
@@ -100,6 +118,8 @@ export const circleCardSchema = z.object({
   requiresApproval: z.boolean(),
   status: circleStatusSchema,
   myStatus: myStatusSchema,
+  /** The Lounge of a city: made by the app, everybody there is in it, and it has a group chat. */
+  isLounge: z.boolean(),
 });
 export type CircleCard = z.infer<typeof circleCardSchema>;
 export const circlePageSchema = pageSchema(circleCardSchema);
@@ -132,6 +152,10 @@ export const joinRequestSchema = z.object({
   requestedAt: z.iso.datetime(),
 });
 export const joinRequestPageSchema = pageSchema(joinRequestSchema);
+
+export const removedPageSchema = pageSchema(
+  z.object({ user: userSummarySchema, removedAt: z.iso.datetime() }),
+);
 
 export const invitableSchema = z.object({
   user: userSummarySchema,

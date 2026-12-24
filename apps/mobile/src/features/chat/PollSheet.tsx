@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
@@ -9,6 +9,7 @@ import { TextField } from '@/components/ui/TextField';
 import { SwitchRow } from '@/components/ui/rows';
 import { cleanOptions, MAX_POLL_OPTION_LENGTH, MAX_POLL_OPTIONS } from '@/features/posts/logic';
 import { useTheme } from '@/theme/theme';
+import { AppModal } from '@/components/ui/AppModal';
 
 interface PollSheetProps {
   visible: boolean;
@@ -39,7 +40,7 @@ export function PollSheet({ visible, onClose, onSubmit }: PollSheetProps) {
   }
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+    <AppModal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
         <ScreenHeader close title={t('chat.poll.title')} onBack={onClose} />
         <ScrollView
@@ -83,7 +84,7 @@ export function PollSheet({ visible, onClose, onSubmit }: PollSheetProps) {
           <Button label={t('chat.send')} onPress={submit} />
         </ScrollView>
       </View>
-    </Modal>
+    </AppModal>
   );
 }
 

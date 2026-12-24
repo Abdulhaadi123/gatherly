@@ -10,10 +10,10 @@ import { ChoiceSheet } from '@/components/ui/ChoiceSheet';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { TextField } from '@/components/ui/TextField';
 import { ListRow, RowGroup } from '@/components/ui/rows';
-import { errorKey } from '@/features/auth/errors';
 import { useFriends } from '@/features/friends/queries';
 import { useMe } from '@/features/profile/queries';
 import { flattenPages } from '@/lib/paging';
+import { sayError } from '@/lib/say';
 import { useTheme } from '@/theme/theme';
 import { chatSource, MAX_GROUP_MEMBERS, MUTE_HOURS } from './logic';
 import {
@@ -42,11 +42,10 @@ export function ChatInfo({ chatId }: { chatId: string }) {
   const [sheet, setSheet] = useState<'mute' | 'add' | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const detail = chat.data;
-  const fail = (e: unknown) => Alert.alert(t(errorKey(e)));
 
   if (!detail) {
     return (
-      <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
+      <View style={[styles.root, { backgroundColor: colors.surface, paddingTop: insets.top }]}>
         <ScreenHeader title={t('chat.info')} />
         <ActivityIndicator color={colors.primary} style={styles.spinner} />
       </View>
@@ -61,7 +60,7 @@ export function ChatInfo({ chatId }: { chatId: string }) {
     .map((c) => ({ id: c.user.id, label: c.user.displayName }));
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
+    <View style={[styles.root, { backgroundColor: colors.surface, paddingTop: insets.top }]}>
       <ScreenHeader title={t('chat.info')} />
       <ScrollView
         contentContainerStyle={[
@@ -89,7 +88,9 @@ export function ChatInfo({ chatId }: { chatId: string }) {
           variant="secondary"
           icon={detail.muted ? 'notifications-outline' : 'notifications-off-outline'}
           label={t(detail.muted ? 'chat.unmute' : 'chat.mute')}
-          onPress={() => (detail.muted ? mute.mutate(null, { onError: fail }) : setSheet('mute'))}
+          onPress={() =>
+            detail.muted ? mute.mutate(null, { onError: sayError }) : setSheet('mute')
+          }
         />
 
         {group && detail.isAdmin ? (
@@ -107,7 +108,7 @@ export function ChatInfo({ chatId }: { chatId: string }) {
                 onPress={() =>
                   rename.mutate(name.trim(), {
                     onSuccess: () => setName(null),
-                    onError: fail,
+                    onError: sayError,
                   })
                 }
               />
@@ -123,7 +124,9 @@ export function ChatInfo({ chatId }: { chatId: string }) {
                 <ListRow
                   key={member.user.id}
                   title={member.user.displayName}
-                  subtitle={member.isAdmin ? t('circles.admin') : undefined}
+                  subtitle={
+                    member.isAdmin ? t(group ? 'circles.admin' : 'chat.role.host') : undefined
+                  }
                   last={index === all.length - 1}
                   onPress={() => {
                     const mine = member.user.id === me?.id;
@@ -138,7 +141,7 @@ export function ChatInfo({ chatId }: { chatId: string }) {
                             {
                               text: t('chat.removeMember'),
                               style: 'destructive' as const,
-                              onPress: () => remove.mutate(member.user.id, { onError: fail }),
+                              onPress: () => remove.mutate(member.user.id, { onError: sayError }),
                             },
                           ]
                         : []),
@@ -172,7 +175,7 @@ export function ChatInfo({ chatId }: { chatId: string }) {
                   onPress: () =>
                     remove.mutate(me.id, {
                       onSuccess: () => router.dismissTo('/(tabs)/chat' as Href),
-                      onError: fail,
+                      onError: sayError,
                     }),
                 },
               ])
@@ -186,7 +189,7 @@ export function ChatInfo({ chatId }: { chatId: string }) {
         title={t('chat.muteFor')}
         options={MUTE_HOURS.map((h) => ({ id: String(h), label: t(`chat.muteHours.${h}`) }))}
         selected={[]}
-        onChange={([hours]) => hours && mute.mutate(Number(hours), { onError: fail })}
+        onChange={([hours]) => hours && mute.mutate(Number(hours), { onError: sayError })}
         onClose={() => setSheet(null)}
       />
       <ChoiceSheet
@@ -199,7 +202,7 @@ export function ChatInfo({ chatId }: { chatId: string }) {
         onClose={() => {
           setSheet(null);
           if (picked.length === 0) return;
-          add.mutate(picked, { onSuccess: () => setPicked([]), onError: fail });
+          add.mutate(picked, { onSuccess: () => setPicked([]), onError: sayError });
         }}
       />
     </View>

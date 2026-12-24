@@ -13,7 +13,13 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "continue": "Continue",
-    "openPicture": "Open picture"
+    "openPicture": "Open picture",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "optional": "Optional",
+    "noMatches": "Nothing matches that search.",
+    "delete": "Delete",
+    "options": "Options"
   },
   "tabs": {
     "home": "Home",
@@ -23,23 +29,7 @@
     "profile": "Profile"
   },
   "header": {
-    "notifications": "Notifications",
-    "openProfile": "Open profile"
-  },
-  "comingSoon": {
-    "meet": {
-      "title": "Meet new people",
-      "body": "Swipe through people in your city. Coming in a later release."
-    },
-    "chat": {
-      "title": "Your conversations",
-      "body": "People, circles and events chats will appear here."
-    },
-    "profile": {
-      "title": "Your profile",
-      "body": "Photos, skills and settings will live here."
-    },
-    "phaseLabel": "Planned for phase {{phase}}"
+    "notifications": "Notifications"
   },
   "dev": {
     "apiStatus": "API connection",
@@ -62,7 +52,6 @@
     "code": "Enter the 6-digit code.",
     "birthdayFormat": "Use the format YYYY-MM-DD.",
     "age": "You must be 18 or older.",
-    "friendCode": "A friend code has 8 letters and numbers.",
     "passwordMismatch": "The passwords do not match.",
     "acceptTerms": "Please accept to continue."
   },
@@ -89,7 +78,7 @@
     "photo_limit": "You can add up to 6 photos.",
     "photo_too_large": "This photo is too large. Choose a smaller one.",
     "unsupported_image": "Use a JPEG, PNG or WebP photo.",
-    "upload_failed": "The photo could not be uploaded. Please try again.",
+    "upload_failed": "The file could not be uploaded. Please try again.",
     "birthday_locked": "Your birthday cannot be changed. Contact support.",
     "gender_locked": "Send a change request instead.",
     "request_pending": "You already have a pending request for this.",
@@ -104,8 +93,8 @@
     "circle_name_taken": "A circle with this name already exists in your city.",
     "too_many_pending": "You already have circles waiting for review. Please wait for them first.",
     "city_required": "Choose your city on your profile first.",
-    "invalid_photo_key": "This picture could not be used. Pick it again.",
-    "photo_not_uploaded": "The picture did not finish uploading. Try again.",
+    "invalid_photo_key": "This file could not be used. Pick it again.",
+    "photo_not_uploaded": "The upload did not finish. Try again.",
     "invalid_photo": "Use a JPEG, PNG or WebP picture within the size limit.",
     "circle_not_found": "This circle was not found.",
     "banned_from_circle": "You cannot join this circle.",
@@ -150,16 +139,94 @@
     "not_connected": "You can message people you are connected with.",
     "cannot_add_to_group": "You can add friends in your city.",
     "group_full": "This group is full.",
-    "not_chat_admin": "Only a group admin can do that."
+    "not_chat_admin": "Only a group admin can do that.",
+    "video_too_large": "Videos can be up to 50 MB. Choose a smaller one.",
+    "video_too_long": "Videos can be up to one minute long.",
+    "unsupported_video": "This video cannot be used. Choose an MP4 or MOV video.",
+    "invalid_video": "Use an MP4 or MOV video within the size limit.",
+    "photo_required": "Add a main photo first.",
+    "likes_used_up": "No likes left for now.",
+    "cannot_swipe_self": "That is your own profile.",
+    "boost_running": "Your profile is already featured.",
+    "boost_not_paid": "Buy a boost first.",
+    "distance_off": "Turn on “Share my distance” first.",
+    "premium_required": "Messaging before a match is part of Meet Premium.",
+    "messages_used_up": "You have used this month’s messages without matching.",
+    "travel_needs_premium": "Your free day of Travel Mode is over.",
+    "account_muted": "You cannot post or send messages for now.",
+    "photo_already_verified": "Your photo is already verified.",
+    "check_pending": "We are already checking your selfie.",
+    "no_main_photo": "Add a profile photo first.",
+    "face_check_limit": "You have tried a few times today. Please try again tomorrow.",
+    "trust_limit_reached": "You have scored 3 new people in the last 24 hours. Try again later.",
+    "cannot_score_self": "You cannot score yourself.",
+    "appeal_pending": "We already have your appeal and will answer by email.",
+    "nothing_to_appeal": "This account is not suspended or removed.",
+    "scored_by_events": "This host is scored by the people who come to their events.",
+    "invalid_time": "Check the start and end times: the event must be in the future and end after it starts.",
+    "invite_not_found": "This invitation is no longer there.",
+    "already_answered": "This request was already answered.",
+    "connection_not_found": "You are not connected any more.",
+    "no_password": "This account signs in without a password.",
+    "clip_limit": "You have added as many clips as one person can.",
+    "review_not_found": "This review is no longer here.",
+    "name_locked": "Ask for a name change instead.",
+    "game_not_found": "This game is no longer here.",
+    "game_already_open": "This challenge is already waiting in the chat.",
+    "challenges_used_up": "You have used today's challenges in group and event chats. They come back over 24 hours; Premium has no limit.",
+    "game_taken": "Somebody else was faster.",
+    "game_over": "This game is not open any more.",
+    "game_needs_group": "This game needs a group chat.",
+    "game_needs_players": "Wait until more people have joined.",
+    "not_game_host": "Only the person who opened the game can start it.",
+    "game_illegal_move": "That move is not allowed.",
+    "game_not_your_turn": "It is not your turn.",
+    "game_column_full": "This column is full.",
+    "game_line_taken": "This line is already drawn.",
+    "game_not_a_word": "This is not in the word list.",
+    "game_letter_used": "You already tried this letter.",
+    "game_roll_first": "Roll the die first.",
+    "game_not_your_tile": "You do not have that one.",
+    "game_cell_taken": "This square is taken.",
+    "game_one_line": "Lay the tiles in one line.",
+    "game_gap_in_word": "There is a gap in the word.",
+    "game_start_in_centre": "The first word goes over the star.",
+    "game_not_connected": "The word must touch another one.",
+    "game_bag_low": "Too few tiles are left to swap.",
+    "game_cue_place": "The white ball cannot go there.",
+    "game_drawing_full": "The drawing is full. Undo something first.",
+    "game_already_answered": "You already answered.",
+    "voice_full": "The room is full. Try again in a moment.",
+    "voice_removed": "An admin took you out of this room. Try again later.",
+    "voice_unavailable": "Voice rooms are not open yet.",
+    "voice_left": "That person is not in the voice room any more.",
+    "cannot_call": "You can only call people you are connected with.",
+    "call_over": "This call is over.",
+    "call_not_found": "This call is over.",
+    "gifs_unavailable": "GIFs are not available right now.",
+    "listing_not_found": "This item is no longer for sale.",
+    "too_many_listings": "You have too many items up. Remove one first.",
+    "own_listing": "This is your own item.",
+    "referral_not_found": "This invitation code is wrong or was already used. You can also go on without one.",
+    "cannot_compliment": "Compliments are for people who were at the event, for two weeks after it.",
+    "already_complimented": "You already said something nice to this person.",
+    "words_not_allowed": "Some of these words are not allowed here. Please change them.",
+    "busy": "Many people are here right now. Please try again in a moment.",
+    "slow_down": "That is a lot at once. Wait a moment before you write again.",
+    "other_city": "This is for people of another city.",
+    "not_circle_owner": "Only the owner of this circle can do that.",
+    "member_not_found": "This person is not there any more.",
+    "messages_after_match": "This person takes messages only after a match.",
+    "event_other_tier": "This event is only for members of a higher tier.",
+    "plan_closed": "This plan takes no more answers."
   },
   "welcome": {
-    "title": "Meet people in real life, not just online.",
-    "subtitle": "Plans, events and circles with people in your city who share what you love.",
+    "tagline": "Your city is more fun together",
+    "titleFirst": "Do more of what you love.",
+    "titleSecond": "With people nearby.",
+    "subtitle": "Plans, events and circles, a short walk from you.",
     "getStarted": "Get started",
-    "haveAccount": "I already have an account",
-    "pointPeople": "Make friends who live near you",
-    "pointEvents": "Join events and tickets in a few taps",
-    "pointCircles": "Find circles around your interests"
+    "haveAccount": "I already have an account"
   },
   "auth": {
     "google": "Continue with Google",
@@ -169,9 +236,8 @@
     "name": "Your name",
     "email": "Email",
     "password": "Password",
-    "passwordHint": "At least 8 characters. Avoid common passwords.",
+    "passwordHint": "Use at least 8 characters, and not a common one.",
     "or": "or",
-    "haveAccountSignIn": "I already have an account",
     "signInTitle": "Welcome back",
     "signIn": "Sign in",
     "forgotPassword": "Forgot your password?",
@@ -195,7 +261,12 @@
     "secureSubtitle": "Pick a password and confirm the last details.",
     "yourAccount": "Your account",
     "confirmPassword": "Confirm password",
-    "agreeTo": "I agree to the Terms, Community Guidelines and Privacy Policy."
+    "agreeTo": "I agree to the <terms>Terms</terms>, <guidelines>Community Guidelines</guidelines> and <privacy>Privacy Policy</privacy>.",
+    "namePlaceholder": "The name your friends use",
+    "emailPlaceholder": "you@example.com",
+    "passwordPlaceholder": "Create a password",
+    "confirmPlaceholder": "Enter it once more",
+    "basicsHint": "That is all we need for now. The rest of your profile comes later."
   },
   "pending": {
     "title": "Your profile is waiting for approval",
@@ -205,7 +276,9 @@
     "editProfile": "Edit profile",
     "confirmEmail": "Confirm your email",
     "check": "Check approval status",
-    "notYet": "Not approved yet. Your profile is still being reviewed. Please check again later."
+    "notYet": "Not approved yet. Your profile is still being reviewed. Please check again later.",
+    "pushOffer": "Turn on notifications and we will tell you when the review is done. (Optional)",
+    "pushOn": "Turn on notifications"
   },
   "verify": {
     "title": "Confirm your email",
@@ -216,17 +289,13 @@
     "sent": "A new code is on its way."
   },
   "profile": {
-    "about": "About",
     "canTeach": "I can teach",
     "wantToLearn": "I want to learn",
     "interests": "Interests",
-    "verified": "Verified",
-    "rating": "{{rating}} ({{count}} reviews)",
     "newNoRatings": "New, no ratings yet",
     "editProfile": "Edit profile",
     "addFriends": "Add friends",
     "verifyTitle": "Verify my photo",
-    "verifySoon": "Get a verified tick. Coming soon.",
     "shine": "Make your profile shine",
     "next": "Next: {{step}}",
     "steps": {
@@ -240,8 +309,28 @@
       "add_work": "Add your university or work",
       "add_interests": "Pick your interests"
     },
-    "myPosts": "My posts",
-    "myPostsHint": "See and remove what you wrote"
+    "joined": "Joined {{date}}",
+    "stats": {
+      "meetups": "meetups",
+      "plansCreated": "plans created",
+      "circles": "circles"
+    },
+    "postsAndComments": "Posts and comments",
+    "viewActivity": "View activity",
+    "activityTabs": {
+      "posts": "Posts",
+      "comments": "Comments"
+    },
+    "noPosts": "You have not posted anything yet.",
+    "noComments": "You have not commented on anything yet.",
+    "pictureComment": "A picture",
+    "aboutMe": "About me",
+    "plans": "Plans",
+    "hosted": "Hosted",
+    "noPostsTitle": "No posts to show yet",
+    "noCommentsTitle": "No comments to show yet",
+    "noPostsOf": "What they share with you will show up here.",
+    "noCommentsOf": "What they write where you can read it will show up here."
   },
   "edit": {
     "discardTitle": "Discard changes?",
@@ -251,44 +340,68 @@
     "photos": "Photos",
     "aboutYou": "About you",
     "displayName": "Name",
-    "nameAdminManaged": "Names can only be changed by our team.",
+    "nameAdminManaged": "You can ask our team to change your name.",
     "requestPending": "Change request pending",
     "requestNameChange": "Request a name change",
     "bio": "Bio",
-    "bioCount": "{{count}}/500",
-    "university": "University",
-    "workplace": "Workplace",
-    "city": "City",
+    "university": "University (optional)",
+    "workplace": "Workplace (optional)",
+    "city": "Location",
     "chooseCity": "Choose your city",
-    "birthday": "Birthday",
-    "birthdayLocked": "Your birthday is locked. Contact support to change it.",
-    "birthdayPrivate": "Private. Others only see a five-year age range. Can be set once.",
+    "birthday": "Date of birth",
+    "birthdayLocked": "Your exact date stays private. Contact support to correct it.",
+    "birthdayPrivate": "Private: others see only a five-year age range. Can be set once.",
     "gender": "Gender",
     "genders": {
       "MALE": "Male",
       "FEMALE": "Female",
       "OTHER": "Other"
     },
-    "genderLocked": "Gender is locked once set.",
+    "genderLocked": "Only you can see this. It is changed by our team.",
     "genderOnce": "You can set this once.",
     "requestGenderChange": "Request a gender change",
-    "skills": "Skills",
     "starters": "Conversation starters",
     "chooseQuestion": "Choose a question",
-    "addStarter": "Add a conversation starter",
+    "addStarter": "Answer a question",
     "yourAnswer": "Your answer",
-    "answerCount": "{{count}}/200",
     "pickInterests": "Pick up to 10 interests",
-    "tapToChoose": "Tap to choose"
+    "photosHelp": "Tap a photo to change it. Add up to six. Changing your main photo removes your verified tick.",
+    "managed": "Set by our team",
+    "bioExample": "What you are learning, or excited about.",
+    "universityExample": "Where you study or studied",
+    "workplaceExample": "Where you work",
+    "shownHint": "Shown on your profile. Share only what you are comfortable with.",
+    "required": "Required",
+    "shownAs": "Shown as age {{range}}",
+    "teachTitle": "What you can teach",
+    "teachHelp": "Up to 5. People who want to learn these can find you.",
+    "learnTitle": "What you want to learn",
+    "learnHelp": "Up to 5. Shown on your profile, so people can offer to help.",
+    "startersHelp": "Up to 3 answers, shown on your profile.",
+    "removePrompt": "Remove this answer",
+    "searchInterests": "Search interests",
+    "showMore": "Show more",
+    "sentRequests": "Sent requests",
+    "sentRequestsHint": "See or cancel the requests you are waiting on.",
+    "searchCities": "Search cities"
   },
   "photos": {
     "makeMain": "Make main photo",
     "remove": "Remove photo",
     "options": "Photo options",
     "add": "Add a photo",
-    "addShort": "Add",
+    "addShort": "Add photo",
     "main": "MAIN",
-    "count": "{{count}} of {{max}} photos. Changing your main photo removes your verified tick."
+    "nextIdea": "Next photo idea",
+    "progress": "{{count}}/{{max}} photos",
+    "ideas": [
+      "A clear picture of your face.",
+      "Doing something you love.",
+      "Somewhere you keep going back to.",
+      "Something you made or are learning.",
+      "A day out with your usual people.",
+      "The thing people ask you about."
+    ]
   },
   "request": {
     "sentTitle": "Request sent",
@@ -313,16 +426,19 @@
     "friends": "Friends",
     "addTitle": "Add friends",
     "yourCode": "Your friend code",
-    "validDays": "Valid for {{count}} more day(s)",
     "copy": "Copy code",
     "copied": "Copied",
-    "share": "Share",
+    "share": "Share code",
     "shareMessage": "Add me on Gatherly with my friend code: {{code}}",
-    "findTitle": "Find a friend",
-    "theirCode": "Their code",
+    "theirCode": "Friend's code",
     "find": "Find friend",
     "cancel": "Cancel request",
-    "remove": "Remove"
+    "remove": "Remove",
+    "addIntro": "Give your code to someone you know, or type theirs.",
+    "validity": "It works for 3 days after you copy or share it.",
+    "haveCode": "Have a friend's code?",
+    "codeHint": "8 letters and numbers. The dash is added for you.",
+    "limitsNote": "Your connection limits and privacy settings still apply."
   },
   "connections": {
     "title": "Connections",
@@ -346,7 +462,6 @@
     "block": "Block",
     "blockTitle": "Block {{name}}?",
     "blockBody": "They will not be able to see your profile or contact you, and any connection is removed.",
-    "reported": "Thanks. Our team will look into it.",
     "more": "More options",
     "notFound": "This profile is not available.",
     "reportTitle": "Why are you reporting?",
@@ -358,7 +473,13 @@
       "underage": "Seems under 18",
       "scam": "Scam or asking for money",
       "other": "Something else"
-    }
+    },
+    "connectFirst": "Connect with {{name}} first, then you can send a message.",
+    "ratedBy_one": "Rated by {{count}} person",
+    "ratedBy_other": "Rated by {{count}} people",
+    "ratedBy": "Rated by {{count}} people",
+    "verifiedMember": "Verified member",
+    "reported": "Thanks. Our team will look into it."
   },
   "notifications": {
     "title": "Notifications",
@@ -477,6 +598,57 @@
       },
       "event_refund_sent": {
         "title": "Your refund for {{name}} has been sent"
+      },
+      "meet_match": {
+        "title": "You and {{person}} matched",
+        "body": "Say hello."
+      },
+      "meet_like": {
+        "title": "Someone liked you on Meet",
+        "body": "Open Meet to find out more."
+      },
+      "photo_verified": {
+        "title": "Your photo is verified",
+        "body": "The tick now shows on your profile."
+      },
+      "photo_verification_rejected": {
+        "title": "We could not verify your photo"
+      },
+      "account_warning": {
+        "title": "A warning about your account"
+      },
+      "account_muted": {
+        "title": "You cannot post or send messages for now"
+      },
+      "plan_comment": {
+        "title": "{{person}} commented on your plan",
+        "body": "{{name}}"
+      },
+      "plan_reply": {
+        "title": "{{person}} replied to your comment",
+        "body": "{{name}}"
+      },
+      "chat_small_group": {
+        "title": "You are in a new small group",
+        "body": "A few people near your age in your city. Say hello."
+      },
+      "event_compliment": {
+        "title": "Somebody you met at an event paid you a compliment"
+      },
+      "listing_approved": {
+        "title": "{{name}} is now for sale",
+        "body": "People in your city can see it in Thrift."
+      },
+      "listing_rejected": {
+        "title": "{{name}} was not approved"
+      },
+      "weekly_recap": {
+        "title": "Your weekly recap is ready",
+        "body": "See how the week went in your city."
+      },
+      "circle_admin": {
+        "title": "You now help run {{name}}",
+        "body": "You can let people in and look after what is posted."
       }
     },
     "preferences": "Notification settings",
@@ -487,7 +659,9 @@
       "connection": "Connection",
       "account": "Account",
       "event": "Event",
-      "chat": "Chat"
+      "chat": "Chat",
+      "thrift": "Thrift",
+      "news": "News"
     }
   },
   "settings": {
@@ -564,7 +738,6 @@
     "childSafety": "Report a child safety concern",
     "suggest": "Suggest a feature",
     "contactSupport": "Email support",
-    "grow": "Help Gatherly grow",
     "inviteFriend": "Invite a friend",
     "privacy": "Privacy",
     "privacyItems": {
@@ -574,23 +747,27 @@
       },
       "smallGroupActivities": {
         "title": "Small-group activities",
-        "body": "Join small groups of people near your age in your city."
+        "body": "Get put together with a few people your age in your city, with something to do."
       },
       "readReceipts": {
         "title": "Read receipts",
-        "body": "Let people know when you have read their message."
+        "body": "Let people know when you have read their message. Switched off, you do not see it from them either."
       },
       "showActiveStatus": {
         "title": "Show active status",
-        "body": "Show when you were last active."
+        "body": "Your connections see in Chat when you are here. Switched off, you do not see who is here either."
       },
       "activityToFriends": {
         "title": "Activity shared with friends",
-        "body": "Let friends see events and circles you join."
+        "body": "Friends see on their Home when you join a circle or an event."
       },
       "weeklyRecap": {
         "title": "Weekly recap",
-        "body": "A summary of your week on Gatherly."
+        "body": "A look back at your city every Monday, where you may be named among the most active."
+      },
+      "messagesBeforeMatch": {
+        "title": "Messages before a match",
+        "body": "Premium members can write to you when they like you on Meet."
       }
     },
     "accountEnd": "Account",
@@ -600,11 +777,29 @@
     "deactivateTitle": "Deactivate your account?",
     "deactivateBody": "You will be signed out and hidden from others. Signing in again reactivates it.",
     "deleteAccount": "Delete account",
-    "deleteBody": "This permanently erases your profile, photos, connections and messages. It cannot be undone. Enter your password to continue.",
+    "deleteBody": "This permanently erases your profile, photos, posts and friends. Messages you sent stay in other people's chats without your name. It cannot be undone. Enter your password to continue.",
     "deleteConfirmTitle": "Delete your account forever?",
     "deleteConfirmBody": "Everything will be erased and you will not be able to get it back.",
     "deleteForever": "Delete forever",
-    "activityContent": "Activity and content"
+    "activityContent": "Activity and content",
+    "verifyHint": "Get a verified tick on your profile.",
+    "contactModerator": "Contact a moderator",
+    "emailNote": "These only change email. Push and in-app notifications stay as they are.",
+    "payments": "Payments",
+    "meetPlans": "Meet plans",
+    "meetPlansHint": "See the plans, subscribe or restore",
+    "boostHint": "A one-time {{hours}}-hour boost in Meet",
+    "terms": "Terms of Service",
+    "privacyPolicy": "Privacy Policy",
+    "guidelines": "Community Guidelines",
+    "phoneLanguage": "Same as the phone",
+    "everywhere": {
+      "action": "Log out on every device",
+      "hint": "Lost a phone, or signed in somewhere you no longer use? This closes your account everywhere, here too.",
+      "title": "Log out everywhere?",
+      "body": "You will need your password to sign in again, on this phone too."
+    },
+    "contactModeratorHint": "In private: only moderators read it."
   },
   "onboarding": {
     "tagline": "A little about you.",
@@ -619,9 +814,8 @@
     "birthdayRequired": "Choose your birthday.",
     "genderPrivate": "Private. Cannot be changed after saving.",
     "genderRequired": "Choose your gender.",
-    "terms": "Please read our Terms of Service.",
+    "terms": "Please read our <terms>Terms of Service</terms>.",
     "signedInAs": "Signed in as {{email}}.",
-    "notYou": "Not you? Log out",
     "teachTitle": "What can you teach?",
     "teachSubtitle": "Anything you know well enough to show someone. Guitar, Excel, or a language. Pick up to 5.",
     "learnTitle": "What do you want to learn?",
@@ -640,18 +834,29 @@
     "selectCity": "Select city",
     "cityRequired": "Choose your city.",
     "photoTitle": "Add a profile photo",
-    "photoSubtitle": "Use a clear, real photo of you.",
+    "photoSubtitle": "Use a <strong>clear, real photo</strong> of you.",
     "addPhoto": "Add profile photo",
     "addPhotoHint": "Choose a clear, real photo of yourself.",
     "changePhoto": "Change photo",
     "required": "REQUIRED",
-    "photoRequired": "Add a profile photo to continue.",
+    "photoRequired": "Add a profile photo before you finish.",
     "photoMore": "You can add more photos later from your profile.",
     "finish": "Finish onboarding",
     "sendTitle": "Send your profile for review?",
-    "sendBody": "A moderator reviews every profile. Photos or names that seem fake are declined.",
+    "sendBody": "A moderator reviews every profile. Photos or names that seem fake are declined. You cannot edit your profile until the review is done.",
     "goBack": "No, go back",
-    "sendIt": "Yes, send it"
+    "sendIt": "Yes, send it",
+    "chooseBirthday": "Choose your birthday",
+    "useMyLocation": "Use my current location",
+    "noCityNear": "We are not in a city near you yet. Choose the closest one from the list.",
+    "locationDenied": "Your phone does not share its location with us. Choose your city from the list.",
+    "locationFailed": "We could not find your location. Choose your city from the list.",
+    "leaveTitle": "Leave sign-up for now?",
+    "leaveBody": "What you typed on these steps is not saved yet. You can sign in again and start over.",
+    "stay": "No, stay here",
+    "city": "City",
+    "referral": "A friend's invitation code",
+    "referralHint": "With it you do not have to wait for a review."
   },
   "discover": {
     "title": "Discover",
@@ -660,17 +865,10 @@
       "events": "Events",
       "circles": "Circles",
       "thrift": "Thrift"
-    },
-    "soon": {
-      "thrift": {
-        "title": "Thrift is on the way",
-        "body": "Things people near you are selling will show up here."
-      }
     }
   },
   "createMenu": {
     "title": "Create",
-    "soon": "Soon",
     "plan": {
       "title": "Plan",
       "body": "Get a few people together"
@@ -694,8 +892,7 @@
   },
   "circles": {
     "suggested": "Suggested for you",
-    "filter": "Filter by category",
-    "allCategories": "All categories",
+    "allCategories": "All circles",
     "yourCircles": "Your circles",
     "emptyTitle": "No circles here yet",
     "emptyBody": "Be the first to start one for this interest.",
@@ -736,35 +933,18 @@
     "pendingRequests_one": "{{count}} person wants to join",
     "pendingRequests": "{{count}} people want to join",
     "tabs": {
-      "main": "Main",
       "posts": "Posts",
       "events": "Events",
       "about": "About",
-      "voice": "Voice room"
+      "voice": "Voice room",
+      "main": "Main"
     },
-    "soon": {
-      "posts": {
-        "title": "Posts are on the way",
-        "body": "What members share in this circle will show up here."
-      },
-      "events": {
-        "title": "Events are on the way",
-        "body": "Events hosted by this circle will show up here."
-      },
-      "voice": {
-        "title": "Voice rooms are on the way",
-        "body": "Members will be able to talk here."
-      }
-    },
-    "since": "Since {{date}}",
-    "about": "About",
     "runBy": "Run by",
     "people": "People",
     "owner": "Owner",
     "admin": "Admin",
     "showMorePeople": "Show more people",
     "photos": "Photos",
-    "photosEmpty": "Photos from past events will appear here.",
     "welcomeTitle": "Welcome in!",
     "welcomeBody": "You are now part of {{name}}. Bring a friend along.",
     "shareOutside": "Share outside Gatherly",
@@ -823,13 +1003,39 @@
       "upcomingEmpty": "No upcoming events yet.",
       "past": "Past events",
       "pastEmpty": "No past events yet."
+    },
+    "options": "Circle options",
+    "thisWeek": "This week in {{city}}",
+    "menuBody": "What would you like to do?",
+    "since": "Since {{date}}",
+    "chat": "Chat",
+    "writePost": "Write a post…",
+    "planHere": "Make a plan in this circle",
+    "members": "Members",
+    "searchMembers": "Search members",
+    "edit": {
+      "title": "Edit circle",
+      "approval": "Ask before people join",
+      "approvalHint": "When you turn this off, whoever is waiting is let in."
+    },
+    "manage": {
+      "actions": "What to do about {{name}}",
+      "makeAdmin": "Make an admin",
+      "dropAdmin": "No longer an admin",
+      "remove": "Remove from circle",
+      "removeTitle": "Remove {{name}}?",
+      "removeBody": "They cannot come back until you let them. They are not told.",
+      "removed": "Removed people",
+      "nobodyRemoved": "Nobody was removed from this circle.",
+      "letBack": "Let back"
     }
   },
   "home": {
     "greeting": {
       "morning": "Good morning,",
       "afternoon": "Good afternoon,",
-      "evening": "Good evening,"
+      "evening": "Good evening,",
+      "night": "Up late,"
     },
     "friendsPlan": {
       "title": "Plan something with your friends",
@@ -846,6 +1052,10 @@
       "title": "It is quiet here",
       "body": "Posts from people in your city will show up here.",
       "action": "Write the first post"
+    },
+    "friendActivity": {
+      "circle": "{{person}} <did>just joined</did>",
+      "event": "{{person}} <did>is going to</did>"
     }
   },
   "posts": {
@@ -854,10 +1064,9 @@
     "newHere": "New here",
     "onlyYouSeeNameComment": "Only you see your name",
     "onlyYouSeeName": "only you see your name",
-    "options": "Options",
+    "options": "Post options",
     "delete": "Delete post",
-    "deleteTitle": "Delete this post?",
-    "deleteBody": "It will disappear for everyone.",
+    "deleteBody": "It goes for everybody. If people have commented, their comments stay and your name and pictures go.",
     "deleteComment": "Delete comment",
     "report": "Report",
     "reportTitle": "Why are you reporting this?",
@@ -876,9 +1085,7 @@
     "share": "Share",
     "shareEmpty": "Have a look at this post on Gatherly.",
     "global": "Shown in other cities too",
-    "writePrompt": "Write a post…",
     "emptyCircle": "Ask something, share an idea, or suggest doing something together.",
-    "showMore": "Show more posts",
     "sort": {
       "recommended": "Recommended",
       "latest": "Latest"
@@ -919,15 +1126,17 @@
       "postTo": "Post to",
       "activityFeed": "Activity feed",
       "anonymous": "Post anonymously",
-      "anonymousHint": "Other people will not see your name or photo.",
       "global": "Show in other cities",
-      "globalHint": "People who switch on posts from other cities will see it.",
-      "empty": "Write something, add a picture or add a poll.",
+      "empty": "Write something, add a picture, a video or a poll.",
       "tooLong": "A post can be up to 5000 characters.",
       "pollNeedsTwo": "A poll needs at least two options.",
       "pollDuplicates": "Each poll option must be different.",
       "intro": "Share an update",
-      "postingTo": "Posting to {{target}}"
+      "postingTo": "Posting to {{target}}",
+      "addVideo": "Add a video",
+      "changeVideo": "Change video",
+      "removeVideo": "Remove video",
+      "videoChosen": "Video attached"
     },
     "likeCount_one": "{{count}} like",
     "likeCount": "{{count}} likes",
@@ -939,7 +1148,50 @@
     "moreReplies": "Show more replies",
     "replyingTo": "Replying to {{name}}",
     "cancelReply": "Cancel reply",
-    "replyPlaceholder": "Write a reply"
+    "replyPlaceholder": "Write a reply",
+    "playVideo": "Play video",
+    "reportPost": "Report post",
+    "reportPostBody": "Send this post to our team to look at?",
+    "sharedClip": "Shared a clip",
+    "sharedPhoto": "Shared a picture",
+    "short": {
+      "minutes": "{{count}}m",
+      "hours": "{{count}}h",
+      "days": "{{count}}d"
+    },
+    "clip": {
+      "mute": "Turn sound off",
+      "unmute": "Turn sound on",
+      "playOrPause": "Play or pause",
+      "failed": "This clip could not be played.",
+      "report": "Report clip",
+      "remove": "Remove clip",
+      "removeBody": "It will disappear for everyone."
+    },
+    "pinned": "Pinned post",
+    "note": {
+      "close": "Close the note",
+      "body": "Pin something on the circle’s noticeboard.",
+      "placeholder": "Write a note…"
+    },
+    "edited": "Edited",
+    "takeDownBody": "It is taken out of your circle for everybody.",
+    "edit": {
+      "title": "Edit post",
+      "words": "Your words",
+      "note": "Whoever sees this post can also read what it said before."
+    },
+    "optionsBody": "What would you like to do with it?",
+    "nothingLeft": "Its author took this post away.",
+    "history": {
+      "title": "What it said before",
+      "first": "First",
+      "between": "Later",
+      "now": "Now",
+      "noWords": "No words, only the picture or poll."
+    },
+    "commentCount_one": "{{count}} comment",
+    "commentCount": "{{count}} comments"
   },
   "plans": {
     "title": "Plan",
@@ -954,7 +1206,6 @@
     "bringing_one": "Bringing {{count}} friend",
     "bringing": "Bringing {{count}} friends",
     "exactPlace": "The exact place is shared with the people who are let in.",
-    "madeBy": "Made by",
     "comingWith": "Coming with them",
     "whoIsIn": "Who is in",
     "askToJoin": "Ask to join",
@@ -964,10 +1215,6 @@
     "declined": "This plan is not taking you this time.",
     "over": "This plan is over.",
     "cancelled": "This plan was cancelled.",
-    "cancel": "Cancel plan",
-    "cancelTitle": "Cancel this plan?",
-    "cancelBody": "It will disappear for everyone.",
-    "keep": "Keep it",
     "seeRequests_one": "{{count}} person wants to join",
     "seeRequests": "{{count}} people want to join",
     "requestsTitle": "Join requests",
@@ -1079,7 +1326,9 @@
       "join": "I'm in",
       "details": "Tap for details",
       "interested": "{{count}} interested",
-      "again": "Show skipped plans again"
+      "again": "Show skipped plans again",
+      "see": "Open it to see the whole plan and answer when you are interested.",
+      "first": "Be the first to join"
     },
     "about": {
       "coffee": "Talk over a cup",
@@ -1111,7 +1360,49 @@
       "football": "A game of football",
       "gym": "A gym session",
       "book_club": "Reading and talking"
-    }
+    },
+    "shared": "Shared a plan",
+    "responses_one": "{{count}} response",
+    "responses": "{{count}} responses",
+    "firstToRespond": "Nobody has answered yet",
+    "joinPlan": "Join plan",
+    "my": {
+      "author": "See answers",
+      "requested": "Asked to join",
+      "joined": "You're in",
+      "declined": "Not this time"
+    },
+    "when": "WHEN",
+    "where": "WHERE",
+    "openForResponses": "Open for answers",
+    "askHint": "Ask here before you ask to join. The host picks who comes along.",
+    "hideResponses": "Hide comments",
+    "showResponses": "Show comments",
+    "showComments_one": "Show {{count}} comment",
+    "showComments": "Show {{count}} comments",
+    "moreComments": "Show more comments",
+    "noComments": "No comments yet.",
+    "commentPlaceholder": "Ask about this plan...",
+    "hostConfirms": "{{name}} picks who joins",
+    "sendToFriend": "Send this plan to a friend",
+    "report": "Report plan",
+    "options": "Plan options",
+    "optionsBody": "What would you like to do with it?",
+    "delete": "Delete plan",
+    "deleteTitle": "Delete this plan?",
+    "deleteBody": "It goes from your profile and from everybody's list of plans.",
+    "changeCover": "Change picture",
+    "placeOpen": "Not decided yet",
+    "alone": "Coming alone",
+    "closed": "Closed for answers",
+    "close": "Stop answers",
+    "reopen": "Open again",
+    "groupHint": "Pick who joins, and your private group starts. You can let in more people later.",
+    "createGroup": "Start the group",
+    "shareWithFriend": "Send to a friend",
+    "answerPlaceholder": "Answer the comments...",
+    "view": "See the plan",
+    "groupOn": "Your group is on. You can still let in more people."
   },
   "search": {
     "open": "Search",
@@ -1134,9 +1425,11 @@
     },
     "within": {
       "plans": "Search plans",
-      "circles": "Search circles"
+      "circles": "Search circles",
+      "events": "Search events"
     },
-    "explore": "Explore topics"
+    "explore": "Explore topics",
+    "byArea": "Browse by area"
   },
   "saved": {
     "title": "Saved",
@@ -1162,7 +1455,9 @@
     "count": "Saved items",
     "currentView": "Showing",
     "nothingTitle": "Nothing saved yet",
-    "explore": "Explore circles"
+    "explore": "Explore circles",
+    "save": "Save",
+    "saved": "Saved"
   },
   "myContent": {
     "title": "My content",
@@ -1173,9 +1468,9 @@
       "events": "Events"
     },
     "empty": {
-      "plans": "You have not made a plan yet.",
-      "circlePosts": "You have not posted in a circle yet.",
-      "feedPosts": "You have not posted on the feed yet."
+      "plans": "No plans so far",
+      "circlePosts": "No circle posts so far",
+      "feedPosts": "No posts so far"
     },
     "introTitle": "Everything you made",
     "introBody": "Look over, open or remove what you have posted.",
@@ -1185,6 +1480,28 @@
       "events": "Events you have hosted.",
       "circlePosts": "Posts you wrote inside circles.",
       "feedPosts": "Updates you posted to the home feed."
+    },
+    "titles": {
+      "plans": "My plans",
+      "circlePosts": "My circle posts",
+      "feedPosts": "My posts"
+    },
+    "lead": {
+      "plans": "The plans you posted, together in one list.",
+      "circlePosts": "Look over or delete what you wrote in circles.",
+      "feedPosts": "Look over or delete what you posted on the home feed."
+    },
+    "emptyBody": {
+      "plans": "The plans you post are listed here.",
+      "circlePosts": "What you write in circles is listed here.",
+      "feedPosts": "What you post on the home feed is listed here."
+    },
+    "onTheFeed": "On the home feed",
+    "kind": {
+      "post": "Post",
+      "picture": "Picture",
+      "video": "Video",
+      "poll": "Poll"
     }
   },
   "activity": {
@@ -1199,30 +1516,32 @@
       "plans": "Plans you ask to join will show up here.",
       "circles": "Circles you join will show up here."
     },
-    "subtitle": "Circles, liked posts and plans",
+    "subtitle": "Events, circles and photos",
     "private": "Private",
     "stats": {
       "events": "Events",
       "circles": "Circles",
       "people": "People",
       "photos": "Photos"
+    },
+    "people": "Your people",
+    "closest": "You write most with",
+    "messages_one": "{{count}} message",
+    "messages": "{{count}} messages",
+    "role": {
+      "member": "Member",
+      "admin": "Admin",
+      "owner": "Owner"
     }
   },
   "events": {
     "title": "Event",
     "free": "Free",
-    "from": "From {{price}}",
-    "going_one": "{{count}} going",
-    "going": "{{count}} going",
     "topHosts": "Top-rated hosts",
     "showMore": "Show more events",
     "tickets": "Tickets",
     "hostedBy": "Hosted by",
-    "until": "Until",
     "venueHidden": "The exact place is shown once your seat is confirmed.",
-    "places_one": "{{count}} place",
-    "places": "{{count}} places",
-    "noLimit": "No limit on places",
     "coHosts": "Co-hosts",
     "about": "About this event",
     "postedIn": "Posted in {{name}}",
@@ -1242,7 +1561,7 @@
     "stars_one": "{{count}} star",
     "stars": "{{count}} stars",
     "rated": "Thank you for rating.",
-    "over": "This event is over.",
+    "over": "This event is over",
     "askRefund": "Ask for a refund",
     "cancelledNote": "This event was cancelled.",
     "youAreGoing": "You are going.",
@@ -1253,28 +1572,23 @@
     "receiptRejected": "Your receipt could not be confirmed. Send it again.",
     "pay": "Pay {{price}}",
     "declined": "The host could not give you a seat.",
-    "refunded": "Your money was refunded.",
     "closed": "Registration is closed.",
     "left_one": "{{count}} left",
     "left": "{{count}} left",
     "full": "Full",
     "requestTicket": "Request ticket",
-    "askToJoin": "Ask to join",
-    "rsvp": "I am going",
     "noGuests": "No one here yet.",
     "owed": "Owed to you",
     "paidOut": "Sent to you so far: {{amount}}",
     "makeInCircle": "Host an event in this circle",
     "status": {
-      "PUBLISHED": "Open",
-      "CANCELLED": "Cancelled",
-      "ENDED": "Ended"
+      "CANCELLED": "Cancelled"
     },
     "category": {
       "SOCIAL": "Social",
       "GAMES": "Games",
-      "FOOD_DRINK": "Food and drink",
-      "ARTS_CRAFTS": "Arts and crafts",
+      "FOOD_DRINK": "Food & drink",
+      "ARTS_CRAFTS": "Arts & crafts",
       "SPORTS": "Sports",
       "OUTDOORS": "Outdoors",
       "LEARNING": "Learning",
@@ -1305,7 +1619,9 @@
     "empty": {
       "all": "No events coming up yet.",
       "going": "Events you sign up for show up here.",
-      "past": "No past events."
+      "past": "No past events.",
+      "search": "Nothing matches that search.",
+      "goingTitle": "Nothing planned yet"
     },
     "ticketTabs": {
       "going": "Going",
@@ -1349,70 +1665,48 @@
     },
     "payoutAccount": {
       "title": "Payout account",
-      "intro": "Where we send your share after an event. You get 85% of each ticket.",
+      "intro": "Where we send your share after an event: 85% of each ticket. It never appears on the event page.",
       "current": "Now: {{title}}, ending {{last4}}",
-      "method": {
-        "BANK": "Bank",
-        "WALLET": "Mobile wallet"
-      },
       "accountTitle": "Account holder's name",
       "number": "Account number or IBAN",
-      "invalid": "Enter the name and number."
+      "invalid": "The account number has 6 to 34 letters and numbers.",
+      "provider": "Bank or wallet",
+      "providerExample": "For example: Meezan Bank",
+      "accountTitleExample": "The name the account is in",
+      "privacy": "Kept encrypted. Only our payments team can read it.",
+      "save": "Save payout account"
     },
     "create": {
-      "title": "Host an event",
-      "stepOf": "Step {{current}} of {{total}}",
-      "steps": {
-        "basics": {
-          "title": "What is it?",
-          "subtitle": "A picture, a name and what will happen."
-        },
-        "when": {
-          "title": "When and where?",
-          "subtitle": "The exact place stays private."
-        },
-        "rules": {
-          "title": "Who can come?",
-          "subtitle": "Set the places and, if you like, tickets."
-        }
-      },
+      "title": "Create event",
       "addCover": "Add a cover picture",
       "changeCover": "Change cover picture",
       "name": "Event name",
-      "description": "What will happen?",
-      "noBank": "Do not write bank details here.",
+      "description": "Description",
+      "noBank": "Say what to expect and what to bring. Never write bank or wallet details here.",
       "category": "Category",
-      "day": "Day",
-      "chooseDay": "Choose a day",
-      "time": "Start time",
-      "length": "How long?",
-      "area": "Area",
-      "areaHint": "Everyone can see this.",
+      "chooseDay": "Choose date",
+      "area": "Nearby town or area",
+      "areaHint": "Everyone sees this before joining.",
       "venue": "Exact place",
-      "venueHint": "Only people with a confirmed seat see this.",
-      "who": "Open to",
-      "whoFixed": "This cannot be changed later.",
-      "capacity": "Places (optional)",
+      "venueHint": "Shown only to people with a confirmed seat.",
+      "who": "Who can attend?",
+      "whoFixed": "Fixed once published. It applies to the person joining.",
+      "capacity": "RSVP limit",
       "capacityHint": "Leave empty for no limit.",
-      "cutoff": "Registration closes before the start by",
-      "approval": "Approve people before they join",
-      "approvalHint": "You answer each request.",
-      "tickets": "Tickets",
+      "cutoff": "Registration closes",
+      "approvalHint": "You choose who gets in; only they can pay. Payments are checked either way.",
       "ticketLabel": "Ticket name",
-      "price": "Price (Rs)",
-      "quantity": "How many (optional)",
+      "price": "Total price (min. Rs {{price}})",
+      "quantity": "How many",
       "removeTicket": "Remove ticket",
-      "addTicket": "Add a paid ticket",
+      "addTicket": "Add option",
       "standard": "Standard ticket",
-      "conduct": "I will follow the host code of conduct and refund people if the event does not happen.",
+      "conduct": "I will run this event as described and treat everyone who comes with respect.",
       "publish": "Publish event",
-      "payoutTitle": "Payout account needed",
-      "payoutBody": "Add where we should send your earnings before selling tickets.",
+      "payoutTitle": "Set up your payouts",
       "coverRequired": "Add a cover picture.",
       "titleRequired": "Give the event a name.",
-      "descriptionRequired": "Say what will happen (at least 10 characters).",
-      "categoryRequired": "Choose a category.",
-      "timeRequired": "Choose the day and time.",
+      "timeRequired": "Choose the start date and time.",
       "timePast": "Choose a time in the future.",
       "areaRequired": "Add the area.",
       "venueRequired": "Add the exact place.",
@@ -1420,39 +1714,103 @@
       "ticketName": "Name every ticket.",
       "ticketPrice": "A ticket costs at least Rs 300.",
       "conductRequired": "Accept the host code of conduct.",
-      "ticketsHint": "Leave empty for a free event. A ticket costs at least Rs {{price}}.",
       "minutes": "{{count}} min",
-      "hours_one": "{{count}} hour",
-      "hours": "{{count}} hours",
       "duplicate": "Duplicate a past event",
-      "circle": "Post in a circle (optional)",
+      "circle": "Host this in",
       "noCircle": "No circle",
-      "coHosts": "Co-hosts (optional)",
-      "coHostsHint": "Choose from your connections",
       "coHostCount_one": "{{count}} co-host",
-      "coHostCount": "{{count}} co-hosts"
+      "coHostCount": "{{count}} co-hosts",
+      "subtitle": "Bring people together. Fill in the details below.",
+      "cover": "Cover picture",
+      "nameExample": "Chess at Company Bagh",
+      "dateAndTime": "Date and time",
+      "startDate": "Start date",
+      "startTime": "Start time",
+      "endDate": "End date",
+      "endTime": "End time",
+      "chooseTime": "Choose time",
+      "preview": "Schedule preview",
+      "previewEmpty": "Choose a date and time to see the schedule here.",
+      "areaExample": "Gulgasht, Cantt, Model Town…",
+      "venueExample": "Cafe name, street",
+      "circleHint": "Pick one circle to file the event under. Everyone can still see it. Post each event once.",
+      "chooseCircle": "Choose a circle",
+      "descriptionExample": "The mood, who should come, what to bring.",
+      "skill": "Skill",
+      "searchSkills": "Search skills",
+      "noSkill": "No particular skill",
+      "moreSkills": "Show more skills",
+      "coHostsAbout": "Optional. Their name and access appear only after they accept. Ticket earnings go to you; share them as you agree.",
+      "inviteCoHosts": "Invite co-hosts",
+      "cutoffHint": "Hours before the start. Empty means 4; 0 means at the start.",
+      "unlimited": "No limit",
+      "approvalOn": "Approve people before they join (on)",
+      "approvalOff": "Approve people before they join (off)",
+      "paid": "Paid event",
+      "paidHint": "Turn on to set a ticket price. We collect the money for you.",
+      "priceExample": "For example: 2500",
+      "moreTickets": "More ticket options",
+      "moreTicketsHint_one": "Optional. Up to {{count}} more. One left empty is ignored; one you start must be finished.",
+      "moreTicketsHint": "Optional. Up to {{count}} more. One left empty is ignored; one you start must be finished.",
+      "changePayout": "Change payout account",
+      "payoutNeeded": "Save your payout account first.",
+      "agreement": "Ticket host agreement",
+      "conductTitle": "Host code of conduct",
+      "startNew": "Create a new event",
+      "endRequired": "Choose when it ends.",
+      "endBeforeStart": "End after the start.",
+      "tooLong": "An event can run for at most 7 days.",
+      "cutoffInvalid": "Registration closes 0 to 72 hours before the start.",
+      "categoryRequired": "Choose a category.",
+      "discardTitle": "Leave without publishing?",
+      "discardBody": "What you have filled in will be lost.",
+      "discard": "Leave",
+      "startTitle": "Create an event",
+      "choosePast": "Choose your past event",
+      "noPast": "You have no finished events to copy yet.",
+      "duplicateHint": "Start from an event you hosted before, then give it a new place, day and time.",
+      "ticketHint": "It starts as a standard ticket; name it as you like.",
+      "priceHint": "What one of these costs.",
+      "terms": {
+        "described": "I will run this event as described and follow the host code of conduct. Buyers can be refunded if it is cancelled, does not happen or was badly misdescribed.",
+        "fee": "Buyers pay Gatherly, and Gatherly keeps 15%.",
+        "payout": "My 85% can be sent to me 24 hours after the event ends, as long as nothing about it is being refunded.",
+        "hold": "If the event is cancelled or someone asks for a refund, its money waits until that is settled. I may be asked to show that it took place as described.",
+        "share": "Ticket money goes to the main host. Co-hosts can agree how to share it.",
+        "outside": "Never take payment for an event outside the app. Your account can be banned for it."
+      },
+      "featured": "Want this featured?",
+      "featuredBody": "Featured events come first in the list. Tell our team about yours.",
+      "featuredWrite": "Write to us"
     },
     "featured": "Featured",
     "upcoming": "Upcoming events",
-    "mine": "My events",
     "seeAll": "See all",
     "moreFromHost": "More from this host",
     "invite": {
       "action": "Ask someone to come",
-      "sent": "Invitation sent."
+      "sent": "Invitation sent.",
+      "hint": "Events are better with a friend. Send it in a tap."
     },
     "photos": {
-      "title": "Photos",
+      "title": "Photo wall",
       "add": "Add a picture",
       "remove": "Remove picture",
       "none": "Pictures from this circle's events will show up here.",
       "submit": "Submit a picture",
       "whichEvent": "Which event was it from?",
-      "attendFirst": "Come to one of this circle's events first, then add your pictures."
+      "attendFirst": "Come to one of this circle's events first, then add your pictures.",
+      "label": "Memories",
+      "about": "The host and guests can add pictures. They also show up in the feed.",
+      "emptyTitle": "No pictures yet",
+      "emptyBody": "Join an event to add yours."
     },
     "rules": {
-      "link": "Event guidelines",
-      "body": "Be kind and on time. Meet in public places. Hosts refund paid tickets if an event does not happen. Report anything that feels unsafe."
+      "link": "Event rules",
+      "intro": "A few rules so that everyone feels safe and has a good time.",
+      "respect": "Be kind and respectful to the host and to everyone who comes.",
+      "activity": "Keep to the activity and the mood the host has set.",
+      "safety": "Harassment, scams or unsafe behaviour lead to a permanent ban."
     },
     "edit": {
       "title": "Edit event",
@@ -1466,7 +1824,86 @@
     "browseCircles": "Browse circles",
     "shareWeekAction": "Share this week",
     "weekShare": "This week on Gatherly:",
-    "weekShareNone": "Nothing is planned on Gatherly this week. Host something!"
+    "weekShareNone": "Nothing is planned on Gatherly this week. Host something!",
+    "heading": "Events",
+    "home": {
+      "upcoming": "Upcoming",
+      "mine": "My events"
+    },
+    "near": "Near {{area}}",
+    "smallGroup": "Easy to join, small group",
+    "join": "Join event",
+    "shareAction": "Share this event",
+    "when": {
+      "now": "Happening now",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "thisWeek": "This {{day}}"
+    },
+    "viewPast": "View past events",
+    "browseCategory": "Browse by category",
+    "scheduleAction": "Schedule",
+    "upcomingEvents": "Upcoming events",
+    "feed": "Feed",
+    "schedule": {
+      "title": "Event schedule",
+      "hint": "Every event that is coming up, by date",
+      "date": "Date",
+      "event": "Event",
+      "time": "Time",
+      "independent": "Independent event"
+    },
+    "searchPlaceholder": "Search events, hosts or circles",
+    "reviews": "{{count}} reviews",
+    "reviews_one": "{{count}} review",
+    "reviews_other": "{{count}} reviews",
+    "eventHost": "Event host",
+    "whenTitle": "When",
+    "whereTitle": "Where",
+    "readMore": "Read more",
+    "readLess": "Show less",
+    "options": "Event options",
+    "report": "Report event",
+    "agree": "By joining you agree to the",
+    "getTicket": "Get ticket",
+    "freeEntry": "Free entry",
+    "chooseTicket": "Choose a ticket",
+    "moreFromHostHint": "Real photos, so you know what to expect.",
+    "joinEvent": "Join event",
+    "confirmedCount": "{{count}} confirmed",
+    "pendingCount": "{{count}} waiting",
+    "discoverEvents": "Find events",
+    "verifiedHost": "Verified host",
+    "approvalRequired": "The host approves guests",
+    "approvalNeeded": "Approval needed",
+    "payOnceApproved": "Ask for a ticket first; you pay once the host says yes.",
+    "overBody": "Sign-ups are closed. If you were there, add your pictures and clips below.",
+    "deadlinePassed": "Registration is closed · the deadline has passed",
+    "closesIn": {
+      "minutes_one": "Registration closes in {{count}} minute",
+      "minutes": "Registration closes in {{count}} minutes",
+      "hours_one": "Registration closes in {{count}} hour",
+      "hours": "Registration closes in {{count}} hours",
+      "days_one": "Registration closes in {{count}} day",
+      "days": "Registration closes in {{count}} days"
+    },
+    "review": {
+      "title": "Event reviews",
+      "about": "What people who came had to say.",
+      "write": "Write a review",
+      "all": "See all reviews",
+      "report": "Report review",
+      "words": "In your words (optional)",
+      "example": "What was it like?",
+      "send": "Send review"
+    },
+    "clips": {
+      "label": "Clips",
+      "title": "From this event",
+      "add": "Add a clip"
+    },
+    "byTheApp": "Gatherly Community",
+    "requestSentToApp": "Request sent. You hear from us as soon as you have a seat."
   },
   "chat": {
     "newMessage": "New message",
@@ -1482,8 +1919,8 @@
         "action": "Start a chat"
       },
       "circles": {
-        "title": "No circle chats yet",
-        "body": "Join a circle to talk with its members.",
+        "title": "No circles yet",
+        "body": "Join a circle and it will wait for you here.",
         "action": "Find groups"
       },
       "events": {
@@ -1495,14 +1932,19 @@
     "preview": {
       "system": "Group updated",
       "none": "Say hello",
-      "media": "Picture or voice note",
+      "media": "Picture, video or voice note",
       "TEXT": "Message",
       "IMAGE": "📷 Picture",
       "VOICE": "🎤 Voice note",
       "POLL": "📊 Poll",
       "GIF": "GIF",
-      "GAME": "Game",
-      "SYSTEM": "Group updated"
+      "GAME": "🎮 Game",
+      "SYSTEM": "Group updated",
+      "hold": "Hold for games",
+      "VIDEO": "🎬 Video",
+      "call": "📞 Voice call",
+      "missed": "📞 Missed voice call",
+      "quietGroup": "Say hello to everyone"
     },
     "someone": "Someone",
     "system": {
@@ -1510,7 +1952,19 @@
       "renamed": "{{actor}} renamed the group",
       "member_added": "{{actor}} added {{target}}",
       "member_removed": "{{actor}} removed {{target}}",
-      "member_left": "{{actor}} left"
+      "member_left": "{{actor}} left",
+      "game_started_TRIVIA_NIGHT": "{{actor}} started Trivia Night",
+      "game_started_HOT_TAKES": "{{actor}} started Hot Takes",
+      "call_ended": "Voice call · {{length}}",
+      "call_missed": "Missed voice call from {{actor}}",
+      "call_declined": "Voice call declined",
+      "small_group_coffee": "You are a small group near each other in age. How about a coffee this week?",
+      "small_group_walk": "You are a small group near each other in age. How about a walk in the park?",
+      "small_group_games": "You are a small group near each other in age. How about a board game evening?",
+      "small_group_food": "You are a small group near each other in age. How about trying a new place to eat?",
+      "small_group_sport": "You are a small group near each other in age. How about some sport together?",
+      "small_group_study": "You are a small group near each other in age. How about studying or working side by side?",
+      "call_unanswered": "Voice call · no answer"
     },
     "removed": "This message was removed",
     "holdForOptions": "Hold for reactions and options",
@@ -1539,21 +1993,14 @@
       "today": "Today",
       "yesterday": "Yesterday"
     },
-    "introduce": "Introduce yourself to the group.",
     "sayHello": "Say hello.",
     "closed": {
       "blocked": "You cannot send messages to this person.",
       "not_connected": "Connect again to send messages.",
       "closed": "This chat is closed."
     },
-    "topic": {
-      "title": "Stay on topic in {{name}}",
-      "body": "Keep messages about what this circle is for, and be kind. Report anything that is not.",
-      "ok": "Got it"
-    },
     "open": {
       "direct": "View profile",
-      "circle": "Open circle",
       "event": "Open event",
       "plan": "Open plan"
     },
@@ -1572,37 +2019,808 @@
     "leave": "Leave group",
     "leaveTitle": "Leave this group?",
     "leaveBody": "You will stop receiving its messages.",
-    "search": "Search people, groups and events",
+    "search": "Search people, circles and events",
     "newGroup": "New group",
     "noFriends": "Add friends from your profile to message them.",
-    "groupsAndEvents": "Circles and events",
     "kind": {
-      "circle": "Circle chat",
       "event": "Event chat",
       "plan": "Plan chat",
-      "direct": "Chat",
-      "group": "Group"
+      "direct": "Chat"
     },
     "group": {
       "rule": "Friends in {{city}} can be added. {{count}} of {{max}} chosen.",
-      "nameRequired": "Give the group a name.",
-      "peopleRequired": "Choose at least one friend.",
-      "create": "Create group"
+      "heading": "Create group chat",
+      "searchFriends": "Search connections",
+      "createCount": "Create group ({{count}})"
     },
     "message": "Message",
     "planChat": "Plan chat",
     "eventChat": "Event chat",
-    "circleChat": "Circle chat",
     "attach": "Add to chat",
     "attachments": {
       "photo": "Photo",
       "camera": "Camera",
-      "poll": "Poll"
+      "poll": "Poll",
+      "game": "Game",
+      "plan": "Plan",
+      "starter": "Starter",
+      "video": "Video",
+      "gif": "GIF",
+      "voice": "Voice chat"
     },
     "cameraNeeded": "Allow the camera to take a picture.",
     "role": {
-      "admin": "Circle admin",
       "host": "Host"
+    },
+    "menu": {
+      "open": "Games and more",
+      "body": "What would you like to do with this chat?",
+      "games": "Games",
+      "mute": "Mute messages",
+      "unmute": "Unmute messages",
+      "delete": "Delete chat",
+      "deleteTitle": "Delete this chat?",
+      "deleteBody": "Its messages disappear for you only. The chat comes back when somebody writes in it.",
+      "deleteAction": "Delete for me"
+    },
+    "safety": {
+      "title": "Look after yourself",
+      "body": "Keep money, passwords and your address to yourself, and meet in a public place first. You can report or block anyone.",
+      "ok": "Got it"
+    },
+    "yourCircles": "Your groups",
+    "starters": [
+      "What is the best thing you ate this month?",
+      "If you had a free Saturday with no phone, what would you do?",
+      "Which place in the city do you never get tired of?",
+      "What are you into right now that you could talk about for an hour?",
+      "Tea or coffee, and where do you get the best one?",
+      "What is something small that made you happy this week?",
+      "What did you want to be when you were ten?",
+      "Which song do you always turn up?",
+      "What would you like to get better at this year?",
+      "What is a film you can watch again and again?",
+      "Mountains or the sea?",
+      "What is the best advice anybody gave you?"
+    ],
+    "options": "Chat options",
+    "suggestPlan": "Suggest a plan",
+    "viewMembers": "View members",
+    "writeTo": "Message {{name}}",
+    "quiet": {
+      "title": "Nothing said yet",
+      "body": "Be the first to say something to the group."
+    },
+    "openers": {
+      "in": "I am in",
+      "who": "Who is coming?"
+    },
+    "loungeTabs": {
+      "messages": "Messages",
+      "voice": "Voice room"
+    },
+    "find": {
+      "action": "Search messages",
+      "chat": "Search this chat",
+      "group": "Search group chat",
+      "short": "Type 2 letters or more.",
+      "nothing": "Nothing found.",
+      "newest": "Back to the newest messages"
+    },
+    "topic": {
+      "title": "Stay on topic",
+      "body": "The whole city reads along here. Keep it friendly and to the point: messages that do not belong here can be taken down."
+    },
+    "alerts": {
+      "action": "Notifications",
+      "title": "Group chat notifications",
+      "body": "Answers to you always reach you. Choose whether you also want to hear when people are talking, or nothing at all.",
+      "on": "Turn on alerts"
+    },
+    "theme": {
+      "title": "Chat theme",
+      "body": "The colour of your messages in every chat on this phone. Nobody else sees it.",
+      "names": {
+        "classic": "Classic",
+        "iris": "Iris",
+        "ember": "Ember",
+        "tide": "Tide",
+        "moss": "Moss",
+        "bloom": "Bloom",
+        "dusk": "Dusk",
+        "ink": "Ink",
+        "lemon": "Lemon"
+      }
     }
+  },
+  "refunds": {
+    "title": "Request a refund",
+    "hint": "Pick a ticket and say where to send your money.",
+    "empty": "You have no paid tickets to refund."
+  },
+  "meet": {
+    "title": "Meet",
+    "preferences": "Meet preferences",
+    "plusButton": "Plus",
+    "openPlus": "Open Meet Plus",
+    "tabs": {
+      "forYou": "For you",
+      "likedYou": "Liked you",
+      "boost": "Boost me"
+    },
+    "card": {
+      "recentlyActive": "Recently active",
+      "swipeHint": "Swipe right to connect",
+      "scrollDown": "Scroll to bottom of profile",
+      "distance": "{{count}} km away",
+      "distance_one": "{{count}} km away",
+      "distance_other": "{{count}} km away",
+      "connect": "Connect",
+      "pass": "Pass",
+      "report": "Block or report",
+      "away": "Away from their city"
+    },
+    "empty": {
+      "title": "No one new right now",
+      "body": "Check back later. New people join every day."
+    },
+    "noPhoto": {
+      "title": "Add a photo first",
+      "body": "Meet shows people by their main photo.",
+      "action": "Add a photo"
+    },
+    "limit": {
+      "title": "No likes left for now",
+      "body": "Likes come back over 24 hours. Meet Plus gives you more.",
+      "action": "See Meet Plus"
+    },
+    "match": {
+      "title": "It's a match!",
+      "body": "You and {{name}} liked each other.",
+      "hello": "Say hello",
+      "keep": "Keep swiping"
+    },
+    "liked": {
+      "title": "Who liked you",
+      "count": "{{count}} people liked you",
+      "count_one": "{{count}} person liked you",
+      "count_other": "{{count}} people liked you",
+      "none": "No likes waiting for you yet.",
+      "lockedBody": "Monthly Meet Plus shows you who they are.",
+      "unlock": "Unlock with monthly Meet Plus",
+      "free": "You can still match for free by swiping right."
+    },
+    "prefs": {
+      "shareDistance": "Share my distance on Meet",
+      "shareDistanceBody": "Only people who share theirs can see how far away you are.\nAn airplane shows on your profile when you are away from your city.",
+      "preview": "Preview Meet profile",
+      "locationDenied": "Allow location for Gatherly in your phone settings to share your distance."
+    },
+    "preview": {
+      "title": "Your Meet profile",
+      "note": "What you share with someone, and whether you match, depends on who is looking."
+    },
+    "viewers": {
+      "title": "Profile viewers",
+      "button": "Profile viewers · Meet Plus",
+      "heading": "See who opened your profile",
+      "locked": "A weekly or monthly plan shows your visitors from the past 30 days.",
+      "direct": "Only people who opened your profile count here. Seeing your card on Meet does not.",
+      "unlock": "See Meet Plus",
+      "theySee": "People with Meet Plus can see when you visit their profile.",
+      "none": "No one has opened your profile yet."
+    },
+    "plus": {
+      "title": "Meet Plus",
+      "subtitle": "Like more people and see who opened your profile.",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "premium": "Premium",
+      "likes": "{{count}} likes a day",
+      "likes_one": "{{count}} like a day",
+      "likes_other": "{{count}} likes a day",
+      "viewers": "See who opened your profile",
+      "liked": "See everyone who liked you",
+      "save": "Save {{percent}}%",
+      "aWeek": "{{price}} a week",
+      "renewsMonthly": "Renews every month through your {{store}} account until you cancel.",
+      "renewsWeekly": "Renews every week through your {{store}} account until you cancel.",
+      "continue": "Continue with {{plan}} · {{price}}",
+      "active": "Your plan: {{plan}}",
+      "until": "Until {{date}}",
+      "manage": "Manage subscription",
+      "soon": "Purchases open when Gatherly is on Google Play and the App Store.",
+      "conduct": "Harassment or abuse can get an account suspended or banned, paid plan or not. A ban for misconduct is not refunded unless the law or the store's rules require it, and it does not cancel your store subscription.",
+      "terms": "Terms of Use",
+      "privacy": "Privacy Policy",
+      "restore": "Restore Purchase"
+    },
+    "boost": {
+      "title": "Boost me",
+      "headline": "Be seen first on Meet",
+      "body": "Your card shows near the top of decks for {{hours}} hours.",
+      "private": "Only you can see that you are boosted.",
+      "running": "Your boost is running",
+      "endsIn": "Ends in {{hours}} h {{minutes}} min",
+      "shown": "Shown {{count}} times",
+      "shown_one": "Shown {{count}} time",
+      "shown_other": "Shown {{count}} times",
+      "likes": "{{count}} likes",
+      "likes_one": "{{count}} like",
+      "likes_other": "{{count}} likes",
+      "passes": "{{count}} passes",
+      "passes_one": "{{count}} pass",
+      "passes_other": "{{count}} passes",
+      "audience": "Choose who sees your boost",
+      "everyone": "Everyone",
+      "women": "Women",
+      "men": "Men",
+      "ages": "Age range",
+      "youngest": "Youngest age",
+      "oldest": "Oldest age",
+      "results": "See your results",
+      "resultsBody": "How many likes and passes you got while boosted.",
+      "refresh": "Refresh",
+      "oneTime": "One payment for {{hours}} hours.",
+      "buy": "Buy a boost · {{price}}",
+      "start": "Start my boost"
+    },
+    "message": {
+      "button": "Message",
+      "title": "Message {{name}}",
+      "left": "{{count}} messages without matching left this month",
+      "left_one": "{{count}} message without matching left this month",
+      "left_other": "{{count}} messages without matching left this month",
+      "label": "Your message",
+      "placeholder": "Say hello…",
+      "send": "Send"
+    },
+    "travel": {
+      "title": "Travel Mode",
+      "trial": "Choose a city to start your free 24 hours.",
+      "spent": "Your free day is over.",
+      "choose": "Pick the city you want to explore.",
+      "exploring": "You are exploring {{city}}.",
+      "trialRunning": "Your free time ends in {{hours}} h {{minutes}} min.",
+      "explore": "Explore Meet Premium",
+      "cities": "Cities in your country",
+      "stay": "Stay in my own city",
+      "trialBody": "After that, Travel Mode needs Meet Premium. Nothing renews on its own.",
+      "spentBody": "Travel Mode is part of Meet Premium."
+    },
+    "premium": {
+      "name": "Premium",
+      "subtitle": "Start the conversation and stand out.",
+      "everything": "Everything in monthly Plus, and more",
+      "swipes": "Like as many people as you want",
+      "games": "Challenge group and event chats to as many games as you want",
+      "travel": "Explore other cities any time with Travel Mode",
+      "messages": "Send up to {{count}} messages a month without matching",
+      "messages_one": "Send {{count}} message a month without matching",
+      "messages_other": "Send up to {{count}} messages a month without matching",
+      "boost": "A {{hours}}-hour boost every month. Use it before the plan renews."
+    },
+    "plans": {
+      "title": "Choose your plan",
+      "subtitle": "Pick a plan to see everything in it.",
+      "perMonth": "a month",
+      "view": "View plan",
+      "likedMonthly": "See who liked you on monthly",
+      "allPlus": "Everything in monthly Plus",
+      "messages": "Up to {{count}} messages a month without matching",
+      "messages_one": "{{count}} message a month without matching",
+      "messages_other": "Up to {{count}} messages a month without matching",
+      "boost": "A {{hours}}-hour boost each month",
+      "unlimited": "No limit on likes and games",
+      "compare": "Compare plans"
+    },
+    "likesCard": {
+      "label": "Someone is interested",
+      "title": "{{count}} likes waiting for your answer",
+      "title_one": "{{count}} like waiting for your answer",
+      "title_other": "{{count}} likes waiting for your answer",
+      "body": "Open Meet and answer them.",
+      "action": "See them in Meet"
+    }
+  },
+  "trust": {
+    "new": "New",
+    "noScores": "No trust scores yet",
+    "outOf": "★ {{average}} / 5",
+    "heroLabel": "Trust score {{average}}",
+    "infoTitle": "About trust scores",
+    "infoBody": "Other members give this person a score out of 5. It reflects how they turn up, how they treat people and whether they respect limits.",
+    "gotIt": "Got it",
+    "rate": "Rate member",
+    "changeRating": "Change your score",
+    "sheetTitle": "Your trust score",
+    "sheetBody": "Score only people you have met face to face. Be fair and go by what happened, not by taste. Members never see who scored them. You can score 3 new people in 24 hours; changing a score you gave does not count.",
+    "choose": "Pick a score",
+    "chooseHint": "Tap the stars that fit your experience.",
+    "counts": "It counts towards their trust score.",
+    "levels": {
+      "1": "Poor",
+      "2": "Not great",
+      "3": "Good",
+      "4": "Very good",
+      "5": "Outstanding"
+    },
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars",
+    "stars": "{{count}} stars",
+    "save": "Save score"
+  },
+  "badges": {
+    "verified_host": "Verified host",
+    "top_rated_host": "Top-rated host",
+    "community_admin": "Admin · {{circle}}",
+    "ranking": "#{{rank}} in {{game}}"
+  },
+  "faceCheck": {
+    "notNow": "Not now",
+    "title": "Show it's really you",
+    "subtitle": "A quick face check puts a tick on your profile.",
+    "mainPhoto": "Your main photo",
+    "mainPhotoHint": "If you change it, the tick comes off. You can check again whenever you like.",
+    "noPhoto": "Add a profile photo first",
+    "start": "Start face check",
+    "change": "Change profile photo",
+    "more": "Help and account options",
+    "fewer": "Fewer options",
+    "status": "Check verification status",
+    "support": "Need help? Contact support",
+    "supportSubject": "Help with photo verification",
+    "logOut": "Log out of {{name}}",
+    "delete": "Delete account",
+    "privacy": "Only our review team sees your selfie, and it is deleted once checked.",
+    "pending": "Thanks. We are checking your selfie and will let you know.",
+    "approved": "Your photo is verified.",
+    "rejected": "We could not verify you: {{reason}}",
+    "none": "You have not taken a face check for this photo yet.",
+    "cameraDenied": "Allow camera access in your phone settings to take the selfie."
+  },
+  "appeal": {
+    "title": "Appeal this decision",
+    "body": "Tell us why you think this was a mistake. We read every appeal and answer by email.",
+    "message": "Your message",
+    "tooShort": "Write at least 10 characters.",
+    "send": "Send appeal",
+    "sent": "Thanks. We will answer by email."
+  },
+  "notFound": {
+    "title": "We could not find that page",
+    "body": "The link may be old, or it was typed wrong.",
+    "home": "Go to Home"
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "body": "That was our fault. Your account and messages are safe."
+  },
+  "games": {
+    "names": {
+      "EIGHT_BALL_POOL": "8-Ball Pool",
+      "CONNECT_FOUR": "Four in a Row",
+      "SCRABBLE": "Word Tiles",
+      "SEQUENCE": "Five in a Row",
+      "LUDO": "Ludo",
+      "HANGMAN": "Hangman",
+      "DRAW_AND_GUESS": "Draw & Guess",
+      "BULLSEYE": "Bullseye",
+      "DOTS_AND_BOXES": "Dots and Boxes",
+      "KNOCKOUT": "Knockout",
+      "CHESS": "Chess",
+      "TRIVIA_NIGHT": "Trivia Night",
+      "HOT_TAKES": "Hot Takes"
+    },
+    "taglines": {
+      "EIGHT_BALL_POOL": "Clear your balls, then the 8.",
+      "CONNECT_FOUR": "Drop discs. Line up four.",
+      "SCRABBLE": "Spell words, land on bonuses.",
+      "SEQUENCE": "Cards, chips and two rows.",
+      "LUDO": "Roll, chase, get home first.",
+      "HANGMAN": "Set a word and guess theirs.",
+      "DRAW_AND_GUESS": "One draws, one guesses.",
+      "BULLSEYE": "Slide closest to the middle.",
+      "DOTS_AND_BOXES": "Draw lines, close boxes.",
+      "KNOCKOUT": "Plan it, push them off.",
+      "CHESS": "5 | 5 blitz or 10 min rapid",
+      "TRIVIA_NIGHT": "Ten quick questions.",
+      "HOT_TAKES": "Guess what the others say."
+    },
+    "goals": {
+      "EIGHT_BALL_POOL": "Pot all your balls, then the black one, to win.",
+      "CONNECT_FOUR": "Get four discs in a line to win.",
+      "SCRABBLE": "Most points when the tiles run out wins.",
+      "SEQUENCE": "Make two rows of five chips to win.",
+      "LUDO": "Bring all four tokens home first to win.",
+      "HANGMAN": "Find the word with fewer mistakes to win.",
+      "DRAW_AND_GUESS": "Guess quickly and draw clearly to win.",
+      "BULLSEYE": "Most points on the rings after four pucks wins.",
+      "DOTS_AND_BOXES": "Close more boxes than your friend to win.",
+      "KNOCKOUT": "Be the last one with pucks on the floor.",
+      "CHESS": "Checkmate the other king to win.",
+      "TRIVIA_NIGHT": "Quick right answers earn the most points.",
+      "HOT_TAKES": "Say what you think and guess what most people think."
+    },
+    "reasons": {
+      "four_in_a_row": "Four in a row.",
+      "board_full": "The board is full.",
+      "most_boxes": "Most boxes closed.",
+      "same_mistakes": "Equally good guessing.",
+      "fewer_mistakes": "Fewer mistakes.",
+      "all_home": "All four tokens are home.",
+      "two_rows": "Two rows of five.",
+      "most_points": "Most points.",
+      "checkmate": "Checkmate.",
+      "stalemate": "Stalemate: no move left.",
+      "too_few_pieces": "Too few pieces left to win.",
+      "repetition": "The same position came up three times.",
+      "fifty_moves": "Fifty moves without a capture.",
+      "time": "Out of time.",
+      "agreed": "Draw agreed.",
+      "resigned": "The other player gave up.",
+      "eight_potted": "The black ball went in.",
+      "eight_too_early": "The black ball went in too early.",
+      "last_standing": "Last one standing.",
+      "all_out": "Everybody went over the edge.",
+      "most_left": "Most pucks left.",
+      "iResigned": "You gave up.",
+      "even": "Nobody came out ahead."
+    },
+    "you": "You",
+    "challenge": "Challenge",
+    "open": "Open",
+    "sheet": {
+      "label": "Games",
+      "title": "Challenge a friend",
+      "groupTitle": "Play together",
+      "body": "Pick a game to play in this chat."
+    },
+    "leaderboard": {
+      "title": "{{game}} leaderboard",
+      "byWins": "Top 5 by wins in your country",
+      "byPoints": "Top 5 by points in your country",
+      "empty": "Nobody has won here yet. Be the first.",
+      "wins_one": "{{count}} win",
+      "wins": "{{count}} wins",
+      "points_one": "{{count}} point",
+      "points": "{{count}} points"
+    },
+    "card": {
+      "play": "Play",
+      "join": "Join",
+      "accept": "Accept",
+      "result": "Result",
+      "cancelled": "Called off",
+      "joined_one": "{{count}} person is in",
+      "joined": "{{count}} people are in",
+      "challenges": "{{name}} challenges you",
+      "waiting": "Waiting for {{name}}",
+      "waitingAnyone": "Waiting for someone to accept",
+      "turn": "{{name}}'s turn",
+      "running": "Being played",
+      "won": "{{name}} won",
+      "draw": "A draw",
+      "yourTurn": "Your turn"
+    },
+    "screen": {
+      "with": "Game with {{name}}",
+      "group": "Group game",
+      "toChat": "Back to chat",
+      "soundOff": "Turn sounds off",
+      "soundOn": "Turn sounds on",
+      "notified": "We told {{name}}. The game begins for you both once they accept.",
+      "waitingBody": "The first person here to accept plays against you.",
+      "challenged": "{{name}} challenges you",
+      "challengedBody": "The game begins as soon as you accept.",
+      "accept": "Accept and play",
+      "decline": "Not now",
+      "takeBack": "Take the challenge back",
+      "cancelled": "This game was called off.",
+      "watching": "Others are playing this one.",
+      "yourTurn": "Your turn",
+      "resign": "Give up",
+      "resignTitle": "Give up this game?",
+      "resignBody": "{{name}} wins then."
+    },
+    "lobby": {
+      "title_one": "{{count}} person is in",
+      "title": "{{count}} people are in",
+      "missing_one": "{{count}} more person needed",
+      "missing": "{{count}} more people needed",
+      "ready": "Start when everybody is here.",
+      "waitHost": "The host starts the game.",
+      "start": "Start the game",
+      "join": "I want to play",
+      "leave": "Leave",
+      "close": "Call it off"
+    },
+    "result": {
+      "won": "You won!",
+      "lost": "{{name}} won",
+      "draw": "A draw",
+      "again": "Play again"
+    },
+    "board": {
+      "column": "Column {{n}}",
+      "line": "Line {{n}}",
+      "round": "Round {{n}} of {{of}}",
+      "aim": "Drag back anywhere on the table to aim.",
+      "pull": "Drag back to aim",
+      "shoot": "Shoot · {{power}}%"
+    },
+    "hangman": {
+      "setWord": "A word for {{name}} to guess",
+      "wordHint": "An English word with 4 to 12 letters.",
+      "useWord": "Use this word",
+      "waiting": "{{name}} is still choosing a word.",
+      "left_one": "{{count}} mistake left",
+      "left": "{{count}} mistakes left",
+      "solved": "You found it!",
+      "failed": "No tries left.",
+      "rival": "{{name}} is guessing {{word}}"
+    },
+    "ludo": {
+      "token": "Token {{n}}",
+      "roll": "Roll the die",
+      "rolled": "A {{n}} was rolled",
+      "choose": "Choose a token"
+    },
+    "sequence": {
+      "free": "Free corner",
+      "dead": "Both places for this card are taken.",
+      "wild": "This jack goes anywhere.",
+      "remove": "This jack takes one of their chips away.",
+      "hint_one": "Pick a card. {{count}} row of five wins.",
+      "hint": "Pick a card. {{count}} rows of five win.",
+      "exchange": "Swap this card"
+    },
+    "words": {
+      "premium": {
+        "dl": "Double letter",
+        "tl": "Triple letter",
+        "dw": "Double word",
+        "tw": "Triple word"
+      },
+      "short": {
+        "dl": "2L",
+        "tl": "3L",
+        "dw": "2W",
+        "tw": "3W"
+      },
+      "lastWord": "{{words}} · {{points}} points",
+      "last": {
+        "swap": "Tiles were swapped.",
+        "pass": "The last turn was passed."
+      },
+      "blank": "Blank tile",
+      "left_one": "{{count}} tile in the bag",
+      "left": "{{count}} tiles in the bag",
+      "exchange": "Swap {{count}}",
+      "clear": "Take back",
+      "play": "Play word",
+      "pass": "Pass",
+      "swap": "Swap tiles",
+      "chooseLetter": "Which letter is it?"
+    },
+    "chess": {
+      "blitz": "5 | 5 blitz",
+      "rapid": "10 min rapid",
+      "piece": {
+        "k": "king",
+        "q": "queen",
+        "r": "rook",
+        "b": "bishop",
+        "n": "knight",
+        "p": "pawn"
+      },
+      "drawOffered": "{{name}} offers a draw",
+      "accept": "Accept",
+      "decline": "Play on",
+      "offerDraw": "Offer a draw",
+      "drawSent": "You offered a draw."
+    },
+    "pool": {
+      "foul": {
+        "cue_potted": "Foul: the white ball went in.",
+        "nothing_hit": "Foul: no ball was hit.",
+        "wrong_ball": "Foul: the wrong ball was hit first."
+      },
+      "solid": "You play the solid balls.",
+      "stripe": "You play the striped balls.",
+      "open": "The first ball potted decides who plays what.",
+      "place": "Move the white ball, then drag back anywhere to aim."
+    },
+    "bullseye": {
+      "left": "Pucks left: you {{mine}}, them {{theirs}}",
+      "hint": "Slide the puck along the line, then drag back above it to aim."
+    },
+    "knockout": {
+      "hint": "Drag back from each of your pucks. Nobody sees your plan.",
+      "waiting": "{{name}} is still planning.",
+      "ready": "Ready · {{count}} of {{of}} aimed"
+    },
+    "draw": {
+      "waiting": "Waiting until you are both here.",
+      "choose": "What will you draw?",
+      "choosing": "{{name}} is choosing a word.",
+      "solved": "Guessed! It was {{word}}.",
+      "missed": "It was {{word}}.",
+      "draw": "Draw: {{word}}",
+      "guess": "Your guess",
+      "colour": "Colour {{n}}",
+      "width": "Brush {{n}}",
+      "undo": "Undo",
+      "clear": "Clear the drawing"
+    },
+    "trivia": {
+      "sent": "Answer sent. Waiting for the others.",
+      "right": "+{{points}} points",
+      "wrong": "Not this time.",
+      "late": "No answer this round."
+    },
+    "takes": {
+      "agree": "Agree",
+      "disagree": "Disagree",
+      "most": "And most people here?",
+      "theyAgree": "They agree",
+      "theyDisagree": "They disagree",
+      "wrong": "Most people saw it the other way."
+    }
+  },
+  "voice": {
+    "membersOnly": "Join this circle to see its voice room and talk.",
+    "count": "{{count}} / {{max}} in the room",
+    "first": "Be the first to come in.",
+    "join": "Join voice room",
+    "full": "The room is full",
+    "soon": "Voice rooms open soon.",
+    "noSound": "This version shows who is here. Sound comes with the next one.",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "muted": "muted",
+    "speaking": "microphone on",
+    "leave": "Leave",
+    "muteOther": "Turn microphone off",
+    "remove": "Take out of the room",
+    "inRoom": "In the voice room · {{name}}",
+    "out": "You are no longer in this voice room."
+  },
+  "thrift": {
+    "title": "Thrift",
+    "sell": "Sell something",
+    "sellShort": "Sell",
+    "mine": "My listings",
+    "mineEmpty": "You have not put anything up yet.",
+    "risk": "You buy and sell at your own risk.",
+    "learnMore": "Learn more",
+    "safety": {
+      "title": "Buy and sell with care",
+      "body": "Deals are between the two of you. We do not hold money, check items or settle disputes. Meet in a public place, look at the item before you pay, and never send money ahead."
+    },
+    "empty": {
+      "title": "Nobody is selling anything in {{city}} yet",
+      "body": "Put up something you have stopped using."
+    },
+    "form": {
+      "addPhoto": "Add a photo",
+      "changePhoto": "Change the photo",
+      "title": "What is it?",
+      "titleExample": "For example: denim jacket, size M",
+      "price": "Price (Rs)",
+      "minimum": "{{price}} or more",
+      "review": "We look at every item before it shows in Thrift.",
+      "submit": "Send for review"
+    },
+    "status": {
+      "PENDING": "Waiting for review",
+      "SOLD": "Sold",
+      "REJECTED": "Not approved",
+      "REMOVED": "Taken down",
+      "APPROVED": "For sale"
+    },
+    "markSold": "Mark as sold",
+    "remove": "Remove",
+    "confirm": {
+      "sold": {
+        "title": "Was it sold?",
+        "body": "It leaves Thrift and nobody can write to you about it any more."
+      },
+      "remove": {
+        "title": "Remove this item?",
+        "body": "It is deleted, with its photo. This cannot be undone."
+      }
+    },
+    "seller": "Seller",
+    "contact": "Message the seller",
+    "report": "Report this item"
+  },
+  "promos": {
+    "title": "Promos",
+    "offer": "Offer",
+    "until": "Until {{date}}",
+    "empty": "No offers in your city right now."
+  },
+  "support": {
+    "title": "Help {{app}} grow",
+    "hint": "Chip in for advertising in your city",
+    "intro": "More people nearby means more plans, events and circles for everyone. Whatever you give goes to advertising in your city.",
+    "how": "How to help",
+    "notYet": "We are not collecting anything right now. Thank you for asking.",
+    "sponsors": "Thanks to"
+  },
+  "referral": {
+    "body": "You can bring one person into {{app}} without the wait. They type your code while signing up, and their profile opens right away. The code works once, so choose well.",
+    "used": "Your invitation was used. Thank you for bringing somebody in.",
+    "from": "You can invite somebody from {{date}}.",
+    "later": "You can invite somebody a week after your profile is approved.",
+    "share": "Share my invitation",
+    "message": "Join me on {{app}}. Type this code when you sign up and you are in straight away: {{code}}"
+  },
+  "recap": {
+    "title": "Weekly recap",
+    "city": "The week in {{city}}",
+    "mine": "Your week",
+    "onlyYou": "Only you can see this part.",
+    "around": "Around the city",
+    "mostActive": "Out and about the most",
+    "champions": "Game champions",
+    "wins_one": "{{count}} win in {{game}}",
+    "wins": "{{count}} wins in {{game}}",
+    "closest_one": "Who you wrote with most: {{count}} message",
+    "closest": "Who you wrote with most: {{count}} messages",
+    "emptyTitle": "No recap yet",
+    "empty": "The first one comes on Monday.",
+    "numbers": {
+      "newMembers": "New members",
+      "events": "Events",
+      "guests": "Event guests",
+      "posts": "Posts",
+      "plans": "Plans",
+      "games": "Games played",
+      "connections": "New connections",
+      "gamesWon": "Games won",
+      "messages": "Messages sent"
+    }
+  },
+  "compliments": {
+    "title": "Compliments",
+    "give": "Give compliments",
+    "intro": "Say something nice to the people you met there. One each, for two weeks after the event.",
+    "say": "Compliment",
+    "to": "To {{name}}",
+    "nobody": "Nobody else was at this event.",
+    "empty": "People you meet at events can leave you one here.",
+    "from": "{{name}} · {{event}}",
+    "someone": "Someone",
+    "locked": "Premium shows who said it.",
+    "seeWho": "See who",
+    "kinds": {
+      "GREAT_ENERGY": "Great energy",
+      "KIND": "Kind",
+      "FUNNY": "Funny",
+      "GOOD_LISTENER": "Good listener",
+      "INTERESTING": "Interesting to talk to",
+      "WELCOMING": "Made me feel welcome"
+    }
+  },
+  "calls": {
+    "call": "Voice call",
+    "answer": "Answer",
+    "decline": "Decline",
+    "hangUp": "Hang up",
+    "noSound": "This version can ring and answer. Sound comes with the next one.",
+    "state": {
+      "incoming": "is calling you…",
+      "outgoing": "Ringing…",
+      "ENDED": "Call ended",
+      "MISSED": "No answer",
+      "DECLINED": "Call declined"
+    }
+  },
+  "gifs": {
+    "title": "GIFs",
+    "search": "Search GIFs",
+    "none": "Nothing found. Try another word."
   }
 }

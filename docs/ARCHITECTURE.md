@@ -16,11 +16,11 @@ can later be split into its own service without a rewrite. See `adr/0002-modular
                   |
       API instances (NestJS, stateless, 2+)
         | modules: auth, users, circles, plans, events, tickets,
-        |          payments, feed, chat, notifications, meet, admin
+        |          payments, feed, chat, notifications, meet, trust, admin
         |
    +----+-----------+----------------+------------------+
    v                v                v                  v
-PostgreSQL        Redis          Job queue          Object storage
+PostgreSQL        Redis          Job queue (later)  Object storage
 (system of     (cache, rate     (push, email,      (photos, voice notes)
  record)        limits, sockets, payouts, images)   behind a CDN
                 chat fan-out)
@@ -44,7 +44,7 @@ PostgreSQL        Redis          Job queue          Object storage
 | Language       | TypeScript everywhere                                       | One language, shared types, easy to move between apps       |
 | Backend        | NestJS 12 (ESM), Express adapter                            | Modules, DI, validation and OpenAPI are built in            |
 | Database       | PostgreSQL 17 via Prisma 7                                  | Relational data (tickets, money, memberships); typed access |
-| Cache / queues | Redis (ioredis), BullMQ when jobs arrive                    | Rate limits, sockets, background work                       |
+| Cache / queues | Redis (ioredis); BullMQ later, jobs run in the API today    | Rate limits, sockets, short caches                          |
 | Mobile         | Expo SDK 58, Expo Router, React Query, i18next              | One codebase for both stores; typed routes; EN/AR with RTL  |
 | Admin          | Next.js 16, Tailwind 4                                      | Server components, standalone Docker output                 |
 | Contract       | OpenAPI exported from code, client generated                | Mobile and admin break at build time, not in users' hands   |
@@ -66,7 +66,8 @@ PostgreSQL        Redis          Job queue          Object storage
 - **Versioning**: URL prefix `/v1`. A breaking change ships as `/v2` while old apps keep working. The
   server also publishes a minimum supported app version for a forced update (`/v1/meta/app-config`).
 - **Pagination**: cursor-based everywhere (no `OFFSET`). Details in `SCALABILITY.md`.
-- **Idempotency**: every write that spends money or a seat accepts an idempotency key.
+- **Idempotency**: repeating a write that spends money or a seat changes nothing: unique rows in the database decide,
+  not a header.
 - **Time**: UTC in the database and API (ISO 8601). Apps format for the user's locale.
 - **Money**: integer minor units plus currency code.
 - **Files**: clients upload straight to object storage with short-lived signed URLs; the API only stores keys.

@@ -1,8 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ReasonForm } from '@/components/forms';
-import { Badge, Card, Empty, NextPage, PageTitle, dateTime } from '@/components/ui';
-import { decideRequestAction } from '@/lib/actions';
+import {
+  Badge,
+  Card,
+  Empty,
+  NextPage,
+  PageTitle,
+  Tabs,
+  dateTime,
+  statusTabs,
+} from '@/components/ui';
+import { decideRequestAction } from '@/lib/actions/people';
 import { call } from '@/lib/api';
 
 export const metadata: Metadata = { title: 'Change requests' };
@@ -24,17 +33,7 @@ export default async function RequestsPage({ searchParams }: PageProps<'/request
         Names and gender are fixed once set. Approving applies the change at once and tells the
         person.
       </p>
-      <div className="mb-5 flex gap-2">
-        {STATUSES.map((s) => (
-          <Link
-            key={s}
-            href={`/requests?status=${s}`}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold ${status === s ? 'bg-primary text-white' : 'border border-border'}`}
-          >
-            {s.toLowerCase()}
-          </Link>
-        ))}
-      </div>
+      <Tabs items={statusTabs('/requests', STATUSES, status)} />
 
       {page.items.length === 0 ? (
         <Empty>Nothing here.</Empty>

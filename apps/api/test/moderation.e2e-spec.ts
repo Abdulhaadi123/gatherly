@@ -55,7 +55,41 @@ describe('moderating reported content', () => {
       author: { id: author.id, displayName: 'Hidden Author' },
       anonymous: true,
       removed: false,
+      media: [],
     });
+  });
+
+  it('shows the moderator the pictures and the video, not only the words', async () => {
+    const author = await person('Film Maker');
+    const reporter = await person('Film Reporter');
+    const upload = async (path: string, contentType: string, purpose?: 'post' | 'comment') => {
+      const ticket = (
+        await api(author).post(path, { contentType, sizeBytes: 5000, purpose }).expect(201)
+      ).body;
+      ctx.storage.simulateUpload(ticket.key, 5000, contentType);
+      return ticket.key as string;
+    };
+    const imageKey = await upload('/posts/image-upload-url', 'image/jpeg', 'post');
+    const videoKey = await upload('/posts/video-upload-url', 'video/mp4');
+    const post = (await api(author).post('/posts', { imageKey, videoKey }).expect(201)).body;
+    await api(reporter).post(`/posts/${post.id}/report`, { reason: 'harassment' }).expect(201);
+    const commentKey = await upload('/posts/image-upload-url', 'image/jpeg', 'comment');
+    const comment = (
+      await api(author).post(`/posts/${post.id}/comments`, { imageKey: commentKey }).expect(201)
+    ).body;
+    await api(reporter)
+      .post(`/posts/${post.id}/comments/${comment.id}/report`, { reason: 'spam' })
+      .expect(201);
+
+    const queue = (await ctx.http().get('/v1/admin/reports').set(moderator.auth).expect(200)).body;
+    const mediaOf = (id: string) =>
+      queue.items.find((r: { targetId: string }) => r.targetId === id).content.media;
+    const link = (key: string) => expect.stringContaining(key);
+    expect(mediaOf(post.id)).toEqual([
+      { kind: 'image', url: link(imageKey) },
+      { kind: 'video', url: link(videoKey) },
+    ]);
+    expect(mediaOf(comment.id)).toEqual([{ kind: 'image', url: link(commentKey) }]);
   });
 
   it('taking a post down removes it for everyone and closes every report about it', async () => {
@@ -102,6 +136,27 @@ describe('moderating reported content', () => {
     expect((await api(author).get(`/posts/${post.id}`).expect(200)).body.commentCount).toBe(0);
   });
 
+  it('taking a comment down works under a plan too', async () => {
+    const host = await person('Plan Host');
+    const troll = await person('Plan Troll');
+    const plan = (
+      await api(host)
+        .post('/plans', { kind: 'REGULAR', activity: 'walk', title: 'A walk', friendsOnly: false })
+        .expect(201)
+    ).body;
+    const comment = (
+      await api(troll).post(`/plans/${plan.id}/comments`, { body: 'awful' }).expect(201)
+    ).body;
+    await api(host)
+      .post(`/plans/${plan.id}/comments/${comment.id}/report`, { reason: 'harassment' })
+      .expect(201);
+
+    await takeDown((await reportFor(comment.id)).id).expect(200);
+
+    expect((await api(host).get(`/plans/${plan.id}/comments`).expect(200)).body.items).toEqual([]);
+    expect((await api(host).get(`/plans/${plan.id}`).expect(200)).body.commentCount).toBe(0);
+  });
+
   it('taking a plan down cancels it', async () => {
     const author = await person('Dodgy Host');
     const reporter = await person('Wary');
@@ -143,5 +198,40 @@ describe('moderating reported content', () => {
     expect(
       (await ctx.http().post(`/v1/admin/reports/${report.id}/take-down`).set(author.auth)).status,
     ).toBe(401);
+  });
+});
+
+describe('blocked words', () => {
+  const words = (as: TestAdmin, list?: string[]) => {
+    const path = '/v1/admin/blocked-words';
+    return list
+      ? ctx.http().put(path).set(as.auth).send({ words: list })
+      : ctx.http().get(path).set(as.auth);
+  };
+
+  it('cannot be written where others read them, and can everywhere else', async () => {
+    const admin = await createAdmin(ctx, 'ADMIN');
+    const writer = await person('Careless Writer');
+    expect((await words(moderator).expect(200)).body.words.length).toBeGreaterThan(5);
+    await words(admin, ['Pineapple', 'pineapple', 'cold tea*']).expect(200);
+    expect((await words(moderator).expect(200)).body.words).toEqual(['cold tea*', 'pineapple']);
+
+    const refused = await api(writer).post('/posts', { body: 'I love PINEAPPLE!' }).expect(422);
+    expect(refused.body.error.code).toBe('words_not_allowed');
+    const poll = { body: 'Lunch?', poll: { options: ['Soup', 'Cold teas'] } };
+    await api(writer).post('/posts', poll).expect(422);
+    await ctx.http().patch('/v1/me').set(writer.auth).send({ bio: 'p1neapple fan' }).expect(422);
+
+    const post = (await api(writer).post('/posts', { body: 'Apples it is' }).expect(201)).body;
+    await api(writer).post(`/posts/${post.id}/comments`, { body: 'pineapple' }).expect(422);
+    // Telling a moderator what somebody wrote must stay possible.
+    const other = await person('Attentive Reader');
+    const report = { reason: 'other', details: 'They said pineapple' };
+    await api(other).post(`/posts/${post.id}/report`, report).expect(201);
+  });
+
+  it('are read by moderators and changed by admins only', async () => {
+    await words(support).expect(403);
+    await words(moderator, ['anything']).expect(403);
   });
 });

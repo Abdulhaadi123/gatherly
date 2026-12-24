@@ -169,6 +169,22 @@ export class ConnectionsService {
     return { id: connectionId, status };
   }
 
+  /** Both people said yes elsewhere (a Meet match): connected, whatever stood between them before. */
+  async connect(tx: Prisma.TransactionClient, a: string, b: string): Promise<void> {
+    const connected = { status: 'ACCEPTED' as const, respondedAt: new Date() };
+    const updated = await tx.connection.updateMany({
+      where: {
+        OR: [
+          { requesterId: a, addresseeId: b },
+          { requesterId: b, addresseeId: a },
+        ],
+      },
+      data: connected,
+    });
+    if (updated.count === 0)
+      await tx.connection.create({ data: { requesterId: a, addresseeId: b, ...connected } });
+  }
+
   /** Disconnect, cancel a request I sent, or dismiss one I received. */
   async remove(me: string, connectionId: string): Promise<void> {
     const result = await this.prisma.connection.deleteMany({

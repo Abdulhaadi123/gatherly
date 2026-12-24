@@ -1,4 +1,6 @@
 import type { CircleCategory } from './categories';
+import type { Picture } from '@/features/media/upload';
+import { differences } from '@/lib/differences';
 
 export const MAX_NAME_LENGTH = 26;
 export const MIN_NAME_LENGTH = 3;
@@ -11,7 +13,7 @@ export interface CircleDraft {
   description: string;
   category: CircleCategory | null;
   skillChoice: string | null | undefined;
-  cover: { uri: string; name: string; mimeType: string; sizeBytes: number } | null;
+  cover: Picture | null;
   showCreator: boolean;
 }
 
@@ -26,6 +28,14 @@ export const emptyDraft = (): CircleDraft => ({
 
 export const countWords = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
+/** Why this cannot be what a circle says about itself, as an i18n key, or null. */
+export function descriptionProblem(description: string): string | null {
+  if (!description.trim()) return 'circles.create.descriptionRequired';
+  return countWords(description) > MAX_DESCRIPTION_WORDS
+    ? 'circles.create.descriptionTooLong'
+    : null;
+}
+
 /** Why a step cannot be left yet, as an i18n key, or null. The server checks the same rules again. */
 export function stepError(step: number, draft: CircleDraft): string | null {
   switch (step) {
@@ -33,10 +43,7 @@ export function stepError(step: number, draft: CircleDraft): string | null {
       const name = draft.name.trim().replace(/\s+/g, ' ');
       if (name.length < MIN_NAME_LENGTH) return 'circles.create.nameRequired';
       if (name.length > MAX_NAME_LENGTH) return 'circles.create.nameTooLong';
-      if (!draft.description.trim()) return 'circles.create.descriptionRequired';
-      if (countWords(draft.description) > MAX_DESCRIPTION_WORDS)
-        return 'circles.create.descriptionTooLong';
-      return null;
+      return descriptionProblem(draft.description);
     }
     case 1:
       if (!draft.category) return 'circles.create.categoryRequired';
@@ -54,3 +61,25 @@ export function firstInvalidStep(draft: CircleDraft): number | null {
   for (let step = 0; step < STEP_COUNT; step += 1) if (stepError(step, draft)) return step;
   return null;
 }
+
+// ── Running one ──────────────────────────────────────────────────────────────────────
+/** What can be changed about a circle, besides its picture. */
+export interface CircleWords {
+  description: string;
+  category: CircleCategory;
+  skillId: string | null;
+  requiresApproval: boolean;
+  showCreator: boolean;
+}
+
+/** Only what is different, so two people who run a circle do not undo each other's changes. */
+export const circleChanges = (before: CircleWords, after: CircleWords): Partial<CircleWords> =>
+  differences(before, { ...after, description: after.description.trim() });
+
+/** Does somebody with this standing run the circle, or help run it? */
+export const runsCircle = (myStatus: string | undefined) =>
+  myStatus === 'owner' || myStatus === 'admin';
+
+/** The owner may act on everybody else; those who help, on plain members only. */
+export const mayManage = (myStatus: string | undefined, role: 'MEMBER' | 'ADMIN' | 'OWNER') =>
+  role !== 'OWNER' && (myStatus === 'owner' || (myStatus === 'admin' && role === 'MEMBER'));

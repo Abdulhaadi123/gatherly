@@ -8,6 +8,7 @@ enum SwipeDirection {
 enum SubscriptionPlan {
   WEEKLY
   MONTHLY
+  PREMIUM
 }
 
 enum SubscriptionStore {
@@ -43,6 +44,8 @@ model MeetSwipe {
   @@unique([swiperId, targetId])
   /// "Liked you": people who liked me and I have not answered yet.
   @@index([targetId, direction, createdAt])
+  /// Likes used in the last day.
+  @@index([swiperId, createdAt])
   @@map("meet_swipes")
 }
 
@@ -77,7 +80,7 @@ model ProfileView {
   @@map("profile_views")
 }
 
-/// "Feature my profile": 24 hours of extra reach for Rs 1,500.
+/// "Boost me": 12 hours near the top of decks, bought or included with a Premium month.
 model MeetBoost {
   id        String        @id @default(uuid(7)) @db.Uuid
   userId    String        @db.Uuid
@@ -86,10 +89,13 @@ model MeetBoost {
   maxAge    Int?          @db.SmallInt
   startsAt  DateTime      @db.Timestamptz(3)
   endsAt    DateTime      @db.Timestamptz(3)
-  paymentId String?       @db.Uuid
+  paymentId String?       @unique @db.Uuid
+  /// "<subscriptionId>:<period end>" when it came with Premium: one per paid month.
+  includedWith String?    @unique
   /// Filled in as the boost runs, shown as the "result".
   impressions Int         @default(0)
   likesGained Int         @default(0)
+  passesGained Int        @default(0)
   createdAt DateTime      @default(now()) @db.Timestamptz(3)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -119,4 +125,17 @@ model Subscription {
   @@unique([store, storeTransactionId])
   @@index([userId, status, expiresAt])
   @@map("subscriptions")
+}
+
+/// Travel Mode: which other city someone is browsing Meet in, and their one free day of it.
+model MeetTravel {
+  userId         String    @id @db.Uuid
+  cityId         String?   @db.Uuid
+  trialStartedAt DateTime? @db.Timestamptz(3)
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  city City? @relation(fields: [cityId], references: [id], onDelete: SetNull)
+
+  @@index([cityId])
+  @@map("meet_travel")
 }

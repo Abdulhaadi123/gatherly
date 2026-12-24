@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { EventDigestService } from '../src/modules/events/event-digest.service.js';
 import { seedReferenceData } from '../src/seed/seed.js';
 import { type TestAdmin, type TestUser, activeUser, createAdmin } from './support/helpers.js';
 import { type TestContext, createTestContext } from './support/test-app.js';
@@ -79,7 +80,7 @@ async function paidEvent(name: string, ticket: object = {}) {
   const user = await person(name);
   await api(user)
     .put('/me/payout-account', {
-      method: 'BANK',
+      provider: 'Meezan Bank',
       accountTitle: 'Test Host',
       accountNumber: 'PK36SCBL0000001123456702',
     })
@@ -106,6 +107,16 @@ const finish = (id: string) =>
   ctx.prisma.event.update({
     where: { id },
     data: { startsAt: new Date(Date.now() - 7_200_000), endsAt: new Date(Date.now() - 3_600_000) },
+  });
+
+/** The day people have to say something was wrong is over. */
+const settle = (id: string) =>
+  ctx.prisma.event.update({
+    where: { id },
+    data: {
+      startsAt: new Date(Date.now() - 100_000_000),
+      endsAt: new Date(Date.now() - 90_000_000),
+    },
   });
 
 async function sendReceipt(buyer: TestUser, eventId: string, reference: string) {
@@ -175,6 +186,14 @@ describe('hosting', () => {
     expect(cheap.status).toBe(400);
     const res = await api(user).post('/events', await input(user, tickets(50_000)));
     expect(res.body.error.code).toBe('payout_account_required');
+  });
+
+  it('lets the description be left out, and a change does not wipe one', async () => {
+    const { user, id } = await host('Brief Host', { description: undefined });
+    expect((await detail(user, id)).description).toBe('');
+    await api(user).patch(`/events/${id}`, { description: 'Now with a few words.' }).expect(200);
+    await api(user).patch(`/events/${id}`, { title: 'Renamed evening' }).expect(200);
+    expect((await detail(user, id)).description).toBe('Now with a few words.');
   });
 
   it('keeps who may attend, and tells people when the time moves', async () => {
@@ -346,6 +365,47 @@ describe('paid tickets', () => {
     expect((await sendReceipt(one, event.id, 'TRX-2001')).body.status).toBe('SUBMITTED');
   });
 
+  it('counts two taps as one, both when paying and when asking for the money back', async () => {
+    const event = await paidEvent('Double Tap Host');
+    const buyer = await person('Double Tapper');
+    await register(buyer, event.id, { ticketTypeId: event.type }).expect(200);
+    const sent = await Promise.all([
+      sendReceipt(buyer, event.id, 'TRX-7001'),
+      sendReceipt(buyer, event.id, 'TRX-7002'),
+    ]);
+    expect(sent.map((r) => r.body.status)).toEqual(['SUBMITTED', 'SUBMITTED']);
+    expect(sent[0]!.body.id).toBe(sent[1]!.body.id);
+    expect(await ctx.prisma.payment.count({ where: { userId: buyer.id } })).toBe(1);
+
+    await desk(finance).post(`/payments/${sent[0]!.body.id}/verify`).expect(200);
+    const ask = () =>
+      api(buyer).post(`/events/${event.id}/refund`, {
+        reason: 'I cannot come after all',
+        accountDetails: 'Easypaisa 0300 7654321',
+      });
+    const asked = await Promise.all([ask(), ask()]);
+    expect(asked.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(await ctx.prisma.refundRequest.count({ where: { userId: buyer.id } })).toBe(1);
+  });
+
+  it('is cancelled and refunded when its host deletes their account', async () => {
+    const event = await paidEvent('Vanishing Host');
+    const buyer = await person('Left Holding');
+    await register(buyer, event.id, { ticketTypeId: event.type }).expect(200);
+    const sent = await sendReceipt(buyer, event.id, 'TRX-8001');
+    await desk(finance).post(`/payments/${sent.body.id}/verify`).expect(200);
+    await api(event.user).post('/me/delete-account', { password: event.user.password }).expect(204);
+
+    // The page stays open to whoever holds a ticket, and the refund is already there.
+    expect(await detail(buyer, event.id)).toMatchObject({ status: 'CANCELLED', host: null });
+    expect((await api(await person('Passer By')).get(`/events/${event.id}`)).status).toBe(404);
+    const notes = (await api(buyer).get('/notifications').expect(200)).body.items;
+    expect(notes.map((n: { type: string }) => n.type)).toContain('event_cancelled');
+    expect(await ctx.prisma.refundRequest.count({ where: { userId: buyer.id } })).toBe(1);
+    // Money is still on their account, so where to send it is kept until that is settled.
+    expect(await ctx.prisma.hostPayoutAccount.count({ where: { userId: event.user.id } })).toBe(1);
+  });
+
   it('frees an unpaid seat for someone else once its time has passed', async () => {
     const event = await paidEvent('One Seat Host', { quantity: 1 });
     const slow = await person('Slow Payer');
@@ -363,7 +423,7 @@ describe('paid tickets', () => {
     expect((await detail(keen, event.id)).attendeeCount).toBe(1);
   });
 
-  it('pays the host only after the event, and only once', async () => {
+  it('pays the host a day after the event, and only once', async () => {
     const event = await paidEvent('Earning Host');
     const buyer = await person('Earning Buyer');
     await register(buyer, event.id, { ticketTypeId: event.type }).expect(200);
@@ -380,11 +440,19 @@ describe('paid tickets', () => {
     });
     expect(early.body.error.code).toBe('nothing_to_pay');
 
+    const dueNow = async () =>
+      (await desk(finance).get('/payouts/due').expect(200)).body.items.map(
+        (d: { host: { id: string } }) => d.host.id,
+      );
     await finish(event.id);
+    expect((await api(event.user).get('/me/earnings').expect(200)).body.availableMinor).toBe(0);
+    expect(await dueNow()).not.toContain(event.user.id);
+
+    await settle(event.id);
     const due = (await desk(finance).get('/payouts/due').expect(200)).body.items;
     expect(due.find((d: { host: { id: string } }) => d.host.id === event.user.id)).toMatchObject({
       availableMinor: 85_000,
-      account: { accountNumber: 'PK36SCBL0000001123456702' },
+      account: { provider: 'Meezan Bank', accountNumber: 'PK36SCBL0000001123456702' },
     });
     const pay = () => desk(finance).post('/payouts', { hostId: event.user.id, reference: 'OUT-2' });
     const both = await Promise.all([pay(), pay()]);
@@ -402,18 +470,29 @@ describe('paid tickets', () => {
     for (const who of [paid, late])
       await register(who, event.id, { ticketTypeId: event.type }).expect(200);
     const sent = await sendReceipt(paid, event.id, 'TRX-5001');
+    const refundable = async (who: typeof paid) =>
+      (await api(who).get('/payments/refundable').expect(200)).body.items;
+    expect(await refundable(paid)).toEqual([]);
     await desk(finance).post(`/payments/${sent.body.id}/verify`).expect(200);
+    expect(await refundable(paid)).toMatchObject([{ eventId: event.id, amountMinor: 100_000 }]);
+    expect(await refundable(late)).toEqual([]);
     await api(paid)
       .post(`/events/${event.id}/refund`, {
         reason: 'I cannot come after all',
         accountDetails: 'Easypaisa 0300 7654321',
       })
       .expect(200);
-    await finish(event.id);
+    expect(await refundable(paid)).toEqual([]);
+    // One open case holds the money of the whole event, not only that ticket.
+    const alsoPaid = await sendReceipt(late, event.id, 'TRX-5003');
+    await desk(finance).post(`/payments/${alsoPaid.body.id}/verify`).expect(200);
+    await settle(event.id);
     expect((await api(event.user).get('/me/earnings').expect(200)).body).toMatchObject({
-      balanceMinor: 85_000,
+      balanceMinor: 170_000,
       availableMinor: 0,
     });
+    const due = (await desk(finance).get('/payouts/due').expect(200)).body.items;
+    expect(due.map((d: { host: { id: string } }) => d.host.id)).not.toContain(event.user.id);
 
     const other = await paidEvent('Stopping Host');
     await register(late, other.id, { ticketTypeId: other.type }).expect(200);
@@ -431,6 +510,8 @@ describe('paid tickets', () => {
       'use_refund',
     );
     await api(event.user).del(`/events/${event.id}`).expect(204);
+    // Cancelling opens the refund, but the buyer still has to say where to pay it.
+    expect((await api(buyer).get('/payments/refundable').expect(200)).body.items).toHaveLength(1);
 
     await api(buyer)
       .post(`/events/${event.id}/refund`, {
@@ -468,13 +549,44 @@ describe('after the event', () => {
     expect((await rate(guest)).status).toBe(403);
     await finish(id);
     expect((await rate(absent)).status).toBe(403);
+    expect((await detail(guest, id)).myRating).toBeNull();
     await rate(guest).expect(204);
     expect((await rate(guest)).status).toBe(409);
+    expect((await detail(guest, id)).myRating).toBe(4);
+    expect((await detail(absent, id)).myRating).toBeNull();
     expect((await detail(guest, id)).hostRating).toEqual({ average: 4, count: 1 });
+    // Kept on the host too: their profile and the top-rated badge read it from there.
+    expect((await api(user).get('/me').expect(200)).body.hostRating).toEqual({
+      average: 4,
+      count: 1,
+    });
     const top = (await api(guest).get('/events/top-hosts').expect(200)).body.items;
     expect(top[0]).toMatchObject({ user: { id: user.id }, average: 4 });
     expect(await ids(guest, '?when=past')).toContain(id);
     expect(await ids(guest)).toEqual([]);
+    const past = (await api(guest).get('/events?when=past').expect(200)).body.items;
+    expect(past.find((e: { id: string }) => e.id === id).rating).toEqual({ average: 4, count: 1 });
+  });
+
+  it('are searched by title, host name or circle name, and unrated ones say so', async () => {
+    const { id } = await host('Zainab Organiser', { title: 'Quiet reading hour' });
+    const guest = await person('Searching Guest');
+    expect(await ids(guest, '?q=reading')).toEqual([id]);
+    expect(await ids(guest, '?q=zainab')).toEqual([id]);
+    expect(await ids(guest, '?q=nothing-like-it')).toEqual([]);
+    const [card] = (await api(guest).get('/events').expect(200)).body.items;
+    expect(card.rating).toBeNull();
+  });
+
+  it('lists the areas with something coming up, and finds events by one of them', async () => {
+    const guest = await person('Area Guest');
+    await host('Far Host', { title: 'By the river', area: 'Riverside Walk' });
+    const { id } = await host('Second Far Host', { title: 'Also there', area: 'Riverside Walk' });
+    const areas = (await api(guest).get('/events/areas').expect(200)).body.items;
+    // Busiest first, and each named once.
+    expect(areas[0]).toBe('Riverside Walk');
+    expect(new Set(areas).size).toBe(areas.length);
+    expect(await ids(guest, '?q=riverside')).toContain(id);
   });
 });
 
@@ -504,6 +616,103 @@ describe('the photo wall, invitations and the events desk', () => {
     expect((await api(other).del(`/events/${id}/photos/${mine!.id}`)).status).toBe(404);
     await api(user).del(`/events/${id}/photos/${mine!.id}`).expect(204);
     expect(await wall(guest, id)).toEqual([]);
+  });
+
+  it('puts pictures and clips in the feed too, where they can be liked and taken back', async () => {
+    const { user, id } = await host('Clip Host');
+    const [guest, other] = [await person('Clip Guest'), await person('Clip Reader')];
+    await register(guest, id).expect(200);
+    const upload = async (who: TestUser) => {
+      const ticket = (
+        await api(who)
+          .post('/posts/video-upload-url', { contentType: 'video/mp4', sizeBytes: 5000 })
+          .expect(201)
+      ).body;
+      ctx.storage.simulateUpload(ticket.key, 5000, 'video/mp4');
+      return ticket.key as string;
+    };
+    const share = async (who: TestUser) =>
+      api(who).post(`/events/${id}/clips`, { videoKey: await upload(who) });
+    expect((await share(guest)).body.error.code).toBe('cannot_add_photo');
+    await finish(id);
+    expect((await share(other)).status).toBe(403);
+    const clip = (await share(guest)).body;
+    expect(clip).toMatchObject({
+      canRemove: true,
+      isMine: true,
+      event: { id, title: 'Sunday cricket in the park' },
+    });
+    expect(clip.videoUrl).toBeTruthy();
+    await addPhoto(guest, id);
+    const [photo] = await wall(other, id);
+
+    // The wall holds pictures and the clips row holds clips; the feed holds both.
+    expect(await wall(other, id)).toHaveLength(1);
+    const clips = async (who: TestUser) =>
+      (await api(who).get(`/events/${id}/clips`).expect(200)).body.items;
+    expect(await clips(other)).toMatchObject([{ id: clip.id, canRemove: false }]);
+    expect(await clips(user)).toMatchObject([{ id: clip.id, canRemove: true }]);
+    const feed = async () =>
+      ((await api(other).get('/posts').expect(200)).body.items as { id: string }[]).map(
+        (p) => p.id,
+      );
+    expect(await feed()).toEqual(expect.arrayContaining([clip.id, photo!.id]));
+    await api(other).put(`/posts/${clip.id}/like`).expect(200);
+    await api(other).post(`/posts/${clip.id}/comments`, { body: 'What a day' }).expect(201);
+    expect((await clips(guest))[0]).toMatchObject({ likeCount: 1, commentCount: 1 });
+
+    expect((await api(other).del(`/events/${id}/clips/${clip.id}`)).status).toBe(404);
+    await api(user).del(`/events/${id}/clips/${clip.id}`).expect(204);
+    await api(guest).del(`/posts/${photo!.id}`).expect(204);
+    expect(await clips(other)).toEqual([]);
+    expect(await wall(other, id)).toEqual([]);
+    expect((await feed()).filter((p) => p === clip.id || p === photo!.id)).toEqual([]);
+  });
+
+  it('shows what people wrote, on the page and under the card, until a moderator removes it', async () => {
+    const { user, id } = await host('Reviewed Host');
+    const guests = [await person('First Reviewer'), await person('Second Reviewer')] as const;
+    for (const guest of guests) await register(guest, id).expect(200);
+    await finish(id);
+    await api(guests[0])
+      .post(`/events/${id}/review`, { rating: 5, body: 'Lovely crowd' })
+      .expect(204);
+    await api(guests[1])
+      .post(`/events/${id}/review`, { rating: 1, body: 'Rude words' })
+      .expect(204);
+
+    const reviews = async (who: TestUser) =>
+      (await api(who).get(`/events/${id}/reviews`).expect(200)).body.items;
+    const [rude] = await reviews(guests[0]);
+    expect(rude).toMatchObject({ rating: 1, body: 'Rude words', isMine: false });
+    expect(await detail(guests[0], id)).toMatchObject({
+      rating: { average: 3, count: 2 },
+      quote: 'Rude words',
+    });
+
+    const report = (who: TestUser) =>
+      api(who).post(`/events/${id}/reviews/${rude.id}/report`, { reason: 'harassment' });
+    expect((await report(guests[1])).body.error.code).toBe('cannot_report_self');
+    await report(user).expect(201);
+    const queue = (await desk(moderator).get('/reports').expect(200)).body.items;
+    const filed = queue.find((r: { targetId: string }) => r.targetId === rude.id);
+    expect(filed).toMatchObject({ targetType: 'REVIEW', content: { text: '1/5 Rude words' } });
+    await desk(moderator).post(`/reports/${filed.id}/take-down`).expect(200);
+
+    expect(await reviews(guests[0])).toMatchObject([{ rating: 5, isMine: true }]);
+    expect(await detail(guests[0], id)).toMatchObject({
+      rating: { average: 5, count: 1 },
+      hostRating: { average: 5, count: 1 },
+      quote: 'Lovely crowd',
+    });
+  });
+
+  it('counts the people still waiting for a seat', async () => {
+    const { id } = await host('Busy Host', { requiresApproval: true });
+    const guest = await person('Waiting Guest');
+    await register(guest, id).expect(200);
+    const [card] = (await api(guest).get('/events').expect(200)).body.items;
+    expect(card).toMatchObject({ id, attendeeCount: 0, pendingCount: 1, quote: null, skill: null });
   });
 
   it('asks connections along, once a day, and nobody else', async () => {
@@ -591,5 +800,58 @@ describe('saving, reporting and blocking', () => {
     await ctx.prisma.block.create({ data: { blockerId: viewer.id, blockedId: other.user.id } });
     expect((await api(viewer).get(`/events/${other.id}`)).status).toBe(404);
     expect(await ids(viewer)).toEqual([]);
+  });
+});
+
+describe('the events email, every ten days', () => {
+  it('lists what the person may attend, only when it is due and wanted', async () => {
+    const digest = ctx.app.get(EventDigestService);
+    await host('Open Host');
+    const sana = await person('Sana', 'FEMALE');
+    await api(sana)
+      .post('/events', await input(sana, { title: 'Ladies evening', audience: 'WOMEN_ONLY' }))
+      .expect(201);
+    const tiered = await host('Tier Host', { title: 'First tier supper' });
+    await ctx.prisma.event.update({ where: { id: tiered.id }, data: { minTier: 1 } });
+    const reader = await person('Digest Reader');
+    await ctx.prisma.user.update({ where: { id: reader.id }, data: { tier: 2 } });
+    const silent = await person('No Thanks');
+    const fresh = await person('Just Joined');
+    const elevenDaysAgo = new Date(Date.now() - 11 * 86_400_000);
+    for (const [user, createdAt] of [
+      [reader, elevenDaysAgo],
+      [silent, elevenDaysAgo],
+      [fresh, new Date()],
+    ] as const)
+      await ctx.prisma.user.update({
+        where: { id: user.id },
+        data: { emailVerifiedAt: new Date(), createdAt },
+      });
+    await ctx.prisma.userSettings.upsert({
+      where: { userId: silent.id },
+      update: { emailUpcomingEvents: false },
+      create: { userId: silent.id, emailUpcomingEvents: false },
+    });
+    const mailOf = (who: TestUser) =>
+      ctx.mailer.sent.filter((m) => m.to === who.email && m.subject.startsWith('Coming up'));
+
+    await digest.run();
+    expect(mailOf(reader)).toHaveLength(1);
+    expect(mailOf(reader)[0]!.text).toContain('Sunday cricket in the park');
+    expect(mailOf(reader)[0]!.text).not.toContain('Ladies evening');
+    expect(mailOf(reader)[0]!.text).not.toContain('First tier supper');
+    expect(mailOf(silent)).toHaveLength(0);
+    expect(mailOf(fresh)).toHaveLength(0);
+
+    // Asking again the same day sends nothing; ten days on, it is due once more.
+    await digest.run();
+    expect(mailOf(reader)).toHaveLength(1);
+    await ctx.prisma.user.update({
+      where: { id: reader.id },
+      data: { eventDigestAt: elevenDaysAgo, tier: 1 },
+    });
+    await digest.run();
+    expect(mailOf(reader)).toHaveLength(2);
+    expect(mailOf(reader)[1]!.text).toContain('First tier supper');
   });
 });

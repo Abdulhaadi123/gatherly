@@ -1,15 +1,9 @@
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { type Href, router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { ListStatus } from '@/components/ListStatus';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { CircleTile } from '@/features/circles/components';
@@ -29,7 +23,6 @@ export function AllSaved({ onSeeAll }: { onSeeAll: (section: SavedSection) => vo
   const { colors, layout } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const circles = useSavedCircles();
   const plans = useSavedPlans();
   const people = useSavedPeople();
@@ -38,6 +31,7 @@ export function AllSaved({ onSeeAll }: { onSeeAll: (section: SavedSection) => vo
   const planItems = flattenPages(plans.data).slice(0, PREVIEW);
   const personItems = flattenPages(people.data).slice(0, PREVIEW);
   const loading = circles.isPending || plans.isPending || people.isPending;
+  const failed = [circles, plans, people].find((query) => query.isError);
   const nothing = circleItems.length + planItems.length + personItems.length === 0;
 
   const heading = (section: SavedSection) => (
@@ -62,7 +56,8 @@ export function AllSaved({ onSeeAll }: { onSeeAll: (section: SavedSection) => vo
       }}
     >
       {loading ? <ActivityIndicator color={colors.primary} style={styles.spinner} /> : null}
-      {!loading && nothing ? (
+      {!loading && nothing && failed ? <ListStatus query={failed} emptyText="" /> : null}
+      {!loading && nothing && !failed ? (
         <View style={styles.nothing}>
           <Ionicons name="bookmark-outline" size={40} color={colors.primary} />
           <AppText variant="heading" align="center">
@@ -79,7 +74,7 @@ export function AllSaved({ onSeeAll }: { onSeeAll: (section: SavedSection) => vo
       ) : null}
       {circleItems.length > 0 ? heading('circles') : null}
       {circleItems.map((circle) => (
-        <CircleTile key={circle.id} circle={circle} width={width - layout.screenPadding * 2} />
+        <CircleTile key={circle.id} circle={circle} />
       ))}
       {planItems.length > 0 ? heading('plans') : null}
       {planItems.map((plan) => (

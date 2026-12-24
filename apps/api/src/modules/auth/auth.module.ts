@@ -22,6 +22,6 @@ import { UserStateService } from './user-state.service.js';
     UserStateService,
     { provide: APP_GUARD, useClass: AccessTokenGuard },
   ],
-  exports: [TokenService, UserStateService, PasswordService],
+  exports: [AuthService, TokenService, UserStateService, PasswordService],
 })
 export class AuthModule {}

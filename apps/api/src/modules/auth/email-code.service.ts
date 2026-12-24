@@ -40,21 +40,20 @@ export class EmailCodeService {
     return code;
   }
 
-  /** True once, for the right code. Every wrong guess counts; after 5 the code is dead. */
+  /** True once, for the right code. Every guess counts; after 5 the code is dead. */
   async consume(userId: string, purpose: EmailCodePurpose, code: string): Promise<boolean> {
     const record = await this.prisma.emailCode.findFirst({
       where: { userId, purpose, consumedAt: null, expiresAt: { gt: new Date() } },
       orderBy: { id: 'desc' },
     });
-    if (!record || record.attempts >= MAX_ATTEMPTS) return false;
-
-    if (!safeEqual(record.codeHash, this.hash(userId, code))) {
-      await this.prisma.emailCode.update({
-        where: { id: record.id },
-        data: { attempts: { increment: 1 } },
-      });
-      return false;
-    }
+    if (!record) return false;
+    // Counted before it is compared, in one statement: many guesses sent at once still get only five.
+    const counted = await this.prisma.emailCode.updateMany({
+      where: { id: record.id, consumedAt: null, attempts: { lt: MAX_ATTEMPTS } },
+      data: { attempts: { increment: 1 } },
+    });
+    if (counted.count === 0) return false;
+    if (!safeEqual(record.codeHash, this.hash(userId, code))) return false;
     // Single use even if two requests race: only one updateMany can flip consumedAt.
     const claimed = await this.prisma.emailCode.updateMany({
       where: { id: record.id, consumedAt: null },

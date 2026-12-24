@@ -6,17 +6,20 @@ export interface CitySeed {
   name: string;
   nameAr: string;
   country: string;
+  /** The city's centre, to tell whether someone is away from it. */
+  latitude: number;
+  longitude: number;
 }
 
 export const CITIES: CitySeed[] = [
-  { name: 'Multan', nameAr: 'ملتان', country: 'PK' },
-  { name: 'Lahore', nameAr: 'لاهور', country: 'PK' },
-  { name: 'Karachi', nameAr: 'كراتشي', country: 'PK' },
-  { name: 'Islamabad', nameAr: 'إسلام آباد', country: 'PK' },
-  { name: 'Rawalpindi', nameAr: 'راولبندي', country: 'PK' },
-  { name: 'Faisalabad', nameAr: 'فيصل آباد', country: 'PK' },
-  { name: 'Peshawar', nameAr: 'بيشاور', country: 'PK' },
-  { name: 'Quetta', nameAr: 'كويتا', country: 'PK' },
+  { name: 'Multan', nameAr: 'ملتان', country: 'PK', latitude: 30.2, longitude: 71.47 },
+  { name: 'Lahore', nameAr: 'لاهور', country: 'PK', latitude: 31.52, longitude: 74.36 },
+  { name: 'Karachi', nameAr: 'كراتشي', country: 'PK', latitude: 24.86, longitude: 67.01 },
+  { name: 'Islamabad', nameAr: 'إسلام آباد', country: 'PK', latitude: 33.68, longitude: 73.05 },
+  { name: 'Rawalpindi', nameAr: 'راولبندي', country: 'PK', latitude: 33.57, longitude: 73.02 },
+  { name: 'Faisalabad', nameAr: 'فيصل آباد', country: 'PK', latitude: 31.45, longitude: 73.13 },
+  { name: 'Peshawar', nameAr: 'بيشاور', country: 'PK', latitude: 34.02, longitude: 71.52 },
+  { name: 'Quetta', nameAr: 'كويتا', country: 'PK', latitude: 30.18, longitude: 66.98 },
 ];
 
 export interface SkillSeed {
@@ -119,6 +122,7 @@ export const SKILLS: SkillSeed[] = [
   { slug: 'cricket', nameEn: 'Cricket', nameAr: 'الكريكت', category: 'sport' },
   { slug: 'badminton', nameEn: 'Badminton', nameAr: 'الريشة الطائرة', category: 'sport' },
   { slug: 'chess', nameEn: 'Chess', nameAr: 'الشطرنج', category: 'sport' },
+  { slug: 'board-games', nameEn: 'Board games', nameAr: 'ألعاب الطاولة', category: 'sport' },
 ];
 
 export interface PromptSeed {

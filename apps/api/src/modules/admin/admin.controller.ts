@@ -11,14 +11,22 @@ import {
 } from '@nestjs/common';
 import { ApiOperation } from '@nestjs/swagger';
 import { z } from 'zod';
-import { Client, type ClientInfo } from '../../common/http/client-info.decorator.js';
 import { ZodBody, ZodQuery, ZodResponse } from '../../common/zod/zod-http.js';
 import { meSchema } from '../profile/profile.schemas.js';
 import { AdminCirclesService } from './admin-circles.service.js';
+import { AdminMetricsService, metricsSchema } from './admin-metrics.service.js';
 import { AdminModerationService } from './admin-moderation.service.js';
 import { AdminQueuesService } from './admin-queues.service.js';
 import { AdminUsersService } from './admin-users.service.js';
-import { AdminRoles, AdminRoute, CurrentAdmin, type CurrentAdminInfo } from './admin.decorators.js';
+import { AdminWaitingService, waitingSchema } from './admin-waiting.service.js';
+import {
+  Acting,
+  type Actor,
+  AdminRoles,
+  AdminRoute,
+  CurrentAdmin,
+  type CurrentAdminInfo,
+} from './admin.decorators.js';
 import {
   adminCircleListQuerySchema,
   adminCirclePageSchema,
@@ -30,22 +38,23 @@ import {
   adminUserActionResultSchema,
   adminUserListQuerySchema,
   adminUserPageSchema,
+  approveManyResultSchema,
+  approveManySchema,
   auditPageSchema,
   auditQuerySchema,
   circleDecisionSchema,
   decisionSchema,
+  eraseUserSchema,
   optionalReasonSchema,
   reasonSchema,
+  muteSchema,
   resolveReportSchema,
   takeDownSchema,
+  tierSchema,
 } from './admin.schemas.js';
 import { AuditService } from './audit.service.js';
 
 const uuid = z.uuid();
-const actor = (admin: CurrentAdminInfo, client: ClientInfo) => ({
-  adminId: admin.id,
-  ip: client.ip,
-});
 
 const userDetailSchema = meSchema.extend({
   statusReason: z.string().nullable(),
@@ -54,12 +63,30 @@ const userDetailSchema = meSchema.extend({
   approvedAt: z.iso.datetime().nullable(),
   openReports: z.number().int(),
   activeSessions: z.number().int(),
+  tier: z.number().int(),
+  mutedUntil: z.iso.datetime().nullable(),
+  warnings: z.number().int(),
+  /** The member whose referral code let this person in without a review. */
+  invitedBy: z.object({ id: z.uuid(), displayName: z.string() }).nullable(),
 });
 
 @AdminRoute('users')
 @Controller('admin/users')
 export class AdminUsersController {
   constructor(private readonly users: AdminUsersService) {}
+
+  @AdminRoles('ADMIN', 'MODERATOR')
+  @Post('approve')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Approve several waiting profiles; says which could not be' })
+  @ZodBody(approveManySchema)
+  @ZodResponse(200, approveManyResultSchema)
+  approveMany(
+    @Acting() actor: Actor,
+    @Body({ schema: approveManySchema }) body: z.infer<typeof approveManySchema>,
+  ) {
+    return this.users.approveMany(actor, body.ids);
+  }
 
   @AdminRoles('ADMIN', 'MODERATOR', 'SUPPORT')
   @Get()
@@ -85,12 +112,8 @@ export class AdminUsersController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Approve the profile: the person gets in and their photos go live' })
   @ZodResponse(200, adminUserActionResultSchema)
-  approve(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
-    @Param('id', { schema: uuid }) id: string,
-  ) {
-    return this.users.approve(actor(admin, client), id);
+  approve(@Acting() actor: Actor, @Param('id', { schema: uuid }) id: string) {
+    return this.users.approve(actor, id);
   }
 
   @AdminRoles('ADMIN', 'MODERATOR')
@@ -100,12 +123,11 @@ export class AdminUsersController {
   @ZodBody(reasonSchema)
   @ZodResponse(200, adminUserActionResultSchema)
   requestChanges(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
+    @Acting() actor: Actor,
     @Param('id', { schema: uuid }) id: string,
     @Body({ schema: reasonSchema }) body: z.infer<typeof reasonSchema>,
   ) {
-    return this.users.requestChanges(actor(admin, client), id, body.reason);
+    return this.users.requestChanges(actor, id, body.reason);
   }
 
   @AdminRoles('ADMIN', 'MODERATOR')
@@ -115,12 +137,11 @@ export class AdminUsersController {
   @ZodBody(reasonSchema)
   @ZodResponse(200, adminUserActionResultSchema)
   suspend(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
+    @Acting() actor: Actor,
     @Param('id', { schema: uuid }) id: string,
     @Body({ schema: reasonSchema }) body: z.infer<typeof reasonSchema>,
   ) {
-    return this.users.suspend(actor(admin, client), id, body.reason);
+    return this.users.suspend(actor, id, body.reason);
   }
 
   @AdminRoles('ADMIN')
@@ -130,12 +151,62 @@ export class AdminUsersController {
   @ZodBody(reasonSchema)
   @ZodResponse(200, adminUserActionResultSchema)
   ban(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
+    @Acting() actor: Actor,
     @Param('id', { schema: uuid }) id: string,
     @Body({ schema: reasonSchema }) body: z.infer<typeof reasonSchema>,
   ) {
-    return this.users.ban(actor(admin, client), id, body.reason);
+    return this.users.ban(actor, id, body.reason);
+  }
+
+  @AdminRoles('ADMIN', 'MODERATOR')
+  @Post(':id/warn')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Warn: the person is told why, nothing else changes' })
+  @ZodBody(reasonSchema)
+  @ZodResponse(200, adminUserActionResultSchema)
+  warn(
+    @Acting() actor: Actor,
+    @Param('id', { schema: uuid }) id: string,
+    @Body({ schema: reasonSchema }) body: z.infer<typeof reasonSchema>,
+  ) {
+    return this.users.warn(actor, id, body.reason);
+  }
+
+  @AdminRoles('ADMIN', 'MODERATOR')
+  @Post(':id/mute')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Mute: no posting or messaging for a while' })
+  @ZodBody(muteSchema)
+  @ZodResponse(200, adminUserActionResultSchema)
+  mute(
+    @Acting() actor: Actor,
+    @Param('id', { schema: uuid }) id: string,
+    @Body({ schema: muteSchema }) body: z.infer<typeof muteSchema>,
+  ) {
+    return this.users.mute(actor, id, body.hours, body.reason);
+  }
+
+  @AdminRoles('ADMIN', 'MODERATOR')
+  @Post(':id/unmute')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Lift a mute early' })
+  @ZodResponse(200, adminUserActionResultSchema)
+  unmute(@Acting() actor: Actor, @Param('id', { schema: uuid }) id: string) {
+    return this.users.unmute(actor, id);
+  }
+
+  @AdminRoles('ADMIN')
+  @Post(':id/tier')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: "Change the member's tier" })
+  @ZodBody(tierSchema)
+  @ZodResponse(200, adminUserActionResultSchema)
+  tier(
+    @Acting() actor: Actor,
+    @Param('id', { schema: uuid }) id: string,
+    @Body({ schema: tierSchema }) body: z.infer<typeof tierSchema>,
+  ) {
+    return this.users.setTier(actor, id, body.tier);
   }
 
   @AdminRoles('ADMIN')
@@ -145,12 +216,24 @@ export class AdminUsersController {
   @ZodBody(optionalReasonSchema)
   @ZodResponse(200, adminUserActionResultSchema)
   restore(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
+    @Acting() actor: Actor,
     @Param('id', { schema: uuid }) id: string,
     @Body({ schema: optionalReasonSchema }) body: z.infer<typeof optionalReasonSchema>,
   ) {
-    return this.users.restore(actor(admin, client), id, body.reason);
+    return this.users.restore(actor, id, body.reason);
+  }
+
+  @AdminRoles('SUPER_ADMIN')
+  @Post(':id/erase')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Delete the account for somebody who asked for it by mail' })
+  @ZodBody(eraseUserSchema)
+  async erase(
+    @Acting() actor: Actor,
+    @Param('id', { schema: uuid }) id: string,
+    @Body({ schema: eraseUserSchema }) body: z.infer<typeof eraseUserSchema>,
+  ): Promise<void> {
+    await this.users.erase(actor, id, body);
   }
 }
 
@@ -160,7 +243,25 @@ export class AdminQueuesController {
   constructor(
     private readonly queues: AdminQueuesService,
     private readonly moderation: AdminModerationService,
+    private readonly waiting: AdminWaitingService,
+    private readonly metrics: AdminMetricsService,
   ) {}
+
+  @AdminRoles('ADMIN')
+  @Get('metrics')
+  @ApiOperation({ summary: 'Members, activity and the last 30 days' })
+  @ZodResponse(200, metricsSchema)
+  overview() {
+    return this.metrics.overview();
+  }
+
+  @AdminRoles('ADMIN', 'MODERATOR', 'FINANCE', 'SUPPORT')
+  @Get('waiting')
+  @ApiOperation({ summary: 'How much waits in each queue (null: not this role’s work)' })
+  @ZodResponse(200, waitingSchema)
+  counts(@CurrentAdmin() admin: CurrentAdminInfo) {
+    return this.waiting.waiting(admin.role);
+  }
 
   @AdminRoles('ADMIN', 'MODERATOR')
   @Post('reports/:id/take-down')
@@ -169,12 +270,11 @@ export class AdminQueuesController {
   @ZodBody(takeDownSchema)
   @ZodResponse(200, z.object({ id: z.uuid(), status: z.literal('ACTIONED') }))
   takeDown(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
+    @Acting() actor: Actor,
     @Param('id', { schema: uuid }) id: string,
     @Body({ schema: takeDownSchema }) body: z.infer<typeof takeDownSchema>,
   ) {
-    return this.moderation.takeDown(actor(admin, client), id, body.resolution);
+    return this.moderation.takeDown(actor, id, body.resolution);
   }
 
   @AdminRoles('ADMIN', 'SUPPORT')
@@ -195,12 +295,11 @@ export class AdminQueuesController {
   @ZodBody(decisionSchema)
   @ZodResponse(200, z.object({ id: z.uuid(), status: z.enum(['APPROVED', 'REJECTED']) }))
   decide(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
+    @Acting() actor: Actor,
     @Param('id', { schema: uuid }) id: string,
     @Body({ schema: decisionSchema }) body: z.infer<typeof decisionSchema>,
   ) {
-    return this.queues.decideRequest(actor(admin, client), id, body.decision, body.reason);
+    return this.queues.decideRequest(actor, id, body.decision, body.reason);
   }
 
   @AdminRoles('ADMIN', 'MODERATOR')
@@ -224,12 +323,11 @@ export class AdminQueuesController {
     z.object({ id: z.uuid(), status: z.enum(['REVIEWING', 'ACTIONED', 'DISMISSED']) }),
   )
   resolve(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
+    @Acting() actor: Actor,
     @Param('id', { schema: uuid }) id: string,
     @Body({ schema: resolveReportSchema }) body: z.infer<typeof resolveReportSchema>,
   ) {
-    return this.queues.resolveReport(actor(admin, client), id, body.status, body.resolution);
+    return this.queues.resolveReport(actor, id, body.status, body.resolution);
   }
 }
 
@@ -256,12 +354,11 @@ export class AdminCirclesController {
   @ZodBody(circleDecisionSchema)
   @ZodResponse(200, adminCircleResultSchema)
   decide(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
+    @Acting() actor: Actor,
     @Param('id', { schema: uuid }) id: string,
     @Body({ schema: circleDecisionSchema }) body: z.infer<typeof circleDecisionSchema>,
   ) {
-    return this.circles.decide(actor(admin, client), id, body.decision, {
+    return this.circles.decide(actor, id, body.decision, {
       reason: body.reason,
       requiresApproval: body.requiresApproval,
     });
@@ -274,12 +371,11 @@ export class AdminCirclesController {
   @ZodBody(optionalReasonSchema)
   @ZodResponse(200, adminCircleResultSchema)
   archive(
-    @CurrentAdmin() admin: CurrentAdminInfo,
-    @Client() client: ClientInfo,
+    @Acting() actor: Actor,
     @Param('id', { schema: uuid }) id: string,
     @Body({ schema: optionalReasonSchema }) body: z.infer<typeof optionalReasonSchema>,
   ) {
-    return this.circles.archive(actor(admin, client), id, body.reason);
+    return this.circles.archive(actor, id, body.reason);
   }
 }
 

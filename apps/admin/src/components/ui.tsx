@@ -15,12 +15,18 @@ const TONES: Record<string, string> = {
   PENDING: 'bg-amber-100 text-amber-800',
   APPROVED: 'bg-emerald-100 text-emerald-800',
   REJECTED: 'bg-red-100 text-red-800',
+  REMOVED: 'bg-red-100 text-red-800',
+  SOLD: 'bg-sky-100 text-sky-800',
+  SCHEDULED: 'bg-amber-100 text-amber-800',
+  SENDING: 'bg-sky-100 text-sky-800',
+  SENT: 'bg-emerald-100 text-emerald-800',
+  CANCELLED: 'bg-surface-muted text-muted',
 };
 
 export function Badge({ value }: { value: string }) {
   return (
     <span
-      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${TONES[value] ?? 'bg-surface-muted text-muted'}`}
+      className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${TONES[value] ?? 'bg-surface-muted text-muted'}`}
     >
       {value.replaceAll('_', ' ').toLowerCase()}
     </span>
@@ -52,6 +58,76 @@ export function Empty({ children }: { children: ReactNode }) {
   );
 }
 
+/** Links that look like tabs: the page reads the chosen one from the address. `children` sit beside them. */
+export function Tabs({
+  items,
+  children,
+}: {
+  items: ReadonlyArray<{ href: string; label: string; active: boolean }>;
+  children?: ReactNode;
+}) {
+  return (
+    <nav className="mb-5 flex flex-wrap items-center gap-2">
+      {items.map(({ href, label, active }) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={active ? 'page' : undefined}
+          className={`rounded-full px-4 py-1.5 text-sm font-semibold ${active ? 'bg-primary text-white' : 'border border-border'}`}
+        >
+          {label}
+        </Link>
+      ))}
+      {children}
+    </nav>
+  );
+}
+
+/** A search box that opens the page again with `q` in the address. */
+export function SearchForm({
+  action,
+  placeholder,
+  q,
+  keep = {},
+}: {
+  action: string;
+  placeholder: string;
+  q?: string;
+  /** Other filters that stay chosen. */
+  keep?: Record<string, string | undefined>;
+}) {
+  return (
+    <form action={action} className="ms-auto flex gap-2">
+      {Object.entries(keep).map(([name, value]) =>
+        value ? <input key={name} type="hidden" name={name} value={value} /> : null,
+      )}
+      <input
+        name="q"
+        defaultValue={q}
+        minLength={2}
+        maxLength={60}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        className="rounded-xl border border-border bg-background px-3 py-1.5 text-sm"
+      />
+      <button
+        type="submit"
+        className="rounded-full border border-border px-4 py-1.5 text-sm font-semibold"
+      >
+        Search
+      </button>
+    </form>
+  );
+}
+
+/** The tabs of a page that shows one status at a time. */
+export const statusTabs = <S extends string>(base: string, statuses: readonly S[], current: S) =>
+  statuses.map((s) => ({
+    href: `${base}?status=${s}`,
+    label: s.replaceAll('_', ' ').toLowerCase(),
+    active: s === current,
+  }));
+
 /** "Older" link for cursor paging: the API returns an opaque cursor, the page keeps the other filters. */
 export function NextPage({ href, show }: { href: string; show: boolean }) {
   return show ? (
@@ -66,8 +142,24 @@ export function NextPage({ href, show }: { href: string; show: boolean }) {
   ) : null;
 }
 
+/** The small grey title above a block. */
+export function Heading({ children }: { children: ReactNode }) {
+  return (
+    <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">{children}</h2>
+  );
+}
+
+export const rupees = (minor: number) => `Rs ${(minor / 100).toLocaleString('en-PK')}`;
+
+/** The team's own clock: pages are drawn on a server that may run on another one. */
+const TIME_ZONE = process.env.TIME_ZONE ?? 'Asia/Karachi';
+
 export function dateTime(iso: string): string {
-  return new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+  return new Date(iso).toLocaleString('en-GB', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: TIME_ZONE,
+  });
 }
 
 /**

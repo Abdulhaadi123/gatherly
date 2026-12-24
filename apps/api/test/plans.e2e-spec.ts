@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { PlanReplyMailService } from '../src/modules/plans/plan-reply-mail.service.js';
 import { seedReferenceData } from '../src/seed/seed.js';
 import { type TestUser, activeUser, signUp } from './support/helpers.js';
 import { type TestContext, createTestContext } from './support/test-app.js';
@@ -25,6 +26,7 @@ const api = (u: TestUser) => ({
   get: (path: string) => ctx.http().get(`/v1${path}`).set(u.auth),
   post: (path: string, body: object = {}) => ctx.http().post(`/v1${path}`).set(u.auth).send(body),
   put: (path: string) => ctx.http().put(`/v1${path}`).set(u.auth),
+  patch: (path: string, body: object) => ctx.http().patch(`/v1${path}`).set(u.auth).send(body),
   del: (path: string) => ctx.http().delete(`/v1${path}`).set(u.auth),
 });
 
@@ -98,12 +100,12 @@ describe('posting a plan', () => {
     expect(days).toBeLessThan(7.01);
   });
 
-  it('is friends-only unless the author says otherwise', async () => {
+  it('is for everybody in the city unless the author keeps it to friends', async () => {
     const author = await person('Default');
     const res = await api(author)
       .post('/plans', { kind: 'REGULAR', activity: 'walk', title: 'Evening walk' })
       .expect(201);
-    expect(res.body.friendsOnly).toBe(true);
+    expect(res.body.friendsOnly).toBe(false);
   });
 
   it('checks the form: title, activity, "something else", day, friends', async () => {
@@ -211,6 +213,57 @@ describe('who sees a plan', () => {
     expect((await api(viewer).get(`/plans/${cancelled.id}`)).status).toBe(404);
     expect((await api(viewer).get(`/plans/${old.id}`).expect(200)).body.status).toBe('EXPIRED');
     expect((await api(viewer).post(`/plans/${old.id}/join`)).body.error.code).toBe('plan_over');
+  });
+
+  it('takes another picture from its author, and what it says stays', async () => {
+    const [author, other] = [await person('Repainting'), await person('Watching')];
+    const plan = await make(author);
+    const path = `/plans/${plan.id}`;
+    const slot = await api(author)
+      .post('/plans/cover-upload-url', { contentType: 'image/jpeg', sizeBytes: 1000 })
+      .expect(201);
+    const coverKey = slot.body.key as string;
+    await api(author).patch(path, { coverKey }).expect(400);
+    ctx.storage.simulateUpload(coverKey);
+    await api(other)
+      .patch(path, { coverKey })
+      .expect((res) => {
+        expect(res.status).toBeGreaterThanOrEqual(400);
+      });
+    const { body } = await api(author).patch(path, { coverKey }).expect(200);
+    expect(body.coverUrl).toContain(coverKey);
+    await api(author).patch(path, {}).expect(400);
+    await api(author).patch(path, { title: 'Another title' }).expect(400);
+  });
+
+  it('takes no more answers once its author closes it, until it is opened again', async () => {
+    const [author, early, late] = [
+      await person('Closing'),
+      await person('In Time'),
+      await person('Too Late'),
+    ];
+    const plan = await make(author, { friendsOnly: false });
+    const path = `/plans/${plan.id}`;
+    await api(early).post(`${path}/join`).expect(200);
+    await api(early).patch(path, { isOpen: false }).expect(404);
+    expect((await api(author).patch(path, { isOpen: false }).expect(200)).body.isOpen).toBe(false);
+
+    expect((await api(late).post(`${path}/join`).expect(409)).body.error.code).toBe('plan_closed');
+    expect((await api(late).get(path).expect(200)).body).toMatchObject({
+      isOpen: false,
+      status: 'ACTIVE',
+      myStatus: 'none',
+    });
+    const deck = (await api(late).get('/plans/deck').expect(200)).body.items as { id: string }[];
+    expect(deck.map((p) => p.id)).not.toContain(plan.id);
+    // Whoever asked in time still stands in line, and can be let in.
+    expect((await api(early).post(`${path}/join`).expect(200)).body.myStatus).toBe('requested');
+    await api(author).post(`${path}/requests/${early.id}`, { decision: 'accept' }).expect(200);
+
+    await api(author).patch(path, { isOpen: true }).expect(200);
+    expect((await api(late).post(`${path}/join`).expect(200)).body.myStatus).toBe('requested');
+    await api(author).del(path).expect(204);
+    await api(author).patch(path, { isOpen: true }).expect(404);
   });
 
   it('only the author can cancel', async () => {
@@ -429,10 +482,22 @@ describe('friends on a plan', () => {
     expect(seen.withFriends.map((p: { id: string }) => p.id)).toEqual([yes.id]);
     expect((await notes(author)).map((n) => n.type)).toEqual(['plan_tag_accepted']);
 
+    // Saying yes puts the friend in the plan: counted once, named once, and in its chat.
+    const chat = { kind: 'plan', refId: plan.id };
+    const mine = (await api(yes).get(`/plans/${plan.id}`).expect(200)).body;
+    expect(mine).toMatchObject({ myStatus: 'joined', joinedCount: 1, participants: [] });
+    await api(yes).post('/chats/open', chat).expect(200);
+    expect((await api(no).post('/chats/open', chat)).status).toBe(404);
+
     const twice = await api(yes).post(`/plans/${plan.id}/tag`, { decision: 'decline' });
     expect(twice.body.error.code).toBe('request_not_found');
     const notTagged = await api(viewer).post(`/plans/${plan.id}/tag`, { decision: 'accept' });
     expect(notTagged.status).toBe(404);
+
+    await api(yes).del(`/plans/${plan.id}/participation`).expect(200);
+    const left = (await api(viewer).get(`/plans/${plan.id}`).expect(200)).body;
+    expect(left).toMatchObject({ withFriends: [], joinedCount: 0 });
+    expect((await api(yes).post('/chats/open', chat)).status).toBe(404);
   });
 
   it('a friends-only plan notifies the author’s connections once each, and nobody else', async () => {
@@ -499,6 +564,150 @@ describe('plans inside a circle', () => {
   });
 });
 
+describe('talking about a plan', () => {
+  const say = (who: TestUser, planId: string, body: string, parentId?: string) =>
+    api(who).post(`/plans/${planId}/comments`, { body, parentId });
+  const read = async (who: TestUser, planId: string, query = '') =>
+    (await api(who).get(`/plans/${planId}/comments${query}`).expect(200)).body.items as Array<{
+      id: string;
+      body: string;
+      replyCount: number;
+      author: { id: string } | null;
+    }>;
+  const countOf = async (who: TestUser, planId: string) =>
+    (await api(who).get(`/plans/${planId}`).expect(200)).body.commentCount as number;
+
+  it('a question and its answer are counted and announced once each', async () => {
+    const author = await person('Host');
+    const guest = await person('Curious');
+    const plan = await make(author);
+
+    const question = (await say(guest, plan.id, 'Is there parking?').expect(201)).body;
+    await say(author, plan.id, 'Yes, behind the cafe', question.id).expect(201);
+
+    expect(await read(guest, plan.id)).toMatchObject([
+      { body: 'Is there parking?', replyCount: 1, author: { id: guest.id } },
+    ]);
+    expect(await read(guest, plan.id, `?parentId=${question.id}`)).toMatchObject([
+      { body: 'Yes, behind the cafe', author: { id: author.id } },
+    ]);
+    expect(await countOf(guest, plan.id)).toBe(2);
+    const about = { route: `/plans/${plan.id}`, name: coffee.title };
+    expect(await notes(author)).toMatchObject([
+      { type: 'plan_comment', data: { ...about, person: 'Curious' } },
+    ]);
+    expect(await notes(guest)).toMatchObject([
+      { type: 'plan_reply', data: { ...about, person: 'Host' } },
+    ]);
+  });
+
+  it('nobody can write without their name', async () => {
+    const guest = await person('Named');
+    const plan = await make(await person('Host'));
+    const sent = await api(guest)
+      .post(`/plans/${plan.id}/comments`, { body: 'hello', isAnonymous: true })
+      .expect(201);
+    expect(sent.body).toMatchObject({ isAnonymous: false, author: { id: guest.id } });
+  });
+
+  it('writing does not ask to join', async () => {
+    const guest = await person('Just Asking');
+    const plan = await make(await person('Host'));
+    await say(guest, plan.id, 'What time?').expect(201);
+    expect((await api(guest).get(`/plans/${plan.id}`).expect(200)).body.myStatus).toBe('none');
+  });
+
+  it('is only for those who may see the plan', async () => {
+    const author = await person('Private Host');
+    const stranger = await person('Stranger');
+    const plan = await make(author, { friendsOnly: true });
+    const comment = (await say(author, plan.id, 'Bring a jacket').expect(201)).body;
+    const at = `/plans/${plan.id}/comments`;
+    for (const res of [
+      await api(stranger).get(at),
+      await say(stranger, plan.id, 'hi'),
+      await api(stranger).put(`${at}/${comment.id}/like`),
+      await api(stranger).post(`${at}/${comment.id}/report`, { reason: 'spam' }),
+    ])
+      expect([res.status, res.body.error.code]).toEqual([404, 'plan_not_found']);
+  });
+
+  it('a comment cannot be reached through another plan or through a post', async () => {
+    const author = await person('Two Plans');
+    const guest = await person('Guest');
+    const first = await make(author);
+    const second = await make(author);
+    const comment = (await say(guest, first.id, 'hi').expect(201)).body;
+    const post = (await api(author).post('/posts', { body: 'a post' }).expect(201)).body;
+    for (const path of [`/plans/${second.id}`, `/posts/${post.id}`]) {
+      expect((await api(guest).del(`${path}/comments/${comment.id}`)).status).toBe(404);
+      expect((await api(author).put(`${path}/comments/${comment.id}/like`)).status).toBe(404);
+      expect(
+        (await api(author).post(`${path}/comments`, { body: 'x', parentId: comment.id })).status,
+      ).toBe(404);
+    }
+    expect(await countOf(author, first.id)).toBe(1);
+  });
+
+  it('closes when the plan is over, but can still be read', async () => {
+    const author = await person('Host');
+    const guest = await person('Late');
+    const plan = await make(author);
+    await say(guest, plan.id, 'in time').expect(201);
+    await ctx.prisma.plan.update({
+      where: { id: plan.id },
+      data: { expiresAt: new Date(Date.now() - 1000) },
+    });
+    const late = await say(guest, plan.id, 'too late');
+    expect([late.status, late.body.error.code]).toEqual([409, 'plan_over']);
+    expect(await read(guest, plan.id)).toHaveLength(1);
+  });
+
+  it('likes count once, and removing a comment takes its replies with it', async () => {
+    const author = await person('Host');
+    const guest = await person('Guest');
+    const plan = await make(author);
+    const comment = (await say(guest, plan.id, 'hi').expect(201)).body;
+    await say(author, plan.id, 'hello', comment.id).expect(201);
+    const at = `/plans/${plan.id}/comments/${comment.id}`;
+    await api(author).put(`${at}/like`).expect(200);
+    expect((await api(author).put(`${at}/like`).expect(200)).body).toEqual({
+      likeCount: 1,
+      likedByMe: true,
+    });
+    expect((await api(author).del(`${at}/like`).expect(200)).body.likeCount).toBe(0);
+
+    expect((await api(author).del(at)).status).toBe(404);
+    await api(guest).del(at).expect(204);
+    expect(await read(author, plan.id)).toEqual([]);
+    expect(await countOf(author, plan.id)).toBe(0);
+  });
+
+  it('is part of what I wrote, until the plan is out of my reach', async () => {
+    const author = await person('Host');
+    const guest = await person('Writer');
+    const plan = await make(author);
+    await say(guest, plan.id, 'see you there').expect(201);
+    const mine = async () =>
+      (await api(guest).get('/posts/comments/mine').expect(200)).body.items as unknown[];
+    expect(await mine()).toMatchObject([
+      { body: 'see you there', planId: plan.id, postId: null, snippet: coffee.title },
+    ]);
+    await api(author).del(`/plans/${plan.id}`);
+    expect(await mine()).toEqual([]);
+  });
+
+  it('the database refuses a comment that belongs to nothing, or to two things', async () => {
+    const author = await person('Host');
+    const plan = await make(author);
+    const post = (await api(author).post('/posts', { body: 'a post' }).expect(201)).body;
+    const save = (target: object) =>
+      ctx.prisma.comment.create({ data: { authorId: author.id, body: 'x', ...target } });
+    await expect(save({})).rejects.toThrow();
+    await expect(save({ planId: plan.id, postId: post.id })).rejects.toThrow();
+  });
+});
+
 describe('reporting a plan', () => {
   it('goes to the moderators’ queue once, and not for your own plan', async () => {
     const author = await person('Dodgy');
@@ -514,5 +723,50 @@ describe('reporting a plan', () => {
     expect(
       await ctx.prisma.report.count({ where: { targetType: 'PLAN', targetId: plan.id } }),
     ).toBe(1);
+  });
+});
+
+describe('plan reply emails', () => {
+  it('tells the author by email once a day, unless they switched it off', async () => {
+    const mailOf = async (who: TestUser) => {
+      await ctx.app.get(PlanReplyMailService).flush();
+      return ctx.mailer.sent.filter((m) => m.to === who.email && m.subject.includes('your plan'));
+    };
+    const reachable = async (name: string) => {
+      const user = await person(name);
+      await ctx.prisma.user.update({
+        where: { id: user.id },
+        data: { emailVerifiedAt: new Date() },
+      });
+      return user;
+    };
+    const author = await reachable('Writer');
+    const quiet = await reachable('Quiet');
+    await ctx.prisma.userSettings.upsert({
+      where: { userId: quiet.id },
+      update: { emailPlanReplies: false },
+      create: { userId: quiet.id, emailPlanReplies: false },
+    });
+    const plan = await make(author);
+    const other = await make(quiet);
+    const first = await person('First Reply');
+    const second = await person('Second Reply');
+
+    await api(first).post(`/plans/${plan.id}/join`);
+    expect(await mailOf(author)).toHaveLength(1);
+    expect((await mailOf(author))[0]!.subject).toContain('First Reply');
+    await api(second).post(`/plans/${plan.id}/join`);
+    expect(await mailOf(author)).toHaveLength(1);
+
+    await api(first).post(`/plans/${other.id}/join`);
+    expect(await mailOf(quiet)).toHaveLength(0);
+
+    // A comment is a reply as well, and shares the one email a day.
+    const talked = await make(author, { title: 'Evening walk' });
+    await api(first).post(`/plans/${talked.id}/comments`, { body: 'Which park?' }).expect(201);
+    await api(second).post(`/plans/${talked.id}/join`);
+    const sent = await mailOf(author);
+    expect(sent).toHaveLength(2);
+    expect(sent[1]!.text).toContain('First Reply wrote a comment on your plan "Evening walk"');
   });
 });

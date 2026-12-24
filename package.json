@@ -21,6 +21,8 @@
     "format": "prettier --write \"**/*.{ts,tsx,js,mjs,mts,json,md,yml,yaml}\" --log-level warn",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,mts,json,md,yml,yaml}\" --log-level warn",
     "gen:api": "pnpm --filter @gatherly/api openapi:export && pnpm --filter @gatherly/api-client generate",
+    "load:local": "pnpm --filter @gatherly/api load:local",
+    "load:profile": "pnpm --filter @gatherly/api load:profile",
     "infra:up": "docker compose -f infra/docker-compose.yml up -d",
     "infra:down": "docker compose -f infra/docker-compose.yml down",
     "db:migrate": "pnpm --filter @gatherly/api db:migrate",

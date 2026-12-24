@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   ActivityIndicator,
   I18nManager,
@@ -14,15 +14,17 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { ListStatus } from '@/components/ListStatus';
 import { AppText } from '@/components/ui/AppText';
 import { Chip } from '@/components/ui/Chip';
 import { CircleTile } from '@/features/circles/components';
 import { EventCard } from '@/features/events/EventCard';
-import { useEvents } from '@/features/events/queries';
+import { useAreas, useEvents } from '@/features/events/queries';
 import { PlanCard } from '@/features/plans/PlanCard';
 import { useMe } from '@/features/profile/queries';
 import { api, request } from '@/lib/api';
 import { flattenPages, pagedQuery } from '@/lib/paging';
+import { useSettled } from '@/lib/use-settled';
 import { useTheme } from '@/theme/theme';
 
 type Tab = 'all' | 'plans' | 'events' | 'circles';
@@ -35,17 +37,9 @@ const TOPIC_TILE = {
   sports: 'tileMint',
 } as const;
 const MIN_QUERY = 2;
+/** The longest search the server accepts. */
+const MAX_QUERY = 60;
 const GAP = 14;
-
-/** The text once the person has stopped typing for a moment, so each letter is not a request. */
-function useSettled(value: string, delayMs = 350): string {
-  const [settled, setSettled] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(value), delayMs);
-    return () => clearTimeout(timer);
-  }, [value, delayMs]);
-  return settled;
-}
 
 /** Search the person's own city for plans and circles. */
 export default function SearchScreen() {
@@ -80,6 +74,7 @@ export default function SearchScreen() {
   });
 
   const events = useEvents({ q, topic }, enabled);
+  const areas = useAreas().data?.items ?? [];
   const foundEvents = flattenPages(events.data);
   const foundPlans = flattenPages(plans.data);
   const foundCircles = flattenPages(circles.data);
@@ -91,6 +86,9 @@ export default function SearchScreen() {
     ((showPlans && plans.isPending) ||
       (showCircles && circles.isPending) ||
       (showEvents && events.isPending));
+  const failed = [showPlans && plans, showCircles && circles, showEvents && events].find(
+    (query) => query && query.isError,
+  );
   const nothing =
     enabled &&
     !loading &&
@@ -121,7 +119,7 @@ export default function SearchScreen() {
             onChangeText={setText}
             autoFocus
             returnKeyType="search"
-            maxLength={60}
+            maxLength={MAX_QUERY}
             placeholder={t('search.placeholder')}
             placeholderTextColor={colors.textSecondary}
             accessibilityLabel={t('search.placeholder')}
@@ -194,14 +192,49 @@ export default function SearchScreen() {
                 </Pressable>
               ))}
             </View>
-            <AppText color="textSecondary">{t('search.hint')}</AppText>
+            {areas.length > 0 ? (
+              <>
+                <AppText variant="label" color="textSecondary" style={styles.areaHeading}>
+                  {t('search.byArea')}
+                </AppText>
+                <View style={styles.grid}>
+                  {areas.map((area) => (
+                    <Pressable
+                      key={area}
+                      accessibilityRole="button"
+                      accessibilityLabel={area}
+                      onPress={() => setText(area.slice(0, MAX_QUERY))}
+                      style={[
+                        styles.area,
+                        {
+                          width: tileWidth,
+                          backgroundColor: colors.surface,
+                          borderRadius: radius.lg,
+                        },
+                      ]}
+                    >
+                      <Ionicons name="location-outline" size={18} color={colors.primary} />
+                      <AppText variant="bodyStrong" numberOfLines={2}>
+                        {area}
+                      </AppText>
+                    </Pressable>
+                  ))}
+                </View>
+              </>
+            ) : (
+              <AppText color="textSecondary">{t('search.hint')}</AppText>
+            )}
           </>
         ) : null}
         {loading ? <ActivityIndicator color={colors.primary} style={styles.message} /> : null}
         {nothing ? (
-          <AppText color="textSecondary" align="center" style={styles.message}>
-            {t('search.nothing', { query: q })}
-          </AppText>
+          failed ? (
+            <ListStatus query={failed} emptyText="" />
+          ) : (
+            <AppText color="textSecondary" align="center" style={styles.message}>
+              {t('search.nothing', { query: q })}
+            </AppText>
+          )
         ) : null}
 
         {enabled && showPlans && foundPlans.length > 0 ? (
@@ -231,9 +264,9 @@ export default function SearchScreen() {
         {enabled && showCircles && foundCircles.length > 0 ? (
           <>
             <AppText variant="heading">{t('search.tabs.circles')}</AppText>
-            <View style={styles.grid}>
+            <View style={styles.list}>
               {foundCircles.map((circle) => (
-                <CircleTile key={circle.id} circle={circle} width={tileWidth} />
+                <CircleTile key={circle.id} circle={circle} />
               ))}
             </View>
             {circles.hasNextPage ? (
@@ -264,5 +297,8 @@ const styles = StyleSheet.create({
   topics: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   topic: { paddingHorizontal: 18, paddingVertical: 12 },
   message: { marginTop: 36 },
+  list: { gap: 18 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: GAP, rowGap: 22 },
+  areaHeading: { marginTop: 8 },
+  area: { padding: 14, gap: 10 },
 });

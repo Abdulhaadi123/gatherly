@@ -6,7 +6,7 @@ endpoints exist per phase, so mobile, admin and backend can work in parallel.
 
 Conventions: base path `/v1`, JSON, `Authorization: Bearer` except where noted, cursor pagination
 (`?cursor=&limit=`) on every list, errors as `{ "error": { "code", "message", "requestId" } }`.
-Writes that spend a seat or money take an `Idempotency-Key` header.
+Writes that spend a seat or money can be repeated safely: unique rows decide, there is no `Idempotency-Key` header.
 
 ## Phase 0 (built)
 
@@ -76,16 +76,87 @@ receipt again while one is being checked returns the first.
 | Lists    | `GET /chats?tab=people\|circles\|events`, `GET /chats/unread-count`, `POST /chats/open`, `POST /chats/groups`                             |
 | Chat     | `GET/PATCH /chats/:chatId`, `GET/POST /chats/:chatId/members`, `DELETE /chats/:chatId/members/:userId`, `PUT /chats/:chatId/mute\|read`   |
 | Messages | `GET/POST /chats/:chatId/messages` (keyset), `GET/DELETE .../messages/:messageId`, `PUT .../reactions`, `PUT .../vote`, `POST .../report` |
+| Delete   | `DELETE /chats/:chatId` (clears a direct chat for me only)                                                                                |
 | Uploads  | `POST /chats/media-upload-url` (photo, voice)                                                                                             |
 
-WebSocket `/ws`: send `auth`, `subscribe`, `unsubscribe`, `typing`; receive `ready`, `message`, `changed`, `typing`,
-`read`, `inbox`. Events carry ids only; content is read over REST.
+WebSocket `/ws`: send `auth`, `subscribe`, `unsubscribe`, `typing`; receive `ready`, `subscribed`, `message`, `changed`, `typing`,
+`read`, `inbox`, `notice` (something new behind the bell). `message` and `changed` carry the whole message as anybody in the chat
+sees it, so that a busy chat is not a request per person and message; everything else is ids, read over REST.
 
-## Phase 5 to 8 (outline)
+## Phases 5 and 6: Meet, billing, trust and safety (built)
 
-- **Meet**: `GET /meet/deck`, `POST /meet/swipes`, `GET /meet/liked-you`, `GET /meet/matches`, `GET /me/profile-viewers`, `PATCH /me/meet-preferences`
-- **Billing**: `POST /billing/subscriptions/sync`, `POST /billing/webhook/revenuecat`, `POST /meet/boosts`
-- **Trust**: `POST /me/face-check`, admin `GET/PATCH /admin/face-checks`
-- **Voice and games**: `POST /communities/:id/voice-room/token`, `POST /conversations/:id/games`, `POST /games/:id/accept|cancel|move`, `GET /games/:type/leaderboard`
-- **Thrift**: `GET/POST /thrift`, `GET /me/listings`
-- **Growth**: `GET /me/weekly-recap`, `GET /promos`, admin campaigns
+| Area    | Endpoints                                                                                                                                                                                                       |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Meet    | `GET /meet`, `GET /meet/deck`, `/meet/liked-you`, `/meet/viewers`, `/meet/preview`, `/meet/travel/cities`, `POST /meet/swipes`, `/meet/messages`, `/meet/boost`, `PUT /meet/travel`, `/meet/location`           |
+| Billing | `POST /billing/webhook/revenuecat`, admin `GET/POST /admin/subscriptions`, `GET /admin/boosts`                                                                                                                  |
+| Trust   | `PUT /users/:id/trust-score`, `GET/POST /me/face-check`, `POST /me/face-check/upload-url`, `POST /auth/appeals`                                                                                                 |
+| Admin   | `POST /admin/users/:id/warn\|mute\|unmute\|tier`, `GET /admin/face-checks`, `POST /admin/face-checks/:id/approve\|reject`, `GET /admin/appeals`, `POST /admin/appeals/:id/accept\|reject`, `GET /admin/waiting` |
+
+Added by the audit of Phases 0 to 6:
+
+| Area         | Endpoints                                                                                                         |
+| ------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Friends      | `POST /me/friend-code/renew`                                                                                      |
+| Other people | `GET /users/:id/plans`, `/users/:id/posts`, `/users/:id/comments`                                                 |
+| Plans        | `GET/POST /plans/:id/comments`, `DELETE /plans/:id/comments/:commentId`, `PUT/DELETE .../like`, `POST .../report` |
+| Events       | `GET/POST /events/:id/clips`, `DELETE /events/:id/clips/:clipId`, `POST /events/:id/reviews/:reviewId/report`     |
+| Admin        | `GET /admin/posts`, `PATCH /admin/posts/:id/pinned`                                                               |
+
+`PATCH /me` takes `displayName` until the profile is sent for review (then `409 name_locked`); `GET /cities` returns
+`latitude` and `longitude`; a payout account has a free-text `provider` (the bank or wallet).
+
+## Phase 7: games and voice rooms (built)
+
+| Area      | Endpoints                                                                                                   |
+| --------- | ----------------------------------------------------------------------------------------------------------- |
+| Challenge | `POST /chats/:chatId/games` (`{type, clock?}`, answers with the card), `GET /chats/:chatId/games/current`   |
+| Game      | `GET /games/:gameId`, `POST /games/:gameId/join\|start\|moves\|resign`, `DELETE /games/:gameId` (take back) |
+| Boards    | `GET /games/leaderboard?type=`                                                                              |
+| Voice     | `GET /circles/:circleId/voice`, `POST .../join`, `PUT .../me` (still here, muted), `DELETE .../me`          |
+| Admins    | `POST /circles/:circleId/voice/participants/:userId/mute`, `DELETE .../participants/:userId`                |
+
+A move is `{move: {game, ...}}`; what goes in it depends on the game (`rules/registry.ts`). Every answer carries `version`.
+Refused moves are `game_...` codes, which the app translates.
+
+## Phase 8: thrift, growth and the rest of chat (built)
+
+| Area        | Endpoints                                                                                                                                                       |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Thrift      | `GET/POST /thrift`, `GET /thrift/mine`, `POST /thrift/photo-upload-url`, `GET/DELETE /thrift/:listingId`, `POST /thrift/:listingId/sold`, `/contact`, `/report` |
+| Growth      | `GET /promos`, `GET /support`, `GET /recaps/latest`, `GET /me/referral`                                                                                         |
+| GIFs        | `GET /gifs` (`enabled: false` without a Giphy key)                                                                                                              |
+| Calls       | `POST /chats/:chatId/call`, `GET /calls/:callId`, `POST /calls/:callId/answer`, `/end`                                                                          |
+| Compliments | `GET/POST /events/:id/compliments`, `GET /me/compliments`                                                                                                       |
+| Admin       | `GET/PATCH /admin/listings`, `/admin/growth/promos`, `/campaigns`, `/support`, `/sponsors`, `GET /admin/metrics`, `POST /admin/users/approve` (many at once)    |
+
+The live socket also sends `call`, `game` and `voice`, with ids only.
+
+## Phase 9 (built)
+
+| Area     | Endpoints                                                                           |
+| -------- | ----------------------------------------------------------------------------------- |
+| Activity | `GET /me/activity`                                                                  |
+| Admin    | `GET/PUT /admin/blocked-words`, `POST /admin/users/:id/erase`                       |
+| Numbers  | `GET /metrics` (no `/v1`; Prometheus text; a 404 without the right `METRICS_TOKEN`) |
+
+Added to what already existed: `post.linkPreview` (`url`, `host`, `title`, `description` or null), `post.circle.coverUrl`,
+`notification.imageUrl` (the person or the page it is about), `lastMessage.event` in the chat list (`call_missed` and the
+like). A text with a blocked word answers `422 words_not_allowed`.
+Any route can answer `503 busy` with `Retry-After` when the database has no free connection for a while: nothing was
+changed, and the same request may be sent again.
+
+## Lounge, games night and running a circle (built)
+
+| Area     | Endpoints                                                                                                                                                                                                                                    |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Circles  | `PATCH /circles/:id` (its admins; never the name), `PUT /circles/:id/members/:userId/role` (the owner), `DELETE /circles/:id/members/:userId`, `GET /circles/:id/removed`, `DELETE /circles/:id/removed/:userId` (let back in)               |
+| Own work | `PATCH /posts/:id` (text; then `isEdited` is true), `GET /posts/:id/history` (oldest first), `DELETE /posts/:id` (with comments it stays: `isLeft`, no author), `PATCH /plans/:id` (`coverKey`, `isOpen`; join then gives `409 plan_closed`) |
+| Lounge   | A circle with `isLounge`; its chat is opened with `POST /chats/open` (`kind: "circle"`)                                                                                                                                                      |
+| Events   | `isHostless`: put up by the app, no host. `403 event_other_tier` when an event is for another tier                                                                                                                                           |
+| Activity | `GET /me/activity` also says `closest`: the friend I write with most                                                                                                                                                                         |
+
+`503 busy` with `Retry-After` also comes from a server that has more requests than it can hold. The app tries reading requests
+again up to four times and waits as long as it was told.
+
+`GET/PATCH /me/settings` has `messagesBeforeMatch`; a Meet card says `takesMessages`, and `POST /meet/messages` answers
+`403 messages_after_match` to a person who switched it off. Whoever hides their active status does not see other people's.

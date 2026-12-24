@@ -51,7 +51,11 @@ model Community {
   requiresApproval Boolean      @default(false)
   status      CommunityStatus   @default(PENDING)
   cityId      String            @db.Uuid
-  createdById String            @db.Uuid
+  /// Null for a Lounge: the app made it.
+  createdById String?           @db.Uuid
+  /// The Lounge: the one circle of a city that everybody there is in, and the only one with a group
+  /// chat. A partial unique index allows one per city.
+  isLounge    Boolean           @default(false)
   reviewedById String?          @db.Uuid
   /// Why an admin turned the circle down (shown to the creator).
   reviewNote  String?
@@ -62,18 +66,16 @@ model Community {
 
   city       City       @relation(fields: [cityId], references: [id])
   skill      Skill?     @relation(fields: [skillId], references: [id])
-  createdBy  User       @relation("CommunityCreator", fields: [createdById], references: [id])
+  createdBy  User?      @relation("CommunityCreator", fields: [createdById], references: [id], onDelete: Restrict)
   reviewedBy AdminUser? @relation(fields: [reviewedById], references: [id])
 
   members       CommunityMember[]
   invites       CommunityInvite[]
-  photos        CommunityPhoto[]
   posts         Post[]
   plans         Plan[]
   events        Event[]
-  conversations Conversation[]
   voiceRoom     VoiceRoom?
-  gameStats     GameStat[]
+  chat          Conversation?
 
   @@index([cityId, status, category])
   @@index([status, createdAt])
@@ -96,6 +98,8 @@ model CommunityMember {
 
   @@id([communityId, userId])
   @@index([userId, status])
+  // What friends joined lately.
+  @@index([userId, joinedAt])
   /// The People list of a circle, in joining order.
   @@index([communityId, status, joinedAt], map: "community_members_roster")
   @@map("community_members")
@@ -118,24 +122,6 @@ model CommunityInvite {
   @@map("community_invites")
 }
 
-/// Circle gallery: photos from past events, submitted by members and approved.
-model CommunityPhoto {
-  id          String       @id @default(uuid(7)) @db.Uuid
-  communityId String       @db.Uuid
-  eventId     String?      @db.Uuid
-  uploaderId  String       @db.Uuid
-  key         String
-  status      ReviewStatus @default(PENDING)
-  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
-
-  community Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
-  event     Event?    @relation(fields: [eventId], references: [id], onDelete: SetNull)
-  uploader  User      @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
-
-  @@index([communityId, status, createdAt])
-  @@map("community_photos")
-}
-
 // ───────────────────────── Posts, polls, comments ─────────────────────────
 
 model Post {
@@ -150,13 +136,25 @@ model Post {
   isAnonymous  Boolean   @default(false)
   /// Shows in the "Global posts" feed, not only the home city.
   isGlobal     Boolean   @default(false)
-  /// Link preview card (event with price).
+  /// On top of "Global posts" for everybody; the one pinned last counts.
+  pinnedAt     DateTime? @db.Timestamptz(3)
+  /// Storage key of the post's video. Its picture, if it has one, is then the poster.
+  videoKey     String?
+  /// Set on a picture or clip somebody shared from an event: it is on the event's page and in the feed.
   linkedEventId String?  @db.Uuid
+  /// The card for the first link in the body: { url, host, title, description }.
+  linkPreview  Json?
   likeCount    Int       @default(0)
   commentCount Int       @default(0)
   createdAt    DateTime  @default(now()) @db.Timestamptz(3)
   updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+  /// When the author last changed its words.
+  editedAt     DateTime? @db.Timestamptz(3)
   deletedAt    DateTime? @db.Timestamptz(3)
+  /// Its author deleted it, but people had answered: it stays for them, anonymous and without pictures.
+  authorLeftAt DateTime? @db.Timestamptz(3)
+  /// When housekeeping erased the pictures and earlier words of such a post.
+  emptiedAt    DateTime? @db.Timestamptz(3)
 
   author      User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
   community   Community? @relation(fields: [communityId], references: [id], onDelete: Cascade)
@@ -164,6 +162,7 @@ model Post {
   linkedEvent Event?     @relation(fields: [linkedEventId], references: [id], onDelete: SetNull)
 
   images   PostImage[]
+  versions PostVersion[]
   poll     Poll?
   likes    PostLike[]
   comments Comment[]
@@ -171,7 +170,23 @@ model Post {
   @@index([communityId, createdAt(sort: Desc)])
   @@index([cityId, createdAt(sort: Desc)])
   @@index([authorId, createdAt(sort: Desc)])
+  @@index([linkedEventId, id(sort: Desc)])
+  // SQL only: "posts_global" (global posts by date), "posts_pinned" and "posts_author_left".
   @@map("posts")
+}
+
+/// What a post said before its author changed it. The words of now are on the post.
+model PostVersion {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  postId    String   @db.Uuid
+  body      String
+  /// When it was written, not when it was replaced.
+  writtenAt DateTime @db.Timestamptz(3)
+
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@index([postId, writtenAt])
+  @@map("post_versions")
 }
 
 model PostImage {
@@ -199,9 +214,11 @@ model PostLike {
   @@map("post_likes")
 }
 
+/// Hangs from a post or from a plan, never both (a CHECK in migration 0019 guards it).
 model Comment {
   id          String    @id @default(uuid(7)) @db.Uuid
-  postId      String    @db.Uuid
+  postId      String?   @db.Uuid
+  planId      String?   @db.Uuid
   authorId    String    @db.Uuid
   parentId    String?   @db.Uuid
   body        String
@@ -212,16 +229,20 @@ model Comment {
   createdAt   DateTime  @default(now()) @db.Timestamptz(3)
   deletedAt   DateTime? @db.Timestamptz(3)
 
-  post     Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  post     Post?     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  plan     Plan?     @relation(fields: [planId], references: [id], onDelete: Cascade)
   author   User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
   parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
   replies  Comment[] @relation("CommentReplies")
   likes    CommentLike[]
 
-  // A post's comments and one comment's replies, both oldest first.
+  // The comments of a post or a plan and one comment's replies, all oldest first.
   @@index([postId, parentId, createdAt, id])
+  @@index([planId, parentId, createdAt, id])
   // Counting replies, and removing them with their parent.
   @@index([parentId])
+  // "My comments", newest first.
+  @@index([authorId, id])
   @@map("comments")
 }
 

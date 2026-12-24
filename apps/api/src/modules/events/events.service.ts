@@ -9,7 +9,10 @@ import { z } from 'zod';
 import { decodeCursor, encodeCursor } from '../../common/pagination/keyset.js';
 import type { Page } from '../../common/pagination/pagination.js';
 import type { SearchTopic } from '../../common/search/topics.js';
+import { inOrder } from '../../common/prisma/in-order.js';
+import { contains } from '../../common/prisma/search.js';
 import type { Prisma } from '../../generated/prisma/client.js';
+import { CacheService } from '../../infrastructure/cache/cache.service.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import type { AllowedImageType } from '../../infrastructure/storage/object-storage.js';
 import { CirclesService } from '../circles/circles.service.js';
@@ -34,6 +37,7 @@ import {
   type EventDetail,
   type EventListQuery,
   type EventPageQuery,
+  MAX_EVENT_DAYS,
   type UpdateEventInput,
 } from './events.schemas.js';
 
@@ -64,10 +68,36 @@ const capacityBelowSeats = () =>
     message: 'More people than that already have a seat.',
   });
 
+const AREA_LIMIT = 12;
+const AREAS_KEPT_S = 60;
+
+/**
+ * Still to come or going on. The start is named too, because lists are read in that order: without it
+ * the database walks past every event there ever was to find the first one that is not over.
+ */
+const notOver = (now = new Date()): Prisma.EventWhereInput => ({
+  startsAt: { gt: new Date(now.getTime() - MAX_EVENT_DAYS * 86_400_000) },
+  endsAt: { gt: now },
+});
+/** As much of a review as fits under a card. */
+const QUOTE_LENGTH = 140;
+
+/** A search word can name the event, its area, the person hosting it or its circle. */
+const matching = (q: string): Prisma.EventWhereInput[] => {
+  const like = contains(q);
+  return [
+    { title: like },
+    { areaText: like },
+    { host: { displayName: like } },
+    { community: { name: like } },
+  ];
+};
+
 @Injectable()
 export class EventsService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly cache: CacheService,
     private readonly summaries: UserSummaryService,
     private readonly blocks: BlocksService,
     private readonly connections: ConnectionsService,
@@ -79,6 +109,15 @@ export class EventsService {
 
   coverTicket(userId: string, contentType: AllowedImageType, sizeBytes: number) {
     return this.uploads.createTicket(userId, COVER_FOLDER, contentType, sizeBytes);
+  }
+
+  /** Has this person held at least one event that was not called off? */
+  async hasHosted(userId: string): Promise<boolean> {
+    const held = await this.prisma.event.findFirst({
+      where: { hostId: userId, status: { not: 'CANCELLED' }, endsAt: { lt: new Date() } },
+      select: { id: true },
+    });
+    return held !== null;
   }
 
   // ── Create, change, cancel ──────────────────────────────────────────────────────
@@ -226,6 +265,15 @@ export class EventsService {
     });
   }
 
+  /** The host is leaving for good: nobody is left holding a ticket for something that will not happen. */
+  async cancelAllOf(hostId: string): Promise<void> {
+    const coming = await this.prisma.event.findMany({
+      where: { hostId, status: 'PUBLISHED', endsAt: { gt: new Date() } },
+      select: { id: true },
+    });
+    for (const { id } of coming) await this.cancel(hostId, id);
+  }
+
   /** "Ask someone to come": each connection hears about it at most once a day. */
   async invite(userId: string, eventId: string, userIds: string[]): Promise<{ invited: number }> {
     const event = await this.assertVisible(userId, eventId);
@@ -293,7 +341,7 @@ export class EventsService {
     const past = query.when === 'past';
     const scope: Prisma.EventWhereInput[] = [
       { status: past ? { not: 'CANCELLED' } : 'PUBLISHED' },
-      { endsAt: past ? { lte: new Date() } : { gt: new Date() } },
+      ...(past ? [{ endsAt: { lte: new Date() } }] : [notOver()]),
       this.hostVisibleTo(viewerId),
     ];
     if (query.circleId) {
@@ -317,18 +365,43 @@ export class EventsService {
     if (query.q || query.topic)
       scope.push({
         OR: [
-          ...(query.q ? [{ title: { contains: query.q, mode: 'insensitive' as const } }] : []),
+          ...(query.q ? matching(query.q) : []),
           ...(query.topic ? TOPIC_EVENTS[query.topic] : []),
         ],
       });
     return this.byStart(viewerId, scope, query, past ? 'desc' : 'asc');
   }
 
+  /** Areas of my city with something coming up, busiest first: shortcuts on the search screen. */
+  async areas(viewerId: string) {
+    const { cityId } = await this.prisma.user.findUniqueOrThrow({
+      where: { id: viewerId },
+      select: { cityId: true },
+    });
+    if (!cityId) return { items: [] };
+    // The same for everybody in the city, and it counts all that is coming up there.
+    const items = await this.cache.remember(`events:areas:${cityId}`, AREAS_KEPT_S, async () => {
+      const rows = await this.prisma.event.groupBy({
+        by: ['areaText'],
+        where: { cityId, status: 'PUBLISHED', ...notOver() },
+        orderBy: [{ _count: { areaText: 'desc' } }, { areaText: 'asc' }],
+        take: AREA_LIMIT,
+      });
+      return rows.map((row) => row.areaText);
+    });
+    return { items };
+  }
+
   /** Events I run, as host or accepted co-host, newest start first. */
   async hosting(userId: string, query: EventPageQuery): Promise<Page<EventCard>> {
+    // Asked first: "mine, or one that has me among its co-hosts" would look at every event there is.
+    const helping = await this.prisma.eventCoHost.findMany({
+      where: { userId, status: 'JOINED' },
+      select: { eventId: true },
+    });
     return this.byStart(
       userId,
-      [{ OR: [{ hostId: userId }, { coHosts: { some: { userId, status: 'JOINED' } } }] }],
+      [{ OR: [{ hostId: userId }, { id: { in: helping.map((row) => row.eventId) } }] }],
       query,
       'desc',
     );
@@ -341,14 +414,7 @@ export class EventsService {
       where: { id: { in: ids }, status: { not: 'CANCELLED' }, AND: [this.hostVisibleTo(viewerId)] },
       select: eventSelect(viewerId),
     });
-    const byId = new Map(rows.map((row) => [row.id, row]));
-    return this.present(
-      viewerId,
-      ids.flatMap((id) => {
-        const row = byId.get(id);
-        return row ? [row] : [];
-      }),
-    );
+    return this.present(viewerId, inOrder(ids, rows));
   }
 
   async detail(viewerId: string, eventId: string): Promise<EventDetail> {
@@ -365,12 +431,14 @@ export class EventsService {
           venueText: true,
           requiresApproval: true,
           registrationClosesHoursBefore: true,
-          skill: { select: { id: true, nameEn: true, nameAr: true } },
+          // Kept on the person by every review, so nothing is added up here.
+          host: { select: { hostRatingAvg: true, hostRatingCount: true } },
           coHosts: { select: { userId: true, status: true } },
           ticketTypes: {
             orderBy: { position: 'asc' },
             select: { id: true, name: true, priceMinor: true, quantity: true, soldCount: true },
           },
+          reviews: { where: { reviewerId: viewerId }, select: { rating: true } },
           registrations: {
             where: { userId: viewerId },
             select: {
@@ -395,9 +463,8 @@ export class EventsService {
     const runs = card.myStatus === 'host' || card.myStatus === 'cohost';
     const seated = card.myStatus === 'confirmed' || card.myStatus === 'attended';
     const accepted = more.coHosts.filter((c) => c.status === 'JOINED').map((c) => c.userId);
-    const [people, rating, pendingRequests] = await Promise.all([
+    const [people, pendingRequests] = await Promise.all([
       this.summaries.summaries(accepted),
-      this.ratingOf(row.hostId),
       runs
         ? this.prisma.registration.count({ where: { eventId, status: 'REQUESTED' } })
         : Promise.resolve(0),
@@ -411,9 +478,6 @@ export class EventsService {
       ...card,
       description: more.description,
       venue: runs || (seated && row.status === 'PUBLISHED') ? more.venueText : null,
-      skill: more.skill
-        ? { id: more.skill.id, name: more.skill.nameEn, nameAr: more.skill.nameAr }
-        : null,
       coHosts: accepted.flatMap((id) => {
         const person = people.get(id);
         return person ? [person] : [];
@@ -428,7 +492,12 @@ export class EventsService {
       registrationClosesAt: closesAt.toISOString(),
       registrationOpen: card.status === 'PUBLISHED' && closesAt.getTime() > Date.now(),
       started: row.startsAt.getTime() <= Date.now(),
-      hostRating: rating,
+      hostRating: more.host?.hostRatingCount
+        ? {
+            average: Math.round(Number(more.host.hostRatingAvg) * 10) / 10,
+            count: more.host.hostRatingCount,
+          }
+        : { average: null, count: 0 },
       myRegistration: mine
         ? {
             id: mine.id,
@@ -439,6 +508,7 @@ export class EventsService {
             payment: mine.payments[0] ?? null,
           }
         : null,
+      myRating: more.reviews[0]?.rating ?? null,
       coHostInvite: more.coHosts.some((c) => c.userId === viewerId && c.status === 'REQUESTED'),
       pendingRequests,
     };
@@ -450,16 +520,30 @@ export class EventsService {
    */
   async assertVisible(viewerId: string, eventId: string) {
     const event = await this.prisma.event.findFirst({
-      where: { id: eventId, AND: [this.hostVisibleTo(viewerId)] },
+      where: {
+        id: eventId,
+        // Someone holding a seat keeps the page (and the way to a refund) when the host's account is
+        // paused, suspended or gone.
+        OR: [
+          this.hostVisibleTo(viewerId),
+          {
+            registrations: { some: { userId: viewerId } },
+            host: this.blocks.visibleTo(viewerId),
+          },
+        ],
+      },
       select: {
         id: true,
         hostId: true,
+        cityId: true,
         title: true,
         status: true,
         startsAt: true,
         endsAt: true,
         audience: true,
         isPaid: true,
+        capacity: true,
+        attendeeCount: true,
         requiresApproval: true,
         registrationClosesHoursBefore: true,
         minTier: true,
@@ -483,19 +567,6 @@ export class EventsService {
         message: 'Only the hosts of this event can do that.',
       });
     return event;
-  }
-
-  async ratingOf(hostId: string | null): Promise<{ average: number | null; count: number }> {
-    if (!hostId) return { average: null, count: 0 };
-    const { _avg, _count } = await this.prisma.eventReview.aggregate({
-      where: { hostId },
-      _avg: { rating: true },
-      _count: { _all: true },
-    });
-    return {
-      average: _avg.rating === null ? null : Math.round(_avg.rating * 10) / 10,
-      count: _count._all,
-    };
   }
 
   // ── Internals ───────────────────────────────────────────────────────────────────
@@ -540,12 +611,13 @@ export class EventsService {
   ): Promise<Page<EventCard>> {
     const after = query.cursor ? decodeCursor(query.cursor, cursorSchema) : null;
     const beyond = direction === 'asc' ? 'gt' : 'lt';
-    const rows = await this.prisma.event.findMany({
+    const places = await this.prisma.event.findMany({
       where: {
         AND: after
           ? [
               ...scope,
               {
+                startsAt: { [`${beyond}e`]: new Date(after.t) },
                 OR: [
                   { startsAt: { [beyond]: new Date(after.t) } },
                   { startsAt: new Date(after.t), id: { [beyond]: after.i } },
@@ -556,29 +628,89 @@ export class EventsService {
       },
       orderBy: [{ startsAt: direction }, { id: direction }],
       take: query.limit + 1,
-      select: eventSelect(viewerId),
+      select: { id: true, startsAt: true },
     });
-    const slice = rows.slice(0, query.limit);
+    const slice = places.slice(0, query.limit);
     const last = slice.at(-1);
     return {
-      items: await this.present(viewerId, slice),
+      items: await this.present(viewerId, await this.load(viewerId, slice)),
       nextCursor:
-        rows.length > query.limit && last
+        places.length > query.limit && last
           ? encodeCursor({ t: last.startsAt.toISOString(), i: last.id })
           : null,
     };
   }
 
+  private async load(viewerId: string, places: { id: string }[]) {
+    if (places.length === 0) return [];
+    const ids = places.map((place) => place.id);
+    const rows = await this.prisma.event.findMany({
+      where: { id: { in: ids } },
+      select: eventSelect(viewerId),
+    });
+    return inOrder(ids, rows);
+  }
+
+  /** One grouped query for the finished events of a page; upcoming ones cannot be rated yet. */
+  private async ratingsOf(ended: string[]) {
+    if (ended.length === 0) return new Map<string, NonNullable<EventCard['rating']>>();
+    const groups = await this.prisma.eventReview.groupBy({
+      by: ['eventId'],
+      where: { eventId: { in: ended } },
+      _avg: { rating: true },
+      _count: { eventId: true },
+    });
+    return new Map(
+      groups.map((g) => [
+        g.eventId,
+        { average: Math.round((g._avg.rating ?? 0) * 10) / 10, count: g._count.eventId },
+      ]),
+    );
+  }
+
+  /** The latest words written about each finished event of a page. */
+  private async quotesOf(ended: string[]) {
+    if (ended.length === 0) return new Map<string, string>();
+    const rows = await this.prisma.$queryRaw<{ eventId: string; quote: string }[]>`
+      SELECT DISTINCT ON ("eventId") "eventId", left("body", ${QUOTE_LENGTH}) AS "quote"
+      FROM "event_reviews"
+      WHERE "eventId" = ANY(${ended}::uuid[]) AND "body" IS NOT NULL
+      ORDER BY "eventId", "createdAt" DESC`;
+    return new Map(rows.map((r) => [r.eventId, r.quote]));
+  }
+
+  /** How many people are still waiting for a seat in each coming event of a page. */
+  private async pendingOf(coming: string[]) {
+    if (coming.length === 0) return new Map<string, number>();
+    const groups = await this.prisma.registration.groupBy({
+      by: ['eventId'],
+      where: {
+        eventId: { in: coming },
+        status: { in: ['REQUESTED', 'APPROVED', 'PAYMENT_PENDING'] },
+      },
+      _count: { eventId: true },
+    });
+    return new Map(groups.map((g) => [g.eventId, g._count.eventId]));
+  }
+
   /** A fixed number of queries for a page, however many events it holds. */
   private async present(viewerId: string, rows: EventRow[]): Promise<EventCard[]> {
     if (rows.length === 0) return [];
-    const people = await this.summaries.summaries(
-      rows.flatMap((r) => (r.hostId ? [r.hostId] : [])),
-    );
     const now = Date.now();
+    const ended = rows.filter((r) => r.endsAt.getTime() <= now).map((r) => r.id);
+    const coming = rows.filter((r) => r.endsAt.getTime() > now).map((r) => r.id);
+    const [people, ratings, quotes, pending] = await Promise.all([
+      this.summaries.summaries(rows.flatMap((r) => (r.hostId ? [r.hostId] : []))),
+      this.ratingsOf(ended),
+      this.quotesOf(ended),
+      this.pendingOf(coming),
+    ]);
     return Promise.all(
       rows.map(async (row) =>
         toCard(row, {
+          rating: ratings.get(row.id) ?? null,
+          quote: quotes.get(row.id) ?? null,
+          pendingCount: pending.get(row.id) ?? 0,
           viewerId,
           host: (row.hostId ? people.get(row.hostId) : null) ?? null,
           coverUrl: await this.uploads.url(row.coverKey),

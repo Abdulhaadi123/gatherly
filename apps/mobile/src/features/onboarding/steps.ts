@@ -1,4 +1,4 @@
-import { validateBirthday } from '@/features/auth/validation';
+import { validateBirthday, validateDisplayName } from '@/features/auth/validation';
 import type { Draft } from '@/features/profile/edit-form';
 
 /** The five sign-up steps, in order. */
@@ -18,6 +18,7 @@ export function stepError(
 ): string | null {
   switch (step) {
     case STEP.name:
+      if (validateDisplayName(draft.displayName)) return validateDisplayName(draft.displayName);
       if (!draft.dateOfBirth) return 'onboarding.birthdayRequired';
       if (!draft.gender) return 'onboarding.genderRequired';
       return validateBirthday(draft.dateOfBirth, now);

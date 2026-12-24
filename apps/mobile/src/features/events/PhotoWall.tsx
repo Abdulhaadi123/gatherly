@@ -1,13 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { errorKey } from '@/features/auth/errors';
+import { sayError } from '@/lib/say';
 import { useTheme } from '@/theme/theme';
 import { mediaSource } from '@/lib/media';
 import { type EventPhoto, useRemovePhoto } from './queries';
+import { AppModal } from '@/components/ui/AppModal';
 
 interface PhotoStripProps {
   photos: EventPhoto[];
@@ -67,7 +68,7 @@ export function PhotoStrip({ photos, onEnd, onAdd }: PhotoStripProps) {
         ))}
       </ScrollView>
       {open ? (
-        <Modal visible animationType="fade" onRequestClose={() => setOpen(null)}>
+        <AppModal visible animationType="fade" onRequestClose={() => setOpen(null)}>
           <Image source={mediaSource(open.url)} style={styles.full} contentFit="contain" />
           <View style={[styles.bar, { top: insets.top + 8 }]}>
             {open.canRemove ? (
@@ -79,7 +80,7 @@ export function PhotoStrip({ photos, onEnd, onAdd }: PhotoStripProps) {
                     { eventId: open.eventId, photoId: open.id },
                     {
                       onSuccess: () => setOpen(null),
-                      onError: (e) => Alert.alert(t(errorKey(e))),
+                      onError: sayError,
                     },
                   )
                 }
@@ -100,7 +101,7 @@ export function PhotoStrip({ photos, onEnd, onAdd }: PhotoStripProps) {
               <Ionicons name="close" size={26} color="#FFFFFF" />
             </Pressable>
           </View>
-        </Modal>
+        </AppModal>
       ) : null}
     </>
   );

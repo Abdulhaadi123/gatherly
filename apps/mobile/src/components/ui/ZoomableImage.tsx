@@ -1,24 +1,29 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/theme/theme';
 import { mediaSource } from '@/lib/media';
+import { usePictureShape } from '@/lib/picture-shape';
+import { AppModal } from './AppModal';
 
 interface ZoomableImageProps {
   uri: string;
-  /** Width divided by height of the preview. */
+  /** Width divided by height of the preview. Left out: the picture's own shape. */
   aspectRatio?: number;
+  /** Off for a picture that runs to the edges of the screen. */
+  rounded?: boolean;
 }
 
-/** A picture in a post or comment: a cropped preview that opens whole, full screen, when tapped. */
-export function ZoomableImage({ uri, aspectRatio = 4 / 3 }: ZoomableImageProps) {
+/** A picture in a post or comment, which opens full screen when tapped. */
+export function ZoomableImage({ uri, aspectRatio, rounded = true }: ZoomableImageProps) {
   const { colors, radius, layout } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
+  const shape = usePictureShape(uri, 4 / 3);
   const size = layout.minTouchTarget;
 
   return (
@@ -32,16 +37,17 @@ export function ZoomableImage({ uri, aspectRatio = 4 / 3 }: ZoomableImageProps) 
           source={mediaSource(uri)}
           style={{
             width: '100%',
-            aspectRatio,
-            borderRadius: radius.md,
+            aspectRatio: aspectRatio ?? shape.ratio,
+            borderRadius: rounded ? radius.md : 0,
             backgroundColor: colors.surfaceMuted,
           }}
           contentFit="cover"
           transition={150}
+          onLoad={aspectRatio ? undefined : shape.onLoad}
         />
       </Pressable>
       {open ? (
-        <Modal visible animationType="fade" onRequestClose={() => setOpen(false)}>
+        <AppModal visible animationType="fade" onRequestClose={() => setOpen(false)}>
           <Image source={mediaSource(uri)} style={styles.full} contentFit="contain" />
           <Pressable
             accessibilityRole="button"
@@ -60,7 +66,7 @@ export function ZoomableImage({ uri, aspectRatio = 4 / 3 }: ZoomableImageProps) 
           >
             <Ionicons name="close" size={26} color="#FFFFFF" />
           </Pressable>
-        </Modal>
+        </AppModal>
       ) : null}
     </>
   );

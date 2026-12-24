@@ -1,5 +1,7 @@
+import { randomUUID } from 'node:crypto';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import { SignJWT } from 'jose';
 import { pino } from 'pino';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -44,6 +46,25 @@ describe('rate limiting (e2e)', () => {
 
     const blocked = await request(server).get('/v1/meta/app-config').expect(429);
     expect(blocked.body.error.code).toBe('rate_limited');
+
+    // Someone signed in is counted as themselves, even behind the same busy address.
+    const token = (userId: string) =>
+      new SignJWT({ sid: randomUUID() })
+        .setProtectedHeader({ alg: 'HS256' })
+        .setSubject(userId)
+        .setIssuer('gatherly-api')
+        .setAudience('gatherly-app')
+        .setExpirationTime('5m')
+        .sign(new TextEncoder().encode(process.env.JWT_ACCESS_SECRET!));
+    const as = async (bearer: string) =>
+      (await request(server).get('/v1/meta/app-config').set('Authorization', `Bearer ${bearer}`))
+        .status;
+    const busy = await token(randomUUID());
+    for (let i = 0; i < 5; i += 1) expect(await as(busy)).toBe(200);
+    expect(await as(busy)).toBe(429);
+    expect(await as(await token(randomUUID()))).toBe(200);
+    // A made-up token buys nothing.
+    expect(await as('not-a-real-token')).toBe(429);
 
     // Health probes are exempt, or a busy load balancer would lock itself out.
     await request(server).get('/health/live').expect(200);

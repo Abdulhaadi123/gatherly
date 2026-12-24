@@ -15,6 +15,15 @@ export const userSummarySchema = z.object({
 });
 export type UserSummary = z.infer<typeof userSummarySchema>;
 
+interface Row {
+  id: string;
+  displayName: string;
+  dateOfBirth: Date | null;
+  isPhotoVerified: boolean;
+  city: string | null;
+  photoKey: string | null;
+}
+
 /**
  * Builds person cards for many users with ONE query (plus signing a handful of URLs), so a list of
  * 50 friends costs the same as a list of 1. Other modules call this instead of loading users themselves.
@@ -31,28 +40,22 @@ export class UserSummaryService {
     const result = new Map<string, UserSummary>();
     if (unique.length === 0) return result;
 
-    const users = await this.prisma.user.findMany({
-      where: { id: { in: unique }, status: { in: ['ACTIVE', 'PENDING_APPROVAL'] } },
-      select: {
-        id: true,
-        displayName: true,
-        dateOfBirth: true,
-        isPhotoVerified: true,
-        language: true,
-        city: { select: { name: true, nameAr: true } },
-        // Only an approved main photo is ever shown to other people.
-        photos: { where: { isMain: true, status: 'APPROVED' }, select: { key: true }, take: 1 },
-      },
-    });
+    // In SQL, because nearly every page asks this: Prisma would send three statements for it.
+    // Only an approved main photo is ever shown to other people.
+    const users = await this.prisma.$queryRaw<Row[]>`
+      SELECT u."id", u."displayName", u."dateOfBirth", u."isPhotoVerified", c."name" AS "city",
+        (SELECT p."key" FROM "user_photos" p
+         WHERE p."userId" = u."id" AND p."isMain" AND p."status" = 'APPROVED' LIMIT 1) AS "photoKey"
+      FROM "users" u LEFT JOIN "cities" c ON c."id" = u."cityId"
+      WHERE u."id" = ANY(${unique}::uuid[]) AND u."status" IN ('ACTIVE', 'PENDING_APPROVAL')`;
 
     await Promise.all(
       users.map(async (u) => {
-        const key = u.photos[0]?.key;
         result.set(u.id, {
           id: u.id,
           displayName: u.displayName,
-          photoUrl: key ? await this.storage.createDownloadUrl(key) : null,
-          city: u.city?.name ?? null,
+          photoUrl: u.photoKey ? await this.storage.createDownloadUrl(u.photoKey) : null,
+          city: u.city,
           ageRange: u.dateOfBirth ? ageRange(ageOn(u.dateOfBirth)) : null,
           isPhotoVerified: u.isPhotoVerified,
         });

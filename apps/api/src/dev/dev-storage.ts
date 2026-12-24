@@ -2,7 +2,8 @@ import { networkInterfaces } from 'node:os';
 import { MemoryStorage } from '../infrastructure/storage/memory.storage.js';
 import type { UploadTicket } from '../infrastructure/storage/object-storage.js';
 
-const MAX_UPLOAD_BYTES = 12 * 1024 * 1024;
+/** Room for the largest video the API allows, plus the form around it. */
+const MAX_UPLOAD_BYTES = 52 * 1024 * 1024;
 
 interface StoredFile {
   bytes: Buffer;
@@ -28,6 +29,10 @@ export class DevStorage extends MemoryStorage {
   }): Promise<UploadTicket> {
     const ticket = await super.createUpload(input);
     return { ...ticket, url: `${this.baseUrl}/dev-storage/upload` };
+  }
+
+  override async put(key: string, bytes: Buffer, contentType: string): Promise<void> {
+    this.save(key, { bytes, contentType });
   }
 
   override async createDownloadUrl(key: string): Promise<string> {
@@ -89,6 +94,18 @@ export function parseMultipart(body: Buffer, boundary: string): Part[] {
   return parts;
 }
 
+/** `bytes=10-` or `bytes=10-20`; anything else means "the whole file". */
+export function byteRange(
+  header: string | string[] | undefined,
+  size: number,
+): { start: number; end: number } | null {
+  const match = /^bytes=(\d+)-(\d*)$/.exec(String(header ?? ''));
+  if (!match) return null;
+  const start = Number(match[1]);
+  const end = Math.min(match[2] ? Number(match[2]) : size - 1, size - 1);
+  return start <= end ? { start, end } : null;
+}
+
 interface Route {
   (req: IncomingLike, res: ResponseLike): void;
 }
@@ -147,6 +164,11 @@ export function registerDevStorageRoutes(server: ExpressLike, storage: DevStorag
     if (!file) return res.status(404).end('Not found');
     res.setHeader('Content-Type', file.contentType);
     res.setHeader('Cache-Control', 'private, max-age=60');
-    res.status(200).end(file.bytes);
+    // Video players ask for parts of a file, as they do from the real storage.
+    res.setHeader('Accept-Ranges', 'bytes');
+    const range = byteRange(req.headers.range, file.bytes.length);
+    if (!range) return res.status(200).end(file.bytes);
+    res.setHeader('Content-Range', `bytes ${range.start}-${range.end}/${file.bytes.length}`);
+    res.status(206).end(file.bytes.subarray(range.start, range.end + 1));
   });
 }

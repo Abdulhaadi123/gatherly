@@ -13,24 +13,23 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
-import { type AuthUser, CurrentUser } from '../../common/auth/auth.types.js';
+import { type AuthUser, CurrentUser, Publishes } from '../../common/auth/auth.types.js';
 import { cursorQuerySchema } from '../../common/pagination/pagination.js';
 import { ZodBody, ZodQuery, ZodResponse } from '../../common/zod/zod-http.js';
 import { reportResultSchema, reportSchema } from '../friends/friends.schemas.js';
 import { uploadTicketSchema } from '../profile/profile.schemas.js';
 import {
-  addEventPhotoSchema,
   attendeePageSchema,
   attendeeQuerySchema,
   coHostAnswerSchema,
   createEventSchema,
+  eventAreasSchema,
   eventCoverUploadSchema,
   eventDetailSchema,
   eventInviteSchema,
   eventListQuerySchema,
   eventPageQuerySchema,
   eventPageSchema,
-  eventPhotoPageSchema,
   inviteResultSchema,
   eventReviewPageSchema,
   registerSchema,
@@ -40,7 +39,6 @@ import {
   updateEventSchema,
 } from './events.schemas.js';
 import { EventsService } from './events.service.js';
-import { PhotosService } from './photos.service.js';
 import { RegistrationsService } from './registrations.service.js';
 import { ReviewsService } from './reviews.service.js';
 
@@ -57,7 +55,6 @@ export class EventsController {
     private readonly events: EventsService,
     private readonly registrations: RegistrationsService,
     private readonly reviews: ReviewsService,
-    private readonly photos: PhotosService,
   ) {}
 
   @Get()
@@ -82,6 +79,13 @@ export class EventsController {
     return this.events.hosting(user.id, query);
   }
 
+  @Get('areas')
+  @ApiOperation({ summary: 'Areas of my city with events coming up, busiest first' })
+  @ZodResponse(200, eventAreasSchema)
+  areas(@CurrentUser() user: AuthUser) {
+    return this.events.areas(user.id);
+  }
+
   @Get('top-hosts')
   @ApiOperation({ summary: 'Best-rated hosts in my city' })
   @ZodResponse(200, topHostsSchema)
@@ -102,32 +106,8 @@ export class EventsController {
     return this.events.coverTicket(user.id, body.contentType, body.sizeBytes);
   }
 
-  @Post('photo-upload-url')
-  @Throttle({ default: { limit: 60, ttl: HOUR } })
-  @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'A signed slot to upload a picture for a photo wall' })
-  @ZodBody(eventCoverUploadSchema)
-  @ZodResponse(201, uploadTicketSchema)
-  photoTicket(
-    @CurrentUser() user: AuthUser,
-    @Body({ schema: eventCoverUploadSchema }) body: z.infer<typeof eventCoverUploadSchema>,
-  ) {
-    return this.photos.ticket(user.id, body.contentType, body.sizeBytes);
-  }
-
-  @Get('circle/:circleId/photos')
-  @ApiOperation({ summary: 'Pictures from the events of a circle, newest first' })
-  @ZodQuery(cursorQuerySchema)
-  @ZodResponse(200, eventPhotoPageSchema)
-  circlePhotos(
-    @CurrentUser() user: AuthUser,
-    @Param('circleId', { schema: id }) circleId: string,
-    @Query({ schema: cursorQuerySchema }) query: z.infer<typeof cursorQuerySchema>,
-  ) {
-    return this.photos.ofCircle(user.id, circleId, query);
-  }
-
   @Post()
+  @Publishes()
   @Throttle({ default: { limit: 10, ttl: HOUR } })
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Publish an event' })
@@ -148,6 +128,7 @@ export class EventsController {
   }
 
   @Patch(':eventId')
+  @Publishes()
   @ApiOperation({ summary: 'Change my event before it starts' })
   @ZodBody(updateEventSchema)
   @ZodResponse(200, eventDetailSchema)
@@ -228,42 +209,6 @@ export class EventsController {
     await this.events.answerCoHost(user.id, eventId, body.decision);
   }
 
-  @Get(':eventId/photos')
-  @ApiOperation({ summary: 'The photo wall of an event, newest first' })
-  @ZodQuery(cursorQuerySchema)
-  @ZodResponse(200, eventPhotoPageSchema)
-  wall(
-    @CurrentUser() user: AuthUser,
-    @Param('eventId', { schema: id }) eventId: string,
-    @Query({ schema: cursorQuerySchema }) query: z.infer<typeof cursorQuerySchema>,
-  ) {
-    return this.photos.ofEvent(user.id, eventId, query);
-  }
-
-  @Post(':eventId/photos')
-  @Throttle({ default: { limit: 60, ttl: HOUR } })
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Add an uploaded picture to the wall (attendees only)' })
-  @ZodBody(addEventPhotoSchema)
-  async addPhoto(
-    @CurrentUser() user: AuthUser,
-    @Param('eventId', { schema: id }) eventId: string,
-    @Body({ schema: addEventPhotoSchema }) body: z.infer<typeof addEventPhotoSchema>,
-  ): Promise<void> {
-    await this.photos.add(user.id, eventId, body.key);
-  }
-
-  @Delete(':eventId/photos/:photoId')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Remove a picture I added, or any picture of my event' })
-  async removePhoto(
-    @CurrentUser() user: AuthUser,
-    @Param('eventId', { schema: id }) eventId: string,
-    @Param('photoId', { schema: id }) photoId: string,
-  ): Promise<void> {
-    await this.photos.remove(user.id, eventId, photoId);
-  }
-
   @Post(':eventId/invites')
   @Throttle({ default: { limit: 30, ttl: HOUR } })
   @HttpCode(HttpStatus.OK)
@@ -279,18 +224,19 @@ export class EventsController {
   }
 
   @Get(':eventId/reviews')
-  @ApiOperation({ summary: 'What people said about the host' })
+  @ApiOperation({ summary: 'What people said after the event, newest first' })
   @ZodQuery(cursorQuerySchema)
   @ZodResponse(200, eventReviewPageSchema)
-  hostReviews(
+  eventReviews(
     @CurrentUser() user: AuthUser,
     @Param('eventId', { schema: id }) eventId: string,
     @Query({ schema: cursorQuerySchema }) query: z.infer<typeof cursorQuerySchema>,
   ) {
-    return this.reviews.ofHost(user.id, eventId, query);
+    return this.reviews.ofEvent(user.id, eventId, query);
   }
 
   @Post(':eventId/review')
+  @Publishes()
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Rate the host of an event I attended' })
   @ZodBody(reviewSchema)
@@ -300,6 +246,22 @@ export class EventsController {
     @Body({ schema: reviewSchema }) body: z.infer<typeof reviewSchema>,
   ): Promise<void> {
     await this.reviews.add(user.id, eventId, body.rating, body.body);
+  }
+
+  @Post(':eventId/reviews/:reviewId/report')
+  @Throttle({ default: { limit: 30, ttl: HOUR } })
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Report a review to the moderators' })
+  @ZodBody(reportSchema)
+  @ZodResponse(201, reportResultSchema)
+  async reportReview(
+    @CurrentUser() user: AuthUser,
+    @Param('eventId', { schema: id }) eventId: string,
+    @Param('reviewId', { schema: id }) reviewId: string,
+    @Body({ schema: reportSchema }) body: z.infer<typeof reportSchema>,
+  ) {
+    await this.reviews.report(user.id, eventId, reviewId, body.reason, body.details);
+    return { ok: true as const };
   }
 
   @Post(':eventId/report')

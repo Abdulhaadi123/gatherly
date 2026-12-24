@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Chip } from '@/components/ui/Chip';
 import { Notice } from '@/components/ui/Notice';
 import { TextField } from '@/components/ui/TextField';
+import { StepTitle } from './StepTitle';
 import { MAX_SKILLS, toggleSkill, visibleSkills } from './steps';
 
 interface SkillsStepProps {
@@ -29,26 +30,23 @@ export function SkillsStep({
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [expanded, setExpanded] = useState(false);
-
-  const shown = useMemo(
-    () => visibleSkills(skills ?? [], selected, { query, expanded }),
-    [skills, selected, query, expanded],
-  );
+  const shown = visibleSkills(skills ?? [], selected, { query, expanded });
 
   return (
     <>
       <TextField
         label={t('onboarding.searchSkills')}
+        placeholder={t('onboarding.searchSkills')}
+        hideLabel
+        icon="search"
         value={query}
         onChangeText={setQuery}
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"
       />
-      <AppText variant="display" accessibilityRole="header">
-        {title}
-      </AppText>
-      <AppText variant="body" color="textSecondary">
+      <StepTitle>{title}</StepTitle>
+      <AppText color="textSecondary" style={styles.subtitle}>
         {subtitle}
       </AppText>
 
@@ -56,9 +54,11 @@ export function SkillsStep({
         <AppText variant="bodyStrong" style={styles.flex}>
           {t('onboarding.skills')}
         </AppText>
-        <AppText variant="caption" color="textSecondary">
-          {t('onboarding.chosenCount', { count: selected.length, max: MAX_SKILLS })}
-        </AppText>
+        {selected.length > 0 ? (
+          <AppText variant="caption" color="textSecondary">
+            {t('onboarding.chosenCount', { count: selected.length, max: MAX_SKILLS })}
+          </AppText>
+        ) : null}
       </View>
 
       {failed ? <Notice tone="error" message={t('errors.network')} /> : null}
@@ -66,6 +66,7 @@ export function SkillsStep({
         {shown.map((skill) => (
           <Chip
             key={skill.id}
+            boxy
             label={skill.name}
             selected={selected.includes(skill.id)}
             onPress={() => onChange(toggleSkill(selected, skill.id))}
@@ -80,9 +81,7 @@ export function SkillsStep({
 
       {!query.trim() && skills && skills.length > shown.length ? (
         <Pressable accessibilityRole="button" onPress={() => setExpanded(true)} hitSlop={8}>
-          <AppText variant="bodyStrong" color="primary">
-            {t('onboarding.showMore')}
-          </AppText>
+          <AppText color="primary">{t('onboarding.showMore')}</AppText>
         </Pressable>
       ) : null}
     </>
@@ -91,6 +90,7 @@ export function SkillsStep({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  subtitle: { fontSize: 17, lineHeight: 24 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
 });

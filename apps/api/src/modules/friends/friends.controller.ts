@@ -18,6 +18,7 @@ import { cursorQuerySchema } from '../../common/pagination/pagination.js';
 import { ZodBody, ZodQuery, ZodResponse } from '../../common/zod/zod-http.js';
 import { BlocksService } from './blocks.service.js';
 import { ConnectionsService } from './connections.service.js';
+import { FriendActivityService, friendActivitySchema } from './friend-activity.service.js';
 import { FriendCodesService } from './friend-codes.service.js';
 import {
   blockedPageSchema,
@@ -48,7 +49,15 @@ export class FriendsController {
     private readonly connections: ConnectionsService,
     private readonly blocks: BlocksService,
     private readonly reports: ReportsService,
+    private readonly activity: FriendActivityService,
   ) {}
+
+  @Get('friends/activity')
+  @ApiOperation({ summary: 'Circles and events my friends joined this week' })
+  @ZodResponse(200, friendActivitySchema)
+  async friendActivity(@CurrentUser() user: AuthUser) {
+    return { items: await this.activity.latest(user.id) };
+  }
 
   // ── Friend code ────────────────────────────────────────────────────────────────
 
@@ -58,6 +67,14 @@ export class FriendsController {
   @ZodResponse(200, friendCodeSchema)
   myCode(@CurrentUser() user: AuthUser) {
     return this.codes.currentCode(user.id);
+  }
+
+  @Post('me/friend-code/renew')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Copying or sharing my code: it is valid for 3 days from now' })
+  @ZodResponse(200, friendCodeSchema)
+  renewCode(@CurrentUser() user: AuthUser) {
+    return this.codes.renew(user.id);
   }
 
   @Post('friends/lookup')

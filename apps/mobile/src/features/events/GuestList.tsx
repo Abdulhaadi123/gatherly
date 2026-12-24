@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { PagedList } from '@/components/PagedList';
@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Chip } from '@/components/ui/Chip';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
-import { errorKey } from '@/features/auth/errors';
+import { sayError } from '@/lib/say';
 import { useTheme } from '@/theme/theme';
 import { useAttendees, useDecideAttendee } from './queries';
 
@@ -24,7 +24,7 @@ export function GuestList({ eventId }: { eventId: string }) {
   const list = useAttendees(eventId, tab);
   const decide = useDecideAttendee(eventId);
   const answer = (registrationId: string, decision: 'accept' | 'decline') =>
-    decide.mutate({ registrationId, decision }, { onError: (e) => Alert.alert(t(errorKey(e))) });
+    decide.mutate({ registrationId, decision }, { onError: sayError });
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>

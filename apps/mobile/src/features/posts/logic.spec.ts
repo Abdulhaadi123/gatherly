@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { ageOf, nextVote, patchInPages, postProblem, share } from './logic';
 
 describe('postProblem', () => {
-  const draft = { body: '', hasImage: false, poll: null };
+  const draft = { body: '', hasMedia: false, poll: null };
 
   it('wants words, a picture or a poll', () => {
     expect(postProblem(draft)).toBe('posts.compose.empty');
     expect(postProblem({ ...draft, body: '   ' })).toBe('posts.compose.empty');
     expect(postProblem({ ...draft, body: 'hello' })).toBeNull();
-    expect(postProblem({ ...draft, hasImage: true })).toBeNull();
+    expect(postProblem({ ...draft, hasMedia: true })).toBeNull();
   });
 
   it('keeps to 5000 characters', () => {

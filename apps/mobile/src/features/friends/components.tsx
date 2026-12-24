@@ -8,30 +8,39 @@ import { Button } from '@/components/ui/Button';
 import { useTheme } from '@/theme/theme';
 import { type Relationship, useConnect, useRespond } from './queries';
 
+export interface Person {
+  id: string;
+  displayName: string;
+  photoUrl: string | null;
+  city: string | null;
+  ageRange: string | null;
+}
+
 interface PersonRowProps {
-  user: {
-    id: string;
-    displayName: string;
-    photoUrl: string | null;
-    city: string | null;
-    ageRange: string | null;
-  };
+  user: Person;
   /** Right-hand actions (buttons). */
   children?: ReactNode;
   /** Open their profile when the row is tapped. */
   linkToProfile?: boolean;
 }
 
-/** Photo, name and a line of detail, with optional actions on the end. Used in every list of people. */
-export function PersonRow({ user, children, linkToProfile = true }: PersonRowProps) {
+interface AvatarRowProps {
+  name: string;
+  imageUrl: string | null;
+  detail?: string;
+  /** Right-hand actions (buttons). */
+  children?: ReactNode;
+}
+
+/** A round picture, a name and a line under it, with a hairline below. */
+export function AvatarRow({ name, imageUrl, detail, children }: AvatarRowProps) {
   const { colors } = useTheme();
-  const detail = [user.ageRange, user.city].filter(Boolean).join(' · ');
-  const body = (
+  return (
     <View style={[styles.row, { borderBottomColor: colors.border }]}>
-      <Avatar uri={user.photoUrl} name={user.displayName} size={52} />
+      <Avatar uri={imageUrl} name={name} size={52} />
       <View style={styles.text}>
         <AppText variant="bodyStrong" numberOfLines={1}>
-          {user.displayName}
+          {name}
         </AppText>
         {detail ? (
           <AppText variant="caption" color="textSecondary" numberOfLines={1}>
@@ -41,6 +50,19 @@ export function PersonRow({ user, children, linkToProfile = true }: PersonRowPro
       </View>
       {children}
     </View>
+  );
+}
+
+/** A person with their age range and city, and optional actions on the end. Used in every list of people. */
+export function PersonRow({ user, children, linkToProfile = true }: PersonRowProps) {
+  const body = (
+    <AvatarRow
+      name={user.displayName}
+      imageUrl={user.photoUrl}
+      detail={[user.ageRange, user.city].filter(Boolean).join(' · ')}
+    >
+      {children}
+    </AvatarRow>
   );
   return linkToProfile ? (
     <Pressable

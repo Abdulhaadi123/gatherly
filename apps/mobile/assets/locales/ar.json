@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "يستخدم Gatherly موقعك التقريبي لإظهار مدى بُعد الأشخاص في «تعارف»، فقط إذا اخترت مشاركة المسافة.",
+    "NSMicrophoneUsageDescription": "يستخدم Gatherly الميكروفون لتسجيل الرسائل الصوتية.",
+    "NSPhotoLibraryUsageDescription": "يستخدم Gatherly صورك لملفك الشخصي ومنشوراتك ومحادثاتك.",
+    "NSCameraUsageDescription": "يستخدم Gatherly الكاميرا لالتقاط الصور التي ترسلها في المحادثات وصورة السيلفي التي توثّق صورة ملفك الشخصي."
+  }
+}

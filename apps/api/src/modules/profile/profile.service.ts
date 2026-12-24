@@ -6,6 +6,9 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { ObjectStorage } from '../../infrastructure/storage/object-storage.js';
+import { UserStateService } from '../auth/user-state.service.js';
+import { LoungeService } from '../lounge/lounge.service.js';
+import { ReferralsService } from '../referrals/referrals.service.js';
 import { computeCompletion } from './profile-completion.js';
 import { type MeRow, meInclude, toMe } from './profile.mapper.js';
 import type { MeDto, UpdateProfileInput } from './profile.schemas.js';
@@ -15,6 +18,9 @@ export class ProfileService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: ObjectStorage,
+    private readonly states: UserStateService,
+    private readonly referrals: ReferralsService,
+    private readonly lounge: LoungeService,
   ) {}
 
   async getMe(userId: string): Promise<MeDto> {
@@ -24,9 +30,10 @@ export class ProfileService {
   /**
    * "Finish onboarding": the person sends the profile for review. A profile is only reviewable with a
    * birthday, a gender, a city and at least one photo, so those are checked here, on the server
-   * (the app only guides). Calling it again is harmless.
+   * (the app only guides). Calling it again is harmless. With a member's referral code nobody has
+   * to review it first.
    */
-  async completeOnboarding(userId: string): Promise<MeDto> {
+  async completeOnboarding(userId: string, referralCode?: string): Promise<MeDto> {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
       select: {
@@ -50,19 +57,60 @@ export class ProfileService {
           message: 'Add your birthday, gender, city and a photo first.',
           details: { missing },
         });
-      await this.prisma.user.update({
-        where: { id: userId },
-        data: { onboardingCompletedAt: new Date() },
-      });
+      if (referralCode) await this.enterWithCode(userId, referralCode);
+      else
+        await this.prisma.user.update({
+          where: { id: userId },
+          data: { onboardingCompletedAt: new Date() },
+          select: { id: true },
+        });
     }
     return this.getMe(userId);
+  }
+
+  /** A member vouches for this person: they are in at once, and nobody else is with that code. */
+  private async enterWithCode(userId: string, code: string): Promise<void> {
+    const now = new Date();
+    await this.prisma.$transaction(async (tx) => {
+      const entered = await tx.user.updateMany({
+        where: { id: userId, status: 'PENDING_APPROVAL', onboardingCompletedAt: null },
+        data: { status: 'ACTIVE', onboardingCompletedAt: now, approvedAt: now, statusReason: null },
+      });
+      if (entered.count === 0) return; // a second tap: they are in already
+      await this.referrals.claim(tx, code, userId);
+      await tx.userPhoto.updateMany({
+        where: { userId, status: 'PENDING' },
+        data: { status: 'APPROVED' },
+      });
+    });
+    await this.states.invalidate(userId);
+    await this.lounge.settle(userId);
   }
 
   async updateMe(userId: string, input: UpdateProfileInput): Promise<MeDto> {
     const current = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
-      select: { gender: true, dateOfBirth: true },
+      select: {
+        status: true,
+        displayName: true,
+        onboardingCompletedAt: true,
+        gender: true,
+        dateOfBirth: true,
+        cityId: true,
+      },
     });
+
+    // A name is checked by a moderator: once they may be reading it, it changes only through them.
+    if (
+      input.displayName &&
+      input.displayName !== current.displayName &&
+      (current.status !== 'PENDING_APPROVAL' || current.onboardingCompletedAt)
+    ) {
+      throw new ConflictException({
+        code: 'name_locked',
+        message: 'Request a name change instead.',
+      });
+    }
 
     // Birthday and gender are set once; after that only support can change them (age and safety rules).
     if (input.dateOfBirth && current.dateOfBirth) {
@@ -92,6 +140,7 @@ export class ProfileService {
     await this.prisma.user.update({
       where: { id: userId },
       data: {
+        displayName: input.displayName,
         bio: input.bio,
         university: input.university,
         workplace: input.workplace,
@@ -102,6 +151,7 @@ export class ProfileService {
       },
       select: { id: true },
     });
+    if (input.cityId && input.cityId !== current.cityId) await this.lounge.settle(userId);
     await this.recomputeCompletion(userId);
     return this.getMe(userId);
   }
@@ -201,7 +251,7 @@ export class ProfileService {
   }
 
   private loadMe(userId: string): Promise<MeRow> {
-    return this.prisma.user.findUniqueOrThrow({ where: { id: userId }, include: meInclude });
+    return this.prisma.user.findUniqueOrThrow({ where: { id: userId }, include: meInclude() });
   }
 
   private async assertAllExist(kind: 'skill' | 'interest', ids: string[]): Promise<void> {

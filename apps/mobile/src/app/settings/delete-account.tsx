@@ -1,4 +1,3 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -13,7 +12,6 @@ import { deleteAccount } from '@/features/auth/queries';
 /** Permanent. Asks for the password and confirms twice, because there is no undo. */
 export default function DeleteAccountScreen() {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -28,7 +26,7 @@ export default function DeleteAccountScreen() {
         onPress: async () => {
           setBusy(true);
           try {
-            await deleteAccount(password, queryClient);
+            await deleteAccount(password);
           } catch (e) {
             setError(errorKey(e));
             setBusy(false);

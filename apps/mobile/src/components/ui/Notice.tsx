@@ -5,11 +5,12 @@ import { AppText } from './AppText';
 
 interface NoticeProps {
   message: string;
+  title?: string;
   tone?: 'error' | 'info' | 'success';
 }
 
-/** Inline message under a form or at the top of a screen. */
-export function Notice({ message, tone = 'info' }: NoticeProps) {
+/** Inline message under a form or at the top of a screen. Plain information sits on a soft tint. */
+export function Notice({ title, message, tone = 'info' }: NoticeProps) {
   const { colors, radius } = useTheme();
   const colour =
     tone === 'error' ? colors.danger : tone === 'success' ? colors.success : colors.primary;
@@ -18,20 +19,32 @@ export function Notice({ message, tone = 'info' }: NoticeProps) {
       ? 'alert-circle'
       : tone === 'success'
         ? 'checkmark-circle'
-        : 'information-circle';
+        : 'information-circle-outline';
 
   return (
     <View
       accessibilityRole="alert"
       style={[
         styles.box,
-        { borderColor: colour, borderRadius: radius.md, backgroundColor: colors.surface },
+        {
+          borderColor: colour,
+          borderRadius: radius.md,
+          backgroundColor:
+            tone === 'error'
+              ? colors.dangerSoft
+              : tone === 'info'
+                ? colors.primarySoft
+                : colors.surface,
+        },
       ]}
     >
       <Ionicons name={icon} size={20} color={colour} />
-      <AppText variant="body" style={styles.text}>
-        {message}
-      </AppText>
+      <View style={styles.text}>
+        {title ? <AppText variant="bodyStrong">{title}</AppText> : null}
+        <AppText color={title ? 'textSecondary' : tone === 'error' ? 'danger' : 'text'}>
+          {message}
+        </AppText>
+      </View>
     </View>
   );
 }

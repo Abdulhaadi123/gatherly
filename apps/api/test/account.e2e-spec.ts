@@ -31,6 +31,17 @@ describe('deactivate', () => {
     expect(back.user.status).toBe('ACTIVE');
     await ctx.http().get(`/v1/users/${user.id}`).set(other.auth).expect(200);
   });
+
+  it('is not a way around approval: someone still waiting comes back still waiting', async () => {
+    const pending = await signUp(ctx);
+    await ctx.http().post('/v1/me/deactivate').set(pending.auth).expect(204);
+    const back = await ctx
+      .http()
+      .post('/v1/auth/email/login')
+      .send({ email: pending.email, password: pending.password })
+      .expect(200);
+    expect(back.body.user.status).toBe('PENDING_APPROVAL');
+  });
 });
 
 describe('delete account', () => {
@@ -68,6 +79,11 @@ describe('delete account', () => {
       .send({ action: 'accept' })
       .expect(200);
 
+    await ctx.prisma.user.update({
+      where: { id: user.id },
+      data: { latitude: 30.2, longitude: 71.5 },
+    });
+
     // Wrong password: nothing happens.
     expect(
       (
@@ -102,6 +118,8 @@ describe('delete account', () => {
       dateOfBirth: null,
       gender: null,
       cityId: null,
+      latitude: null,
+      longitude: null,
     });
     expect(row.email).toBe(`deleted+${user.id}@deleted.invalid`);
     expect(row.deletedAt).not.toBeNull();
@@ -156,5 +174,87 @@ describe('delete account', () => {
       .set(pending.auth)
       .send({ password: PASSWORD })
       .expect(204);
+  });
+
+  it('leaves nobody waiting: circles, groups and seats pass on to other people', async () => {
+    const city = await ctx.prisma.city.create({
+      data: { name: 'Leaving Town', nameAr: 'Leaving Town', country: 'PK' },
+    });
+    const leaver = await activeUser(ctx, 'Runs Everything');
+    const helper = await activeUser(ctx, 'Helps Out');
+    const member = await activeUser(ctx, 'Joined First');
+    const circleWith = async (people: Array<[string, 'OWNER' | 'ADMIN' | 'MEMBER']>) =>
+      (
+        await ctx.prisma.community.create({
+          data: {
+            name: `Circle of ${people.length}`,
+            description: 'x',
+            category: 'SOCIAL',
+            coverKey: 'covers/x.jpg',
+            status: 'APPROVED',
+            cityId: city.id,
+            createdById: leaver.id,
+            memberCount: people.length,
+            members: {
+              create: people.map(([userId, role]) => ({ userId, role, status: 'ACTIVE' as const })),
+            },
+          },
+        })
+      ).id;
+    const shared = await circleWith([
+      [leaver.id, 'OWNER'],
+      [member.id, 'MEMBER'],
+      [helper.id, 'ADMIN'],
+    ]);
+    const alone = await circleWith([[leaver.id, 'OWNER']]);
+    const group = await ctx.prisma.conversation.create({
+      data: {
+        type: 'GROUP',
+        title: 'Walkers',
+        members: { create: [{ userId: leaver.id, isAdmin: true }, { userId: member.id }] },
+      },
+    });
+    const tomorrow = new Date(Date.now() + 86_400_000);
+    const event = await ctx.prisma.event.create({
+      data: {
+        hostId: helper.id,
+        cityId: city.id,
+        title: 'Picnic',
+        description: 'x',
+        coverKey: 'covers/x.jpg',
+        category: 'SOCIAL',
+        startsAt: tomorrow,
+        endsAt: new Date(tomorrow.getTime() + 3_600_000),
+        areaText: 'Park',
+        venueText: 'Gate 1',
+        attendeeCount: 1,
+        registrations: { create: { userId: leaver.id, status: 'CONFIRMED' } },
+      },
+    });
+
+    await ctx
+      .http()
+      .post('/v1/me/delete-account')
+      .set(leaver.auth)
+      .send({ password: leaver.password })
+      .expect(204);
+
+    const circle = await ctx.prisma.community.findUniqueOrThrow({
+      where: { id: shared },
+      select: { memberCount: true, status: true, members: { where: { role: 'OWNER' } } },
+    });
+    expect(circle).toMatchObject({ memberCount: 2, status: 'APPROVED' });
+    expect(circle.members.map((m) => m.userId)).toEqual([helper.id]);
+    expect(await ctx.prisma.community.findUniqueOrThrow({ where: { id: alone } })).toMatchObject({
+      status: 'ARCHIVED',
+      memberCount: 0,
+    });
+    const room = await ctx.prisma.conversationMember.findMany({
+      where: { conversationId: group.id, leftAt: null },
+    });
+    expect(room).toMatchObject([{ userId: member.id, isAdmin: true }]);
+    expect(
+      (await ctx.prisma.event.findUniqueOrThrow({ where: { id: event.id } })).attendeeCount,
+    ).toBe(0);
   });
 });
