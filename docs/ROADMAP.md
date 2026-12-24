@@ -185,15 +185,15 @@ accounts and RevenueCat), refund review for store purchases (the stores handle t
 
 ### Phase 6 status (2026-12-23)
 
-Built, tested and compared with the live reference: trust score, face check by a moderator, verified tick, badges,
-tiers, warnings, mute, appeals. Not done: an automatic face check (needs a provider), the "Founding member" badge
-(what earns it is not known). Events for one tier came on 2026-12-24. The ranking badge came with Phase 7.
+Built, tested and compared with the live reference: trust score, face check, verified tick, badges, tiers,
+warnings, mute, appeals. The face check became automatic on 2026-12-24 (ADR 0008); the "Founding member", "Moderator" and
+"Social Starter" badges came the same day. Events for one tier came on 2026-12-24. The ranking badge came with Phase 7.
 
 Phases 0 to 6 were then audited together: `REVIEW-LOG.md`, "Full audit of Phases 0 to 6".
 
 ## Phase 7: Voice room and games
 
-- **Voice room** `[VoiceRoom]`: per circle, "0 / 10 in the room", join, mute, admin controls (media provider ADR 0007)
+- **Voice room** `[VoiceRoom]`: per circle, "0 / 10 in the room", join, mute, admin controls, an hour per talk (media provider ADR 0007)
 - **Two-player** (challenge card, "first to accept plays", cancel, leaderboard): 8-Ball Pool, Connect Four,
   Scrabble, Sequence, Ludo, Hangman, Draw & Guess, Bullseye, Dots and Boxes, Knockout, Chess (5|5 or 10 min)
   `[GameSession, GamePlayer, GameStat]`
@@ -249,5 +249,5 @@ sent at one laptop. What was found, changed and measured is in `SCALABILITY.md` 
 
 ## Known unknowns (need the reference app or a decision)
 
-The inside of a voice room and the game boards, a match on the reference, ticket payment method,
+The game boards, running a circle of one's own, a match on the reference, ticket payment method,
 Meet Plus checkout, the face check after its first screen, iOS differences.

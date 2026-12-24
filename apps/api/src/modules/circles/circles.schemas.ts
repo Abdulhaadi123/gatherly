@@ -122,6 +122,14 @@ export const circleCardSchema = z.object({
   isLounge: z.boolean(),
 });
 export type CircleCard = z.infer<typeof circleCardSchema>;
+/** A circle on the profile of the person who runs it. */
+export const ledCircleSchema = circleCardSchema.pick({
+  id: true,
+  name: true,
+  coverUrl: true,
+  memberCount: true,
+});
+export type LedCircle = z.infer<typeof ledCircleSchema>;
 export const circlePageSchema = pageSchema(circleCardSchema);
 
 export const circleDetailSchema = circleCardSchema.extend({

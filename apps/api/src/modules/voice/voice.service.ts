@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { CacheService } from '../../infrastructure/cache/cache.service.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { RealtimeBus } from '../../infrastructure/realtime/realtime.bus.js';
@@ -13,11 +14,21 @@ import type { VoiceRoomResponse } from './voice.schemas.js';
 
 /** The app says "still here" every 15 seconds; after three missed ones the place is free. */
 const GONE_AFTER_MS = 50_000;
+/** A talk ends after an hour, for everybody. The next one can begin right away. */
+const TALK_MS = 60 * 60_000;
 /** How long someone who was taken out has to wait. */
 const REMOVED_S = 15 * 60;
 
+interface Room {
+  id: string;
+  providerRoom: string;
+  maxParticipants: number;
+}
+
 const removedKey = (roomId: string, userId: string) => `voice:out:${roomId}:${userId}`;
 const present = () => ({ gt: new Date(Date.now() - GONE_AFTER_MS) });
+const isOver = (startedAt: Date | null) =>
+  startedAt !== null && startedAt.getTime() <= Date.now() - TALK_MS;
 /** A seat nobody has used for this long is thrown away. */
 const FORGET_AFTER_MS = 10 * 60_000;
 const SWEEP_BATCH = 200;
@@ -56,7 +67,7 @@ export class VoiceService {
       select: { displayName: true },
     });
     const audio = await this.provider.pass(room.providerRoom, userId, displayName);
-    await this.sit(room, userId, true);
+    await this.sit(circleId, room, userId, false);
     await this.announce(circleId);
     return { room: await this.read(userId, circleId, isAdmin), audio };
   }
@@ -69,14 +80,21 @@ export class VoiceService {
       select: {
         isMuted: true,
         seenAt: true,
-        room: { select: { id: true, providerRoom: true, maxParticipants: true } },
+        room: {
+          select: { id: true, providerRoom: true, maxParticipants: true, startedAt: true },
+        },
       },
     });
     if (!before)
       throw new ConflictException({ code: 'voice_left', message: 'You are not in this room.' });
+    if (isOver(before.room.startedAt)) {
+      const sent = await this.atTheDoor(before.room.id, async (_tx, out) => out);
+      await this.sayOver(circleId, before.room.providerRoom, sent);
+      throw new ConflictException({ code: 'voice_over', message: 'This talk is over.' });
+    }
     // After a long silence the place may be somebody else's: back through the door.
     const wasGone = before.seenAt.getTime() <= Date.now() - GONE_AFTER_MS;
-    if (wasGone) await this.sit(before.room, userId, muted);
+    if (wasGone) await this.sit(circleId, before.room, userId, muted);
     else
       await this.prisma.voiceParticipant.updateMany({
         where: { userId, roomId: before.room.id },
@@ -176,28 +194,65 @@ export class VoiceService {
     return member.role !== 'MEMBER';
   }
 
-  /** Takes a place in a room, if there is one. */
-  private async sit(
-    room: { id: string; maxParticipants: number },
-    userId: string,
-    isMuted: boolean,
-  ): Promise<void> {
-    await this.prisma.$transaction(async (tx) => {
-      // One at a time through the door, so the last place is never given twice.
-      await tx.$queryRaw`SELECT 1 FROM "voice_rooms" WHERE "id" = ${room.id}::uuid FOR UPDATE`;
-      const inside = await tx.voiceParticipant.count({
-        where: { roomId: room.id, userId: { not: userId }, seenAt: present() },
+  /** One at a time through the door of a room: the last place is never given twice. */
+  private atTheDoor<T>(
+    roomId: string,
+    act: (tx: Prisma.TransactionClient, sent: string[]) => Promise<T>,
+  ): Promise<T> {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT 1 FROM "voice_rooms" WHERE "id" = ${roomId}::uuid FOR UPDATE`;
+      const { startedAt } = await tx.voiceRoom.findUniqueOrThrow({
+        where: { id: roomId },
+        select: { startedAt: true },
       });
-      if (inside >= room.maxParticipants)
+      if (!isOver(startedAt)) return act(tx, []);
+      // The hour is up: everybody goes out. Whoever comes to the door first does it for all of them.
+      const inside = await tx.voiceParticipant.findMany({
+        where: { roomId },
+        select: { userId: true },
+      });
+      await tx.voiceParticipant.deleteMany({ where: { roomId } });
+      await tx.voiceRoom.update({ where: { id: roomId }, data: { startedAt: null } });
+      return act(
+        tx,
+        inside.map((p) => p.userId),
+      );
+    });
+  }
+
+  /** Tells the phones and the media server about people whose talk is over. */
+  private async sayOver(circleId: string, providerRoom: string, userIds: string[]): Promise<void> {
+    if (userIds.length === 0) return;
+    this.bus.publish({ userIds, event: { type: 'voice', circleId } });
+    await Promise.all(userIds.map((id) => this.provider.remove(providerRoom, id)));
+  }
+
+  /** Takes a place in a room, if there is one. The first one in begins a new talk. */
+  private async sit(circleId: string, room: Room, userId: string, isMuted: boolean): Promise<void> {
+    const sent = await this.atTheDoor(room.id, async (tx, out) => {
+      const inside = await tx.voiceParticipant.findMany({
+        where: { roomId: room.id, seenAt: present() },
+        select: { userId: true },
+      });
+      const alreadyIn = inside.some((p) => p.userId === userId);
+      if (!alreadyIn && inside.length >= room.maxParticipants)
         throw new ConflictException({ code: 'voice_full', message: 'This room is full.' });
       const now = new Date();
-      const seat = { roomId: room.id, isMuted, joinedAt: now, seenAt: now };
+      if (inside.length === 0)
+        await tx.voiceRoom.update({ where: { id: room.id }, data: { startedAt: now } });
+      const seat = { roomId: room.id, isMuted, seenAt: now };
       await tx.voiceParticipant.upsert({
         where: { userId },
-        create: { userId, ...seat },
-        update: seat,
+        create: { userId, ...seat, joinedAt: now },
+        update: alreadyIn ? seat : { ...seat, joinedAt: now },
       });
+      return out;
     });
+    await this.sayOver(
+      circleId,
+      room.providerRoom,
+      sent.filter((id) => id !== userId),
+    );
   }
 
   private async adminRoom(adminId: string, circleId: string) {
@@ -223,6 +278,7 @@ export class VoiceService {
       where: { communityId: circleId },
       select: {
         maxParticipants: true,
+        startedAt: true,
         participants: {
           where: { seenAt: present() },
           orderBy: { joinedAt: 'asc' },
@@ -230,17 +286,24 @@ export class VoiceService {
         },
       },
     });
-    const inside = room?.participants ?? [];
+    const startedAt = room?.startedAt ?? null;
+    const inside = room && !isOver(startedAt) ? room.participants : [];
     const people = await this.summaries.summaries(inside.map((p) => p.userId));
     return {
       circleId,
       available: this.provider.available,
       max: room?.maxParticipants ?? 10,
-      participants: inside.flatMap((p) => {
+      participants: inside.flatMap((p, place) => {
         const user = people.get(p.userId);
-        return user ? [{ user, isMuted: p.isMuted, isMe: p.userId === userId }] : [];
+        return user
+          ? [{ user, isMuted: p.isMuted, isMe: p.userId === userId, isHost: place === 0 }]
+          : [];
       }),
       joined: inside.some((p) => p.userId === userId),
+      secondsLeft:
+        startedAt && inside.length > 0
+          ? Math.max(0, Math.round((startedAt.getTime() + TALK_MS - Date.now()) / 1000))
+          : null,
       isAdmin,
     };
   }

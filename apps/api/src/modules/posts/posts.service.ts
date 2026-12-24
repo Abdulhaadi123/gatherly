@@ -638,7 +638,6 @@ export class PostsService {
     ]);
     const liked = new Set(likes.map((l) => l.postId));
     const votedFor = new Set(votes.map((v) => v.optionId));
-    const now = Date.now();
     return Promise.all(
       rows.map(async (row) =>
         toPost(row, {
@@ -656,7 +655,6 @@ export class PostsService {
           videoUrl: row.videoKey && !row.authorLeftAt ? await this.uploads.url(row.videoKey) : null,
           likedByMe: liked.has(row.id),
           votedFor,
-          now,
         }),
       ),
     );

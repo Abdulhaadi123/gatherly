@@ -1,7 +1,8 @@
-import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query';
 import { type AudioPass } from '@/features/voice/audio';
 import { voice } from '@/features/voice/session';
 import { api, request } from '@/lib/api';
+import { useQuery } from '@/lib/query';
 
 const one = (callId: string) => ({ params: { path: { callId } } });
 const fetchCall = (callId: string) => request(() => api.GET('/v1/calls/{callId}', one(callId)));

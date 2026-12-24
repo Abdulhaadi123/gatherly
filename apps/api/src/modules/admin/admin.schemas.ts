@@ -81,6 +81,7 @@ export const eraseUserSchema = reasonSchema.extend({ email: emailSchema });
 /** An hour to thirty days. */
 export const muteSchema = reasonSchema.extend({ hours: z.number().int().min(1).max(720) });
 export const tierSchema = z.object({ tier: z.number().int().min(1).max(3) });
+export const moderatorBadgeSchema = z.object({ on: z.boolean() });
 
 export const adminUserActionResultSchema = z.object({ id: z.uuid(), status: userStatus });
 

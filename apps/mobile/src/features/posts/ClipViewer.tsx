@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEvent } from 'expo';
 import { type Href, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';

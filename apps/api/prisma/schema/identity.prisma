@@ -143,6 +143,7 @@ model User {
   trustGiven     TrustRating[] @relation("TrustGiven")
   trustReceived  TrustRating[] @relation("TrustReceived")
   appeals        Appeal[]
+  badges         UserBadge[]
 
   communitiesCreated Community[] @relation("CommunityCreator")
   communityMemberships CommunityMember[]
@@ -280,6 +281,8 @@ model UserPhoto {
   userId    String       @db.Uuid
   /// Object-storage key, never a public URL.
   key       String
+  /// The small copy lists show. Null: they show the photo itself.
+  smallKey  String?
   position  Int          @db.SmallInt // 0..5
   isMain    Boolean      @default(false)
   status    ReviewStatus @default(PENDING)

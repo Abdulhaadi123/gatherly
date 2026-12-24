@@ -93,11 +93,6 @@ export const voteSchema = z.object({
 });
 
 // ── Responses ───────────────────────────────────────────────────────────────────────
-export const authorSchema = userSummarySchema.extend({
-  /** Approved in the last two weeks: the app shows a "New here" badge. */
-  isNew: z.boolean(),
-});
-
 export const pollSchema = z.object({
   allowMultiple: z.boolean(),
   totalVotes: z.number().int(),
@@ -135,7 +130,7 @@ export const postSchema = z.object({
   /** Its author deleted it. It stays, without pictures, for those who answered. */
   isLeft: z.boolean(),
   /** Null for an anonymous post by someone else. */
-  author: authorSchema.nullable(),
+  author: userSummarySchema.nullable(),
   city: z.object({ id: z.uuid(), name: z.string(), nameAr: z.string().nullable() }).nullable(),
   circle: z.object({ id: z.uuid(), name: z.string(), coverUrl: z.string() }).nullable(),
   /** The event this picture or clip was shared from. */

@@ -33,7 +33,14 @@ export class CircleMembershipService {
   private async approvedCircle(circleId: string) {
     const circle = await this.prisma.community.findFirst({
       where: { id: circleId, status: 'APPROVED' },
-      select: { id: true, name: true, requiresApproval: true, isLounge: true, cityId: true },
+      select: {
+        id: true,
+        name: true,
+        requiresApproval: true,
+        isLounge: true,
+        cityId: true,
+        showCreator: true,
+      },
     });
     if (!circle)
       throw new NotFoundException({
@@ -55,16 +62,21 @@ export class CircleMembershipService {
 
   /** The caller must be an owner or admin of the circle. Says which of the two. */
   async assertAdmin(userId: string, circleId: string): Promise<'OWNER' | 'ADMIN'> {
-    const member = await this.prisma.communityMember.findUnique({
-      where: { communityId_userId: { communityId: circleId, userId } },
-      select: { role: true, status: true },
-    });
-    if (!member || member.status !== 'ACTIVE' || member.role === 'MEMBER')
+    const role = await this.adminRole(userId, circleId);
+    if (!role)
       throw new ForbiddenException({
         code: 'not_circle_admin',
         message: 'Only the people who run this circle can do that.',
       });
-    return member.role;
+    return role;
+  }
+
+  private async adminRole(userId: string, circleId: string): Promise<'OWNER' | 'ADMIN' | null> {
+    const member = await this.prisma.communityMember.findUnique({
+      where: { communityId_userId: { communityId: circleId, userId } },
+      select: { role: true, status: true },
+    });
+    return member?.status === 'ACTIVE' && member.role !== 'MEMBER' ? member.role : null;
   }
 
   /** Join (or ask to join). Idempotent: asking again changes nothing and reports where you stand. */
@@ -215,7 +227,7 @@ export class CircleMembershipService {
     circleId: string,
     { q, cursor, limit }: { q?: string; cursor?: string; limit: number },
   ) {
-    await this.approvedCircle(circleId);
+    const circle = await this.approvedCircle(circleId);
     const page = await this.roster(
       circleId,
       {
@@ -231,9 +243,18 @@ export class CircleMembershipService {
       cursor,
       limit,
     );
+    // Who runs it is not said here either when they chose not to be named.
+    const anonymous =
+      !circle.showCreator &&
+      page.items.some((member) => member.role === 'OWNER') &&
+      (await this.adminRole(viewerId, circleId)) === null;
     return {
       ...page,
-      items: page.items.map(({ since, ...member }) => ({ ...member, joinedAt: since })),
+      items: page.items.map(({ since, ...member }) => ({
+        ...member,
+        role: anonymous && member.role === 'OWNER' ? ('MEMBER' as const) : member.role,
+        joinedAt: since,
+      })),
     };
   }
 

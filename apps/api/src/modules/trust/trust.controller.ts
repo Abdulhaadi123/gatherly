@@ -5,14 +5,13 @@ import { z } from 'zod';
 import { type AuthUser, CurrentUser, Public } from '../../common/auth/auth.types.js';
 import { Client, type ClientInfo } from '../../common/http/client-info.decorator.js';
 import { ZodBody, ZodResponse } from '../../common/zod/zod-http.js';
-import { imageUploadRequestSchema } from '../posts/posts.schemas.js';
-import { uploadTicketSchema } from '../profile/profile.schemas.js';
 import { AppealsService } from './appeals.service.js';
 import { FaceChecksService } from './face-checks.service.js';
 import { TrustScoresService } from './trust-scores.service.js';
 import {
   appealResultSchema,
   appealSchema,
+  faceCheckStartSchema,
   faceCheckStatusSchema,
   faceCheckSubmitSchema,
   trustScoreInputSchema,
@@ -21,7 +20,6 @@ import {
 
 const id = z.uuid();
 const HOUR = 3_600_000;
-const selfieUploadSchema = imageUploadRequestSchema.pick({ contentType: true, sizeBytes: true });
 
 @ApiBearerAuth()
 @ApiTags('trust')
@@ -55,30 +53,26 @@ export class FaceCheckController {
     return this.checks.status(user.id);
   }
 
-  @Post('upload-url')
-  @Throttle({ default: { limit: 10, ttl: HOUR } })
+  @Post('start')
+  @Throttle({ default: { limit: 20, ttl: HOUR } })
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'A signed slot to upload the selfie' })
-  @ZodBody(selfieUploadSchema)
-  @ZodResponse(201, uploadTicketSchema)
-  upload(
-    @CurrentUser() user: AuthUser,
-    @Body({ schema: selfieUploadSchema }) body: z.infer<typeof selfieUploadSchema>,
-  ) {
-    return this.checks.createUpload(user.id, body.contentType, body.sizeBytes);
+  @ApiOperation({ summary: 'Begin a face check: what to do, and where the pictures go' })
+  @ZodResponse(201, faceCheckStartSchema)
+  start(@CurrentUser() user: AuthUser) {
+    return this.checks.start(user.id);
   }
 
   @Post()
-  @Throttle({ default: { limit: 10, ttl: HOUR } })
+  @Throttle({ default: { limit: 20, ttl: HOUR } })
   @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Send the uploaded selfie to be compared with my main photo' })
+  @ApiOperation({ summary: 'Compare the uploaded pictures with my main photo' })
   @ZodBody(faceCheckSubmitSchema)
   @ZodResponse(201, faceCheckStatusSchema)
   submit(
     @CurrentUser() user: AuthUser,
     @Body({ schema: faceCheckSubmitSchema }) body: z.infer<typeof faceCheckSubmitSchema>,
   ) {
-    return this.checks.submit(user.id, body.key);
+    return this.checks.submit(user.id, body.id);
   }
 }
 

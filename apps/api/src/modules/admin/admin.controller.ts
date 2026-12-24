@@ -12,6 +12,7 @@ import {
 import { ApiOperation } from '@nestjs/swagger';
 import { z } from 'zod';
 import { ZodBody, ZodQuery, ZodResponse } from '../../common/zod/zod-http.js';
+import { BadgeKind } from '../../generated/prisma/enums.js';
 import { meSchema } from '../profile/profile.schemas.js';
 import { AdminCirclesService } from './admin-circles.service.js';
 import { AdminMetricsService, metricsSchema } from './admin-metrics.service.js';
@@ -47,6 +48,7 @@ import {
   eraseUserSchema,
   optionalReasonSchema,
   reasonSchema,
+  moderatorBadgeSchema,
   muteSchema,
   resolveReportSchema,
   takeDownSchema,
@@ -68,6 +70,8 @@ const userDetailSchema = meSchema.extend({
   warnings: z.number().int(),
   /** The member whose referral code let this person in without a review. */
   invitedBy: z.object({ id: z.uuid(), displayName: z.string() }).nullable(),
+  /** Badges they keep. */
+  badges: z.array(z.enum(BadgeKind)),
 });
 
 @AdminRoute('users')
@@ -207,6 +211,20 @@ export class AdminUsersController {
     @Body({ schema: tierSchema }) body: z.infer<typeof tierSchema>,
   ) {
     return this.users.setTier(actor, id, body.tier);
+  }
+
+  @AdminRoles('ADMIN')
+  @Post(':id/moderator-badge')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Give or take back the "Moderator" badge on their profile' })
+  @ZodBody(moderatorBadgeSchema)
+  @ZodResponse(200, adminUserActionResultSchema)
+  moderatorBadge(
+    @Acting() actor: Actor,
+    @Param('id', { schema: uuid }) id: string,
+    @Body({ schema: moderatorBadgeSchema }) body: z.infer<typeof moderatorBadgeSchema>,
+  ) {
+    return this.users.setModerator(actor, id, body.on);
   }
 
   @AdminRoles('ADMIN')

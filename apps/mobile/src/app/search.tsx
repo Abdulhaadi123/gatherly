@@ -1,5 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -24,6 +23,7 @@ import { PlanCard } from '@/features/plans/PlanCard';
 import { useMe } from '@/features/profile/queries';
 import { api, request } from '@/lib/api';
 import { flattenPages, pagedQuery } from '@/lib/paging';
+import { useInfiniteQuery } from '@/lib/query';
 import { useSettled } from '@/lib/use-settled';
 import { useTheme } from '@/theme/theme';
 

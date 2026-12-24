@@ -28,6 +28,8 @@ export const PLAN_LIFETIME_DAYS = 7;
 /** The wizard offers today and the next six days. One extra day each side covers time zones. */
 export const DAY_TOLERANCE = { before: 1, after: 7 };
 export const COVER_FOLDER = 'plan-covers';
+/** Conversations on this many plans in one week earn the "social starter" badge. */
+export const PLANS_FOR_BADGE = 3;
 
 const DAY_MS = 86_400_000;
 
@@ -161,6 +163,17 @@ export const planDetailSchema = planSchema.extend({
   pendingRequests: z.number().int(),
 });
 export type PlanDetailResponse = z.infer<typeof planDetailSchema>;
+
+export const planProgressSchema = z.object({
+  /** The Monday this week began, in the member's city. */
+  weekStart: z.iso.date(),
+  /** Plans I asked to join or wrote under this week, up to the goal. */
+  started: z.number().int(),
+  goal: z.number().int(),
+  /** I have the badge, from this week or an earlier one. */
+  earned: z.boolean(),
+});
+export type PlanProgress = z.infer<typeof planProgressSchema>;
 
 export const participationResultSchema = z.object({ myStatus: myPlanStatusSchema });
 

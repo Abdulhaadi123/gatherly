@@ -3,12 +3,12 @@ import {
   type QueryClient,
   replaceEqualDeep,
   useMutation,
-  useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
 import { useLive } from '@/features/chat/live';
-import { placeMessages } from '@/features/chat/queries';
+import { placeMessages, refreshChatLists } from '@/features/chat/queries';
 import { api, request } from '@/lib/api';
+import { useQuery } from '@/lib/query';
 import { sayError } from '@/lib/say';
 import { nextLook } from './logic';
 
@@ -103,7 +103,7 @@ export function useChallenge(chatId: string) {
       ),
     onSuccess: (message) => {
       placeMessages(client, chatId, [message]);
-      void client.invalidateQueries({ queryKey: ['chats', 'list'] });
+      refreshChatLists(client);
     },
     onError: sayError,
   });

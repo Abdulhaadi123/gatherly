@@ -1,8 +1,9 @@
 import { type paths, unwrap } from '@gatherly/api-client';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { i18n } from '@/i18n';
 import { api, request } from '@/lib/api';
 import { publicApi } from '@/lib/public-api';
+import { useQuery } from '@/lib/query';
 import { session } from '@/lib/session';
 import { type Picture, uploadPicture } from '@/features/media/upload';
 

@@ -14,7 +14,7 @@ export type SignedInUser = {
 export type SessionStatus = 'loading' | 'signed_out' | 'signed_in';
 export interface SessionState {
   status: SessionStatus;
-  /** Known right after sign-in or registration; refreshed from /me afterwards. */
+  /** Known from sign-in on, also after a restart; refreshed from /me every time. */
   user: SignedInUser | null;
 }
 
@@ -23,6 +23,8 @@ export interface StoredSession {
   refreshToken: string;
   /** Epoch milliseconds. */
   accessExpiresAt: number;
+  /** Who it was last time: the app opens at once, also without a connection, and /me corrects it. */
+  user?: SignedInUser | null;
 }
 
 export interface TokenStorage {
@@ -45,6 +47,9 @@ const REFRESH_MARGIN_MS = 30_000;
 
 /** Answers that mean this token is no good. "Too many requests" is not one: many phones can share one address. */
 const REFUSED = new Set([400, 401, 403]);
+
+const sameUser = (a: SignedInUser | null, b: SignedInUser) =>
+  a !== null && (Object.keys(b) as (keyof SignedInUser)[]).every((key) => a[key] === b[key]);
 
 /**
  * Owns the sign-in state: tokens (kept in the phone's secure storage), silent refresh, sign-out.
@@ -71,20 +76,29 @@ export class SessionManager {
   /** Called once at app start: restores a previous sign-in if there is one. */
   async bootstrap(): Promise<void> {
     this.session = await this.deps.storage.load().catch(() => null);
-    this.setState({ status: this.session ? 'signed_in' : 'signed_out', user: null });
+    this.setState({
+      status: this.session ? 'signed_in' : 'signed_out',
+      user: this.session?.user ?? null,
+    });
   }
 
   async signIn(
     tokens: { accessToken: string; refreshToken: string; expiresIn: number },
     user: SignedInUser | null,
   ): Promise<void> {
-    this.session = this.toStored(tokens);
+    this.session = this.toStored(tokens, user);
     await this.deps.storage.save(this.session);
     this.setState({ status: 'signed_in', user });
   }
 
   updateUser(user: SignedInUser): void {
-    if (this.state.status === 'signed_in') this.setState({ ...this.state, user });
+    if (this.state.status !== 'signed_in' || !this.session) return;
+    // /me is asked often and seldom says anything new: no writing and no drawing for nothing.
+    if (sameUser(this.state.user, user)) return;
+    this.session = { ...this.session, user };
+    // Only for the next start, so a phone that cannot write now is no problem.
+    void this.deps.storage.save(this.session).catch(() => undefined);
+    this.setState({ ...this.state, user });
   }
 
   async signOut(): Promise<void> {
@@ -116,7 +130,7 @@ export class SessionManager {
     if (!current) return null;
     try {
       const tokens = await this.deps.refreshRequest(current.refreshToken);
-      this.session = this.toStored(tokens);
+      this.session = this.toStored(tokens, this.state.user);
       await this.deps.storage.save(this.session);
       return this.session;
     } catch (error) {
@@ -129,15 +143,15 @@ export class SessionManager {
     }
   }
 
-  private toStored(tokens: {
-    accessToken: string;
-    refreshToken: string;
-    expiresIn: number;
-  }): StoredSession {
+  private toStored(
+    tokens: { accessToken: string; refreshToken: string; expiresIn: number },
+    user: SignedInUser | null,
+  ): StoredSession {
     return {
       accessToken: tokens.accessToken,
       refreshToken: tokens.refreshToken,
       accessExpiresAt: this.now() + tokens.expiresIn * 1000,
+      user,
     };
   }
 

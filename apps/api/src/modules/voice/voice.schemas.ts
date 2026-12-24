@@ -7,9 +7,17 @@ export const voiceRoomSchema = z.object({
   available: z.boolean(),
   max: z.number().int(),
   participants: z.array(
-    z.object({ user: userSummarySchema, isMuted: z.boolean(), isMe: z.boolean() }),
+    z.object({
+      user: userSummarySchema,
+      isMuted: z.boolean(),
+      isMe: z.boolean(),
+      /** The one who has been in the room the longest. */
+      isHost: z.boolean(),
+    }),
   ),
   joined: z.boolean(),
+  /** How long this talk may still go on. Null in an empty room. */
+  secondsLeft: z.number().int().min(0).nullable(),
   /** I may mute people and take them out. */
   isAdmin: z.boolean(),
 });

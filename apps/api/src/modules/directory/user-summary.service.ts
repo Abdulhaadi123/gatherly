@@ -8,10 +8,13 @@ import { ObjectStorage } from '../../infrastructure/storage/object-storage.js';
 export const userSummarySchema = z.object({
   id: z.uuid(),
   displayName: z.string(),
+  /** Their main photo as a small square. */
   photoUrl: z.string().nullable(),
   city: z.string().nullable(),
   ageRange: z.string().nullable(),
   isPhotoVerified: z.boolean(),
+  /** Let in during the last two weeks: posts and chats say "New here" next to the name. */
+  isNew: z.boolean(),
 });
 export type UserSummary = z.infer<typeof userSummarySchema>;
 
@@ -20,6 +23,7 @@ interface Row {
   displayName: string;
   dateOfBirth: Date | null;
   isPhotoVerified: boolean;
+  isNew: boolean;
   city: string | null;
   photoKey: string | null;
 }
@@ -44,7 +48,8 @@ export class UserSummaryService {
     // Only an approved main photo is ever shown to other people.
     const users = await this.prisma.$queryRaw<Row[]>`
       SELECT u."id", u."displayName", u."dateOfBirth", u."isPhotoVerified", c."name" AS "city",
-        (SELECT p."key" FROM "user_photos" p
+        COALESCE(u."approvedAt" > now() - interval '14 days', false) AS "isNew",
+        (SELECT COALESCE(p."smallKey", p."key") FROM "user_photos" p
          WHERE p."userId" = u."id" AND p."isMain" AND p."status" = 'APPROVED' LIMIT 1) AS "photoKey"
       FROM "users" u LEFT JOIN "cities" c ON c."id" = u."cityId"
       WHERE u."id" = ANY(${unique}::uuid[]) AND u."status" IN ('ACTIVE', 'PENDING_APPROVAL')`;
@@ -58,6 +63,7 @@ export class UserSummaryService {
           city: u.city,
           ageRange: u.dateOfBirth ? ageRange(ageOn(u.dateOfBirth)) : null,
           isPhotoVerified: u.isPhotoVerified,
+          isNew: u.isNew,
         });
       }),
     );

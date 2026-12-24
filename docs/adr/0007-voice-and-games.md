@@ -28,6 +28,7 @@ Each circle has a voice room (up to 10 people) and the chat offers 11 two-player
 - Who may be in a room, who is in it, and who is muted or taken out is kept by us. LiveKit only gets a room name, a
   user id and the display name.
 - `demo` runs the rooms without sound, for development. Production refuses it.
+- A talk ends after one hour, as in the reference (2026-12-24). It also puts a limit on what a forgotten room can cost.
 
 ## Still needed for sound
 

@@ -13,6 +13,8 @@ import { BlocksService } from '../friends/blocks.service.js';
 import { ReportsService } from '../friends/reports.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { ImageUploadsService } from '../uploads/image-uploads.service.js';
+import { ParticipationService } from '../plans/participation.service.js';
+import { PlanProgressService } from '../plans/plan-progress.service.js';
 import { PlanReplyMailService } from '../plans/plan-reply-mail.service.js';
 import { PlansService } from '../plans/plans.service.js';
 import { IMAGE_FOLDERS } from '../posts/posts.schemas.js';
@@ -42,7 +44,7 @@ interface Conversation {
   ownerId: string | null;
   route: string;
   /** Set when the conversation is about a plan. */
-  plan: { id: string; title: string; isOver: boolean } | null;
+  plan: { id: string; title: string; isOver: boolean; isOpen: boolean } | null;
 }
 
 /** Comments, their replies and their likes, under posts and under plans. */
@@ -53,6 +55,8 @@ export class CommentsService {
     private readonly posts: PostsService,
     private readonly plans: PlansService,
     private readonly replyMail: PlanReplyMailService,
+    private readonly participation: ParticipationService,
+    private readonly progress: PlanProgressService,
     private readonly summaries: UserSummaryService,
     private readonly blocks: BlocksService,
     private readonly reports: ReportsService,
@@ -167,7 +171,7 @@ export class CommentsService {
 
     const parent = input.parentId ? await this.threadOf(userId, target, input.parentId) : null;
 
-    const row = await this.prisma.$transaction(async (tx) => {
+    const { row, asked } = await this.prisma.$transaction(async (tx) => {
       if (parent) {
         // Holds the thread while the reply goes in, so it cannot be removed underneath us.
         const open = await tx.$queryRaw<unknown[]>`
@@ -189,11 +193,19 @@ export class CommentsService {
         select: commentSelect,
       });
       await changeCount(tx, target, 1);
-      return created;
+      // Writing under somebody's plan is how one asks to join it; an answer inside a thread is only talk.
+      const asked =
+        conversation.plan?.isOpen === true &&
+        conversation.ownerId !== userId &&
+        !parent &&
+        (await this.participation.ask(userId, conversation.plan.id, tx));
+      return { row: created, asked };
     });
 
     const [comment] = await this.present(userId, [row]);
-    await this.announce(userId, conversation, parent?.authorId ?? null, comment!);
+    await this.announce(userId, conversation, parent?.authorId ?? null, comment!, asked);
+    if (conversation.plan && conversation.ownerId !== userId && !parent)
+      await this.progress.countSafely(userId);
     return comment!;
   }
 
@@ -264,13 +276,15 @@ export class CommentsService {
       return { ownerId, route: `/posts/${target.postId}`, plan: null };
     }
     const plan = await this.plans.assertVisible(userId, target.planId);
+    const isOver = plan.status !== 'ACTIVE' || plan.expiresAt.getTime() <= Date.now();
     return {
       ownerId: plan.authorId,
       route: `/plans/${plan.id}`,
       plan: {
         id: plan.id,
         title: plan.title,
-        isOver: plan.status !== 'ACTIVE' || plan.expiresAt.getTime() <= Date.now(),
+        isOver,
+        isOpen: !isOver && plan.closedAt === null,
       },
     };
   }
@@ -322,16 +336,17 @@ export class CommentsService {
     { ownerId, route, plan }: Conversation,
     parentAuthorId: string | null,
     comment: CommentResponse,
+    asked: boolean,
   ): Promise<void> {
     const about = plan ? 'plan' : 'post';
     const data = { route, ...(plan ? { name: plan.title } : {}) };
     const answered = parentAuthorId !== writerId ? parentAuthorId : null;
     if (answered) await this.tell(answered, `${about}_reply`, data, comment);
     if (!ownerId || ownerId === writerId || ownerId === answered) return;
-    await this.tell(ownerId, `${about}_comment`, data, comment);
+    await this.tell(ownerId, asked ? 'plan_join_request' : `${about}_comment`, data, comment);
     if (plan && comment.author)
       this.replyMail.send({
-        kind: 'comment',
+        kind: asked ? 'join' : 'comment',
         planId: plan.id,
         authorId: ownerId,
         plan: plan.title,

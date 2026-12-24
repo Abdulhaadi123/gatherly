@@ -5,7 +5,7 @@ Tick a line when it is built **and** seen on the emulator. Name, logo, artwork, 
 those are never listed here. Captures live in the git-ignored `design-reference/live` and `design-reference/ours`.
 
 **Not comparable** (needs real actions on the reference account): inside a chat conversation, buying a ticket or
-asking for a refund, the guest list. The sign-up cannot be opened again without signing the account out: ours was
+asking for a refund, the guest list, running a circle of one's own (see the last section). The sign-up cannot be opened again without signing the account out: ours was
 compared on 2026-12-23 with the captures made during the real sign-up.
 
 ## Look, everywhere
@@ -102,7 +102,7 @@ Notes:
 - [x] 1,000 live chat connections on one server (`live-load.e2e-spec.ts`): all connected in 11 s, one message reached
       everyone in 125 ms, the sign-out sweep took 137 ms. On a laptop with PGlite and an in-memory Redis: timing on
       real Postgres and Redis is still to be measured.
-- [x] Photo verification: selfie with the front camera, compared by a moderator, verified tick.
+- [x] Photo verification: ten seconds in front of the camera, compared by our own server, verified tick.
 
 ## Meet (compared on 2026-12-22)
 
@@ -132,10 +132,12 @@ city, a running boost, the paid lists.
 - [x] Verified member, verified host, top-rated host and circle admin badges.
 - [x] The verify screen with "Change profile photo", "Help and account options" and "Not now".
 - [x] Reporting a post is one question instead of a list of reasons.
-- [ ] The "Founding member" badge (what earns it is not known).
+- [x] The "Founding member" and "Moderator" badges, in the order theirs have (2026-12-24).
+- [x] The face check answers by itself (2026-12-24, ADR 0008).
 
-Kept different on purpose: a person compares the photos, theirs seems to be automatic, so ours says who sees the
-selfie and when it is deleted. Not known, so assumed: a host's score comes from the people at their events.
+Kept different on purpose: when our server is not sure, a person compares the photos, and the app says so. Not known, so
+assumed: a host's score comes from the people at their events; founding members are the first 500 people who were let
+in (`FOUNDING_MEMBERS`), and they keep the badge.
 
 ## Second full comparison (2026-12-22 to 23)
 
@@ -164,13 +166,12 @@ Kept different on purpose or not possible yet:
 - Terms, Guidelines and Privacy are links once `EXPO_PUBLIC_SITE_URL` is set, plain text until then.
 - Other people's profile keeps a fixed bar with Connect and Message, and a Save button; the chips have icons, not emojis.
 - The date of birth cannot be changed after sign-up; the team corrects it.
-- A plan's "..." opens a sheet with Save and Report; theirs reports at once. Commenting on a plan and asking to join
-  are two things in ours.
+- A plan's "..." opens a sheet with Save and Report; theirs reports at once.
 - GIFs appear once there is a Giphy key.
 - The skill of an event has a "No particular skill" chip.
 
-Not compared, because it needs a real action on the reference account: confirming a report, starting the face check,
-whether a comment on a plan counts as asking to join, the list of finished events to copy, and whether the events of
+Not compared, because it needs a real action on the reference account: confirming a report, the face check after
+its first screen, the list of finished events to copy, and whether the events of
 a request-to-join circle are shown to people outside it. Their sign-in page was never captured.
 
 ## Games and voice rooms (2026-12-23)
@@ -183,8 +184,8 @@ Studied live before building and compared again afterwards, side by side:
 - [x] The chat's header with the photo, and the safety note.
 - [x] The Voice room tab of a circle, from outside.
 
-**Not compared**, because it needs a move, a call or a voice against real people: every board, the end of a game, the
-lobby of a group game, and the inside of a voice room. Those are our own design.
+**Not compared**, because it needs a move or a call against real people: every board, the end of a game and the lobby of a
+group game. Those are our own design. The inside of a voice room was compared on 2026-12-24 (last section).
 
 Kept different on purpose:
 
@@ -248,3 +249,23 @@ Different, and known:
 - Their list of plans named a circle under a plan that was made outside any circle. Ours names the city there.
 - What "Create plan group" does in theirs with people waiting was not seen: the plan had no answers. Ours opens the list of people
   who asked, and turns into the group's chat once somebody is in.
+
+## Creating a circle, the voice room inside, circles led (2026-12-24)
+
+With the owner's permission a voice room was entered and left again in the reference, and one test circle was sent for review.
+
+- [x] Creating a circle: three steps with their bars and names, the limits under each field, one category, "Not about a specific
+      skill" above the skills, the cover with its frame, "Show my name", what is still missing beside a button that waits, and the
+      page after sending.
+- [x] The voice room as a page of its own: who is in it and who is the host, the time left of one hour, microphone, loudspeaker and
+      leaving at the bottom; made small it is a card that floats over the other pages.
+- [x] A profile shows how many circles somebody leads and lists them, unless they chose not to be named.
+
+Different, and known:
+
+- A circle that waits for review opens for its creator in ours, with a line that says so. Theirs lists it, but opening it says
+  "Can't open this community".
+- In a chat the voice card sits under the title, where it covers neither the quick answers nor the message box.
+
+**Not compared:** the pages to edit a circle, its members and its settings, and deleting it. The test circle was still in review at
+the end of the day, and until it is approved the reference does not open any of them.

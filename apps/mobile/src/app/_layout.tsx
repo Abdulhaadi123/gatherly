@@ -7,7 +7,7 @@ import {
   useFonts,
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { unwrap } from '@gatherly/api-client';
-import { QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import Constants from 'expo-constants';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationTheme } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -27,9 +27,10 @@ import { IncomingCalls } from '@/features/calls/IncomingCalls';
 import { useLaunchLink, usePush } from '@/features/notifications/push';
 import { useMe } from '@/features/profile/queries';
 import { voice } from '@/features/voice/session';
-import { WithVoiceBar } from '@/features/voice/VoiceBar';
+import { WithVoiceCard } from '@/features/voice/VoiceCard';
 import { initI18n } from '@/i18n';
 import { watchAppFocus } from '@/lib/app-focus';
+import { useQuery } from '@/lib/query';
 import { createQueryClient } from '@/lib/query-client';
 import { prefs, usePrefs } from '@/lib/prefs';
 import { publicApi } from '@/lib/public-api';
@@ -164,6 +165,7 @@ function Navigator() {
           <Stack.Screen name="circles/[id]/members" />
           <Stack.Screen name="circles/[id]/removed" />
           <Stack.Screen name="circles/[id]/requests" />
+          <Stack.Screen name="circles/[id]/voice" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="posts/new" />
           <Stack.Screen name="posts/[id]/index" />
           <Stack.Screen name="posts/[id]/likes" />
@@ -200,6 +202,7 @@ function Navigator() {
           <Stack.Screen name="activity/[list]" />
           <Stack.Screen name="settings/index" />
           <Stack.Screen name="verify" />
+          <Stack.Screen name="face-check" />
           <Stack.Screen name="settings/change-password" />
           <Stack.Screen name="settings/login-methods" />
           <Stack.Screen name="settings/refund" />
@@ -268,9 +271,9 @@ export default function RootLayout() {
             <VersionGate>
               <NavigationColors>
                 <CrashGuard>
-                  <WithVoiceBar>
+                  <WithVoiceCard>
                     <Navigator />
-                  </WithVoiceBar>
+                  </WithVoiceCard>
                 </CrashGuard>
               </NavigationColors>
             </VersionGate>

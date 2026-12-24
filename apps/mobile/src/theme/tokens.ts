@@ -48,6 +48,10 @@ export interface ColorTokens {
   scheduleB: string;
   /** A second big button beside a purple one, such as the way into a chat; white text on it. */
   deep: string;
+  /** The dark bar of a voice room, a button on it, and one that is switched on. */
+  dock: string;
+  dockButton: string;
+  dockLit: string;
   overlay: string;
   /** Pastel tiles behind the icons of the create menu. */
   tilePeach: string;
@@ -89,6 +93,9 @@ export const colors: Record<ColorScheme, ColorTokens> = {
     scheduleA: '#6E5E8C',
     scheduleB: '#7F5A70',
     deep: '#153151',
+    dock: '#1E1E30',
+    dockButton: '#37374D',
+    dockLit: '#E9EAF8',
     overlay: 'rgba(22, 20, 28, 0.45)',
     tilePeach: '#FFC9A8',
     tileLavender: '#D9CDFA',
@@ -127,6 +134,9 @@ export const colors: Record<ColorScheme, ColorTokens> = {
     scheduleA: '#453A5C',
     scheduleB: '#54394A',
     deep: '#24507F',
+    dock: '#24243A',
+    dockButton: '#3D3D56',
+    dockLit: '#E9EAF8',
     overlay: 'rgba(0, 0, 0, 0.6)',
     tilePeach: '#5A3D2E',
     tileLavender: '#3B3366',

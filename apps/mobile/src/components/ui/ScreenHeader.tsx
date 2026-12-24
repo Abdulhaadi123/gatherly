@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { type ReactNode } from 'react';
 import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
@@ -25,6 +25,8 @@ interface ScreenHeaderProps {
   onSubtitlePress?: () => void;
   /** A cross instead of the arrow, for a sheet-like screen that is dismissed. */
   close?: boolean;
+  /** Only an arrow, without its circle: the page has a title of its own further down. */
+  bare?: boolean;
 }
 
 /** Round back button, the title beside it and an optional action. Mirrors in right-to-left languages. */
@@ -34,6 +36,7 @@ export function ScreenHeader({
   photo,
   hideBack = false,
   close = false,
+  bare = false,
   right,
   onBack,
   onTitlePress,
@@ -43,6 +46,8 @@ export function ScreenHeader({
   const { colors, layout, shadow } = useTheme();
   const { t } = useTranslation();
   const size = layout.minTouchTarget + 4;
+  const back = I18nManager.isRTL ? 'forward' : 'back';
+  const arrow = close ? 'close' : bare ? (`arrow-${back}` as const) : (`chevron-${back}` as const);
 
   return (
     <View style={styles.row}>
@@ -55,7 +60,7 @@ export function ScreenHeader({
           }
           style={[
             styles.circle,
-            photo
+            photo || bare
               ? { width: 28, height: size }
               : [
                   shadow.card,
@@ -67,13 +72,9 @@ export function ScreenHeader({
                   },
                 ],
           ]}
-          hitSlop={photo ? 10 : undefined}
+          hitSlop={photo || bare ? 10 : undefined}
         >
-          <Ionicons
-            name={close ? 'close' : I18nManager.isRTL ? 'chevron-forward' : 'chevron-back'}
-            size={24}
-            color={colors.text}
-          />
+          <Ionicons name={arrow} size={24} color={colors.text} />
         </Pressable>
       )}
       <Pressable style={styles.title} disabled={!onTitlePress} onPress={onTitlePress}>

@@ -7,25 +7,27 @@ Read order: this file, then `CLAUDE.md`, `docs/ENGINEERING-RULES.md`, `docs/ROAD
 
 ## 1. Where things stand (short version)
 
-| Item                                                                                   | State                                                                                                                                                                                                                                                                      |
-| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Phase 0 (foundation)                                                                   | Done                                                                                                                                                                                                                                                                       |
-| Phase 1 (accounts, profile, friends, notifications, admin base)                        | Done, run on an Android emulator                                                                                                                                                                                                                                           |
-| Phase 2 (circles, plans, feed, posts, search, saved, my content, activity, moderation) | Done, run on an Android emulator and compared with the live reference app (2026-12-21)                                                                                                                                                                                     |
-| Phase 3 (events, tickets, manual payments, refunds, payouts)                           | Done, main flows run on the emulator (2026-12-22)                                                                                                                                                                                                                          |
-| Phase 4 (chat, live updates, push)                                                     | **Built and tested, run on the emulator** (2026-12-22). Push is not proven on a phone: it needs an EAS project id, Firebase and a development build                                                                                                                        |
-| Phase 5 (Meet and revenue)                                                             | **Built, tested, and compared again with the live reference** (2026-12-22). Real purchases wait for store accounts and RevenueCat                                                                                                                                          |
-| Phase 6 (trust and safety)                                                             | **Built, tested, and compared with the live reference** (2026-12-22)                                                                                                                                                                                                       |
-| Audit of Phases 0 to 6                                                                 | **Done** (2026-12-23): every module read again, problems fixed, screens compared with the reference. See `docs/REVIEW-LOG.md`                                                                                                                                              |
-| Phase 7 (voice room and games)                                                         | **Built and tested, run on the emulator** (2026-12-23), with calls between two people and event compliments. Voice rooms and calls work without sound until there is a LiveKit account and a build of our own                                                              |
-| Phase 8 (thrift and growth)                                                            | **Built, tested, run on the emulator and compared with the live reference** (2026-12-23). GIFs wait for a Giphy key                                                                                                                                                        |
-| Phase 9 (hardening)                                                                    | **Built and tested as far as a laptop allows** (2026-12-23): load tools, year-size database check, metrics and alerts, erasure, word filter, backups, public pages, runbook. Left: everything that needs a cloud, a store account or a lawyer (`docs/STORE-SUBMISSION.md`) |
-| Audit of the whole product                                                             | **Done** (2026-12-23): API, app and admin panel. See `docs/REVIEW-LOG.md`                                                                                                                                                                                                  |
-| The Lounge, games night, running a circle, editing                                     | **Built, tested, seen on the emulator** (2026-12-24): one circle per city with a chat, a weekly event without a host, editing circles and posts, closing a plan, circle admins, removing members, signing out everywhere                                                   |
-| Ready for 100,000 people                                                               | **Done as far as a laptop allows** (2026-12-24): every page and every timed job measured with 100,000 members, a crowd far too large survived. See `docs/SCALABILITY.md`. The staging run is still to be done                                                              |
-| Automated checks on 2026-12-24                                                         | **All pass**: format, lint, types, unit (API 246, mobile 232, admin 3, api-client 10), API e2e 446, production builds of all four, the local load test                                                                                                                     |
-| Deployment                                                                             | Nothing is deployed anywhere                                                                                                                                                                                                                                               |
-| Repository                                                                             | `https://github.com/Abdulhaadi123/gatherly` (**public**), branch `main`, first pushed 2026-12-18                                                                                                                                                                           |
+| Item                                                                                   | State                                                                                                                                                                                                                                                                         |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Phase 0 (foundation)                                                                   | Done                                                                                                                                                                                                                                                                          |
+| Phase 1 (accounts, profile, friends, notifications, admin base)                        | Done, run on an Android emulator                                                                                                                                                                                                                                              |
+| Phase 2 (circles, plans, feed, posts, search, saved, my content, activity, moderation) | Done, run on an Android emulator and compared with the live reference app (2026-12-21)                                                                                                                                                                                        |
+| Phase 3 (events, tickets, manual payments, refunds, payouts)                           | Done, main flows run on the emulator (2026-12-22)                                                                                                                                                                                                                             |
+| Phase 4 (chat, live updates, push)                                                     | **Built and tested, run on the emulator** (2026-12-22). Push is not proven on a phone: it needs an EAS project id, Firebase and a development build                                                                                                                           |
+| Phase 5 (Meet and revenue)                                                             | **Built, tested, and compared again with the live reference** (2026-12-22). Real purchases wait for store accounts and RevenueCat                                                                                                                                             |
+| Phase 6 (trust and safety)                                                             | **Built, tested, and compared with the live reference** (2026-12-22)                                                                                                                                                                                                          |
+| Audit of Phases 0 to 6                                                                 | **Done** (2026-12-23): every module read again, problems fixed, screens compared with the reference. See `docs/REVIEW-LOG.md`                                                                                                                                                 |
+| Phase 7 (voice room and games)                                                         | **Built and tested, run on the emulator** (2026-12-23), with calls between two people and event compliments. Voice rooms and calls work without sound until there is a LiveKit account and a build of our own                                                                 |
+| Phase 8 (thrift and growth)                                                            | **Built, tested, run on the emulator and compared with the live reference** (2026-12-23). GIFs wait for a Giphy key                                                                                                                                                           |
+| Phase 9 (hardening)                                                                    | **Built and tested as far as a laptop allows** (2026-12-23): load tools, year-size database check, metrics and alerts, erasure, word filter, backups, public pages, runbook. Left: everything that needs a cloud, a store account or a lawyer (`docs/STORE-SUBMISSION.md`)    |
+| Audit of the whole product                                                             | **Done** (2026-12-23): API, app and admin panel. See `docs/REVIEW-LOG.md`                                                                                                                                                                                                     |
+| The Lounge, games night, running a circle, editing                                     | **Built, tested, seen on the emulator** (2026-12-24): one circle per city with a chat, a weekly event without a host, editing circles and posts, closing a plan, circle admins, removing members, signing out everywhere                                                      |
+| Weekly plans card, badges, automatic face check                                        | **Built, tested, seen on the emulator** (2026-12-24): "plans this week" with the Social Starter badge, Founding member and Moderator, a face check that answers by itself (ADR 0008). A real face on a real phone is still to be tried                                        |
+| Ready for 100,000 people                                                               | **Done as far as a laptop allows** (2026-12-24): every page and every timed job measured with 100,000 members, a crowd far too large survived. See `docs/SCALABILITY.md`. The staging run is still to be done                                                                 |
+| New circle, voice room, speed of the app                                               | **Built, tested, seen on the emulator** (2026-12-24): creating a circle and the voice room as in the reference, circles led on a profile, small photo copies, fewer requests from every phone. Running a circle of one's own could not be compared (`docs/REFERENCE-GAPS.md`) |
+| Automated checks on 2026-12-24                                                         | **All pass**: format, lint, types, unit (API 263, mobile 249, admin 3, api-client 10), API e2e 457, production builds of all four, the local load test                                                                                                                        |
+| Deployment                                                                             | Nothing is deployed anywhere                                                                                                                                                                                                                                                  |
+| Repository                                                                             | `https://github.com/Abdulhaadi123/gatherly` (**public**), branch `main`, first pushed 2026-12-18                                                                                                                                                                              |
 
 **Security incident (2026-12-22):** somebody using the owner's GitHub account force-pushed hidden malicious code to
 `main` and to Dependabot branches (13:34 PKT). `main` was put back to the clean `cc5980e` on 2026-12-23 (10:19 PKT).
@@ -36,8 +38,7 @@ code (every infected run stopped at the format check). Signs of it: files named 
 `config.bat` in `.gitignore`, a very long line behind spaces in a config file. Look for them before trusting a branch, and compare
 `git ls-remote` with the commit you expect.
 
-**Immediately next:** everything built so far is on `main`. No phase is
-left to build. What remains needs an account, a key or a decision (section 16): hosting and a staging load test, real
+**Immediately next:** everything built so far is on `main`. No phase is left to build. What remains needs an account, a key or a decision (section 16): hosting and a staging load test, real
 sound (LiveKit, ADR 0007), GIFs (Giphy), purchases (RevenueCat and the stores), push to a real phone (Expo and
 Firebase), a first run on a real phone and on iOS. Open differences are in `docs/REFERENCE-GAPS.md`.
 
@@ -102,7 +103,7 @@ Framework gotchas (these versions are newer than most training data):
 ```
 apps/api/
   prisma/schema/*.prisma        database design for ALL phases (10 files)
-  prisma/migrations/0001..0035
+  prisma/migrations/0001..0039
   src/
     main.ts bootstrap.ts app.module.ts
     config/                     env schema (production guards live here)
@@ -225,8 +226,9 @@ notifyManySafely / notifyOnceSafely`, `ImageUploadsService.createTicket / verify
   pending-circle cap and poll votes; admin decisions use conditional `updateMany`.
 - Uploads are two steps: ask for a signed ticket, send bytes straight to storage, then name the key when creating.
   Keys live under `users/{userId}/{folder}/`; the server re-checks ownership, type (JPEG, PNG, WebP) and size
-  (10 MB), and deletes a bad file. The phone shrinks a picture to 1920 px on its longer side before sending
-  (`features/profile/photo-size.ts`).
+  (10 MB), and deletes a bad file. The phone shrinks a picture to 1920 px on its longer side before sending,
+  a cropped one to 1440 (`features/media/photo-size.ts`). The server makes a 384 px copy of every profile photo
+  (`infrastructure/storage/small-picture.ts`); every list gets that copy, through `UserSummaryService`.
 - Signed picture links stay the same for half of `MEDIA_URL_TTL_SECONDS`, and the app caches a picture by its path
   (`lib/media.ts`, every upload has a new random name). Use `mediaSource(url)` for every picture from the server.
 - Rate limits: a global limit plus `@Throttle` per write route. Redis storage in production.
@@ -268,7 +270,8 @@ TRAVEL_OUTDOORS, WELLNESS, OTHER`), skill or explicit "no specific skill" (`skil
   banned from are hidden unless `includeJoined` (search uses it). `q`, `category`, `cityId` filters.
 - Join is instant, or a request when the circle `requiresApproval` (set by the admin at approval). Owner and admins
   accept or decline. The owner cannot leave. Re-asking within a day does not notify again. Banned cannot rejoin.
-- "Run by" shows only if the creator chose it and there is no block.
+- "Run by" shows only if the creator chose it and there is no block. The same goes for "circles led" on a profile (`ledBy`) and for
+  the word "Owner" in the member list.
 - Running a circle (`management.service.ts`): owner and admins edit it (never the name), take posts down and remove members;
   the owner names admins. Removed people cannot come back until somebody lets them in again (`circles/[id]/removed`).
   Opening a circle that asked for approval lets everybody in who was waiting.
@@ -340,7 +343,11 @@ football, gym, book_club` (more). `custom` needs its own words (60).
   author at most once a day per person; acceptance to the requester.
 - The deck (Discover > Plans shows one card at a time): `GET /plans/deck` = my city's plans I may see that are not mine,
   not asked for and not skipped. `PUT /plans/:id/skip` swipes past a plan (idempotent, stored in `plan_skips`);
-  `DELETE /plans/skips` brings them back. The page also says `hasSkipped`. Swiping right calls the normal join.
+  `DELETE /plans/skips` brings them back. The page also says `hasSkipped`. Swiping right opens the plan,
+  as in the reference; nothing is asked yet.
+- Writing under somebody's open plan **is** asking to join it (once; a reply inside a thread is only talk), next to the button
+  "Ask to join". `GET /plans/progress`: on how many plans somebody started a conversation this week, by the clock of their
+  city. Three earn the Social Starter badge. Discover shows the card until its number has been seen.
   Plans carry `interestedCount` (in or asked), counted with one grouped query per page.
 - Everybody who may see a plan can comment on it. A comment is not a request to join.
 - What a plan says cannot be changed, because people answered to it (nor can it in the reference). `PATCH /plans/{id}` takes
@@ -423,7 +430,9 @@ football, gym, book_club` (more). `custom` needs its own words (60).
 - Leaderboards are per game and country (five best): wins for duels, points for group games. A duel counts only when
   both people moved. The best three places show as a badge on the profile.
 - The hourly sweep ends games whose clock ran out unseen, and calls off what nobody came back to.
-- Voice room: one per circle, 10 seats, members only. The app says "still here" regularly and a seat is free again after 50
+- Voice room: one per circle, 10 seats, members only, an hour per talk (`voice_over` ends it on the phones; the next to come in
+  begins a new one). Whoever has been there longest is shown as the host. In the app it is a page of its own (`circles/[id]/voice`)
+  and, made small, a card over every other page (`features/voice/VoiceCard.tsx`). The app says "still here" regularly and a seat is free again after 50
   seconds of silence. Admins can mute somebody or take them out (15 minutes). `VOICE_PROVIDER` is `none` (default, the tab
   says rooms are not open yet), `demo` (no sound, used by the dev stack) or `livekit`.
 - **Not built:** the sound itself. Connect it in the app's `features/voice/audio.ts`; the server side is ready
@@ -455,9 +464,17 @@ football, gym, book_club` (more). `custom` needs its own words (60).
 
 - Trust score: members score each other 1 to 5, one score per pair, changeable; 3 new people a day. A host who has
   been reviewed is scored by the people at their events instead (`common/utils/trust.ts`). Nobody sees who gave what.
-- Face check: a selfie from the front camera, compared with the main photo by a moderator. One waits at a time, 3 a day.
-  The selfie is deleted after the decision. Changing the main photo removes the tick.
-- Badges: verified member, verified host (tick and has hosted), top-rated host (3 reviews, average 4.5), circle admin.
+- Face check (ADR 0008): `POST /me/face-check/start` gives five prompts in a new order and a place for the picture of each;
+  the app (`app/face-check.tsx`) takes them in ten seconds and sends the id back. `FaceComparerService` compares them in the
+  background with the main photo (`infrastructure/faces`, a worker thread; the limits are in `face-rules.ts`), some 8
+  seconds. Same person: tick. No face or a prompt missed: try again. Not sure, switched off (`FACE_CHECKS=people`) or more
+  than 20 waiting on one server: the admin panel. A "no" only comes from a person, and after one a person decides the next
+  check too. A moderator can take a tick away (`POST /admin/users/:id/unverify`). 5 a day. The pictures are deleted once
+  it is decided. Changing the main photo removes the tick.
+- Badges (`modules/badges`): kept in `user_badges`: Moderator (given in the admin panel, only a sign: it gives no rights),
+  Founding member (the first `FOUNDING_MEMBERS`, 500, who were let in), Social Starter (three plans in a week). Worked out:
+  verified member, verified host (tick and has hosted), top-rated host (3 reviews, average 4.5), circle admin, ranking.
+- "New here" stands next to a name in posts and chats for two weeks after somebody was let in (`UserSummary.isNew`).
 - Moderators warn, mute (1 to 720 hours) and lift a mute; admins set a tier (1 to 3). A muted person reads but cannot
   publish: routes marked `@Publishes()` answer `403 account_muted`. Put it on every new route that publishes.
 - A suspended or banned person can appeal from the sign-in screen (email and password again); an admin answers by email.
@@ -510,7 +527,7 @@ again when read. Idempotent.
   (ADMIN). "Delete account" on a member's page, for somebody who asks by mail and cannot open the app (SUPER_ADMIN).
 - An admin route without a role refuses everybody (`test/access.e2e-spec.ts` walks through all of them).
 
-## 9. Endpoints (303 operations; `packages/api-client/openapi.json` is authoritative)
+## 9. Endpoints (307 operations; `packages/api-client/openapi.json` is authoritative)
 
 - **auth**: `POST /auth/email/register|login|verify|resend`, `POST /auth/refresh|logout|logout-all`,
   `POST /auth/password/forgot|reset|change`, `GET /auth/methods`
@@ -529,12 +546,12 @@ again when read. Idempotent.
 - **posts**: `GET|POST /posts`, `GET /posts/mine|liked`, `POST /posts/image-upload-url|video-upload-url`, `GET|PATCH|DELETE /posts/{id}`, `GET /posts/{id}/history`,
   `PUT|DELETE /posts/{id}/like`, `GET /posts/{id}/likes`, `PUT /posts/{id}/poll-vote`, `GET|POST /posts/{id}/comments`,
   `DELETE /posts/{id}/comments/{commentId}`, `POST /posts/{id}/report`, `POST /posts/{id}/comments/{commentId}/report`
-- **plans**: `GET|POST /plans`, `GET /plans/mine|joined`, `POST /plans/cover-upload-url`, `GET|PATCH|DELETE /plans/{id}`,
+- **plans**: `GET|POST /plans`, `GET /plans/mine|joined|progress`, `POST /plans/cover-upload-url`, `GET|PATCH|DELETE /plans/{id}`,
   `POST /plans/{id}/join`, `DELETE /plans/{id}/participation`, `GET /plans/{id}/requests`,
   `POST /plans/{id}/requests/{userId}`, `POST /plans/{id}/tag`, `POST /plans/{id}/report`
 - **meet**: `GET /meet`, `GET /meet/deck|liked-you|viewers|preview|travel/cities`, `POST /meet/swipes|messages|boost`,
   `PUT /meet/travel|location`, `POST /billing/webhook/revenuecat`, admin `GET|POST /admin/subscriptions`
-- **trust**: `PUT /users/{id}/trust-score`, `GET|POST /me/face-check`, `POST /me/face-check/upload-url`,
+- **trust**: `PUT /users/{id}/trust-score`, `GET|POST /me/face-check`, `POST /me/face-check/start`,
   `POST /auth/appeals`
 - **added by the audit**: `POST /me/friend-code/renew`, `GET /users/{id}/plans|posts|comments`,
   `GET|POST /plans/{id}/comments` (with like, delete and report, as on posts), `GET|POST|DELETE /events/{id}/clips`,
@@ -548,7 +565,7 @@ again when read. Idempotent.
   `GET /admin/change-requests`, `PATCH /admin/change-requests/{id}`, `GET /admin/reports`,
   `PATCH /admin/reports/{id}`, `POST /admin/reports/{id}/take-down`, `GET /admin/circles`,
   `PATCH /admin/circles/{id}`, `POST /admin/circles/{id}/archive`, `GET /admin/audit-logs`, `POST /admin/users/{id}/warn|mute|unmute|tier`, `GET /admin/waiting`,
-  `GET /admin/face-checks|appeals`, `POST /admin/face-checks/{id}/approve|reject`, `POST /admin/appeals/{id}/accept|reject`,
+  `GET /admin/face-checks|appeals`, `POST /admin/face-checks/{id}/approve|reject`, `POST /admin/users/{id}/unverify|moderator-badge`, `POST /admin/appeals/{id}/accept|reject`,
   `GET /admin/posts`, `PATCH /admin/posts/{id}/pinned`, `GET /admin/boosts`
 - **events, payments, chat, games, voice, calls, thrift, growth**: listed in `docs/API-CONTRACT.md` (also `/saved/events`, `/me/payout-account`,
   `/me/earnings`, `GET /events/areas`, `GET /payments/refundable`, admin `/admin/events|payments|refunds|payouts|payment-instructions`)
@@ -604,6 +621,10 @@ photos, posts, images, likes, comments, polls, votes), `plans`, `events`, `chat`
 | 0033_hundred_thousand            | Indexes for comments and most liked posts, eight unused ones dropped, room and vacuum settings for hot tables |
 | 0034_messages_before_match       | `user_settings.messagesBeforeMatch`                                                                           |
 | 0035_post_history_and_open_plans | What posts said before, posts left behind by their author, plans that take no more answers                    |
+| 0036_badges                      | `user_badges`: what somebody has earned or was given for good                                                 |
+| 0037_face_checks                 | Several pictures per check, who decided it, how different the faces were, what went wrong                     |
+| 0038_voice_sessions              | `voice_rooms.startedAt`: when the talk of now began                                                           |
+| 0039_small_photos                | `user_photos.smallKey`: the small copy for lists                                                              |
 
 Change the database only with a **new** migration (never edit an applied one), and add a test to
 `test/migrations.e2e-spec.ts` when it adds a rule. A test there also refuses a foreign key without an index when it points at
@@ -618,7 +639,9 @@ a table whose rows get deleted. Production applies them with `pnpm --filter @gat
 - Tabs: Home, Discover, Meet (raised middle button), Chat, Profile. Meet is live (Phase 5).
 - Tokens in secure storage; one refresh at a time (`session-manager.ts`). Call the API with
   `request(() => api.GET('/v1/...'))` (`lib/api.ts`), which throws `ApiError` with a stable `code`.
-- Server state is React Query; lists use `pagedQuery` + `flattenPages` (`lib/paging.ts`) and `FlatList`.
+- The person signed in is stored with the session: the app opens with it and asks `/v1/me` on the side.
+- Server state is React Query, imported from `@/lib/query` (lint refuses the library's own hooks): only the page in front refreshes
+  when the app comes back. Lists use `pagedQuery` + `flattenPages` (`lib/paging.ts`) and `FlatList`.
 - Local preferences (`lib/prefs.ts`): language, dark mode, global posts switch, dismissed explore card.
 - All text in `i18n/locales/en.json` and `ar.json`. `i18n/keys.spec.ts` scans the source for missing keys (dynamic
   keys are listed in it); `language.spec.ts` checks English and Arabic have the same keys (plural suffixes aside).
@@ -626,30 +649,31 @@ a table whose rows get deleted. Production applies them with `pnpm --filter @gat
 
 ### Screens
 
-| Route                                                                                                        | What it does                                                                                                                                                                   |
-| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `verify`                                                                                                     | Face check: start, waiting, turned down; change photo, help and account options                                                                                                |
-| `users/[id]`, `users/[id]/activity`                                                                          | Somebody's profile with plans, badges and trust score; their posts and comments                                                                                                |
-| `posts/[id]/clip`                                                                                            | One clip on the whole screen                                                                                                                                                   |
-| `(auth)/welcome, sign-in, sign-up, forgot-password, reset-password`, `verify-email`, `onboarding`, `pending` | Two-step sign-up, five-step onboarding, waiting for approval                                                                                                                   |
-| `(tabs)/index` (Home)                                                                                        | Greeting and bell, "Quiet week with your friends" card (opens a friends plan), dismissable explore card, Recommended/Latest, Global posts switch, feed, "+" button             |
-| `thrift/sell`, `thrift/mine`, `thrift/[id]`                                                                  | Selling, my listings, one listing with the safety note                                                                                                                         |
-| `promos`, `recap`, `support`                                                                                 | Offers; the week in my city; helping with advertising                                                                                                                          |
-| `calls/[id]`                                                                                                 | A call: ringing, talking, over                                                                                                                                                 |
-| `compliments`, `events/[id]/compliments`                                                                     | Kind words I got; sending them after an event                                                                                                                                  |
-| `(tabs)/discover`                                                                                            | Underline tabs Plans, Events, Circles, Thrift (opens on Plans; `?tab=` picks one).                                                                                             |
-| `(tabs)/profile`, `profile/*`, `settings/*`, `connections/*`, `users/[id]`, `notifications`                  | Phase 1 screens. Profile links to My posts; Settings has "Activity and content" (activity, my content, saved)                                                                  |
-| `circles/new`, `circles/mine`, `circles/[id]`, `circles/[id]/invite, requests, edit, members, removed`       | Three-step create; circle page with Posts, Events, Voice room, About (the Posts page is one long list); invite friends; requests, editing, roles and removed people for admins |
-| `posts/new`, `posts/[id]`, `posts/[id]/likes`                                                                | Composer; post with comments; who liked                                                                                                                                        |
-| `plans/new`, `plans/[id]`, `plans/[id]/requests`                                                             | Three-step wizard (activity or skill exchange, details, preview); plan page; join requests                                                                                     |
-| `search`                                                                                                     | Own city, plans and circles, topic shortcuts Coffee, Board games, Art, Sports                                                                                                  |
-| `saved`                                                                                                      | All (newest of each), circles, plans, people                                                                                                                                   |
-| `my-content`                                                                                                 | Plans, circle posts, feed posts (anonymous too)                                                                                                                                |
-| `activity`                                                                                                   | My circles, liked posts, plans I asked to join or am in                                                                                                                        |
-| `(tabs)/chat`, `chats/new`, `chats/new-group`, `chats/[id]`, `chats/[id]/info`                               | People, Groups and Events lists; a conversation; its details, mute and members                                                                                                 |
-| `games/[id]`                                                                                                 | A game: waiting, lobby, the board, the result                                                                                                                                  |
-| `(tabs)/meet`, `meet/liked`, `meet/plans                                                                     | plus                                                                                                                                                                           | premium | boost | viewers | preview` | Card deck, Liked you, plan pages, Boost me, profile viewers, preview of my card |
-| `events/new`, `events/[id]/*`, `tickets`, `payout-account`                                                   | Event wizard, event page (guest list, edit, pay, refund), tickets (All, Plans, Events), payout account                                                                         |
+| Route                                                                                                         | What it does                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `verify`                                                                                                      | Face check: start, waiting, turned down; change photo, help and account options                                                                                                |
+| `face-check`                                                                                                  | The camera with its prompts, what happens with the pictures                                                                                                                    |
+| `users/[id]`, `users/[id]/activity`                                                                           | Somebody's profile with plans, badges and trust score; their posts and comments                                                                                                |
+| `posts/[id]/clip`                                                                                             | One clip on the whole screen                                                                                                                                                   |
+| `(auth)/welcome, sign-in, sign-up, forgot-password, reset-password`, `verify-email`, `onboarding`, `pending`  | Two-step sign-up, five-step onboarding, waiting for approval                                                                                                                   |
+| `(tabs)/index` (Home)                                                                                         | Greeting and bell, "Quiet week with your friends" card (opens a friends plan), dismissable explore card, Recommended/Latest, Global posts switch, feed, "+" button             |
+| `thrift/sell`, `thrift/mine`, `thrift/[id]`                                                                   | Selling, my listings, one listing with the safety note                                                                                                                         |
+| `promos`, `recap`, `support`                                                                                  | Offers; the week in my city; helping with advertising                                                                                                                          |
+| `calls/[id]`                                                                                                  | A call: ringing, talking, over                                                                                                                                                 |
+| `compliments`, `events/[id]/compliments`                                                                      | Kind words I got; sending them after an event                                                                                                                                  |
+| `(tabs)/discover`                                                                                             | Underline tabs Plans, Events, Circles, Thrift (opens on Plans; `?tab=` picks one).                                                                                             |
+| `(tabs)/profile`, `profile/*`, `settings/*`, `connections/*`, `users/[id]`, `notifications`                   | Phase 1 screens. Profile links to My posts; Settings has "Activity and content" (activity, my content, saved)                                                                  |
+| `circles/new`, `circles/mine`, `circles/[id]`, `circles/[id]/invite, requests, edit, members, removed, voice` | Three-step create; circle page with Posts, Events, Voice room, About (the Posts page is one long list); invite friends; requests, editing, roles and removed people for admins |
+| `posts/new`, `posts/[id]`, `posts/[id]/likes`                                                                 | Composer; post with comments; who liked                                                                                                                                        |
+| `plans/new`, `plans/[id]`, `plans/[id]/requests`                                                              | Three-step wizard (activity or skill exchange, details, preview); plan page; join requests                                                                                     |
+| `search`                                                                                                      | Own city, plans and circles, topic shortcuts Coffee, Board games, Art, Sports                                                                                                  |
+| `saved`                                                                                                       | All (newest of each), circles, plans, people                                                                                                                                   |
+| `my-content`                                                                                                  | Plans, circle posts, feed posts (anonymous too)                                                                                                                                |
+| `activity`                                                                                                    | My circles, liked posts, plans I asked to join or am in                                                                                                                        |
+| `(tabs)/chat`, `chats/new`, `chats/new-group`, `chats/[id]`, `chats/[id]/info`                                | People, Groups and Events lists; a conversation; its details, mute and members                                                                                                 |
+| `games/[id]`                                                                                                  | A game: waiting, lobby, the board, the result                                                                                                                                  |
+| `(tabs)/meet`, `meet/liked`, `meet/plans                                                                      | plus                                                                                                                                                                           | premium | boost | viewers | preview` | Card deck, Liked you, plan pages, Boost me, profile viewers, preview of my card |
+| `events/new`, `events/[id]/*`, `tickets`, `payout-account`                                                    | Event wizard, event page (guest list, edit, pay, refund), tickets (All, Plans, Events), payout account                                                                         |
 
 The "+" menu (`components/CreateButton.tsx`): Plan, Community, Post, Event and Sell something.
 
@@ -672,9 +696,9 @@ Next.js 16.
 
 | Suite                                                    | Count on 2026-12-24 |
 | -------------------------------------------------------- | ------------------- |
-| API e2e (30 files, real HTTP, real migrations on PGlite) | 446                 |
-| API unit                                                 | 246                 |
-| Mobile unit                                              | 232                 |
+| API e2e (30 files, real HTTP, real migrations on PGlite) | 457                 |
+| API unit                                                 | 263                 |
+| Mobile unit                                              | 249                 |
 | Admin / api-client                                       | 3 / 10              |
 
 `test/spike.e2e-spec.ts` sends 500 seat requests at once for 100 seats. PGlite has one connection, so it proves no
@@ -707,7 +731,7 @@ approval, report take-down, audit log.
 
 ### B. Not yet seen on a device
 
-A real phone and iOS. Push delivery. Right-to-left in a real build.
+A real phone and iOS. Push delivery. Right-to-left in a real build. The face check with a real face and a real camera.
 
 ### C. Then
 
@@ -799,11 +823,23 @@ Later that day, next to pictures of the reference with a post and a plan of our 
 the deletion of a post; the owner's page of a plan (another picture, closing and opening it, the guests, the chat, deleting it);
 "My plans" and "My posts" with and without content; asking for a ticket to the games night and being let in within a minute.
 
+On 2026-12-24 as well: the card "plans this week" from 0 to 3 with the badge and its notification, the hint under the deck, a comment
+that asks to join, badges on both kinds of profile, "New here" in the Lounge, and the face check from the first screen to "we
+could not see your face" (the emulator's camera shows a drawn house), in light, dark and Arabic. With the sample faces of the library,
+sent to the same server by a script: the same person got the tick, a picture that never turned was asked again, somebody else
+went to the admin panel, where the pictures and the difference were seen. **Not yet seen:** a real face on a real phone.
+
+The last pass of that day: the three steps of a new circle and the page after sending it, the voice room and its card over Home, Chat, a
+form and a conversation, a profile with circles led, editing a circle, uploading a photo and making it the main one (the feed then
+sent the 384 px copy, 1.7 KB instead of 12.9), all in light, the new pages in dark and in Arabic as well.
+
 ### Emulator tips
 
 - Start Expo **without** `CI=1`, or file changes are not picked up. If Expo Go says "Failed to download remote
   update", reopen `exp://127.0.0.1:8081` once the first bundle has finished.
 
+- An upload that fails with "Cannot reach the server": look whether the emulator just changed from Wi-Fi to 5G, and try again. After
+  `am force-stop` wait a second before opening the app. Without internet, start the emulator with `-dns-server 1.1.1.1,8.8.8.8`.
 - Expo Go's floating "Tools" button covers the top right bell: drag it aside.
 - After restarting the dev stack, sign in again. Cities and skills are HTTP-cached for an hour, so old ids cause
   `unknown_skill`: run `adb shell pm trim-caches 100000M` and reopen the app.
@@ -811,8 +847,8 @@ the deletion of a post; the owner's page of a plan (another picture, closing and
 - The dev stack seeds four Meet people (`src/dev/demo-meet.ts`), two of whom like the demo member.
 - The dev stack puts the computer's Wi-Fi address into upload and picture links, so a real phone can use them. If
   uploads hang on the emulator, or the network has changed, start it with `DEV_PUBLIC_URL=http://10.0.2.2:3000`.
-- In Expo Go, choosing Arabic mirrors the native layout but JavaScript keeps reading `I18nManager.isRTL` as false, so
-  a few arrows look unmirrored. Check right-to-left in a development build.
+- In Expo Go, Arabic mirrors the layout after a restart, but `I18nManager.isRTL` stays false: arrows and the text in fields keep
+  pointing the wrong way there. Check right-to-left in a development build.
 
 ## 15. Known gaps, limits and open decisions
 
@@ -832,7 +868,8 @@ the deletion of a post; the owner's page of a plan (another picture, closing and
   ready but needs a domain, the company's details and a lawyer); the stores require them before selling a subscription.
 - Help and support in Settings stays hidden until `EXPO_PUBLIC_SUPPORT_EMAIL` is set. No Apple sign-in yet.
 - Arabic strings are a first draft; an Arabic font is not chosen; dark colours are a first pass.
-- No CAPTCHA, no admin password reset (re-run `admin:create`), no server-side image re-encoding or moderation.
+- No CAPTCHA, no admin password reset (re-run `admin:create`), no re-encoding of uploaded files and no moderation of
+  pictures by a computer. Only profile photos have a small copy; covers and post pictures do not.
 - The app icon and splash are still Expo's samples (`assets/images`) and need own artwork before any store build. The
   mark on the welcome screen (`components/Brand.tsx`) is our own placeholder.
 - A crash is caught by `components/CrashGuard.tsx` but reported nowhere yet; a crash reporter plugs in there.
@@ -857,7 +894,7 @@ the deletion of a post; the owner's page of a plan (another picture, closing and
 
 PostgreSQL and Redis can start as Docker containers on the same server if budget is tight. Keep both private.
 
-The table is what staging needs. For 100,000 people a day: 6 to 8 API instances of 1 vCPU and 1 GB behind a load balancer
+The table is what staging needs. For 100,000 people a day: 6 to 8 API instances of 1 vCPU and 1.5 GB (1 GB with `FACE_CHECKS=people`) behind a load balancer
 (autoscaling up to 12), PostgreSQL with 4 vCPU and 16 GB, Redis with 1.5 GB, a CDN for pictures
 (`docs/SCALABILITY.md`, section 4).
 
@@ -889,3 +926,5 @@ secrets or the sample `ENCRYPTION_KEY`.
 | 2026-12-23       | Phases 8 and 9, circles without a chat, the third comparison with the reference, the audit of the whole product                                      |
 | 2026-12-24       | The Lounge, games night, running circles, editing, and the work for 100,000 people                                                                   |
 | 2026-12-24       | The games night for Tier 1, post history, and the owner's side of posts and plans matched to the reference                                           |
+| 2026-12-24       | The weekly plans card, the missing badges, "New here" in chats and the automatic face check                                                          |
+| 2026-12-24       | Creating a circle and the voice room matched to the reference, circles led on a profile, and an audit of the app for speed and traffic               |

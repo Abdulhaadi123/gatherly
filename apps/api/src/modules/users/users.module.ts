@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { BadgesModule } from '../badges/badges.module.js';
 import { CirclesModule } from '../circles/circles.module.js';
 import { CommentsModule } from '../comments/comments.module.js';
 import { EventsModule } from '../events/events.module.js';
@@ -13,6 +14,7 @@ import { UsersController } from './users.controller.js';
 
 @Module({
   imports: [
+    BadgesModule,
     CirclesModule,
     CommentsModule,
     EventsModule,

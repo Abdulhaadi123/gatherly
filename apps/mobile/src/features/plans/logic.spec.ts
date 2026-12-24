@@ -6,7 +6,8 @@ import {
   parseDay,
   stepError,
   toRequest,
-  swipeChoice,
+  progressMark,
+  progressNote,
   titleFor,
 } from './logic';
 
@@ -99,19 +100,21 @@ describe('toRequest', () => {
   });
 });
 
-describe('a swiped card', () => {
-  it('joins one way, passes the other, and springs back from a small drag', () => {
-    expect(swipeChoice(150, 0)).toBe('join');
-    expect(swipeChoice(-150, 0)).toBe('skip');
-    expect(swipeChoice(60, 0.2)).toBeNull();
-    expect(swipeChoice(-119, 0)).toBeNull();
+describe('the progress of the week', () => {
+  const week = { weekStart: '2026-12-21', started: 0, goal: 3, earned: false };
+
+  it('is said once, and again after each step or in another week', () => {
+    expect(progressNote(week, null)).toBe('missing');
+    expect(progressNote(week, progressMark(week))).toBeNull();
+    expect(progressNote({ ...week, started: 1 }, progressMark(week))).toBe('missing');
+    expect(progressNote({ ...week, weekStart: '2026-12-28' }, progressMark(week))).toBe('missing');
   });
 
-  it('counts a quick flick, but not one that turned back', () => {
-    expect(swipeChoice(50, 1.2)).toBe('join');
-    expect(swipeChoice(-50, -1.2)).toBe('skip');
-    expect(swipeChoice(50, -1.2)).toBeNull();
-    expect(swipeChoice(10, 3)).toBeNull();
+  it('ends with the badge, and whoever has it is not asked again', () => {
+    const done = { ...week, started: 3, earned: true };
+    expect(progressNote(done, '2026-12-21:2')).toBe('earned');
+    expect(progressNote(done, progressMark(done))).toBeNull();
+    expect(progressNote({ ...week, earned: true }, null)).toBeNull();
   });
 });
 

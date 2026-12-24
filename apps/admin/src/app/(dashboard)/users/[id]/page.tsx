@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Field } from '@/components/fields';
 import { ActionForm, ChoiceForm, ReasonForm } from '@/components/forms';
 import { Badge, Card, Heading, PageTitle, dateTime } from '@/components/ui';
-import { eraseUserAction, userAction } from '@/lib/actions/people';
+import { eraseUserAction, unverifyAction, userAction } from '@/lib/actions/people';
 import { call } from '@/lib/api';
 
 export const metadata: Metadata = { title: 'Person' };
@@ -15,6 +15,11 @@ const MUTE_LENGTHS = [
   { value: 720, label: '30 days' },
 ];
 const TIERS = [1, 2, 3].map((value) => ({ value, label: `Tier ${value}` }));
+const BADGES = {
+  MODERATOR: 'Moderator',
+  FOUNDING_MEMBER: 'Founding member',
+  SOCIAL_STARTER: 'Social Starter',
+} as const;
 
 export default async function UserDetailPage({ params }: PageProps<'/users/[id]'>) {
   const { id } = await params;
@@ -26,6 +31,7 @@ export default async function UserDetailPage({ params }: PageProps<'/users/[id]'
   const canModerate = ['SUPER_ADMIN', 'ADMIN', 'MODERATOR'].includes(admin.role);
   const canBan = ['SUPER_ADMIN', 'ADMIN'].includes(admin.role);
   const pending = me.status === 'PENDING_APPROVAL';
+  const isModerator = me.badges.includes('MODERATOR');
   const removed = me.status === 'SUSPENDED' || me.status === 'BANNED';
 
   return (
@@ -83,6 +89,7 @@ export default async function UserDetailPage({ params }: PageProps<'/users/[id]'
                   me.trustCount > 0 ? `${me.trustScore.toFixed(1)} (${me.trustCount})` : 'New',
                 ],
                 ['Photo verified', me.isPhotoVerified ? 'Yes' : 'No'],
+                ['Badges', me.badges.map((kind) => BADGES[kind]).join(', ') || '–'],
                 [
                   'Invited by',
                   me.invitedBy ? (
@@ -195,6 +202,17 @@ export default async function UserDetailPage({ params }: PageProps<'/users/[id]'
                   reason="Why (they will read this)"
                 />
               )}
+              {me.isPhotoVerified ? (
+                <>
+                  <hr className="border-border" />
+                  <ReasonForm
+                    action={unverifyAction.bind(null, id)}
+                    label="Take the verified tick away"
+                    placeholder="Why (they will read this)"
+                    danger
+                  />
+                </>
+              ) : null}
               {canBan ? (
                 <>
                   <hr className="border-border" />
@@ -206,6 +224,18 @@ export default async function UserDetailPage({ params }: PageProps<'/users/[id]'
                     choices={TIERS}
                     initial={me.tier}
                   />
+                  <hr className="border-border" />
+                  <ActionForm
+                    action={userAction.bind(null, id, 'moderator-badge')}
+                    label={
+                      isModerator ? 'Take the Moderator badge back' : 'Give the Moderator badge'
+                    }
+                  >
+                    <input type="hidden" name="on" value={isModerator ? 'no' : 'yes'} />
+                    <p className="text-sm text-muted">
+                      Everybody sees it on their profile. It gives no access to this panel.
+                    </p>
+                  </ActionForm>
                 </>
               ) : null}
             </Card>

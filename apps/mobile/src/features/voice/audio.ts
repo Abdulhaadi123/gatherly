@@ -4,6 +4,8 @@ export type AudioPass = { provider: 'livekit'; url: string; token: string } | nu
 /** The open line of this phone to a voice room. */
 export interface AudioLink {
   setMuted: (muted: boolean) => void;
+  /** Loud, or at the ear. */
+  setSpeaker: (on: boolean) => void;
   close: () => void;
 }
 
@@ -15,5 +17,5 @@ export interface AudioLink {
 export const hasSound = false;
 
 export async function connectAudio(_pass: AudioPass): Promise<AudioLink> {
-  return { setMuted: () => undefined, close: () => undefined };
+  return { setMuted: () => undefined, setSpeaker: () => undefined, close: () => undefined };
 }

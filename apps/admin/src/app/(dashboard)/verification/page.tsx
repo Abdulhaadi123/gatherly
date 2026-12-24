@@ -16,6 +16,11 @@ import { call } from '@/lib/api';
 
 export const metadata: Metadata = { title: 'Face checks' };
 
+const PROBLEMS = {
+  NO_FACE: 'no face to be seen',
+  MANY_FACES: 'more than one face',
+  MOVES_MISSED: 'did not follow the prompts',
+} as const;
 const STATUSES = ['PENDING', 'APPROVED', 'REJECTED'] as const;
 
 /** Signed, short-lived storage links: plain <img>, no image optimiser needed. */
@@ -47,7 +52,8 @@ export default async function VerificationPage({ searchParams }: PageProps<'/ver
     <div className="mx-auto max-w-3xl">
       <PageTitle title="Face checks" />
       <p className="mb-4 text-sm text-muted">
-        Is the selfie the same person as the profile photo? The selfie is deleted once you decide.
+        Our server was not sure about these. Is it the same person as in the profile photo, and do
+        they turn their head? The pictures are deleted once you decide.
       </p>
       <Tabs items={statusTabs('/verification', STATUSES, status)} />
 
@@ -68,14 +74,27 @@ export default async function VerificationPage({ searchParams }: PageProps<'/ver
               </p>
               {check.photoChanged ? (
                 <p className="mt-3 rounded-xl bg-surface-muted p-3 text-sm">
-                  Their main photo changed after this selfie. Turn it down so they can try again.
+                  Their main photo changed after this check. Turn it down so they can try again.
                 </p>
               ) : null}
               {check.status === 'PENDING' ? (
-                <div className="mt-3 flex gap-3">
+                <div className="mt-3 grid grid-cols-3 gap-3">
                   <Picture url={check.photoUrl} label="Profile photo" />
-                  <Picture url={check.selfieUrl} label="Selfie" />
+                  {check.frameUrls.map((url, at) => (
+                    <Picture key={url} url={url} label={`During the check, ${at + 1}`} />
+                  ))}
                 </div>
+              ) : null}
+              {check.distance !== null ? (
+                <p className="mt-2 text-sm">
+                  Difference: {check.distance.toFixed(2)} (up to 0.5 the server says yes, above 0.6
+                  it is usually somebody else)
+                </p>
+              ) : null}
+              {check.automatic ? (
+                <p className="mt-2 text-sm text-muted">
+                  Decided by the server{check.problem ? `: ${PROBLEMS[check.problem]}` : ''}
+                </p>
               ) : null}
               {check.reason ? <p className="mt-2 text-sm">Reason: {check.reason}</p> : null}
               {check.status === 'PENDING' ? (

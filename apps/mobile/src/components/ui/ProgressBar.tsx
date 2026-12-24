@@ -10,10 +10,18 @@ interface ProgressBarProps {
   segmented?: boolean;
   /** Names the segments, which then share the full width equally. */
   labels?: string[];
+  /** A fine line with strong names, under the words of a page. */
+  thin?: boolean;
 }
 
 /** Shows how far through a short flow the person is. Purely visual: the step text carries the meaning. */
-export function ProgressBar({ value, max, segmented = false, labels }: ProgressBarProps) {
+export function ProgressBar({
+  value,
+  max,
+  segmented = false,
+  labels,
+  thin = false,
+}: ProgressBarProps) {
   const { colors, radius } = useTheme();
   const clamped = Math.min(Math.max(value, 0), max);
 
@@ -25,13 +33,17 @@ export function ProgressBar({ value, max, segmented = false, labels }: ProgressB
             <View
               style={[
                 styles.segment,
+                thin && styles.thin,
                 {
                   borderRadius: radius.pill,
                   backgroundColor: i < clamped ? colors.primary : colors.border,
                 },
               ]}
             />
-            <AppText variant="caption" color={i < clamped ? 'primary' : 'textSecondary'}>
+            <AppText
+              variant={thin ? 'small' : 'caption'}
+              color={i >= clamped ? 'textSecondary' : thin ? 'text' : 'primary'}
+            >
               {label}
             </AppText>
           </View>
@@ -82,6 +94,7 @@ const styles = StyleSheet.create({
   track: { height: 4, overflow: 'hidden' },
   segments: { flexDirection: 'row', gap: 8 },
   segment: { height: 6 },
+  thin: { height: 3 },
   named: { flexDirection: 'row', gap: 8 },
   column: { flex: 1, gap: 6 },
 });

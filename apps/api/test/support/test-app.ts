@@ -7,6 +7,7 @@ import { AppModule } from '../../src/app.module.js';
 import { configureApp } from '../../src/bootstrap.js';
 import { loadEnv } from '../../src/config/env.schema.js';
 import { PrismaClient } from '../../src/generated/prisma/client.js';
+import { FaceReader } from '../../src/infrastructure/faces/face-reader.js';
 import { LogMailer } from '../../src/infrastructure/mail/log.mailer.js';
 import { PrismaService } from '../../src/infrastructure/prisma/prisma.service.js';
 import { PageReader } from '../../src/modules/posts/links/page-reader.js';
@@ -48,7 +49,8 @@ export interface TestContext {
 
 /**
  * The real application, wired exactly like production (same `configureApp`, same modules, real
- * Prisma over the Postgres wire protocol), with only the outside world faked: Redis, email, file storage.
+ * Prisma over the Postgres wire protocol), with only the outside world faked: Redis, email, file storage,
+ * and the reader of faces.
  */
 export async function createTestContext(): Promise<TestContext> {
   const env = loadEnv();
@@ -75,6 +77,9 @@ export async function createTestContext(): Promise<TestContext> {
     .useValue(redis)
     .overrideProvider(PageReader)
     .useValue({ read: async (url: string) => webPages.get(url) ?? null })
+    // A test "picture" is a list of the faces in it.
+    .overrideProvider(FaceReader)
+    .useValue({ read: async (picture: Buffer) => JSON.parse(picture.toString('utf8')) })
     .compile();
 
   const app = moduleRef.createNestApplication<NestExpressApplication>();

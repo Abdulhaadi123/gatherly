@@ -14,7 +14,7 @@ export interface StoredObject {
 
 /**
  * Port for file storage. Photos are uploaded by the phone directly to the bucket with a
- * short-lived signed policy (type and size locked), so the API never carries image bytes.
+ * short-lived signed policy (type and size locked), so requests never carry image bytes.
  */
 export abstract class ObjectStorage {
   abstract createUpload(input: {
@@ -22,8 +22,10 @@ export abstract class ObjectStorage {
     contentType: string;
     maxBytes: number;
   }): Promise<UploadTicket>;
-  /** For the app's own pictures only; whatever people upload never passes through the API. */
+  /** For what the server makes itself; what people upload goes straight to the bucket. */
   abstract put(key: string, bytes: Buffer, contentType: string): Promise<void>;
+  /** The bytes of a stored picture, for the face check and small copies. Null when it does not exist. */
+  abstract read(key: string): Promise<Buffer | null>;
   /** Null when the object does not exist. */
   abstract head(key: string): Promise<StoredObject | null>;
   /** Short-lived signed link to read a private object. */

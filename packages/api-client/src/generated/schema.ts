@@ -1598,6 +1598,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/users/{id}/moderator-badge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give or take back the "Moderator" badge on their profile */
+        post: operations["AdminUsersController_moderatorBadge_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/users/{id}/restore": {
         parameters: {
             query?: never;
@@ -2116,7 +2133,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Selfies to compare with profile photos */
+        /** Face checks to compare with profile photos */
         get: operations["AdminTrustController_faceChecks_v1"];
         put?: never;
         post?: never;
@@ -2152,8 +2169,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Turn the selfie down, with a reason the person reads */
+        /** Turn the check down, with a reason the person reads */
         post: operations["AdminTrustController_rejectFaceCheck_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/users/{id}/unverify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Take the verified tick away, with a reason the person reads */
+        post: operations["AdminTrustController_unverify_v1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2610,6 +2644,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/users/{userId}/trust-score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Give, or change, my score of somebody out of 5 */
+        put: operations["TrustScoresController_rate_v1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/face-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where my photo verification stands */
+        get: operations["FaceCheckController_status_v1"];
+        put?: never;
+        /** Compare the uploaded pictures with my main photo */
+        post: operations["FaceCheckController_submit_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/face-check/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Begin a face check: what to do, and where the pictures go */
+        post: operations["FaceCheckController_start_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/appeals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask for a suspension or ban to be looked at again */
+        post: operations["AppealsController_submit_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/users/{id}": {
         parameters: {
             query?: never;
@@ -2862,6 +2965,23 @@ export interface paths {
         };
         /** City plans I have not answered or skipped, newest first */
         get: operations["PlansController_deck_v1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/plans/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many plans I started a conversation on this week */
+        get: operations["PlansController_myProgress_v1"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3511,75 +3631,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/users/{userId}/trust-score": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Give, or change, my score of somebody out of 5 */
-        put: operations["TrustScoresController_rate_v1"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/face-check": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Where my photo verification stands */
-        get: operations["FaceCheckController_status_v1"];
-        put?: never;
-        /** Send the uploaded selfie to be compared with my main photo */
-        post: operations["FaceCheckController_submit_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/face-check/upload-url": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** A signed slot to upload the selfie */
-        post: operations["FaceCheckController_upload_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/appeals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Ask for a suspension or ban to be looked at again */
-        post: operations["AppealsController_submit_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/payments/instructions": {
         parameters: {
             query?: never;
@@ -3726,7 +3777,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Take one of the ten places, microphone off */
+        /** Take one of the ten places, microphone on */
         post: operations["VoiceController_join_v1"];
         delete?: never;
         options?: never;
@@ -5222,6 +5273,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             isAdmin: boolean;
                         }[];
@@ -5368,6 +5420,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             } | null;
                             /** @enum {string|null} */
                             senderRole: "host" | null;
@@ -5419,6 +5472,7 @@ export interface operations {
                                         city: string | null;
                                         ageRange: string | null;
                                         isPhotoVerified: boolean;
+                                        isNew: boolean;
                                     };
                                     /** @enum {string|null} */
                                     result: "WIN" | "LOSS" | "DRAW" | null;
@@ -5500,6 +5554,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         } | null;
                         /** @enum {string|null} */
                         senderRole: "host" | null;
@@ -5551,6 +5606,7 @@ export interface operations {
                                     city: string | null;
                                     ageRange: string | null;
                                     isPhotoVerified: boolean;
+                                    isNew: boolean;
                                 };
                                 /** @enum {string|null} */
                                 result: "WIN" | "LOSS" | "DRAW" | null;
@@ -5610,6 +5666,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             } | null;
                             /** @enum {string|null} */
                             senderRole: "host" | null;
@@ -5661,6 +5718,7 @@ export interface operations {
                                         city: string | null;
                                         ageRange: string | null;
                                         isPhotoVerified: boolean;
+                                        isNew: boolean;
                                     };
                                     /** @enum {string|null} */
                                     result: "WIN" | "LOSS" | "DRAW" | null;
@@ -5718,6 +5776,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         } | null;
                         /** @enum {string|null} */
                         senderRole: "host" | null;
@@ -5769,6 +5828,7 @@ export interface operations {
                                     city: string | null;
                                     ageRange: string | null;
                                     isPhotoVerified: boolean;
+                                    isNew: boolean;
                                 };
                                 /** @enum {string|null} */
                                 result: "WIN" | "LOSS" | "DRAW" | null;
@@ -5852,6 +5912,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         } | null;
                         /** @enum {string|null} */
                         senderRole: "host" | null;
@@ -5903,6 +5964,7 @@ export interface operations {
                                     city: string | null;
                                     ageRange: string | null;
                                     isPhotoVerified: boolean;
+                                    isNew: boolean;
                                 };
                                 /** @enum {string|null} */
                                 result: "WIN" | "LOSS" | "DRAW" | null;
@@ -5964,6 +6026,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         } | null;
                         /** @enum {string|null} */
                         senderRole: "host" | null;
@@ -6015,6 +6078,7 @@ export interface operations {
                                     city: string | null;
                                     ageRange: string | null;
                                     isPhotoVerified: boolean;
+                                    isNew: boolean;
                                 };
                                 /** @enum {string|null} */
                                 result: "WIN" | "LOSS" | "DRAW" | null;
@@ -6097,6 +6161,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** Format: date-time */
                             at: string;
@@ -6186,6 +6251,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         };
                         relationship: {
                             /** @enum {string} */
@@ -6231,6 +6297,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** Format: date-time */
                             createdAt: string;
@@ -6306,6 +6373,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** Format: date-time */
                             createdAt: string;
@@ -6349,6 +6417,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** Format: date-time */
                             createdAt: string;
@@ -6481,6 +6550,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** Format: date-time */
                             blockedAt: string;
@@ -6788,6 +6858,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         } | null;
                         reviewNote: string | null;
                         pendingRequests: number;
@@ -6932,6 +7003,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         } | null;
                         reviewNote: string | null;
                         pendingRequests: number;
@@ -7007,6 +7079,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         } | null;
                         reviewNote: string | null;
                         pendingRequests: number;
@@ -7098,6 +7171,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** @enum {string} */
                             role: "MEMBER" | "ADMIN" | "OWNER";
@@ -7188,6 +7262,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** Format: date-time */
                             removedAt: string;
@@ -7249,6 +7324,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** Format: date-time */
                             requestedAt: string;
@@ -7323,6 +7399,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** @enum {string} */
                             state: "can_invite" | "member" | "invited";
@@ -7422,6 +7499,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             } | null;
                             isHostless: boolean;
                             /** @enum {string} */
@@ -7543,6 +7621,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         } | null;
                         isHostless: boolean;
                         /** @enum {string} */
@@ -7578,6 +7657,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         }[];
                         ticketTypes: {
                             /** Format: uuid */
@@ -7670,6 +7750,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             } | null;
                             isHostless: boolean;
                             /** @enum {string} */
@@ -7749,6 +7830,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             average: number;
                             count: number;
@@ -7841,6 +7923,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         } | null;
                         isHostless: boolean;
                         /** @enum {string} */
@@ -7876,6 +7959,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         }[];
                         ticketTypes: {
                             /** Format: uuid */
@@ -8000,6 +8084,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         } | null;
                         isHostless: boolean;
                         /** @enum {string} */
@@ -8035,6 +8120,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         }[];
                         ticketTypes: {
                             /** Format: uuid */
@@ -8171,6 +8257,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** @enum {string} */
                             status: "requested" | "payment_pending" | "confirmed" | "declined" | "cancelled" | "refunded" | "attended";
@@ -8309,6 +8396,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             } | null;
                             isMine: boolean;
                             /** Format: date-time */
@@ -8444,6 +8532,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** @enum {string|null} */
                             given: "GREAT_ENERGY" | "KIND" | "FUNNY" | "GOOD_LISTENER" | "INTERESTING" | "WELCOMING" | null;
@@ -8522,6 +8611,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             } | null;
                         }[];
                         nextCursor: string | null;
@@ -8833,6 +8923,7 @@ export interface operations {
                             id: string;
                             displayName: string;
                         } | null;
+                        badges: ("MODERATOR" | "FOUNDING_MEMBER" | "SOCIAL_STARTER")[];
                     };
                 };
             };
@@ -9071,6 +9162,39 @@ export interface operations {
             content: {
                 "application/json": {
                     tier: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED" | "BANNED" | "DEACTIVATED" | "DELETED";
+                    };
+                };
+            };
+        };
+    };
+    AdminUsersController_moderatorBadge_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    on: boolean;
                 };
             };
         };
@@ -10282,7 +10406,11 @@ export interface operations {
                                 email: string;
                             };
                             photoUrl: string | null;
-                            selfieUrl: string | null;
+                            frameUrls: string[];
+                            automatic: boolean;
+                            distance: number | null;
+                            /** @enum {string|null} */
+                            problem: "NO_FACE" | "MANY_FACES" | "MOVES_MISSED" | null;
                             photoChanged: boolean;
                         }[];
                         nextCursor: string | null;
@@ -10319,6 +10447,39 @@ export interface operations {
         };
     };
     AdminTrustController_rejectFaceCheck_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    reason: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        status: "APPROVED" | "REJECTED";
+                    };
+                };
+            };
+        };
+    };
+    AdminTrustController_unverify_v1: {
         parameters: {
             query?: never;
             header?: never;
@@ -11647,6 +11808,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             messages: number;
                         } | null;
@@ -12214,6 +12376,166 @@ export interface operations {
             };
         };
     };
+    TrustScoresController_rate_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    score: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        average: number;
+                        count: number;
+                        mine: number | null;
+                        canRate: boolean;
+                    };
+                };
+            };
+        };
+    };
+    FaceCheckController_status_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "none" | "checking" | "pending" | "approved" | "rejected";
+                        reason: string | null;
+                        /** @enum {string|null} */
+                        problem: "NO_FACE" | "MANY_FACES" | "MOVES_MISSED" | null;
+                        /** Format: date-time */
+                        submittedAt: string | null;
+                    };
+                };
+            };
+        };
+    };
+    FaceCheckController_submit_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    id: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "none" | "checking" | "pending" | "approved" | "rejected";
+                        reason: string | null;
+                        /** @enum {string|null} */
+                        problem: "NO_FACE" | "MANY_FACES" | "MOVES_MISSED" | null;
+                        /** Format: date-time */
+                        submittedAt: string | null;
+                    };
+                };
+            };
+        };
+    };
+    FaceCheckController_start_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        moves: ("front" | "left" | "right")[];
+                        uploads: {
+                            url: string;
+                            fields: {
+                                [key: string]: string;
+                            };
+                            key: string;
+                            expiresInSeconds: number;
+                        }[];
+                        expiresInSeconds: number;
+                    };
+                };
+            };
+        };
+    };
+    AppealsController_submit_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    email: string;
+                    password: string;
+                    message: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {boolean} */
+                        ok: true;
+                    };
+                };
+            };
+        };
+    };
     UsersController_get_v1: {
         parameters: {
             query?: {
@@ -12262,8 +12584,15 @@ export interface operations {
                             mine: number | null;
                             canRate: boolean;
                         };
-                        badges: ("verified_host" | "top_rated_host" | "community_admin")[];
+                        badges: ("moderator" | "community_admin" | "ranking" | "verified_host" | "top_rated_host" | "founding_member" | "social_starter")[];
                         adminOf: string | null;
+                        leads: {
+                            /** Format: uuid */
+                            id: string;
+                            name: string;
+                            coverUrl: string;
+                            memberCount: number;
+                        }[];
                         ranking: {
                             /** @enum {string} */
                             type: "EIGHT_BALL_POOL" | "CONNECT_FOUR" | "SCRABBLE" | "SEQUENCE" | "LUDO" | "HANGMAN" | "DRAW_AND_GUESS" | "BULLSEYE" | "DOTS_AND_BOXES" | "KNOCKOUT" | "CHESS" | "TRIVIA_NIGHT" | "HOT_TAKES";
@@ -12333,6 +12662,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             friendsCount: number;
                             friendsOnly: boolean;
@@ -12584,6 +12914,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             } | null;
                             imageUrl: string | null;
                         }[];
@@ -12644,6 +12975,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         } | null;
                         imageUrl: string | null;
                     };
@@ -12800,6 +13132,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             } | null;
                             imageUrl: string | null;
                         }[];
@@ -12858,6 +13191,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         } | null;
                         imageUrl: string | null;
                     };
@@ -13021,6 +13355,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             friendsCount: number;
                             friendsOnly: boolean;
@@ -13146,6 +13481,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         };
                         friendsCount: number;
                         friendsOnly: boolean;
@@ -13184,6 +13520,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         }[];
                         participants: {
                             /** Format: uuid */
@@ -13193,6 +13530,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         }[];
                         pendingRequests: number;
                     };
@@ -13245,6 +13583,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             friendsCount: number;
                             friendsOnly: boolean;
@@ -13278,6 +13617,32 @@ export interface operations {
                         }[];
                         nextCursor: string | null;
                         hasSkipped: boolean;
+                    };
+                };
+            };
+        };
+    };
+    PlansController_myProgress_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: date */
+                        weekStart: string;
+                        started: number;
+                        goal: number;
+                        earned: boolean;
                     };
                 };
             };
@@ -13364,6 +13729,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             friendsCount: number;
                             friendsOnly: boolean;
@@ -13446,6 +13812,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             friendsCount: number;
                             friendsOnly: boolean;
@@ -13561,6 +13928,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         };
                         friendsCount: number;
                         friendsOnly: boolean;
@@ -13599,6 +13967,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         }[];
                         participants: {
                             /** Format: uuid */
@@ -13608,6 +13977,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         }[];
                         pendingRequests: number;
                     };
@@ -13684,6 +14054,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         };
                         friendsCount: number;
                         friendsOnly: boolean;
@@ -13722,6 +14093,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         }[];
                         participants: {
                             /** Format: uuid */
@@ -13731,6 +14103,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         }[];
                         pendingRequests: number;
                     };
@@ -13819,6 +14192,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** Format: date-time */
                             requestedAt: string;
@@ -14697,6 +15071,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         }[];
                         nextCursor: string | null;
                     };
@@ -14813,6 +15188,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             } | null;
                             canRemove: boolean;
                             /** Format: date-time */
@@ -14860,6 +15236,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             } | null;
                             canRemove: boolean;
                             /** Format: date-time */
@@ -15163,6 +15540,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         } | null;
                         /** @enum {string|null} */
                         senderRole: "host" | null;
@@ -15214,6 +15592,7 @@ export interface operations {
                                     city: string | null;
                                     ageRange: string | null;
                                     isPhotoVerified: boolean;
+                                    isNew: boolean;
                                 };
                                 /** @enum {string|null} */
                                 result: "WIN" | "LOSS" | "DRAW" | null;
@@ -15285,6 +15664,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             score: number;
                         }[];
@@ -15335,6 +15715,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** @enum {string|null} */
                             result: "WIN" | "LOSS" | "DRAW" | null;
@@ -15708,6 +16089,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** @enum {string|null} */
                             result: "WIN" | "LOSS" | "DRAW" | null;
@@ -16062,6 +16444,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** @enum {string|null} */
                             result: "WIN" | "LOSS" | "DRAW" | null;
@@ -16518,6 +16901,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** @enum {string|null} */
                             result: "WIN" | "LOSS" | "DRAW" | null;
@@ -16872,6 +17256,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** @enum {string|null} */
                             result: "WIN" | "LOSS" | "DRAW" | null;
@@ -17186,163 +17571,6 @@ export interface operations {
             };
         };
     };
-    TrustScoresController_rate_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    score: number;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        average: number;
-                        count: number;
-                        mine: number | null;
-                        canRate: boolean;
-                    };
-                };
-            };
-        };
-    };
-    FaceCheckController_status_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        status: "none" | "pending" | "approved" | "rejected";
-                        reason: string | null;
-                        /** Format: date-time */
-                        submittedAt: string | null;
-                    };
-                };
-            };
-        };
-    };
-    FaceCheckController_submit_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    key: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @enum {string} */
-                        status: "none" | "pending" | "approved" | "rejected";
-                        reason: string | null;
-                        /** Format: date-time */
-                        submittedAt: string | null;
-                    };
-                };
-            };
-        };
-    };
-    FaceCheckController_upload_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    /** @enum {string} */
-                    contentType: "image/jpeg" | "image/png" | "image/webp";
-                    sizeBytes: number;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        url: string;
-                        fields: {
-                            [key: string]: string;
-                        };
-                        key: string;
-                        expiresInSeconds: number;
-                    };
-                };
-            };
-        };
-    };
-    AppealsController_submit_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    email: string;
-                    password: string;
-                    message: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @enum {boolean} */
-                        ok: true;
-                    };
-                };
-            };
-        };
-    };
     PaymentsController_instructions_v1: {
         parameters: {
             query?: never;
@@ -17612,11 +17840,14 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             isMuted: boolean;
                             isMe: boolean;
+                            isHost: boolean;
                         }[];
                         joined: boolean;
+                        secondsLeft: number | null;
                         isAdmin: boolean;
                     };
                 };
@@ -17655,11 +17886,14 @@ export interface operations {
                                     city: string | null;
                                     ageRange: string | null;
                                     isPhotoVerified: boolean;
+                                    isNew: boolean;
                                 };
                                 isMuted: boolean;
                                 isMe: boolean;
+                                isHost: boolean;
                             }[];
                             joined: boolean;
+                            secondsLeft: number | null;
                             isAdmin: boolean;
                         };
                         audio: {
@@ -17710,11 +17944,14 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             isMuted: boolean;
                             isMe: boolean;
+                            isHost: boolean;
                         }[];
                         joined: boolean;
+                        secondsLeft: number | null;
                         isAdmin: boolean;
                     };
                 };
@@ -17814,6 +18051,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** Format: date-time */
                             createdAt: string;
@@ -17864,6 +18102,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         };
                         /** Format: date-time */
                         createdAt: string;
@@ -17908,6 +18147,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** Format: date-time */
                             createdAt: string;
@@ -18187,6 +18427,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** Format: date-time */
                             at: string;
@@ -18227,6 +18468,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             /** Format: date-time */
                             at: string;
@@ -18488,6 +18730,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         };
                         isMine: boolean;
                     };
@@ -18607,6 +18850,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         };
                         isMine: boolean;
                     };
@@ -18813,6 +19057,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             }[];
                             champions: {
                                 /** @enum {string} */
@@ -18826,6 +19071,7 @@ export interface operations {
                                     city: string | null;
                                     ageRange: string | null;
                                     isPhotoVerified: boolean;
+                                    isNew: boolean;
                                 };
                             }[];
                             mine: {
@@ -18842,6 +19088,7 @@ export interface operations {
                                         city: string | null;
                                         ageRange: string | null;
                                         isPhotoVerified: boolean;
+                                        isNew: boolean;
                                     };
                                     messages: number;
                                 } | null;
@@ -18967,6 +19214,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             };
                             friendsCount: number;
                             friendsOnly: boolean;
@@ -19055,6 +19303,7 @@ export interface operations {
                                 city: string | null;
                                 ageRange: string | null;
                                 isPhotoVerified: boolean;
+                                isNew: boolean;
                             } | null;
                             isHostless: boolean;
                             /** @enum {string} */
@@ -19115,6 +19364,7 @@ export interface operations {
                             city: string | null;
                             ageRange: string | null;
                             isPhotoVerified: boolean;
+                            isNew: boolean;
                         }[];
                         nextCursor: string | null;
                     };

@@ -2,19 +2,18 @@ import type { paths } from '@gatherly/api-client';
 import {
   type InfiniteData,
   type QueryClient,
-  useInfiniteQuery,
   useMutation,
-  useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { type Href, router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { type Href, router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import type { ReportReason } from '@/features/friends/queries';
 import { type PickedVideo, uploadVideo } from '@/features/media/pick-video';
 import { type Picture, sendToStorage, uploadPicture } from '@/features/media/upload';
 import { api, request } from '@/lib/api';
 import { Paced } from '@/lib/paced';
 import { pagedQuery } from '@/lib/paging';
+import { useInfiniteQuery, useQuery } from '@/lib/query';
 import { SELDOM_MS } from '@/lib/query-client';
 import { sayError } from '@/lib/say';
 import type { LiveEvent } from './live';
@@ -49,11 +48,39 @@ const fetchMessages = (
 type MessagePage = Awaited<ReturnType<typeof fetchMessages>>;
 export type Message = MessagePage['items'][number];
 
+// What the live connection keeps current needs no asking when the app comes back: it says so itself.
 export const useChats = (tab: ChatTab) =>
-  useInfiniteQuery(pagedQuery(['chats', 'list', tab], (cursor) => fetchChats(tab, cursor)));
+  useInfiniteQuery({
+    ...pagedQuery(['chats', 'list', tab], (cursor) => fetchChats(tab, cursor)),
+    refetchOnWindowFocus: false,
+  });
+
+/** How many chat lists are being looked at. */
+let shown = 0;
+
+/**
+ * The chats of a tab that is on the screen. Read again whenever it is shown: a Lounge and the chat of
+ * a big event do not signal every message.
+ */
+export function useShownChats(tab: ChatTab) {
+  const chats = useChats(tab);
+  const { refetch } = chats;
+  useFocusEffect(
+    useCallback(() => {
+      shown += 1;
+      void refetch();
+      return () => {
+        shown -= 1;
+      };
+    }, [refetch]),
+  );
+  return chats;
+}
 
 const lists = new Paced<QueryClient>((client) => {
-  void client.invalidateQueries({ queryKey: ['chats', 'list'] });
+  // Behind another tab the list waits: somebody in busy circles would read it all day for nothing.
+  const refetchType = shown > 0 ? 'active' : 'none';
+  void client.invalidateQueries({ queryKey: ['chats', 'list'], refetchType });
   void client.invalidateQueries({ queryKey: ['chats', 'unread'] });
 });
 /** Something new in a chat: the lists and the badge are read again, once for a burst of messages. */
@@ -65,6 +92,7 @@ export const useUnreadChats = () =>
     queryFn: () => request(() => api.GET('/v1/chats/unread-count')),
     // The socket signals changes; this only covers a missed one.
     refetchInterval: SELDOM_MS,
+    refetchOnWindowFocus: false,
   });
 
 export const useChat = (chatId: string) =>

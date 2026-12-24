@@ -1,7 +1,6 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { FormScreen } from '@/components/FormScreen';
 import { AppText } from '@/components/ui/AppText';
@@ -10,12 +9,10 @@ import { Notice } from '@/components/ui/Notice';
 import { RowGroup, SwitchRow } from '@/components/ui/rows';
 import { TextField } from '@/components/ui/TextField';
 import { errorKey } from '@/features/auth/errors';
-import { pickPhoto } from '@/features/media/pick-photo';
 import type { Picture } from '@/features/media/upload';
-import { mediaSource } from '@/lib/media';
-import { sayError } from '@/lib/say';
 import { useTheme } from '@/theme/theme';
 import { CategoryChips, SkillField } from './CircleFields';
+import { CoverField } from './CoverField';
 import {
   type CircleWords,
   MAX_DESCRIPTION_WORDS,
@@ -43,7 +40,6 @@ export function EditCircle({ circleId }: { circleId: string }) {
 }
 
 function Form({ circle }: { circle: CircleDetail }) {
-  const { radius } = useTheme();
   const { t } = useTranslation();
   const update = useUpdateCircle(circle.id);
   // What it was when the page opened: a reload in between must not look like a change of mine.
@@ -61,15 +57,6 @@ function Form({ circle }: { circle: CircleDetail }) {
     setDraft((d) => ({ ...d, ...changes }));
     setProblem(null);
   };
-
-  async function chooseCover() {
-    try {
-      const file = await pickPhoto([4, 3]);
-      if (file) setCover(file);
-    } catch (e) {
-      sayError(e);
-    }
-  }
 
   function save() {
     const wrong = descriptionProblem(draft.description);
@@ -89,15 +76,10 @@ function Form({ circle }: { circle: CircleDetail }) {
       footer={<Button label={t('common.save')} loading={update.isPending} onPress={save} />}
     >
       <AppText variant="title">{circle.name}</AppText>
-      <Image
-        source={mediaSource(cover?.uri ?? circle.coverUrl)}
-        style={[styles.cover, { borderRadius: radius.lg }]}
-        contentFit="cover"
-      />
-      <Button
-        variant="secondary"
-        label={t('circles.create.changeCover')}
-        onPress={() => void chooseCover()}
+      <CoverField
+        uri={cover?.uri ?? circle.coverUrl}
+        onChange={setCover}
+        disabled={update.isPending}
       />
       <TextField
         label={t('circles.create.description')}
@@ -133,5 +115,3 @@ function Form({ circle }: { circle: CircleDetail }) {
     </FormScreen>
   );
 }
-
-const styles = StyleSheet.create({ cover: { width: '100%', height: 200 } });

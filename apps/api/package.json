@@ -41,6 +41,9 @@
     "@node-rs/argon2": "^2.2.2",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@tensorflow/tfjs-backend-wasm": "4.22.0",
+    "@tensorflow/tfjs-core": "4.22.0",
+    "@vladmandic/face-api": "1.7.15",
     "compression": "^1.8.2",
     "helmet": "^9.0.0",
     "ioredis": "^6.2.0",
@@ -51,6 +54,7 @@
     "pino-http": "^11.0.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
+    "sharp": "0.35.6",
     "word-list": "4.1.0",
     "ws": "8.23.2",
     "zod": "^4.6.7"

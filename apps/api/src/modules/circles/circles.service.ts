@@ -22,6 +22,7 @@ import {
   type CircleDetail,
   type CircleListQuery,
   type CreateCircleInput,
+  type LedCircle,
   COVER_FOLDER,
   MAX_PENDING_CIRCLES,
   type MyStatus,
@@ -29,6 +30,8 @@ import {
 
 /** Far more circles than anybody is in; it only stops one odd account from slowing its own feed. */
 const MAX_JOINED = 500;
+/** So many circles of one person fit on their profile. */
+const MAX_LED = 10;
 
 /** What a list needs of a circle: one query, with the city. */
 const cardSelect = {
@@ -406,20 +409,53 @@ export class CirclesService {
     return { canRead: member || !circle.requiresApproval, canPost: member };
   }
 
-  /** Do they run, or help run, a live circle? */
-  async adminOf(userId: string): Promise<string | null> {
+  /**
+   * Do they run, or help run, a live circle? Somebody who chose not to be named as the one who
+   * runs a circle is not named here either, except to themselves.
+   */
+  async adminOf(viewerId: string, userId: string): Promise<string | null> {
     const role = await this.prisma.communityMember.findFirst({
       where: {
         userId,
         status: 'ACTIVE',
-        role: { in: ['ADMIN', 'OWNER'] },
         community: { status: 'APPROVED' },
+        OR: [
+          { role: 'ADMIN' },
+          { role: 'OWNER', ...(viewerId === userId ? {} : { community: { showCreator: true } }) },
+        ],
       },
       // The one they have run the longest, so that the name on their profile does not jump around.
       orderBy: { joinedAt: 'asc' },
       select: { community: { select: { name: true } } },
     });
     return role?.community.name ?? null;
+  }
+
+  /** The circles somebody runs, for their profile. Only they see those that wait or hide their name. */
+  async ledBy(viewerId: string, userId: string): Promise<LedCircle[]> {
+    // From their memberships, of which there are few, and not through every circle by size.
+    const rows = await this.prisma.communityMember.findMany({
+      where: {
+        userId,
+        role: 'OWNER',
+        status: 'ACTIVE',
+        community:
+          viewerId === userId
+            ? { status: { in: ['APPROVED', 'PENDING'] } }
+            : { status: 'APPROVED', showCreator: true },
+      },
+      orderBy: [{ community: { memberCount: 'desc' } }, { communityId: 'desc' }],
+      take: MAX_LED,
+      select: {
+        community: { select: { id: true, name: true, coverKey: true, memberCount: true } },
+      },
+    });
+    return Promise.all(
+      rows.map(async ({ community: { coverKey, ...circle } }) => ({
+        ...circle,
+        coverUrl: await this.uploads.url(coverKey),
+      })),
+    );
   }
 
   // ── Shared with the other circle services ───────────────────────────────────────

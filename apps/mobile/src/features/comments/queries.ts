@@ -1,15 +1,11 @@
-import {
-  type QueryClient,
-  useInfiniteQuery,
-  useMutation,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ReportReason } from '@/features/friends/queries';
 import { patchInPages } from '@/features/posts/logic';
 import { patchPost, uploadPostPicture } from '@/features/posts/queries';
 import type { Picture } from '@/features/media/upload';
 import { api, request } from '@/lib/api';
 import { pagedQuery } from '@/lib/paging';
+import { useInfiniteQuery } from '@/lib/query';
 
 /** What a conversation hangs from. */
 export type CommentTarget = { postId: string } | { planId: string };
@@ -121,8 +117,8 @@ export const useCommentsOf = (userId: string, enabled = true) =>
 function refresh(client: QueryClient, target: CommentTarget) {
   void client.invalidateQueries({ queryKey: commentsKey(target) });
   void client.invalidateQueries({ queryKey: ['comments', 'mine'] });
-  if ('planId' in target)
-    void client.invalidateQueries({ queryKey: ['plans', 'detail', target.planId] });
+  // Writing under a plan asks to join it, which every list of plans shows.
+  if ('planId' in target) void client.invalidateQueries({ queryKey: ['plans'] });
 }
 
 export function useAddComment(target: CommentTarget) {

@@ -692,6 +692,17 @@ describe('People', () => {
 
     const all = (await api(viewer).get(`/circles/${circle.id}/members?limit=50`).expect(200)).body;
     expect(all.items[0]).toMatchObject({ role: 'OWNER' });
+    // Only those who run it see who the owner is, when the owner chose not to be named.
+    const ownerNamed = (showCreator: boolean) =>
+      ctx.prisma.community.update({ where: { id: circle.id }, data: { showCreator } });
+    await ownerNamed(false);
+    const roles = async (as: TestUser) =>
+      (await api(as).get(`/circles/${circle.id}/members?limit=50`).expect(200)).body.items.map(
+        (m: { role: string }) => m.role,
+      );
+    expect(await roles(viewer)).not.toContain('OWNER');
+    expect(await roles(owner)).toContain('OWNER');
+    await ownerNamed(true);
 
     // Found by a part of their name; a sign that means something to the database is only a sign.
     const named = async (q: string) =>

@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
@@ -8,12 +8,19 @@ import { useTheme } from '@/theme/theme';
 type Badge = PublicProfile['badges'][number];
 
 const ICONS = {
+  moderator: 'shield-checkmark',
+  community_admin: 'shield-half',
+  ranking: 'trophy',
   verified_host: 'checkmark',
   top_rated_host: 'star',
-  community_admin: 'shield-half',
+  founding_member: 'sparkles',
+  social_starter: 'chatbubbles',
 } as const satisfies Record<Badge, string>;
 
-/** "Verified host", "Top-rated host", "Admin · <circle>": what somebody has earned. */
+/** These stand out from the rest. */
+const GOLDEN: readonly Badge[] = ['ranking', 'top_rated_host', 'founding_member'];
+
+/** "Moderator", "Admin · <circle>", "Top-rated host": what somebody does here or has earned. */
 export function Badges({
   badges,
   adminOf,
@@ -21,31 +28,32 @@ export function Badges({
 }: Pick<PublicProfile, 'badges' | 'adminOf' | 'ranking'>) {
   const { colors, radius } = useTheme();
   const { t } = useTranslation();
-  if (badges.length === 0 && !ranking) return null;
+  if (badges.length === 0) return null;
+  const values = {
+    circle: adminOf ?? '',
+    rank: ranking?.rank ?? '',
+    game: ranking ? t(`games.names.${ranking.type}`) : '',
+  };
   return (
     <View style={styles.row}>
-      {ranking ? (
-        <View
-          style={[styles.badge, { backgroundColor: colors.premiumSoft, borderRadius: radius.md }]}
-        >
-          <Ionicons name="trophy" size={16} color={colors.accentStar} />
-          <AppText variant="bodyStrong" style={styles.label}>
-            {t('badges.ranking', { rank: ranking.rank, game: t(`games.names.${ranking.type}`) })}
-          </AppText>
-        </View>
-      ) : null}
       {badges.map((badge) => (
         <View
           key={badge}
-          style={[styles.badge, { backgroundColor: colors.primarySoft, borderRadius: radius.md }]}
+          style={[
+            styles.badge,
+            {
+              backgroundColor: badge === 'moderator' ? colors.premiumSoft : colors.primarySoft,
+              borderRadius: radius.md,
+            },
+          ]}
         >
           <Ionicons
             name={ICONS[badge]}
             size={16}
-            color={badge === 'top_rated_host' ? colors.accentStar : colors.text}
+            color={GOLDEN.includes(badge) ? colors.accentStar : colors.text}
           />
           <AppText variant="bodyStrong" style={styles.label}>
-            {t(`badges.${badge}`, { circle: adminOf ?? '' })}
+            {t(`badges.${badge}`, values)}
           </AppText>
         </View>
       ))}

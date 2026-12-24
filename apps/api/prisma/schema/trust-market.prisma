@@ -3,11 +3,17 @@
 model FaceVerification {
   id           String       @id @default(uuid(7)) @db.Uuid
   userId       String       @db.Uuid
-  /// Selfie taken in the app, private bucket. Cleared, and the file deleted, once reviewed.
-  selfieKey    String?
+  /// Pictures taken during the check, private bucket. Cleared, and the files deleted, once decided.
+  frameKeys    String[]     @default([])
   /// Photo it was compared against.
   photoId      String?      @db.Uuid
   status       ReviewStatus @default(PENDING)
+  /// Decided by our own server, not by a person.
+  automatic    Boolean      @default(false)
+  /// How unlike the two faces are: 0 the same picture, above 0.6 usually somebody else.
+  distance     Float?
+  /// What went wrong while the pictures were taken; the person can try again at once.
+  problem      FaceCheckProblem?
   reviewedById String?      @db.Uuid
   reason       String?
   createdAt    DateTime     @default(now()) @db.Timestamptz(3)
@@ -19,6 +25,35 @@ model FaceVerification {
   @@index([status, createdAt])
   @@index([userId])
   @@map("face_verifications")
+}
+
+enum FaceCheckProblem {
+  NO_FACE
+  MANY_FACES
+  /// Did not look where the prompts asked.
+  MOVES_MISSED
+}
+
+enum BadgeKind {
+  /// Helps look after the community. Given by an administrator.
+  MODERATOR
+  /// Among the first members who were let in.
+  FOUNDING_MEMBER
+  /// Started a conversation on three plans in one week.
+  SOCIAL_STARTER
+}
+
+/// Earned once and kept. Badges that follow from other numbers are worked out, not stored.
+model UserBadge {
+  userId   String    @db.Uuid
+  kind     BadgeKind
+  earnedAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, kind])
+  @@index([kind])
+  @@map("user_badges")
 }
 
 /// One member's score of another, out of 5. The average, kept on the user, is the "trust score".

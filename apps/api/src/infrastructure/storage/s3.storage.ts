@@ -14,6 +14,10 @@ import type { Env } from '../../config/env.schema.js';
 import { LinkSigner } from './link-signer.js';
 import { ObjectStorage, type StoredObject, type UploadTicket } from './object-storage.js';
 
+const isMissing = (error: unknown) =>
+  error instanceof S3ServiceException &&
+  (error.$metadata.httpStatusCode === 404 || ['NotFound', 'NoSuchKey'].includes(error.name));
+
 /** S3 (AWS) or any S3-compatible store such as MinIO. Credentials come from the standard AWS chain. */
 @Injectable()
 export class S3Storage extends ObjectStorage {
@@ -72,12 +76,19 @@ export class S3Storage extends ObjectStorage {
       );
       return { size: result.ContentLength ?? 0, contentType: result.ContentType };
     } catch (error) {
-      if (
-        error instanceof S3ServiceException &&
-        (error.$metadata.httpStatusCode === 404 || error.name === 'NotFound')
-      ) {
-        return null;
-      }
+      if (isMissing(error)) return null;
+      throw error;
+    }
+  }
+
+  async read(key: string): Promise<Buffer | null> {
+    try {
+      const { Body } = await this.client.send(
+        new GetObjectCommand({ Bucket: this.bucket, Key: key }),
+      );
+      return Body ? Buffer.from(await Body.transformToByteArray()) : null;
+    } catch (error) {
+      if (isMissing(error)) return null;
       throw error;
     }
   }

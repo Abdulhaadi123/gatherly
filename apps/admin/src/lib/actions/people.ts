@@ -15,7 +15,8 @@ export async function userAction(
     | 'warn'
     | 'mute'
     | 'unmute'
-    | 'tier',
+    | 'tier'
+    | 'moderator-badge',
   _prev: FormState,
   data: FormData,
 ): Promise<FormState> {
@@ -50,9 +51,29 @@ export async function userAction(
           ...path,
           body: { tier: Number(text(data, 'tier')) },
         });
+      case 'moderator-badge':
+        return api.POST('/v1/admin/users/{id}/moderator-badge', {
+          ...path,
+          body: { on: text(data, 'on') === 'yes' },
+        });
     }
   });
   return settled(result, ['/users', `/users/${id}`]);
+}
+
+/** Takes the verified tick away. The person reads the reason; a moderator decides their next check. */
+export async function unverifyAction(
+  id: string,
+  _prev: FormState,
+  data: FormData,
+): Promise<FormState> {
+  const result = await attempt((api) =>
+    api.POST('/v1/admin/users/{id}/unverify', {
+      params: { path: { id } },
+      body: { reason: text(data, 'reason') },
+    }),
+  );
+  return settled(result, [`/users/${id}`, '/verification']);
 }
 
 /** For somebody who asked by mail. The address they wrote from is checked by the API: there is no way back. */

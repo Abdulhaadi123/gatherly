@@ -1,13 +1,8 @@
-import {
-  type QueryClient,
-  useInfiniteQuery,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query';
 import { i18n } from '@/i18n';
 import { api, request } from '@/lib/api';
 import { pagedQuery } from '@/lib/paging';
+import { useInfiniteQuery, useQuery } from '@/lib/query';
 
 const PAGE = 20;
 const lang = () => (i18n.language === 'ar' ? ('ar' as const) : ('en' as const));

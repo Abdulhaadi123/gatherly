@@ -21,7 +21,7 @@ export class AdminTrustController {
 
   @AdminRoles('ADMIN', 'MODERATOR')
   @Get('face-checks')
-  @ApiOperation({ summary: 'Selfies to compare with profile photos' })
+  @ApiOperation({ summary: 'Face checks to compare with profile photos' })
   @ZodQuery(adminReviewQuerySchema)
   @ZodResponse(200, adminFaceCheckPageSchema)
   faceChecks(
@@ -42,7 +42,7 @@ export class AdminTrustController {
   @AdminRoles('ADMIN', 'MODERATOR')
   @Post('face-checks/:id/reject')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Turn the selfie down, with a reason the person reads' })
+  @ApiOperation({ summary: 'Turn the check down, with a reason the person reads' })
   @ZodBody(reasonSchema)
   @ZodResponse(200, adminReviewResultSchema)
   rejectFaceCheck(
@@ -51,6 +51,20 @@ export class AdminTrustController {
     @Body({ schema: reasonSchema }) body: z.infer<typeof reasonSchema>,
   ) {
     return this.trust.rejectFaceCheck(actor, id, body.reason);
+  }
+
+  @AdminRoles('ADMIN', 'MODERATOR')
+  @Post('users/:id/unverify')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Take the verified tick away, with a reason the person reads' })
+  @ZodBody(reasonSchema)
+  @ZodResponse(200, adminReviewResultSchema)
+  unverify(
+    @Acting() actor: Actor,
+    @Param('id', { schema: uuid }) id: string,
+    @Body({ schema: reasonSchema }) body: z.infer<typeof reasonSchema>,
+  ) {
+    return this.trust.unverify(actor, id, body.reason);
   }
 
   @AdminRoles('ADMIN')

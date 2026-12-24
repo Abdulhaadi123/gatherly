@@ -1,12 +1,7 @@
-import {
-  type QueryClient,
-  useInfiniteQuery,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, request } from '@/lib/api';
 import { pagedQuery } from '@/lib/paging';
+import { useInfiniteQuery, useQuery } from '@/lib/query';
 import { type Picture, uploadPicture } from '@/features/media/upload';
 import type { ReportReason } from '@/features/friends/queries';
 import { cleanOptions, patchInPages, type PollDraft } from './logic';

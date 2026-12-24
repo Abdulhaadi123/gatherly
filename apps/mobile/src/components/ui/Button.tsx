@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { ActivityIndicator, I18nManager, Pressable, StyleSheet } from 'react-native';
 import { useTheme } from '@/theme/theme';
 import type { ColorTokens } from '@/theme/tokens';

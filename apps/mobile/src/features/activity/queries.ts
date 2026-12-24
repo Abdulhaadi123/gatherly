@@ -1,6 +1,6 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { api, request } from '@/lib/api';
 import { pagedQuery } from '@/lib/paging';
+import { useInfiniteQuery, useQuery } from '@/lib/query';
 
 /** How much I did, and whom I write with most. */
 export const useActivity = () =>

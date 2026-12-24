@@ -70,12 +70,14 @@ describe('DevStorage', () => {
       size: 3,
       contentType: 'image/jpeg',
     });
+    expect(String(await storage.read('users/u1/photos/a.jpg'))).toBe('abc');
     expect(await storage.createDownloadUrl('users/u1/photos/a.jpg')).toBe(
       'http://192.0.2.1:3000/dev-storage/files/users/u1/photos/a.jpg',
     );
 
     await storage.delete('users/u1/photos/a.jpg');
-    expect(storage.read('users/u1/photos/a.jpg')).toBeNull();
+    expect(storage.file('users/u1/photos/a.jpg')).toBeNull();
+    expect(await storage.read('users/u1/photos/a.jpg')).toBeNull();
     expect(await storage.head('users/u1/photos/a.jpg')).toBeNull();
   });
 });

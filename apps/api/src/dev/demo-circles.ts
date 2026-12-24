@@ -74,6 +74,7 @@ export async function seedDemoCircles(
       emailVerifiedAt: new Date(),
       cityId: (await prisma.city.findFirstOrThrow({ where: { name: 'Multan' } })).id,
       settings: { create: {} },
+      badges: { create: [{ kind: 'MODERATOR' }, { kind: 'FOUNDING_MEMBER' }] },
       authIdentities: {
         create: { provider: 'EMAIL', providerUserId: 'host@demo.local', passwordHash },
       },
@@ -92,6 +93,7 @@ export async function seedDemoCircles(
       emailVerifiedAt: new Date(),
       cityId: host.cityId,
       settings: { create: {} },
+      badges: { create: { kind: 'FOUNDING_MEMBER' } },
       authIdentities: {
         create: { provider: 'EMAIL', providerUserId: 'member@demo.local', passwordHash },
       },

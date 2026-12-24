@@ -33,6 +33,8 @@ model VoiceRoom {
   maxParticipants Int      @default(10)
   /// Room name on the media server.
   providerRoom    String   @unique
+  /// When the talk that is going on, or the last one, began. It lasts an hour at most.
+  startedAt       DateTime? @db.Timestamptz(3)
   createdAt       DateTime @default(now()) @db.Timestamptz(3)
 
   community    Community          @relation(fields: [communityId], references: [id], onDelete: Cascade)

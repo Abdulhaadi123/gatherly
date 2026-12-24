@@ -44,7 +44,7 @@ redesign; tables are only used by the API once their phase starts.
 | `payments.prisma`     | payments, ledger_entries, host_payout_accounts, payouts, refund_requests                                                                                                                                                                                         | 3     |
 | `chat.prisma`         | conversations, conversation_members, messages, message_reactions                                                                                                                                                                                                 | 4     |
 | `meet.prisma`         | meet_swipes, matches, profile_views, meet_boosts, subscriptions                                                                                                                                                                                                  | 5     |
-| `trust-market.prisma` | face_verifications, trust_ratings, appeals, thrift_listings                                                                                                                                                                                                      | 6, 8  |
+| `trust-market.prisma` | face_verifications, trust_ratings, user_badges, appeals, thrift_listings                                                                                                                                                                                         | 6, 8  |
 | `games.prisma`        | voice_rooms, voice_participants, game_sessions, game_players, game_stats                                                                                                                                                                                         | 7     |
 | `growth-admin.prisma` | city_recaps, promos, campaigns, sponsors, referrals, app_settings, admin_users, admin_audit_logs                                                                                                                                                                 | 1, 8  |
 
@@ -101,6 +101,8 @@ Without Docker, `pnpm test:e2e` still verifies all migrations on PGlite. What ea
   every page once and prints what each cost: run it after adding a list. Migration 0027 came out of the first run.
 - Deleting a row makes Postgres look for whatever points at it. A foreign key to a table whose rows get deleted therefore
   needs an index; a test in `migrations.e2e-spec.ts` fails without one. Tables that are never deleted from are listed there.
+- `voice_rooms.startedAt` is when the talk of now began, null while nobody is in. `user_photos.smallKey` is the small copy for lists,
+  null for photos from before migration 0039: lists fall back to the photo itself.
 - What 100,000 members showed is in migration 0033: indexes for the comments of a post and for the most liked posts, eight
   that nothing used are gone. An index that is never read still costs a write for every row: `load:profile` lists them at
   the end.
@@ -119,5 +121,5 @@ Without Docker, `pnpm test:e2e` still verifies all migrations on PGlite. What ea
 | Used-up sessions                                  | Until they expire                                                 |
 | Email codes                                       | 2 days                                                            |
 | Notifications                                     | 90 days                                                           |
-| Selfies for the face check                        | Until somebody decided                                            |
+| Pictures of a face check                          | Until it is decided: seconds, or until somebody looked            |
 | Payments, ledger, audit log                       | For good                                                          |

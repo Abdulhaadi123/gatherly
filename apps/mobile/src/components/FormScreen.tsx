@@ -1,5 +1,12 @@
-import { type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { type ReactNode, type Ref } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  type ScrollViewInstance,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/theme/theme';
 import { ScreenHeader } from './ui/ScreenHeader';
@@ -7,22 +14,27 @@ import { ScreenHeader } from './ui/ScreenHeader';
 interface FormScreenProps {
   title?: string;
   hideBack?: boolean;
+  /** The back arrow without its circle. */
+  bareBack?: boolean;
   headerRight?: ReactNode;
   /** Overrides the back arrow (e.g. to ask about unsaved changes). */
   onBack?: () => void;
   children: ReactNode;
   /** Pinned below the form (primary button). */
   footer?: ReactNode;
+  scrollRef?: Ref<ScrollViewInstance>;
 }
 
 /** Screen for forms: header, scrolling fields that lift above the keyboard, optional pinned footer. */
 export function FormScreen({
   title = '',
   hideBack,
+  bareBack,
   headerRight,
   onBack,
   children,
   footer,
+  scrollRef,
 }: FormScreenProps) {
   const { colors, layout } = useTheme();
   const insets = useSafeAreaInsets();
@@ -33,10 +45,21 @@ export function FormScreen({
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       {title || !hideBack ? (
-        <ScreenHeader title={title} hideBack={hideBack} right={headerRight} onBack={onBack} />
+        <ScreenHeader
+          title={title}
+          hideBack={hideBack}
+          bare={bareBack}
+          right={headerRight}
+          onBack={onBack}
+        />
       ) : null}
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingHorizontal: layout.screenPadding }]}
+        ref={scrollRef}
+        contentContainerStyle={[
+          styles.content,
+          { paddingHorizontal: layout.screenPadding },
+          footer ? null : { paddingBottom: insets.bottom + 32 },
+        ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >

@@ -17,6 +17,11 @@ import {
   ObjectStorage,
   type UploadTicket,
 } from '../../infrastructure/storage/object-storage.js';
+import {
+  SMALL_PICTURE_TYPE,
+  smallKeyOf,
+  smallPicture,
+} from '../../infrastructure/storage/small-picture.js';
 import { ProfileService } from './profile.service.js';
 import type { MeDto } from './profile.schemas.js';
 
@@ -39,12 +44,12 @@ export class PhotosService {
   }
 
   /** The photo shown first, and whether a moderator has let it through. */
-  async mainPhoto(userId: string): Promise<{ id: string; approved: boolean } | null> {
+  async mainPhoto(userId: string): Promise<{ id: string; key: string; approved: boolean } | null> {
     const photo = await this.prisma.userPhoto.findFirst({
       where: { userId, isMain: true },
-      select: { id: true, status: true },
+      select: { id: true, key: true, status: true },
     });
-    return photo ? { id: photo.id, approved: photo.status === 'APPROVED' } : null;
+    return photo ? { id: photo.id, key: photo.key, approved: photo.status === 'APPROVED' } : null;
   }
 
   /** Step 1: a signed, single-use upload slot. The phone sends the picture straight to storage. */
@@ -94,12 +99,9 @@ export class PhotosService {
       object.size > this.maxBytes ||
       !ALLOWED_IMAGE_TYPES.includes(object.contentType as AllowedImageType)
     ) {
-      await this.storage.delete(key);
-      throw new BadRequestException({
-        code: 'invalid_photo',
-        message: 'Use a JPEG, PNG or WebP image within the size limit.',
-      });
+      return this.refuse(key);
     }
+    const smallKey = await this.makeSmall(key);
 
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
@@ -126,6 +128,7 @@ export class PhotosService {
             data: {
               userId,
               key,
+              smallKey,
               position,
               isMain: !taken.some((t) => t.isMain),
               // Before the profile is approved a human reviews everything together; afterwards photos go live.
@@ -140,6 +143,26 @@ export class PhotosService {
     }
     await this.profile.recomputeCompletion(userId);
     return this.profile.getMe(userId);
+  }
+
+  /** What came in is not a picture we can use. */
+  private async refuse(key: string): Promise<never> {
+    await this.storage.delete(key);
+    throw new BadRequestException({
+      code: 'invalid_photo',
+      message: 'Use a JPEG, PNG or WebP image within the size limit.',
+    });
+  }
+
+  /** Lists show a photo many times and as large as a thumb: they get a copy of that size. */
+  private async makeSmall(key: string): Promise<string | null> {
+    const photo = await this.storage.read(key);
+    if (!photo) return null;
+    const small = await smallPicture(photo);
+    if (!small) return this.refuse(key);
+    const smallKey = smallKeyOf(key);
+    await this.storage.put(smallKey, small, SMALL_PICTURE_TYPE);
+    return smallKey;
   }
 
   /** Makes a photo the main one. Changing the main photo removes the verified tick (face check is redone). */
@@ -189,11 +212,11 @@ export class PhotosService {
       }
     });
     // File cleanup is best effort: an orphaned object costs pennies, a failed request costs a user.
-    this.storage
-      .delete(photo.key)
-      .catch((error: unknown) =>
-        this.logger.warn(`Could not delete ${photo.key}: ${String(error)}`),
-      );
+    for (const key of [photo.key, photo.smallKey])
+      if (key)
+        this.storage
+          .delete(key)
+          .catch((error: unknown) => this.logger.warn(`Could not delete ${key}: ${String(error)}`));
 
     await this.profile.recomputeCompletion(userId);
     return this.profile.getMe(userId);

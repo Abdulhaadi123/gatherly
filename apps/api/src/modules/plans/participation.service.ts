@@ -6,10 +6,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { CursorQuery } from '../../common/pagination/pagination.js';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { UserSummaryService } from '../directory/user-summary.service.js';
 import { ReportsService } from '../friends/reports.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { PlanProgressService } from './plan-progress.service.js';
 import { PlanReplyMailService } from './plan-reply-mail.service.js';
 import { PlansService } from './plans.service.js';
 import type { MyPlanStatus } from './plans.schemas.js';
@@ -30,6 +32,7 @@ export class ParticipationService {
     private readonly reports: ReportsService,
     private readonly notifications: NotificationsService,
     private readonly replyMail: PlanReplyMailService,
+    private readonly progress: PlanProgressService,
   ) {}
 
   /** Ask to join. Idempotent: asking again reports where the request stands. */
@@ -39,13 +42,7 @@ export class ParticipationService {
     if (plan.status !== 'ACTIVE' || plan.expiresAt.getTime() <= Date.now())
       throw new ConflictException({ code: 'plan_over', message: 'This plan is over.' });
 
-    const created = plan.closedAt
-      ? { count: 0 }
-      : await this.prisma.planParticipant.createMany({
-          data: [{ planId, userId }],
-          skipDuplicates: true,
-        });
-    if (created.count === 0) {
+    if (plan.closedAt || !(await this.ask(userId, planId))) {
       const mine = await this.prisma.planParticipant.findUnique({
         where: { planId_userId: { planId, userId } },
         select: { status: true },
@@ -78,7 +75,24 @@ export class ParticipationService {
       plan: plan.title,
       person: displayName,
     });
+    await this.progress.countSafely(userId);
     return { myStatus: 'requested' };
+  }
+
+  /**
+   * Puts them in line for the author's answer. False when they already are, or were answered: a "no"
+   * stays a no. Whoever calls this has checked that the plan is open and tells the author.
+   */
+  async ask(
+    userId: string,
+    planId: string,
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<boolean> {
+    const added = await db.planParticipant.createMany({
+      data: [{ planId, userId }],
+      skipDuplicates: true,
+    });
+    return added.count === 1;
   }
 
   /** Swipe past a plan: the deck does not offer it again. Idempotent. */

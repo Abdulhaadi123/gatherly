@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQueryClient } from '@tanstack/react-query';
 import { router, type Href } from 'expo-router';
 import {
@@ -21,14 +21,16 @@ import { LikesCard } from '@/features/meet/LikesCard';
 import { useMeetStatus } from '@/features/meet/queries';
 import {
   type NotificationItem,
-  type NotificationTag,
-  tagOfNotification,
-  toneOfNotification,
   useMarkRead,
   useNotifications,
   useUnreadCount,
 } from '@/features/notifications/queries';
 import { routeFromNotification } from '@/features/notifications/routes';
+import {
+  type NotificationTag,
+  tagOfNotification,
+  toneOfNotification,
+} from '@/features/notifications/tags';
 import { useAge } from '@/features/posts/parts';
 import { useMe, useMyPhoto } from '@/features/profile/queries';
 import { flattenPages } from '@/lib/paging';
@@ -44,6 +46,7 @@ const ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   meet_match: 'heart-circle-outline',
   meet_like: 'heart-outline',
   photo_verified: 'shield-checkmark-outline',
+  badge_social_starter: 'ribbon-outline',
   photo_verification_rejected: 'shield-outline',
   account_warning: 'warning-outline',
   account_muted: 'volume-mute-outline',

@@ -70,11 +70,11 @@ export class AccountService {
 
     const photos = await this.prisma.userPhoto.findMany({
       where: { userId },
-      select: { key: true },
+      select: { key: true, smallKey: true },
     });
-    const selfies = await this.prisma.faceVerification.findMany({
-      where: { userId, selfieKey: { not: null } },
-      select: { selfieKey: true },
+    const checks = await this.prisma.faceVerification.findMany({
+      where: { userId, frameKeys: { isEmpty: false } },
+      select: { frameKeys: true },
     });
     const listings = await this.prisma.thriftListing.findMany({
       where: { sellerId: userId },
@@ -162,8 +162,8 @@ export class AccountService {
     await this.states.invalidate(userId);
     // Files last, and best effort: a leftover object is harmless, a failed deletion request is not.
     const files = [
-      ...photos.map((p) => p.key),
-      ...selfies.flatMap((s) => s.selfieKey ?? []),
+      ...photos.flatMap((p) => (p.smallKey ? [p.key, p.smallKey] : [p.key])),
+      ...checks.flatMap((c) => c.frameKeys),
       ...listings.map((l) => l.photoKey),
     ];
     await Promise.all(

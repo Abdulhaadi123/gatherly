@@ -7,6 +7,7 @@ import {
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { ObjectStorage } from '../../infrastructure/storage/object-storage.js';
 import { UserStateService } from '../auth/user-state.service.js';
+import { BadgesService } from '../badges/badges.service.js';
 import { LoungeService } from '../lounge/lounge.service.js';
 import { ReferralsService } from '../referrals/referrals.service.js';
 import { computeCompletion } from './profile-completion.js';
@@ -21,6 +22,7 @@ export class ProfileService {
     private readonly states: UserStateService,
     private readonly referrals: ReferralsService,
     private readonly lounge: LoungeService,
+    private readonly badges: BadgesService,
   ) {}
 
   async getMe(userId: string): Promise<MeDto> {
@@ -82,6 +84,7 @@ export class ProfileService {
         where: { userId, status: 'PENDING' },
         data: { status: 'APPROVED' },
       });
+      await this.badges.welcome(userId, tx);
     });
     await this.states.invalidate(userId);
     await this.lounge.settle(userId);

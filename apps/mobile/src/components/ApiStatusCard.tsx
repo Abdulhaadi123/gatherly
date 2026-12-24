@@ -1,8 +1,8 @@
 import { unwrap } from '@gatherly/api-client';
-import { useQuery } from '@tanstack/react-query';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { publicApi } from '@/lib/public-api';
+import { useQuery } from '@/lib/query';
 import { AppText } from './ui/AppText';
 import { Button } from './ui/Button';
 import { Card } from './ui/Card';

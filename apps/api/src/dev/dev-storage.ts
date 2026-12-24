@@ -46,10 +46,10 @@ export class DevStorage extends MemoryStorage {
 
   save(key: string, file: StoredFile): void {
     this.files.set(key, file);
-    this.simulateUpload(key, file.bytes.length, file.contentType);
+    this.simulateUpload(key, file.bytes.length, file.contentType, file.bytes);
   }
 
-  read(key: string): StoredFile | null {
+  file(key: string): StoredFile | null {
     return this.files.get(key) ?? null;
   }
 }
@@ -160,7 +160,7 @@ export function registerDevStorageRoutes(server: ExpressLike, storage: DevStorag
 
   server.get(/^\/dev-storage\/files\/(.+)$/, (req, res) => {
     const key = decodeURIComponent(req.params[0] ?? '');
-    const file = storage.read(key);
+    const file = storage.file(key);
     if (!file) return res.status(404).end('Not found');
     res.setHeader('Content-Type', file.contentType);
     res.setHeader('Cache-Control', 'private, max-age=60');

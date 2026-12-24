@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
 import { api, request } from '@/lib/api';
+import { useQuery } from '@/lib/query';
 
 const fetchRecap = () => request(() => api.GET('/v1/recaps/latest'));
 export type Recap = NonNullable<Awaited<ReturnType<typeof fetchRecap>>['recap']>;

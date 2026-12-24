@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { BadgesService } from '../src/modules/badges/badges.service.js';
+import { FaceReader } from '../src/infrastructure/faces/face-reader.js';
 import { seedReferenceData } from '../src/seed/seed.js';
 import { type TestAdmin, type TestUser, activeUser, createAdmin } from './support/helpers.js';
 import { type TestContext, createTestContext } from './support/test-app.js';
@@ -159,38 +161,70 @@ describe('badges', () => {
         cityId,
         createdById: star.id,
         members: { create: { userId: star.id, role: 'OWNER', status: 'ACTIVE' } },
+        memberCount: 1,
       },
     });
 
     // "Verified host" needs the verified photo too.
-    expect((await profile(looker, star)).badges).toEqual(['top_rated_host', 'community_admin']);
+    expect((await profile(looker, star)).badges).toEqual(['community_admin', 'top_rated_host']);
     // The admin badge says which circle.
-    expect((await profile(looker, star)).adminOf).toMatch(/^Walkers /);
+    const shown = await profile(looker, star);
+    expect(shown.adminOf).toMatch(/^Walkers /);
+    expect(shown.leads).toMatchObject([{ name: shown.adminOf, memberCount: 1 }]);
+    // Who chose not to be named as the one who runs it, is not named by a badge either.
+    const walkers = { where: { createdById: star.id } };
+    await ctx.prisma.community.updateMany({ ...walkers, data: { showCreator: false } });
+    expect(await profile(looker, star)).toMatchObject({
+      badges: ['top_rated_host'],
+      adminOf: null,
+      leads: [],
+    });
+    expect((await profile(star, star)).leads).toHaveLength(1);
+    await ctx.prisma.community.updateMany({ ...walkers, data: { showCreator: true } });
     await ctx.prisma.user.update({ where: { id: star.id }, data: { isPhotoVerified: true } });
     expect((await profile(looker, star)).badges).toEqual([
+      'community_admin',
       'verified_host',
       'top_rated_host',
-      'community_admin',
     ]);
   });
-});
 
-async function selfie(user: TestUser): Promise<string> {
-  const ticket = (
-    await api(user)
-      .post('/me/face-check/upload-url', { contentType: 'image/jpeg', sizeBytes: 200_000 })
-      .expect(201)
-  ).body;
-  ctx.storage.simulateUpload(ticket.key, 200_000, 'image/jpeg');
-  return ticket.key;
-}
-const sendSelfie = async (user: TestUser, key?: string) =>
-  api(user).post('/me/face-check', { key: key ?? (await selfie(user)) });
-const checkOf = async (user: TestUser) => (await api(user).get('/me/face-check').expect(200)).body;
-const queued = async (user: TestUser) =>
-  (await back.get('/face-checks').expect(200)).body.items.find(
-    (c: { user: { id: string } }) => c.user.id === user.id,
-  );
+  it('the first people let in are founding members, up to the limit', async () => {
+    const waiting = await Promise.all(
+      ['First', 'Second', 'Third'].map(async (name) => {
+        const user = await person(name);
+        await ctx.prisma.user.update({
+          where: { id: user.id },
+          data: { status: 'PENDING_APPROVAL', onboardingCompletedAt: new Date() },
+        });
+        return user;
+      }),
+    );
+    const badges = ctx.app.get(BadgesService);
+    vi.spyOn(badges, 'founders', 'get').mockReturnValue(2);
+    // At the same moment, by two moderators: still only two places.
+    await Promise.all(waiting.map((u) => back.post(`/users/${u.id}/approve`).expect(200)));
+    vi.restoreAllMocks();
+    const kinds = await Promise.all(waiting.map((u) => badges.of(u.id)));
+    expect(kinds.flat()).toEqual(['FOUNDING_MEMBER', 'FOUNDING_MEMBER']);
+  });
+
+  it('an administrator gives and takes the moderator badge, and it comes first', async () => {
+    const helper = await person('Helper');
+    const looker = await person('Watcher');
+    await ctx.prisma.userBadge.create({ data: { userId: helper.id, kind: 'FOUNDING_MEMBER' } });
+    await back.post(`/users/${helper.id}/moderator-badge`, { on: true }).expect(200);
+    await back.post(`/users/${helper.id}/moderator-badge`, { on: true }).expect(200);
+    expect((await profile(looker, helper)).badges).toEqual(['moderator', 'founding_member']);
+    expect((await back.get(`/users/${helper.id}`).expect(200)).body.badges.toSorted()).toEqual([
+      'FOUNDING_MEMBER',
+      'MODERATOR',
+    ]);
+    await back.post(`/users/${helper.id}/moderator-badge`, { on: false }).expect(200);
+    expect((await profile(looker, helper)).badges).toEqual(['founding_member']);
+    expect((await api(helper).post(`/admin/users/${helper.id}/moderator-badge`)).status).toBe(401);
+  });
+});
 
 describe('a host who has been reviewed', () => {
   it('shows the score from their events and cannot be scored from the profile', async () => {
@@ -214,74 +248,205 @@ describe('a host who has been reviewed', () => {
   });
 });
 
+type Face = { descriptor: number[]; turn: number; size: number };
+/** `who` stands for somebody's looks: the same number is the same person. */
+const face = (who: number, turn = 0): Face => ({ descriptor: [who], turn, size: 0.4 });
+const TURN = { front: 0, left: 0.3, right: -0.3 };
+
+/** Puts `faces` in a stored picture. */
+const picture = (key: string, faces: Face[]) =>
+  ctx.storage.simulateUpload(key, 200_000, 'image/jpeg', Buffer.from(JSON.stringify(faces)));
+
+const begin = async (user: TestUser) =>
+  (await api(user).post('/me/face-check/start').expect(201)).body as {
+    id: string;
+    moves: Array<keyof typeof TURN>;
+    uploads: Array<{ key: string }>;
+  };
+
+/** Follows the prompts, as a person who looks like `who`, and sends the pictures. */
+async function check(user: TestUser, who: number | ((turn: number) => Face[])) {
+  const started = await begin(user);
+  started.moves.forEach((move, at) =>
+    picture(
+      started.uploads[at]!.key,
+      typeof who === 'number' ? [face(who, TURN[move])] : who(TURN[move]),
+    ),
+  );
+  const keys = started.uploads.map((u) => u.key);
+  const sent = await api(user).post('/me/face-check', { id: started.id });
+  return { ...started, keys, sent };
+}
+
+const checkOf = async (user: TestUser) => (await api(user).get('/me/face-check').expect(200)).body;
+/** What came out once our server has compared the pictures. */
+async function outcome(user: TestUser) {
+  await expect.poll(async () => (await checkOf(user)).status).not.toBe('checking');
+  return checkOf(user);
+}
+const queued = async (user: TestUser) =>
+  (await back.get('/face-checks?limit=50').expect(200)).body.items.find(
+    (c: { user: { id: string } }) => c.user.id === user.id,
+  );
+
+/** Somebody with a main photo of themselves (they look like 1). */
+async function pictured(name: string): Promise<TestUser> {
+  const user = await person(name);
+  const main = await ctx.prisma.userPhoto.findFirstOrThrow({ where: { userId: user.id } });
+  picture(main.key, [face(1)]);
+  return user;
+}
+
 describe('face check', () => {
-  it('goes to a moderator, gives the tick and throws the selfie away', async () => {
-    const me = await person('Selfie');
-    expect(await checkOf(me)).toEqual({ status: 'none', reason: null, submittedAt: null });
-    const key = await selfie(me);
-    expect((await sendSelfie(me, key).then((r) => r.body)).status).toBe('pending');
-    expect((await sendSelfie(me)).body.error.code).toBe('check_pending');
-
-    const check = await queued(me);
-    expect(check).toMatchObject({ photoChanged: false, selfieUrl: expect.any(String) });
-    await back.post(`/face-checks/${check.id}/approve`).expect(200);
-
-    expect((await checkOf(me)).status).toBe('approved');
+  it('gives the tick by itself to the person in the photo, and throws the pictures away', async () => {
+    const me = await pictured('Myself');
+    expect(await checkOf(me)).toEqual({
+      status: 'none',
+      reason: null,
+      problem: null,
+      submittedAt: null,
+    });
+    const { keys, moves, sent } = await check(me, 1.1);
+    expect(moves).toHaveLength(5);
+    expect(sent.status).toBe(201);
+    expect((await outcome(me)).status).toBe('approved');
     expect((await api(me).get('/me').expect(200)).body.isPhotoVerified).toBe(true);
-    expect(ctx.storage.has(key)).toBe(false);
+    expect(keys.some((key) => ctx.storage.has(key))).toBe(false);
     expect(await noteTypes(me)).toContain('photo_verified');
-    expect((await sendSelfie(me)).body.error.code).toBe('photo_already_verified');
-    await back.post(`/face-checks/${check.id}/approve`).expect(409);
+    const row = await ctx.prisma.faceVerification.findFirstOrThrow({ where: { userId: me.id } });
+    expect(row).toMatchObject({ status: 'APPROVED', automatic: true, reviewedById: null });
+    expect(row.distance).toBeCloseTo(0.1);
+    expect((await api(me).post('/me/face-check/start')).body.error.code).toBe(
+      'photo_already_verified',
+    );
+  });
+
+  it('says what to do better, without a person and without a notification', async () => {
+    const me = await pictured('Unlucky');
+    await check(me, () => []);
+    expect(await outcome(me)).toMatchObject({ status: 'rejected', problem: 'NO_FACE' });
+    await check(me, (turn) => [face(1, turn), face(2)]);
+    expect(await outcome(me)).toMatchObject({ status: 'rejected', problem: 'MANY_FACES' });
+    const { keys } = await check(me, () => [face(1)]);
+    expect(await outcome(me)).toMatchObject({ status: 'rejected', problem: 'MOVES_MISSED' });
+    expect(keys.some((key) => ctx.storage.has(key))).toBe(false);
+    expect(await noteTypes(me)).not.toContain('photo_verification_rejected');
+
+    await check(me, 1);
+    expect((await outcome(me)).status).toBe('approved');
+  });
+
+  it('asks a person when the faces differ, who can still say yes', async () => {
+    const me = await pictured('New Haircut');
+    const { keys } = await check(me, 1.7);
+    expect((await outcome(me)).status).toBe('pending');
+    expect((await api(me).post('/me/face-check/start')).body.error.code).toBe('check_pending');
+
+    const waiting = await queued(me);
+    expect(waiting).toMatchObject({ photoChanged: false, automatic: false });
+    expect(waiting.frameUrls).toHaveLength(5);
+    expect(waiting.distance).toBeCloseTo(0.7);
+    await back.post(`/face-checks/${waiting.id}/approve`).expect(200);
+    expect((await checkOf(me)).status).toBe('approved');
+    expect(keys.some((key) => ctx.storage.has(key))).toBe(false);
+    await back.post(`/face-checks/${waiting.id}/approve`).expect(409);
+  });
+
+  it('can be sent once, in time, and only with every picture', async () => {
+    const me = await pictured('Hasty');
+    const started = await begin(me);
+    expect((await api(me).post('/me/face-check', { id: started.id })).body.error.code).toBe(
+      'photo_not_uploaded',
+    );
+    expect((await api(me).post('/me/face-check', { id: started.id })).body.error.code).toBe(
+      'face_check_expired',
+    );
+    const other = await pictured('Somebody');
+    const theirs = await begin(other);
+    expect((await api(me).post('/me/face-check', { id: theirs.id })).status).toBe(409);
+  });
+
+  it('five a day', async () => {
+    const me = await pictured('Keen');
+    for (let at = 0; at < 5; at++) {
+      await check(me, () => []);
+      await outcome(me);
+    }
+    await api(me).post('/me/face-check/start').expect(429);
   });
 
   it('loses the tick when the main photo changes', async () => {
-    const me = await person('Changer');
+    const me = await pictured('Changer');
     const second = await addPhoto(me, false);
-    await sendSelfie(me).then((r) => expect(r.status).toBe(201));
-    await back.post(`/face-checks/${(await queued(me)).id}/approve`).expect(200);
+    await check(me, 1);
+    expect((await outcome(me)).status).toBe('approved');
 
     await makeMain(me, second);
     expect((await api(me).get('/me').expect(200)).body.isPhotoVerified).toBe(false);
     expect((await checkOf(me)).status).toBe('none');
   });
 
-  it('will not verify a photo that was swapped while the selfie waited', async () => {
-    const me = await person('Swapper');
+  it('will not verify a photo that was swapped while the check waited', async () => {
+    const me = await pictured('Swapper');
     const second = await addPhoto(me, false);
-    const key = await selfie(me);
-    await sendSelfie(me, key).then((r) => expect(r.status).toBe(201));
+    const { keys } = await check(me, 2);
+    await outcome(me);
     await makeMain(me, second);
 
-    const check = await queued(me);
-    expect(check.photoChanged).toBe(true);
-    const res = await back.post(`/face-checks/${check.id}/approve`).expect(409);
+    const waiting = await queued(me);
+    expect(waiting.photoChanged).toBe(true);
+    const res = await back.post(`/face-checks/${waiting.id}/approve`).expect(409);
     expect(res.body.error.code).toBe('photo_changed');
     expect((await api(me).get('/me').expect(200)).body.isPhotoVerified).toBe(false);
-    expect(ctx.storage.has(key)).toBe(false);
+    expect(keys.some((key) => ctx.storage.has(key))).toBe(false);
   });
 
   it('can be turned down with a reason, and needs a photo to begin with', async () => {
-    const me = await person('Blurry');
-    await sendSelfie(me).then((r) => expect(r.status).toBe(201));
-    const check = await queued(me);
+    const me = await pictured('Blurry');
+    await check(me, 2);
+    await outcome(me);
     await back
-      .post(`/face-checks/${check.id}/reject`, { reason: 'The selfie is too dark.' })
+      .post(`/face-checks/${(await queued(me)).id}/reject`, { reason: 'That is not you.' })
       .expect(200);
-    expect(await checkOf(me)).toMatchObject({
-      status: 'rejected',
-      reason: 'The selfie is too dark.',
-    });
+    expect(await checkOf(me)).toMatchObject({ status: 'rejected', reason: 'That is not you.' });
     expect(await noteTypes(me)).toContain('photo_verification_rejected');
 
+    // Our server does not overrule a person, however alike the next pictures are.
+    await check(me, 1);
+    expect((await checkOf(me)).status).toBe('pending');
+    await back.post(`/face-checks/${(await queued(me)).id}/approve`).expect(200);
+    expect((await checkOf(me)).status).toBe('approved');
+
     const faceless = await person('Faceless', { photo: false });
-    expect((await sendSelfie(faceless)).body.error.code).toBe('no_main_photo');
+    expect((await api(faceless).post('/me/face-check/start')).body.error.code).toBe(
+      'no_main_photo',
+    );
   });
 
-  it('refuses a file that is not mine', async () => {
-    const me = await person('Honest');
-    const other = await person('Other');
-    const theirs = await selfie(other);
-    expect((await sendSelfie(me, theirs)).status).toBe(400);
+  it('can have its tick taken away by a person, who then decides the next one', async () => {
+    const me = await pictured('Lookalike');
+    await check(me, 1);
+    expect((await outcome(me)).status).toBe('approved');
+
+    const reason = 'This is a photo of somebody else.';
+    await back.post(`/users/${me.id}/unverify`, { reason }).expect(200);
+    expect((await api(me).get('/me').expect(200)).body.isPhotoVerified).toBe(false);
+    expect(await checkOf(me)).toMatchObject({ status: 'rejected', reason });
+    expect(await noteTypes(me)).toContain('photo_verification_rejected');
+    const again = await back.post(`/users/${me.id}/unverify`, { reason }).expect(409);
+    expect(again.body.error.code).toBe('not_verified');
+
+    await check(me, 1);
+    expect((await checkOf(me)).status).toBe('pending');
+  });
+
+  it('goes to a person when the pictures cannot be read', async () => {
+    const me = await pictured('Unreadable');
+    const read = vi.spyOn(ctx.app.get(FaceReader), 'read').mockRejectedValue(new Error('stuck'));
+    await check(me, 1);
+    expect((await outcome(me)).status).toBe('pending');
+    read.mockRestore();
+    expect((await queued(me)).frameUrls).toHaveLength(5);
   });
 });
 
@@ -392,15 +557,15 @@ describe('appeals', () => {
 });
 
 describe('deleting an account', () => {
-  it('takes the selfie and the scores about them away', async () => {
-    const me = await person('Leaving');
+  it('takes the face check and the scores about them away', async () => {
+    const me = await pictured('Leaving');
     const friend = await person('Staying');
     await score(friend, me, 5).expect(200);
-    const key = await selfie(me);
-    await sendSelfie(me, key).then((r) => expect(r.status).toBe(201));
+    const { keys } = await check(me, 2);
+    await outcome(me);
 
     await api(me).post('/me/delete-account', { password: me.password }).expect(204);
-    expect(ctx.storage.has(key)).toBe(false);
+    expect(keys.some((key) => ctx.storage.has(key))).toBe(false);
     expect(await ctx.prisma.faceVerification.count({ where: { userId: me.id } })).toBe(0);
     expect(await ctx.prisma.trustRating.count({ where: { rateeId: me.id } })).toBe(0);
   });

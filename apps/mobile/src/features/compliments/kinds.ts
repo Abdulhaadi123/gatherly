@@ -1,4 +1,4 @@
-import type { Ionicons } from '@expo/vector-icons';
+import type Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComplimentKind } from './queries';
 
 /** Every compliment there is, in the order they are offered. */

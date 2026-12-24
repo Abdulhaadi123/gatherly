@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { type Href, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { useOpenChat } from '@/features/chat/queries';
+import { LeaderStory, LedCircles } from '@/features/circles/LedCircles';
 import { RelationshipAction } from '@/features/friends/components';
 import { MemberMenu } from '@/features/friends/MemberMenu';
 import { usePublicProfile } from '@/features/friends/queries';
@@ -99,6 +100,7 @@ export default function PublicProfileScreen() {
             <>
               <Badges badges={data.badges} adminOf={data.adminOf} ranking={data.ranking} />
               <TrustCard userId={data.id} trust={data.trust} />
+              <LeaderStory name={data.displayName} circles={data.leads} />
 
               {data.bio ? <AboutCard text={data.bio} detail={work || undefined} /> : null}
               <ChipSection tone="skill" title={t('profile.canTeach')} items={data.teach} />
@@ -124,6 +126,7 @@ export default function PublicProfileScreen() {
                 ageRange={data.ageRange}
                 memberSince={data.memberSince}
               />
+              <LedCircles circles={data.leads} />
             </>
           ) : null}
 

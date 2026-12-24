@@ -1,7 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
-import { requestCameraPermissionsAsync } from 'expo-image-picker';
-import { router } from 'expo-router';
+import { type Href, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,14 +9,14 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Notice } from '@/components/ui/Notice';
-import { errorKey } from '@/features/auth/errors';
 import { signOut } from '@/features/auth/queries';
-import { pickPhoto } from '@/features/media/pick-photo';
 import { useMe } from '@/features/profile/queries';
-import { useFaceCheck, useSendSelfie } from '@/features/trust/queries';
+import { useFaceCheck } from '@/features/trust/queries';
 import { mediaSource } from '@/lib/media';
 import { SUPPORT_EMAIL, writeToSupport } from '@/lib/support';
 import { useTheme } from '@/theme/theme';
+
+const leave = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)'));
 
 /**
  * "Verify my photo": my main photo, a face check with the front camera, and the account options a
@@ -30,39 +29,23 @@ export default function VerifyScreen() {
   const queryClient = useQueryClient();
   const me = useMe().data;
   const check = useFaceCheck();
-  const send = useSendSelfie();
   const [more, setMore] = useState(false);
   const [showStatus, setShowStatus] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const state = check.data?.status;
   const main = me?.photos.find((p) => p.isMain) ?? me?.photos[0];
 
-  // A moderator may have decided since the profile was last read.
+  // It may have been decided since the profile was last read.
   useEffect(() => {
     if (state === 'approved') void queryClient.invalidateQueries({ queryKey: ['me'] });
   }, [state, queryClient]);
 
-  async function start() {
-    setError(null);
-    try {
-      if (!(await requestCameraPermissionsAsync()).granted)
-        return setError('faceCheck.cameraDenied');
-      const selfie = await pickPhoto(null, 'selfie');
-      if (selfie) await send.mutateAsync(selfie);
-    } catch (e) {
-      setError(errorKey(e));
-    }
-  }
-
   const statusLine =
-    state === 'pending'
-      ? t('faceCheck.pending')
-      : state === 'approved'
-        ? t('faceCheck.approved')
-        : state === 'rejected'
-          ? t('faceCheck.rejected', { reason: check.data?.reason ?? '' })
-          : t('faceCheck.none');
+    state === 'rejected'
+      ? check.data?.problem
+        ? t(`faceCheck.problems.${check.data.problem}`)
+        : t('faceCheck.rejected', { reason: check.data?.reason ?? '' })
+      : t(`faceCheck.${state ?? 'none'}`);
 
   const link = (label: string, onPress: () => void, color: 'primary' | 'textSecondary') => (
     <Pressable
@@ -91,7 +74,7 @@ export default function VerifyScreen() {
         <AppText variant="heading" color="primary">
           {t('app.name')}
         </AppText>
-        <Pressable accessibilityRole="button" hitSlop={12} onPress={() => router.back()}>
+        <Pressable accessibilityRole="button" hitSlop={12} onPress={leave}>
           <AppText color="textSecondary">{t('faceCheck.notNow')}</AppText>
         </Pressable>
       </View>
@@ -120,7 +103,7 @@ export default function VerifyScreen() {
         </View>
       </Card>
 
-      {state === 'pending' || state === 'approved' ? (
+      {state === 'checking' || state === 'pending' || state === 'approved' ? (
         <Notice tone="success" message={statusLine} />
       ) : (
         <>
@@ -128,15 +111,13 @@ export default function VerifyScreen() {
           <Button
             label={t('faceCheck.start')}
             disabled={!main}
-            loading={send.isPending}
-            onPress={() => void start()}
+            onPress={() => router.push('/face-check' as Href)}
           />
           <AppText variant="caption" color="textSecondary" align="center">
             {t('faceCheck.privacy')}
           </AppText>
         </>
       )}
-      {error ? <Notice tone="error" message={t(error)} /> : null}
 
       {link(t('faceCheck.change'), () => router.push('/profile/edit'), 'primary')}
       {link(t(more ? 'faceCheck.fewer' : 'faceCheck.more'), () => setMore(!more), 'textSecondary')}

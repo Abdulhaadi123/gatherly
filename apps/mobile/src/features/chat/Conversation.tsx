@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQueryClient } from '@tanstack/react-query';
 import { type Href, router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -21,6 +21,8 @@ import { UnderlineTabs } from '@/components/ui/UnderlineTabs';
 import { errorKey } from '@/features/auth/errors';
 import { CallButton } from '@/features/calls/CallButton';
 import { useMe } from '@/features/profile/queries';
+import { useVoice } from '@/features/voice/session';
+import { CARD_ROOM } from '@/features/voice/VoiceCard';
 import { VoiceRoomTab } from '@/features/voice/VoiceRoomTab';
 import { prefs, usePrefs } from '@/lib/prefs';
 import { useTheme } from '@/theme/theme';
@@ -79,6 +81,7 @@ function OpenChat({ chat }: { chat: ChatDetail }) {
   const [tab, setTab] = useState<(typeof LOUNGE_TABS)[number]>('messages');
   const [open, setOpen] = useState<'options' | 'search' | 'topic' | null>(null);
   const [until, setUntil] = useState<string>();
+  const talk = useVoice();
   const { safetyNoteSeen } = usePrefs();
   const lounge = chat.kind === 'circle';
   const direct = chat.kind === 'direct';
@@ -165,7 +168,13 @@ function OpenChat({ chat }: { chat: ChatDetail }) {
       ) : null}
 
       {tab === 'voice' ? (
-        <ScrollView contentContainerStyle={{ padding: layout.screenPadding }}>
+        <ScrollView
+          contentContainerStyle={{
+            padding: layout.screenPadding,
+            // A talk going on somewhere has its card here.
+            paddingTop: layout.screenPadding + (talk ? CARD_ROOM : 0),
+          }}
+        >
           <VoiceRoomTab circleId={chat.refId} circleName={chat.title} isMember />
         </ScrollView>
       ) : (

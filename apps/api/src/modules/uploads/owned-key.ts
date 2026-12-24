@@ -12,6 +12,15 @@ const UNNAMED_FOLDERS: ReadonlySet<string> = new Set([
   'post-videos',
 ]);
 
+/**
+ * Pictures nobody should keep. They get a folder of their own at the top, so the bucket can clear out
+ * whatever was left behind (see "File storage" in the runbook).
+ */
+const SHORT_LIVED_FOLDERS: ReadonlySet<string> = new Set(['face-checks']);
+
+const ownFolder = (userId: string, folder: string) =>
+  SHORT_LIVED_FOLDERS.has(folder) ? `${folder}/${userId}/` : `users/${userId}/${folder}/`;
+
 const sign = (secret: string, userId: string, file: string) =>
   createHmac('sha256', secret).update(`upload-key:${userId}:${file}`).digest('hex').slice(0, 32);
 
@@ -22,7 +31,7 @@ export function newUploadKey(
   extension: string,
 ): string {
   const id = randomUUID();
-  if (!UNNAMED_FOLDERS.has(folder)) return `users/${userId}/${folder}/${id}.${extension}`;
+  if (!UNNAMED_FOLDERS.has(folder)) return `${ownFolder(userId, folder)}${id}.${extension}`;
   const signature = sign(secret, userId, `${folder}/${id}.${extension}`);
   return `${folder}/${id}-${signature}.${extension}`;
 }
@@ -31,7 +40,7 @@ const UNNAMED_KEY = /^([a-z-]+)\/([0-9a-f-]{36})-([0-9a-f]{32})\.([a-z0-9]+)$/;
 
 function isOwnKey(secret: string, userId: string, folder: string, key: string): boolean {
   if (!UNNAMED_FOLDERS.has(folder))
-    return key.startsWith(`users/${userId}/${folder}/`) && !key.includes('..');
+    return key.startsWith(ownFolder(userId, folder)) && !key.includes('..');
   const [, keyFolder, id, signature, extension] = UNNAMED_KEY.exec(key) ?? [];
   if (keyFolder !== folder || !signature) return false;
   const expected = sign(secret, userId, `${folder}/${id}.${extension}`);

@@ -4,7 +4,7 @@ import type { ReviewStatus } from '../../generated/prisma/enums.js';
 import { Mailer, pickLanguage } from '../../infrastructure/mail/mailer.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { ObjectStorage } from '../../infrastructure/storage/object-storage.js';
-import { NotificationsService } from '../notifications/notifications.service.js';
+import { FaceChecksService } from '../trust/face-checks.service.js';
 import { AdminUsersService } from './admin-users.service.js';
 import { AuditService } from './audit.service.js';
 
@@ -15,10 +15,9 @@ interface Actor {
 
 type Query = CursorQuery & { status: ReviewStatus };
 
-const PHOTO_CHANGED = 'Your main photo changed after the selfie was taken.';
 const personSelect = { id: true, displayName: true, email: true } as const;
 
-/** The review queues of Phase 6: selfies to compare and suspensions to look at again. */
+/** The review queues of Phase 6: faces to compare and suspensions to look at again. */
 @Injectable()
 export class AdminTrustService {
   private readonly logger = new Logger(AdminTrustService.name);
@@ -28,7 +27,7 @@ export class AdminTrustService {
     private readonly storage: ObjectStorage,
     private readonly audit: AuditService,
     private readonly users: AdminUsersService,
-    private readonly notifications: NotificationsService,
+    private readonly checks: FaceChecksService,
     private readonly mailer: Mailer,
   ) {}
 
@@ -59,7 +58,12 @@ export class AdminTrustService {
           createdAt: row.createdAt.toISOString(),
           user: { id: row.user.id, displayName: row.user.displayName, email: row.user.email },
           photoUrl: main ? await this.storage.createDownloadUrl(main.key) : null,
-          selfieUrl: row.selfieKey ? await this.storage.createDownloadUrl(row.selfieKey) : null,
+          frameUrls: await Promise.all(
+            row.frameKeys.map((key) => this.storage.createDownloadUrl(key)),
+          ),
+          automatic: row.automatic,
+          distance: row.distance,
+          problem: row.problem,
           photoChanged: row.status === 'PENDING' && main?.id !== row.photoId,
         };
       }),
@@ -69,71 +73,73 @@ export class AdminTrustService {
 
   /** Same person: the verified tick goes on their profile. */
   async approveFaceCheck(actor: Actor, id: string) {
-    const check = await this.pendingCheck(id);
-    const approved = await this.prisma.$transaction(async (tx) => {
-      // The lock makes a change of main photo happen wholly before or wholly after this.
-      await tx.$queryRaw`SELECT 1 FROM "users" WHERE "id" = ${check.userId}::uuid FOR UPDATE`;
-      const main = await tx.userPhoto.findFirst({
-        where: { userId: check.userId, isMain: true },
-        select: { id: true },
-      });
-      if (main?.id !== check.photoId) return false;
-      await this.decide(tx, id, { status: 'APPROVED', adminId: actor.adminId });
-      await tx.user.update({
-        where: { id: check.userId },
-        data: { isPhotoVerified: true, photoVerifiedAt: new Date() },
-        select: { id: true },
-      });
-      await this.audit.entry(
-        {
-          adminId: actor.adminId,
-          action: 'face_check.approve',
-          entityType: 'user',
-          entityId: check.userId,
-          ip: actor.ip,
-        },
-        tx,
-      );
-      return true;
+    const approved = await this.checks.approve(id, {
+      adminId: actor.adminId,
+      record: (tx, userId) =>
+        this.audit.entry(
+          {
+            adminId: actor.adminId,
+            action: 'face_check.approve',
+            entityType: 'user',
+            entityId: userId,
+            ip: actor.ip,
+          },
+          tx,
+        ),
     });
-    if (!approved) {
-      await this.rejectFaceCheck(actor, id, PHOTO_CHANGED);
+    if (!approved)
       throw new ConflictException({
         code: 'photo_changed',
         message: 'Their main photo changed, so this check was closed.',
       });
-    }
-    this.discard(check.selfieKey);
-    await this.notifications.notifySafely(check.userId, {
-      type: 'photo_verified',
-      data: { route: '/profile' },
-    });
     return { id, status: 'APPROVED' as const };
   }
 
   async rejectFaceCheck(actor: Actor, id: string, reason: string) {
-    const check = await this.pendingCheck(id);
-    await this.prisma.$transaction(async (tx) => {
-      await this.decide(tx, id, { status: 'REJECTED', adminId: actor.adminId, reason });
-      await this.audit.entry(
-        {
-          adminId: actor.adminId,
-          action: 'face_check.reject',
-          entityType: 'user',
-          entityId: check.userId,
-          metadata: { reason },
-          ip: actor.ip,
-        },
-        tx,
-      );
-    });
-    this.discard(check.selfieKey);
-    await this.notifications.notifySafely(check.userId, {
-      type: 'photo_verification_rejected',
-      body: reason,
-      data: { route: '/verify' },
-    });
+    await this.checks.reject(
+      id,
+      {
+        adminId: actor.adminId,
+        record: (tx, userId) =>
+          this.audit.entry(
+            {
+              adminId: actor.adminId,
+              action: 'face_check.reject',
+              entityType: 'user',
+              entityId: userId,
+              metadata: { reason },
+              ip: actor.ip,
+            },
+            tx,
+          ),
+      },
+      { reason },
+    );
     return { id, status: 'REJECTED' as const };
+  }
+
+  /** The verified tick comes off: somebody noticed that it should not be there. */
+  async unverify(actor: Actor, userId: string, reason: string) {
+    await this.checks.withdraw(
+      userId,
+      {
+        adminId: actor.adminId,
+        record: (tx) =>
+          this.audit.entry(
+            {
+              adminId: actor.adminId,
+              action: 'face_check.withdraw',
+              entityType: 'user',
+              entityId: userId,
+              metadata: { reason },
+              ip: actor.ip,
+            },
+            tx,
+          ),
+      },
+      reason,
+    );
+    return { id: userId, status: 'REJECTED' as const };
   }
 
   // ── Appeals ────────────────────────────────────────────────────────────────────
@@ -170,36 +176,6 @@ export class AdminTrustService {
   }
 
   // ── Internals ──────────────────────────────────────────────────────────────────
-
-  private async pendingCheck(id: string) {
-    const check = await this.prisma.faceVerification.findUnique({
-      where: { id },
-      select: { userId: true, photoId: true, selfieKey: true, status: true },
-    });
-    if (!check)
-      throw new NotFoundException({ code: 'check_not_found', message: 'Check not found.' });
-    if (check.status !== 'PENDING') throw this.alreadyDecided();
-    return check;
-  }
-
-  private async decide(
-    tx: Pick<PrismaService, 'faceVerification'>,
-    id: string,
-    to: { status: 'APPROVED' | 'REJECTED'; adminId: string; reason?: string },
-  ) {
-    // Only one moderator can decide a check, even if two click at once.
-    const decided = await tx.faceVerification.updateMany({
-      where: { id, status: 'PENDING' },
-      data: {
-        status: to.status,
-        reason: to.reason ?? null,
-        reviewedById: to.adminId,
-        reviewedAt: new Date(),
-        selfieKey: null,
-      },
-    });
-    if (decided.count === 0) throw this.alreadyDecided();
-  }
 
   private async pendingAppeal(id: string) {
     const appeal = await this.prisma.appeal.findUnique({
@@ -251,13 +227,6 @@ export class AdminTrustService {
     } catch (error) {
       this.logger.warn(`Appeal answer not sent to ${appeal.userId}: ${String(error)}`);
     }
-  }
-
-  private discard(key: string | null) {
-    if (!key) return;
-    this.storage
-      .delete(key)
-      .catch((error: unknown) => this.logger.warn(`Could not delete ${key}: ${String(error)}`));
   }
 
   private alreadyDecided() {

@@ -15,6 +15,8 @@ export interface Prefs {
   safetyNoteSeen: boolean;
   /** A Meet card has been answered, so "swipe right to connect" need not be said again. */
   meetHintSeen: boolean;
+  /** The last "plans this week" the deck has said something about. */
+  planProgressSeen: string | null;
   /** Small sounds while playing. */
   gameSounds: boolean;
   /** The colour of my messages. */
@@ -31,6 +33,7 @@ const DEFAULTS: Prefs = {
   exploreDismissed: false,
   safetyNoteSeen: false,
   meetHintSeen: false,
+  planProgressSeen: null,
   gameSounds: true,
   chatTheme: 'classic',
   deviceId: null,
@@ -48,6 +51,7 @@ export function parsePrefs(raw: string | null): Prefs {
       exploreDismissed: value.exploreDismissed === true,
       safetyNoteSeen: value.safetyNoteSeen === true,
       meetHintSeen: value.meetHintSeen === true,
+      planProgressSeen: typeof value.planProgressSeen === 'string' ? value.planProgressSeen : null,
       gameSounds: value.gameSounds !== false,
       chatTheme: isChatTheme(value.chatTheme) ? value.chatTheme : 'classic',
       deviceId: typeof value.deviceId === 'string' ? value.deviceId : null,

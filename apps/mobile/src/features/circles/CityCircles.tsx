@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { type Href, router } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
-import { flattenPages } from '@/lib/paging';
+import { PICTURE_WINDOW, flattenPages } from '@/lib/paging';
 import { useTheme } from '@/theme/theme';
 import {
   CATEGORY_ICON,
@@ -103,6 +103,7 @@ export function CityCircles() {
 
   return (
     <FlatList
+      windowSize={PICTURE_WINDOW}
       data={flattenPages(circles.data)}
       keyExtractor={(item) => item.id}
       ListHeaderComponent={head}

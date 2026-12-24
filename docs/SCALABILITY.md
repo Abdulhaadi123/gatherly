@@ -43,7 +43,7 @@ Steady load is a matter of adding instances. The danger is **spikes and hot rows
 | One slow dependency stalls the API    | Timeouts on every outbound call, 15 s for a database statement, bounded connection pools, readiness probe separate from liveness.                                                                                                                                                                                                  |
 | Redis outage                          | Rate limiting fails **open** (logged); cache misses fall back to the database; chat degrades, API stays up.                                                                                                                                                                                                                        |
 | Server instances differ               | Servers are stateless: no sessions or uploads in memory. Any instance can serve any request.                                                                                                                                                                                                                                       |
-| Photos slow every request             | Direct-to-storage uploads with signed URLs, shrunk on the phone to 1920 px. No thumbnails yet: resize at the CDN when photo traffic grows.                                                                                                                                                                                         |
+| Photos slow every request             | Direct-to-storage uploads with signed URLs, shrunk on the phone to 1920 px (1440 px when cropped). The server makes a 384 px WebP of every profile photo (`small-picture.ts`), and lists get that one. Covers and post pictures have no small copy yet: resize at the CDN when photo traffic grows.                                |
 | Hot reads                             | Reference lists are cached by Redis and by phones; top-rated hosts for ten minutes per city; account status for a minute. The feed and the event list read the database through an index per sort.                                                                                                                                 |
 | Abuse and scraping                    | Rate limits per signed-in person (per address when signed out, because many phones share one), stricter on login, codes, reports and messages.                                                                                                                                                                                     |
 | Bad deploy                            | Health-gated rolling deploys, backward-compatible migrations (expand, then contract), one-click rollback.                                                                                                                                                                                                                          |
@@ -80,11 +80,11 @@ Steady load is a matter of adding instances. The danger is **spikes and hot rows
 
 - Containers behind a load balancer, minimum 2 instances across zones, autoscaling on CPU (60%) and request latency.
 
-| People a day | API (1 vCPU, 1 GB each) | PostgreSQL    | Redis          |
-| ------------ | ----------------------- | ------------- | -------------- |
-| 1,000        | 2                       | 2 vCPU, 4 GB  | the smallest   |
-| 10,000       | 2 to 3                  | 2 vCPU, 8 GB  | the smallest   |
-| 100,000      | 6 to 8, up to 12        | 4 vCPU, 16 GB | 1.5 GB or more |
+| People a day | API (1 vCPU, 1.5 GB each) | PostgreSQL    | Redis          |
+| ------------ | ------------------------- | ------------- | -------------- |
+| 1,000        | 2                         | 2 vCPU, 4 GB  | the smallest   |
+| 10,000       | 2 to 3                    | 2 vCPU, 8 GB  | the smallest   |
+| 100,000      | 6 to 8, up to 12          | 4 vCPU, 16 GB | 1.5 GB or more |
 
 Worked out from section 6, not tried in a cloud: the staging run decides. Node uses one core per instance, so more
 instances help and bigger ones do not. For pictures and videos put a CDN before the bucket.
@@ -97,10 +97,22 @@ instances help and bigger ones do not. For pictures and videos put a CDN before 
 
 ## 5. Mobile performance
 
-- Lists, the posts of a circle included, are virtualised and paginated; images are sized for the screen and cached.
+- Lists, the posts of a circle included, are virtualised and paginated; images are sized for the screen and cached. Lists of
+  large pictures keep nine screens alive instead of 21 (`PICTURE_WINDOW`).
+- The person signed in is stored with the session, so the app opens at once and asks `/v1/me` beside everything else. A cold
+  start is eight requests, all at the same time, nearly all answered with "not changed" (304).
+- **Coming back to the app refreshes only the page in front** (`lib/query.ts`, `lib/when-seen.ts`); the others follow when they are
+  shown. With every tab opened before, coming back to Chat went from more than 11 requests to 5. Import `useQuery` and
+  `useInfiniteQuery` from `@/lib/query`: a lint rule refuses the library's own.
+- A long list does not read all its pages again on coming back, and one that is on no screen keeps only its first page
+  (`lib/paging.ts`). Pulling down to refresh still reads every loaded page.
+- The chat list is read again for a new message only while it is on the screen. Otherwise it is marked as old.
 - React Query caches responses and dedupes requests; retries only network and 5xx errors. When the server
   says when to come back, the app waits that long.
 - The Hermes bytecode bundle is built per release; startup does one tiny request (`/v1/meta/app-config`).
+- What the app itself weighs: 6.8 MB of code and 2.9 MB of pictures and fonts. Icon sets are imported one by one
+  (`@expo/vector-icons/Ionicons`), which took 3.3 MB of unused fonts away; a lint rule refuses the general import. The second set
+  (1.3 MB) is there for the verified tick and the chess pieces only.
 - Offline: screens show cached data and a clear "cannot reach the server" state; the app never locks out
   on a failed version check.
 

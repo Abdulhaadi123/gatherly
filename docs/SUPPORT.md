@@ -42,6 +42,19 @@ The **Queue** page counts what waits. In this order, with the longest wait we ac
 
 4. The reason you type is shown to the person. Write what they did and which rule it broke; never who reported them.
 
+## Deciding on a face check
+
+Our server gives the tick by itself when it is sure. What you see under Face checks is what it was not sure about: the profile
+photo, five pictures from the check, and how different the faces are (up to 0.5 it would have said yes; above 0.6 it is
+usually somebody else, but light, a beard or a scarf do that too).
+
+1. Look at the faces, not at the number. Is it the same person?
+2. Do they turn their head from picture to picture? The same picture five times is a photo held in front of the camera.
+3. Not sure: turn it down with a kind reason ("Please try again in better light"). They can do it again at once, and it
+   comes to you again.
+
+Somebody reports a profile with a tick as false: open the person, "Take the verified tick away", and say why.
+
 ## Answering a member
 
 Mail comes to the support address (`EXPO_PUBLIC_SUPPORT_EMAIL`). Answer within two working days, in the language they wrote in.

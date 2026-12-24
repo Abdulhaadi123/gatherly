@@ -155,9 +155,10 @@
     "travel_needs_premium": "Your free day of Travel Mode is over.",
     "account_muted": "You cannot post or send messages for now.",
     "photo_already_verified": "Your photo is already verified.",
-    "check_pending": "We are already checking your selfie.",
+    "check_pending": "We are already checking your pictures.",
     "no_main_photo": "Add a profile photo first.",
     "face_check_limit": "You have tried a few times today. Please try again tomorrow.",
+    "face_check_expired": "That took too long. Please start again.",
     "trust_limit_reached": "You have scored 3 new people in the last 24 hours. Try again later.",
     "cannot_score_self": "You cannot score yourself.",
     "appeal_pending": "We already have your appeal and will answer by email.",
@@ -218,7 +219,8 @@
     "member_not_found": "This person is not there any more.",
     "messages_after_match": "This person takes messages only after a match.",
     "event_other_tier": "This event is only for members of a higher tier.",
-    "plan_closed": "This plan takes no more answers."
+    "plan_closed": "This plan takes no more answers.",
+    "voice_over": "This talk is over. You can start a new one."
   },
   "welcome": {
     "tagline": "Your city is more fun together",
@@ -330,7 +332,11 @@
     "noPostsTitle": "No posts to show yet",
     "noCommentsTitle": "No comments to show yet",
     "noPostsOf": "What they share with you will show up here.",
-    "noCommentsOf": "What they write where you can read it will show up here."
+    "noCommentsOf": "What they write where you can read it will show up here.",
+    "story": "{{name}}'s story",
+    "circlesLed_one": "circle led",
+    "circlesLed": "circles led",
+    "leads": "Circles they lead"
   },
   "edit": {
     "discardTitle": "Discard changes?",
@@ -606,6 +612,10 @@
       "meet_like": {
         "title": "Someone liked you on Meet",
         "body": "Open Meet to find out more."
+      },
+      "badge_social_starter": {
+        "title": "You are a Social Starter",
+        "body": "You wrote to three plans in a week. The badge is on your profile."
       },
       "photo_verified": {
         "title": "Your photo is verified",
@@ -955,23 +965,19 @@
     "requestsTitle": "Join requests",
     "noRequests": "No one is waiting to join.",
     "create": {
-      "title": "Start a circle",
       "stepOf": "Step {{current}} of {{total}}",
       "nameTitle": "First, the idea",
       "name": "Circle name",
-      "nameCount": "{{count}}/{{max}}",
       "description": "What is it about?",
       "wordCount": "{{count}}/{{max}} words",
       "categoryTitle": "What kind of circle is it?",
       "skillTitle": "Is it about a skill?",
       "skillHint": "Pick one so the right people find it, or say it is not about a specific skill.",
-      "chooseSkill": "Choose",
       "noSpecificSkill": "Not about a specific skill",
       "coverTitle": "Add a cover picture",
       "addCover": "Add a cover picture",
       "changeCover": "Change cover",
       "showCreator": "Show my name as the person who runs this circle",
-      "reviewNote": "We read every new circle before it goes live. This usually takes a short while.",
       "submit": "Submit for review",
       "sentTitle": "Sent for review",
       "sentBody": "We will tell you as soon as your circle goes live.",
@@ -993,7 +999,38 @@
         "basics": "Basics",
         "category": "Category",
         "finish": "Finish"
-      }
+      },
+      "checkForm": "Look at this first",
+      "nameHint": "Short names are easier to find.",
+      "categoryOne": "Choose one category",
+      "categoryHints": {
+        "none": "Choose the one that fits best.",
+        "TECHNOLOGY": "Coding, gadgets, design and everything digital.",
+        "BUSINESS": "Founders, careers, money and side projects.",
+        "ARTS_CULTURE": "Music, painting, books, film and theatre.",
+        "SPORTS_FITNESS": "Teams, runs, training and matches.",
+        "EDUCATION": "Study groups, languages and courses.",
+        "SOCIAL": "Meeting people and going out together.",
+        "HOBBIES": "Photography, crafts, collecting and more.",
+        "GAMING": "Video games, board games and tournaments.",
+        "FOOD_COOKING": "Recipes, new places to eat and cooking together.",
+        "TRAVEL_OUTDOORS": "Trips, hikes and days outside.",
+        "WELLNESS": "Rest, health and feeling good.",
+        "OTHER": "Only when nothing else fits. Say clearly in your description what it is."
+      },
+      "searchSkills": "Search skills",
+      "moreSkills": "Show more skills",
+      "cover": "Cover picture",
+      "coverHint": "Needed. A wide picture works best.",
+      "noCover": "No picture yet",
+      "visibility": "Who runs it",
+      "showCreatorHint": "You can change this later when you edit the circle.",
+      "coverMissing": "Still needed: a cover picture.",
+      "ready": "Ready to be sent for review.",
+      "nextTitle": "What happens now",
+      "nextBody": "We read your circle and tell you as soon as it is live, or what has to change. Until then only you can see it.",
+      "toCircles": "Back to circles",
+      "another": "Start another"
     },
     "joinCircle": "Join circle",
     "memberCount_one": "{{count}} member",
@@ -1320,10 +1357,15 @@
       "preview": "Preview plan",
       "justMe": "Just me"
     },
+    "progress": {
+      "title": "{{started}} of {{goal}} plans this week",
+      "missing": "Write to {{goal}} plans in a week and the Social Starter badge is yours.",
+      "earned": "Social Starter is yours. The badge is on your profile."
+    },
     "deck": {
       "badge": "Open plan",
       "skip": "Skip",
-      "join": "I'm in",
+      "open": "Open",
       "details": "Tap for details",
       "interested": "{{count}} interested",
       "again": "Show skipped plans again",
@@ -1375,7 +1417,7 @@
     "when": "WHEN",
     "where": "WHERE",
     "openForResponses": "Open for answers",
-    "askHint": "Ask here before you ask to join. The host picks who comes along.",
+    "askHint": "Write a comment to ask to join. The host picks who comes along.",
     "hideResponses": "Hide comments",
     "showResponses": "Show comments",
     "showComments_one": "Show {{count}} comment",
@@ -2351,6 +2393,9 @@
     "save": "Save score"
   },
   "badges": {
+    "moderator": "Moderator",
+    "founding_member": "Founding member",
+    "social_starter": "Social Starter",
     "verified_host": "Verified host",
     "top_rated_host": "Top-rated host",
     "community_admin": "Admin · {{circle}}",
@@ -2372,12 +2417,34 @@
     "supportSubject": "Help with photo verification",
     "logOut": "Log out of {{name}}",
     "delete": "Delete account",
-    "privacy": "Only our review team sees your selfie, and it is deleted once checked.",
-    "pending": "Thanks. We are checking your selfie and will let you know.",
+    "privacy": "Our own server compares the pictures with your main photo, and they are deleted right after.",
+    "checking": "We are comparing the pictures. It takes a few seconds.",
+    "pending": "Thanks. Somebody from our team will take a look and let you know.",
     "approved": "Your photo is verified.",
     "rejected": "We could not verify you: {{reason}}",
     "none": "You have not taken a face check for this photo yet.",
-    "cameraDenied": "Allow camera access in your phone settings to take the selfie."
+    "problems": {
+      "NO_FACE": "We could not see your face well. Find more light, come closer and try again.",
+      "MANY_FACES": "There was more than one face. Try again on your own.",
+      "MOVES_MISSED": "We could not see your head turn. Follow each prompt until the next one appears."
+    },
+    "runTitle": "A quick look at you",
+    "runHint": "Find some light, hold the phone at eye level and do what the screen says for ten seconds.",
+    "allowCamera": "Allow camera",
+    "openSettings": "Allow the camera in settings",
+    "cameraBroken": "The camera did not open. Close other apps that use it and try again.",
+    "inside": "Keep your face in the oval",
+    "moves": {
+      "front": "Look straight ahead",
+      "left": "Turn your head to the left",
+      "right": "Turn your head to the right"
+    },
+    "sending": "Sending…",
+    "consent": "When you start, you agree that we take five pictures of your face to check your photo.",
+    "details": "What happens with the pictures",
+    "privacyTitle": "Your pictures",
+    "privacyBody": "We take five pictures and compare them with your main photo, to see that it is you and that you are really there. This happens on our own server; no other company gets them. If the server is not sure, somebody from our team looks at them.\n\nThe pictures are deleted as soon as the check is decided, and nothing that describes your face is kept. We keep the result, the time and which photo it was about.\n\nIf you cannot get verified, write to support.",
+    "agree": "Agree and start"
   },
   "appeal": {
     "title": "Appeal this decision",
@@ -2683,8 +2750,18 @@
     "leave": "Leave",
     "muteOther": "Turn microphone off",
     "remove": "Take out of the room",
-    "inRoom": "In the voice room · {{name}}",
-    "out": "You are no longer in this voice room."
+    "out": "You are no longer in this voice room.",
+    "room": "{{name}} voice room",
+    "inside": "{{count}}/{{max}} in the voice room",
+    "left": "{{time}} left",
+    "minimise": "Make smaller",
+    "you": "{{name}} (You)",
+    "host": "Host",
+    "joined": "Joined",
+    "back": "Back to the room",
+    "active": "Voice chat is on · Tap to go back",
+    "speaker": "Speaker",
+    "speakerOff": "Speaker off"
   },
   "thrift": {
     "title": "Thrift",

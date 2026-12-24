@@ -64,6 +64,17 @@ describe('bootstrap', () => {
     expect(manager.getState().status).toBe('signed_in');
   });
 
+  it('knows who it was, so the app opens without waiting for the server', async () => {
+    const first = setup();
+    await first.manager.signIn(pair(1), user);
+    const next = setup({ stored: first.storage.value });
+    await next.manager.bootstrap();
+    expect(next.manager.getState()).toEqual({ status: 'signed_in', user });
+    // Still so after the token was renewed.
+    await next.manager.refresh();
+    expect(next.storage.value).toMatchObject({ refreshToken: 'refresh-2', user });
+  });
+
   it('treats unreadable storage as signed out instead of crashing', async () => {
     const storage = {
       load: async () => Promise.reject(new Error('keychain locked')),
@@ -91,6 +102,31 @@ describe('signIn / signOut', () => {
     expect(storage.value).toBeNull();
     expect(await manager.getAccessToken()).toBeNull();
     expect(seen).toEqual(['signed_in', 'signed_out']);
+  });
+});
+
+describe('updateUser', () => {
+  it('keeps what is new for the next start, and is silent when nothing is', async () => {
+    const { manager, storage } = setup();
+    await manager.signIn(pair(1), user);
+    const listener = vi.fn();
+    manager.subscribe(listener);
+
+    manager.updateUser({ ...user });
+    expect(listener).not.toHaveBeenCalled();
+
+    manager.updateUser({ ...user, status: 'BANNED' });
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(storage.value).toMatchObject({ refreshToken: 'refresh-1', user: { status: 'BANNED' } });
+  });
+
+  it('does not bring somebody back who signed out meanwhile', async () => {
+    const { manager, storage } = setup();
+    await manager.signIn(pair(1), user);
+    await manager.signOut();
+    manager.updateUser(user);
+    expect(manager.getState().user).toBeNull();
+    expect(storage.value).toBeNull();
   });
 });
 

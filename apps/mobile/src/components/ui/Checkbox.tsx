@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/theme/theme';
@@ -12,6 +12,8 @@ interface CheckboxProps {
   invalid?: boolean;
   /** A square box beside the first line, for long texts. */
   top?: boolean;
+  /** Without a frame, as part of a page that already has its own. */
+  bare?: boolean;
   children: ReactNode;
 }
 
@@ -22,6 +24,7 @@ export function Checkbox({
   accessibilityLabel,
   invalid = false,
   top = false,
+  bare = false,
   children,
 }: CheckboxProps) {
   const { colors, radius, layout } = useTheme();
@@ -41,6 +44,7 @@ export function Checkbox({
           borderColor: invalid ? colors.danger : colors.border,
           backgroundColor: colors.surface,
         },
+        bare && styles.bare,
       ]}
     >
       <View
@@ -62,6 +66,7 @@ export function Checkbox({
 
 const styles = StyleSheet.create({
   top: { alignItems: 'flex-start' },
+  bare: { borderWidth: 0, paddingHorizontal: 0, backgroundColor: 'transparent' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderWidth: 1 },
   box: {
     width: 28,

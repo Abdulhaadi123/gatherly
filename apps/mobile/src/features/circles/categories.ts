@@ -1,4 +1,4 @@
-import type { Ionicons } from '@expo/vector-icons';
+import type Ionicons from '@expo/vector-icons/Ionicons';
 
 /** The twelve circle categories, in the order the create form and the filter list show them. */
 export const CIRCLE_CATEGORIES = [

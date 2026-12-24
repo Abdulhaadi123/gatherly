@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { type Href, router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { NewHereTag } from '@/components/NewHereTag';
 import { AppText } from '@/components/ui/AppText';
 import { mediaSource } from '@/lib/media';
 import { useTheme } from '@/theme/theme';
@@ -89,18 +90,7 @@ export function PostHeader({ post, where, inCircle }: PostHeaderProps) {
           <AppText variant="bodyStrong" numberOfLines={1} style={styles.shrink}>
             {name}
           </AppText>
-          {author?.isNew && !post.isAnonymous ? (
-            <View
-              style={[
-                styles.badge,
-                { backgroundColor: colors.primarySoft, borderRadius: radius.pill },
-              ]}
-            >
-              <AppText variant="caption" color="primary" style={styles.badgeText}>
-                {t('posts.newHere')}
-              </AppText>
-            </View>
-          ) : null}
+          {author?.isNew && !post.isAnonymous ? <NewHereTag /> : null}
         </View>
         <AppText variant="caption" color="textSecondary" numberOfLines={1}>
           {where + note}
@@ -117,6 +107,4 @@ const styles = StyleSheet.create({
   cover: { width: 42, height: 42 },
   author: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   name: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  badge: { paddingHorizontal: 7, paddingVertical: 1 },
-  badgeText: { fontSize: 11, lineHeight: 16 },
 });

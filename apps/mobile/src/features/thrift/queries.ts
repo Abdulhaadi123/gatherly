@@ -1,8 +1,9 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ReportReason } from '@/features/friends/queries';
 import { type Picture, uploadPicture } from '@/features/media/upload';
 import { api, request } from '@/lib/api';
 import { pagedQuery } from '@/lib/paging';
+import { useInfiniteQuery, useQuery } from '@/lib/query';
 
 const PAGE = 20;
 const one = (listingId: string) => ({ params: { path: { listingId } } });

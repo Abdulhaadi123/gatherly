@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { toggleChoice } from '@/lib/choice';
 import { AppText } from './AppText';
@@ -17,6 +17,11 @@ interface ChipPickerProps {
   moreLabel: string;
   /** A first chip meaning "nothing", for an optional single choice. */
   noneLabel?: string;
+  /** Something of the page's own between the search box and the chips. */
+  above?: ReactNode;
+  /** The chips step back: something else was chosen instead. */
+  faded?: boolean;
+  boxy?: boolean;
 }
 
 /** Choose from a long list on the page itself: a search box, a few chips, the rest on request. */
@@ -28,6 +33,9 @@ export function ChipPicker({
   searchLabel,
   moreLabel,
   noneLabel,
+  above,
+  faded = false,
+  boxy = false,
 }: ChipPickerProps) {
   const [query, setQuery] = useState('');
   const [all, setAll] = useState(false);
@@ -48,13 +56,15 @@ export function ChipPicker({
         onChangeText={setQuery}
         autoCapitalize="none"
       />
-      <View style={styles.chips}>
+      {above}
+      <View style={[styles.chips, faded && styles.faded]}>
         {noneLabel ? (
           <Chip label={noneLabel} selected={selected.length === 0} onPress={() => onChange([])} />
         ) : null}
         {chips.map((o) => (
           <Chip
             key={o.id}
+            boxy={boxy}
             label={o.name}
             selected={selected.includes(o.id)}
             onPress={() => onChange(toggleChoice(selected, o.id, max))}
@@ -75,4 +85,5 @@ export function ChipPicker({
 const styles = StyleSheet.create({
   section: { gap: 10 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  faded: { opacity: 0.45 },
 });

@@ -1,9 +1,10 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet } from 'react-native';
 import { useTheme } from '@/theme/theme';
 import { AppText } from './AppText';
 
 const SOFT_HEIGHT = 34;
+const LOW_HEIGHT = 37;
 
 interface ChipProps {
   label: string;
@@ -13,6 +14,8 @@ interface ChipProps {
   soft?: boolean;
   /** Less padding, for a fixed set that should stay on one line. */
   dense?: boolean;
+  /** A lower pill: a dozen of them that should fit on one page. */
+  low?: boolean;
   /** Rounded corners instead of a full pill, and lighter words: many of them side by side. */
   boxy?: boolean;
   /** `boxy`, with a tint and a line around it when chosen: a row of categories. */
@@ -27,6 +30,7 @@ export function Chip({
   selected = false,
   soft = false,
   dense = false,
+  low = false,
   boxy: rounded = false,
   tile = false,
   icon,
@@ -37,6 +41,7 @@ export function Chip({
   const fill = selected ? (tinted ? 'primarySoft' : 'primary') : soft ? null : 'surface';
   const ink = selected ? (tinted ? 'primary' : 'textOnPrimary') : 'text';
   const { colors, radius, layout } = useTheme();
+  const height = soft ? SOFT_HEIGHT : low ? LOW_HEIGHT : layout.minTouchTarget;
 
   return (
     <Pressable
@@ -44,12 +49,12 @@ export function Chip({
       accessibilityState={{ selected }}
       onPress={onPress}
       // Drawn small, touched like any other button.
-      hitSlop={soft ? (layout.minTouchTarget - SOFT_HEIGHT) / 2 : undefined}
+      hitSlop={(layout.minTouchTarget - height) / 2}
       style={[
         styles.base,
         (dense || soft || boxy) && styles.dense,
         {
-          minHeight: soft ? SOFT_HEIGHT : layout.minTouchTarget,
+          minHeight: height,
           borderRadius: boxy ? radius.md : radius.pill,
           backgroundColor: fill ? colors[fill] : 'transparent',
           borderColor: soft ? 'transparent' : selected ? colors.primary : colors.border,
@@ -60,7 +65,7 @@ export function Chip({
       <AppText
         variant={boxy ? 'body' : 'bodyStrong'}
         color={ink}
-        style={soft ? styles.softText : undefined}
+        style={soft ? styles.softText : low ? styles.lowText : undefined}
       >
         {label}
       </AppText>
@@ -78,5 +83,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   dense: { paddingHorizontal: 11 },
+  lowText: { fontSize: 14, lineHeight: 19 },
   softText: { fontSize: 14 },
 });

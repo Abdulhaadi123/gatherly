@@ -39,7 +39,7 @@ export class VoiceController {
   @Publishes()
   @Throttle({ default: { limit: 20, ttl: MINUTE } })
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Take one of the ten places, microphone off' })
+  @ApiOperation({ summary: 'Take one of the ten places, microphone on' })
   @ZodResponse(200, voiceJoinedSchema)
   join(@CurrentUser() user: AuthUser, @Param('circleId', { schema: id }) circleId: string) {
     return this.voice.join(user.id, circleId);

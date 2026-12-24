@@ -1,12 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
-
-// The query hooks import React Native modules; only the pure helpers are under test here.
-vi.mock('@/lib/api', () => ({ api: {}, request: vi.fn() }));
-vi.mock('@/lib/paging', () => ({ pagedQuery: vi.fn() }));
-vi.mock('@tanstack/react-query', () => ({}));
-
-const { tagOfNotification } = await import('./queries');
-const { pathOfLink, routeFromNotification } = await import('./routes');
+import { describe, expect, it } from 'vitest';
+import { pathOfLink, routeFromNotification } from './routes';
+import { tagOfNotification } from './tags';
 
 describe('routeFromNotification', () => {
   it('follows the routes the app knows', () => {

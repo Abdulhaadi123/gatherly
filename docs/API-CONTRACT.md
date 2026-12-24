@@ -47,7 +47,7 @@ and devices only; everything else answers `403 profile_pending_approval`.
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Circles | `GET/POST /circles`, `GET /circles/mine`, `POST /circles/cover-upload-url`, `GET /circles/:id`, `POST /circles/:id/join`, `DELETE /circles/:id/membership`, `GET /circles/:id/members`, `GET /circles/:id/requests`, `POST /circles/:id/requests/:userId`, `GET /circles/:id/invitable`, `POST /circles/:id/invites`                                                                                                                                       |
 | Posts   | `GET/POST /posts`, `GET /posts/mine` (`?in=feed` or `circle`), `GET /posts/liked`, `POST /posts/image-upload-url`, `GET/DELETE /posts/:id`, `PUT/DELETE /posts/:id/like`, `GET /posts/:id/likes`, `PUT /posts/:id/poll-vote`, `GET/POST /posts/:id/comments` (`?parentId=` for replies), `PUT/DELETE /posts/:id/comments/:commentId/like`, `DELETE /posts/:id/comments/:commentId`, `POST /posts/:id/report`, `POST /posts/:id/comments/:commentId/report` |
-| Plans   | `GET/POST /plans`, `GET /plans/mine`, `GET /plans/joined`, `GET /plans/deck`, `PUT /plans/:id/skip`, `DELETE /plans/skips`, `POST /plans/cover-upload-url`, `GET/DELETE /plans/:id`, `POST /plans/:id/join`, `DELETE /plans/:id/participation`, `GET /plans/:id/requests`, `POST /plans/:id/requests/:userId`, `POST /plans/:id/tag`, `POST /plans/:id/report`                                                                                             |
+| Plans   | `GET/POST /plans`, `GET /plans/mine`, `GET /plans/joined`, `GET /plans/deck`, `GET /plans/progress`, `PUT /plans/:id/skip`, `DELETE /plans/skips`, `POST /plans/cover-upload-url`, `GET/DELETE /plans/:id`, `POST /plans/:id/join`, `DELETE /plans/:id/participation`, `GET /plans/:id/requests`, `POST /plans/:id/requests/:userId`, `POST /plans/:id/tag`, `POST /plans/:id/report`                                                                      |
 | Saved   | `GET /saved/summary`, `GET /saved/circles`, `/saved/plans`, `/saved/people`, `GET/PUT/DELETE /saved/:kind/:targetId`                                                                                                                                                                                                                                                                                                                                       |
 | Admin   | `GET /admin/circles`, `PATCH /admin/circles/:id`, `POST /admin/circles/:id/archive`, `POST /admin/reports/:id/take-down`                                                                                                                                                                                                                                                                                                                                   |
 
@@ -85,12 +85,12 @@ sees it, so that a busy chat is not a request per person and message; everything
 
 ## Phases 5 and 6: Meet, billing, trust and safety (built)
 
-| Area    | Endpoints                                                                                                                                                                                                       |
-| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Meet    | `GET /meet`, `GET /meet/deck`, `/meet/liked-you`, `/meet/viewers`, `/meet/preview`, `/meet/travel/cities`, `POST /meet/swipes`, `/meet/messages`, `/meet/boost`, `PUT /meet/travel`, `/meet/location`           |
-| Billing | `POST /billing/webhook/revenuecat`, admin `GET/POST /admin/subscriptions`, `GET /admin/boosts`                                                                                                                  |
-| Trust   | `PUT /users/:id/trust-score`, `GET/POST /me/face-check`, `POST /me/face-check/upload-url`, `POST /auth/appeals`                                                                                                 |
-| Admin   | `POST /admin/users/:id/warn\|mute\|unmute\|tier`, `GET /admin/face-checks`, `POST /admin/face-checks/:id/approve\|reject`, `GET /admin/appeals`, `POST /admin/appeals/:id/accept\|reject`, `GET /admin/waiting` |
+| Area    | Endpoints                                                                                                                                                                                                                                                          |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Meet    | `GET /meet`, `GET /meet/deck`, `/meet/liked-you`, `/meet/viewers`, `/meet/preview`, `/meet/travel/cities`, `POST /meet/swipes`, `/meet/messages`, `/meet/boost`, `PUT /meet/travel`, `/meet/location`                                                              |
+| Billing | `POST /billing/webhook/revenuecat`, admin `GET/POST /admin/subscriptions`, `GET /admin/boosts`                                                                                                                                                                     |
+| Trust   | `PUT /users/:id/trust-score`, `GET/POST /me/face-check`, `POST /me/face-check/start`, `POST /auth/appeals`                                                                                                                                                         |
+| Admin   | `POST /admin/users/:id/warn\|mute\|unmute\|tier\|moderator-badge`, `GET /admin/face-checks`, `POST /admin/face-checks/:id/approve\|reject`, `POST /admin/users/:id/unverify`, `GET /admin/appeals`, `POST /admin/appeals/:id/accept\|reject`, `GET /admin/waiting` |
 
 Added by the audit of Phases 0 to 6:
 
@@ -117,6 +117,12 @@ Added by the audit of Phases 0 to 6:
 
 A move is `{move: {game, ...}}`; what goes in it depends on the game (`rules/registry.ts`). Every answer carries `version`.
 Refused moves are `game_...` codes, which the app translates.
+
+A talk in a voice room lasts an hour. The room says `secondsLeft` (null while it is empty) and `isHost` for whoever has been there
+longest. "Still here" after the hour is answered with `409 voice_over`; the next person to come in begins a new talk.
+
+`GET /users/:id` has `leads`: the circles somebody runs. Those where they chose not to be named are left out, and the member
+list of such a circle does not call them its owner either.
 
 ## Phase 8: thrift, growth and the rest of chat (built)
 

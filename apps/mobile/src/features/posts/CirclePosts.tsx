@@ -1,5 +1,5 @@
 import { ApiError } from '@gatherly/api-client';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { type ReactElement, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -14,7 +14,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { errorKey } from '@/features/auth/errors';
-import { flattenPages } from '@/lib/paging';
+import { PICTURE_WINDOW, flattenPages } from '@/lib/paging';
 import { useTheme } from '@/theme/theme';
 import { CircleNote } from './CircleNote';
 import { PostCard } from './PostCard';
@@ -126,6 +126,7 @@ export function CirclePosts({
 
   return (
     <FlatList
+      windowSize={PICTURE_WINDOW}
       ref={list}
       data={flattenPages(feed.data)}
       keyExtractor={(post) => post.id}

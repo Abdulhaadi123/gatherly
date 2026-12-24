@@ -1,4 +1,6 @@
+import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { UserSummaryService } from '../src/modules/directory/user-summary.service.js';
 import { seedReferenceData } from '../src/seed/seed.js';
 import { type TestUser, activate, signUp } from './support/helpers.js';
 import { type TestContext, createTestContext } from './support/test-app.js';
@@ -355,6 +357,50 @@ describe('photos', () => {
         .body.error.code,
     ).toBe('invalid_photo');
     expect(ctx.storage.has(ticket.key)).toBe(false);
+  });
+
+  it('keeps a small copy for lists, and throws both away together', async () => {
+    const user = await signUp(ctx);
+    await activate(ctx, user);
+    const add = async (bytes: Buffer) => {
+      const ticket = (
+        await ctx
+          .http()
+          .post('/v1/me/photos/upload-url')
+          .set(user.auth)
+          .send({ contentType: 'image/jpeg', sizeBytes: bytes.length })
+          .expect(201)
+      ).body;
+      ctx.storage.simulateUpload(ticket.key, bytes.length, 'image/jpeg', bytes);
+      const answer = await ctx
+        .http()
+        .post('/v1/me/photos')
+        .set(user.auth)
+        .send({ key: ticket.key });
+      return { key: ticket.key as string, answer };
+    };
+
+    // A page that calls itself a JPEG is not one.
+    const fake = await add(Buffer.from('<html></html>'));
+    expect(fake.answer.body.error.code).toBe('invalid_photo');
+    expect(ctx.storage.has(fake.key)).toBe(false);
+
+    const photo = await sharp({
+      create: { width: 1200, height: 900, channels: 3, background: '#6B4FD8' },
+    })
+      .jpeg()
+      .toBuffer();
+    const { key, answer } = await add(photo);
+    expect(answer.status).toBe(201);
+    const small = key.replace('.jpg', '-small.webp');
+    expect(ctx.storage.has(small)).toBe(true);
+    // The person sees the photo itself, lists show the small one.
+    expect(answer.body.photos[0].url).toContain(key);
+    const cards = await ctx.app.get(UserSummaryService).summaries([user.id]);
+    expect(cards.get(user.id)?.photoUrl).toContain(small);
+
+    await ctx.http().delete(`/v1/me/photos/${answer.body.photos[0].id}`).set(user.auth).expect(200);
+    expect([key, small].some((file) => ctx.storage.has(file))).toBe(false);
   });
 
   it('registering the same photo twice is harmless (a lost response can be retried)', async () => {

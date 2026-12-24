@@ -1,9 +1,9 @@
 import { unwrap } from '@gatherly/api-client';
-import { useQuery } from '@tanstack/react-query';
 import { i18n } from '@/i18n';
 import { unregisterPush } from '@/features/notifications/push';
 import { api, request } from '@/lib/api';
 import { publicApi } from '@/lib/public-api';
+import { useQuery } from '@/lib/query';
 import { session } from '@/lib/session';
 
 const appLanguage = () => (i18n.language === 'ar' ? 'ar' : 'en');

@@ -5,6 +5,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import type { UserStatus } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { AccountService } from '../account/account.service.js';
+import { BadgesService } from '../badges/badges.service.js';
 import { LoungeService } from '../lounge/lounge.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { ProfileService } from '../profile/profile.service.js';
@@ -28,6 +29,7 @@ export class AdminUsersService {
     private readonly notifications: NotificationsService,
     private readonly account: AccountService,
     private readonly lounge: LoungeService,
+    private readonly badges: BadgesService,
   ) {}
 
   async list(query: { status?: UserStatus; q?: string; cursor?: string; limit: number }) {
@@ -95,7 +97,7 @@ export class AdminUsersService {
     });
     if (!exists)
       throw new NotFoundException({ code: 'user_not_found', message: 'User not found.' });
-    const [me, openReports, activeSessions, account, warnings] = await Promise.all([
+    const [me, openReports, activeSessions, account, warnings, badges] = await Promise.all([
       this.profile.getMe(userId),
       this.prisma.report.count({
         where: { targetType: 'USER', targetId: userId, status: { in: ['OPEN', 'REVIEWING'] } },
@@ -114,6 +116,7 @@ export class AdminUsersService {
       this.prisma.adminAuditLog.count({
         where: { entityType: 'user', entityId: userId, action: 'user.warn' },
       }),
+      this.badges.of(userId),
     ]);
     return {
       ...me,
@@ -130,6 +133,7 @@ export class AdminUsersService {
           : null,
       warnings,
       invitedBy: account.referredBy?.owner ?? null,
+      badges,
     };
   }
 
@@ -160,6 +164,7 @@ export class AdminUsersService {
         where: { userId, status: 'PENDING' },
         data: { status: 'APPROVED' },
       });
+      await this.badges.welcome(userId, tx);
       await this.audit.entry(
         {
           adminId: actor.adminId,
@@ -387,6 +392,27 @@ export class AdminUsersService {
           entityType: 'user',
           entityId: userId,
           metadata: { tier },
+          ip: actor.ip,
+        },
+        tx,
+      );
+    });
+    return { id: userId, status: user.status };
+  }
+
+  /** The "Moderator" badge. It says who looks after the community; it opens nothing in here. */
+  async setModerator(actor: Actor, userId: string, on: boolean) {
+    const user = await this.standing(userId);
+    await this.prisma.$transaction(async (tx) => {
+      if (on) await this.badges.give(userId, 'MODERATOR', tx);
+      else await this.badges.take(userId, 'MODERATOR', tx);
+      await this.audit.entry(
+        {
+          adminId: actor.adminId,
+          action: 'user.moderator_badge',
+          entityType: 'user',
+          entityId: userId,
+          metadata: { on },
           ip: actor.ip,
         },
         tx,

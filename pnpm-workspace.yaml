@@ -9,6 +9,13 @@ allowBuilds:
   skills: false
   sharp: false
   unrs-resolver: false
+# The face library names no dependencies of its own. It asks for the whole of TensorFlow.js (300 MB) but
+# only uses its core, so that is what it gets.
+packageExtensions:
+  '@vladmandic/face-api':
+    dependencies:
+      '@tensorflow/tfjs': npm:@tensorflow/tfjs-core@4.22.0
+      '@tensorflow/tfjs-backend-wasm': 4.22.0
 # Known holes that cannot be reached here. Look at them again when their packages are updated.
 audit:
   ignore:

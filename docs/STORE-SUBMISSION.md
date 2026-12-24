@@ -63,12 +63,17 @@ nothing is sold. Everything travels encrypted, and people can ask for deletion.
 | Messages                                | yes                               | chat                                     | yes                | yes                         |
 | Approximate location                    | yes                               | distance on Meet                         | yes                | yes, off unless switched on |
 | Precise location                        | **no**                            | the permission is taken out of the build |                    |                             |
-| Selfie                                  | yes, deleted once checked         | verified tick                            | yes                | yes                         |
+| Pictures of the face, for the check     | yes, deleted once checked         | verified tick                            | yes                | yes                         |
 | Purchases, transfer receipts            | yes                               | tickets, plans, refunds                  | yes                | yes                         |
 | Bank account                            | hosts and refunds only, encrypted | paying people out                        | yes                | yes                         |
 | What they do in the app                 | yes                               | suggestions, safety                      | yes                | no                          |
 | Device address for notifications        | yes                               | notifications                            | yes                | yes                         |
 | Crash reports, advertising id, contacts | **no**                            |                                          |                    |                             |
+
+Apple asks separately about **face data**: what is collected (five pictures, only when somebody asks for the verified tick), what for (to
+compare them with the main photo), who gets it (nobody else, it stays on our server) and for how long (until it is decided; nothing that
+describes the face is kept). Have the lawyer read this part of the privacy policy: some countries want separate consent, which the
+screen before the check asks for.
 
 Change this table, `privacy.html` and the two forms together whenever a feature or a library changes what is collected.
 

@@ -1,11 +1,13 @@
 import { Module } from '@nestjs/common';
 import { AccountModule } from '../account/account.module.js';
 import { AuthModule } from '../auth/auth.module.js';
+import { BadgesModule } from '../badges/badges.module.js';
 import { ChatModule } from '../chat/chat.module.js';
 import { LoungeModule } from '../lounge/lounge.module.js';
 import { ModerationModule } from '../moderation/moderation.module.js';
 import { NotificationsModule } from '../notifications/notifications.module.js';
 import { ProfileModule } from '../profile/profile.module.js';
+import { TrustModule } from '../trust/trust.module.js';
 import { UploadsModule } from '../uploads/uploads.module.js';
 import { AdminAuthService } from './admin-auth.service.js';
 import { AdminAccountController, AdminLoginController } from './admin-auth.controller.js';
@@ -46,11 +48,13 @@ import { AuditService } from './audit.service.js';
   imports: [
     AccountModule,
     AuthModule,
+    BadgesModule,
     ChatModule,
     LoungeModule,
     ModerationModule,
     NotificationsModule,
     ProfileModule,
+    TrustModule,
     UploadsModule,
   ],
   controllers: [

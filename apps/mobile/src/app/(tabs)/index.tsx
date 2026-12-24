@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useQueryClient } from '@tanstack/react-query';
 import { type Href, router } from 'expo-router';
 import { useState } from 'react';
@@ -32,7 +32,7 @@ import { clipInView } from '@/features/posts/clips';
 import { PostCard } from '@/features/posts/PostCard';
 import { type Sort, useFeed } from '@/features/posts/queries';
 import { useMe } from '@/features/profile/queries';
-import { flattenPages } from '@/lib/paging';
+import { PICTURE_WINDOW, flattenPages } from '@/lib/paging';
 import { prefs, usePrefs } from '@/lib/prefs';
 import { useTheme } from '@/theme/theme';
 
@@ -193,6 +193,7 @@ export default function HomeScreen() {
   return (
     <View style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}>
       <FlatList
+        windowSize={PICTURE_WINDOW}
         data={items}
         keyExtractor={(item) => item.id}
         onViewableItemsChanged={playClipInView}

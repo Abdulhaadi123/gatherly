@@ -142,6 +142,20 @@ within an hour.
 | ---- | ---------- | ---- | ---- | --- |
 |      |            |      |      |     |
 
+## Face checks pile up
+
+Our own server compares the pictures (ADR 0008); what it is not sure about waits under "Face checks" in the admin panel. A
+few there are normal. If nearly all land there:
+
+1. The log line `Face check ... is left to a person` names the reason. "took too long" or "stopped" means the server is short of
+   memory or processor: the models take some 400 MB while in use and are given back after five idle minutes.
+2. To switch the comparing off, set `FACE_CHECKS=people` and restart. Everything keeps working, only slower for members.
+3. An automatic tick that turns out wrong: "Take the verified tick away" on the person's page in the admin panel. From then
+   on a person decides their next check. If it happens more than once, lower `SAME_PERSON` in `modules/trust/face-rules.ts`.
+
+Pictures of checks that were begun and never sent stay in the bucket under `face-checks/`. Give that prefix a lifecycle
+rule that deletes after 30 days; a check that still waits for a person after that has to be made again.
+
 ## A secret has leaked
 
 | Secret                | What to do                                                                                                                                                                  |

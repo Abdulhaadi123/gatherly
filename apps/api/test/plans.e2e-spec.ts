@@ -593,12 +593,49 @@ describe('talking about a plan', () => {
     ]);
     expect(await countOf(guest, plan.id)).toBe(2);
     const about = { route: `/plans/${plan.id}`, name: coffee.title };
+    // The first comment is how one asks to join, so that is what the author hears.
     expect(await notes(author)).toMatchObject([
-      { type: 'plan_comment', data: { ...about, person: 'Curious' } },
+      { type: 'plan_join_request', data: { ...about, person: 'Curious' } },
     ]);
     expect(await notes(guest)).toMatchObject([
       { type: 'plan_reply', data: { ...about, person: 'Host' } },
     ]);
+  });
+
+  it('a comment asks to join, once, and only while the plan takes answers', async () => {
+    const author = await person('Host');
+    const guest = await person('Guest');
+    const plan = await make(author);
+    const statusOf = async (who: TestUser, planId: string) =>
+      (await api(who).get(`/plans/${planId}`).expect(200)).body.myStatus as string;
+
+    await say(guest, plan.id, 'I would love to come').expect(201);
+    expect(await statusOf(guest, plan.id)).toBe('requested');
+    const asked = (await api(author).get(`/plans/${plan.id}/requests`).expect(200)).body.items;
+    expect(asked).toMatchObject([{ user: { id: guest.id } }]);
+    // More talk is only talk.
+    await say(guest, plan.id, 'What should I bring?').expect(201);
+    expect((await notes(author)).map((n) => n.type).toSorted()).toEqual([
+      'plan_comment',
+      'plan_join_request',
+    ]);
+
+    // The author's no stays a no, whatever is written afterwards.
+    await api(author)
+      .post(`/plans/${plan.id}/requests/${guest.id}`, { decision: 'decline' })
+      .expect(200);
+    await say(guest, plan.id, 'Are you sure?').expect(201);
+    expect(await statusOf(guest, plan.id)).toBe('declined');
+
+    // Not by the author, not from inside a thread, and not once the plan is closed.
+    const opener = (await say(author, plan.id, 'Who is in?').expect(201)).body;
+    expect(await statusOf(author, plan.id)).toBe('author');
+    const talker = await person('Talker');
+    await say(talker, plan.id, 'Nice idea', opener.id).expect(201);
+    expect(await statusOf(talker, plan.id)).toBe('none');
+    await api(author).patch(`/plans/${plan.id}`, { isOpen: false }).expect(200);
+    await say(talker, plan.id, 'Too late?').expect(201);
+    expect(await statusOf(talker, plan.id)).toBe('none');
   });
 
   it('nobody can write without their name', async () => {
@@ -608,13 +645,6 @@ describe('talking about a plan', () => {
       .post(`/plans/${plan.id}/comments`, { body: 'hello', isAnonymous: true })
       .expect(201);
     expect(sent.body).toMatchObject({ isAnonymous: false, author: { id: guest.id } });
-  });
-
-  it('writing does not ask to join', async () => {
-    const guest = await person('Just Asking');
-    const plan = await make(await person('Host'));
-    await say(guest, plan.id, 'What time?').expect(201);
-    expect((await api(guest).get(`/plans/${plan.id}`).expect(200)).body.myStatus).toBe('none');
   });
 
   it('is only for those who may see the plan', async () => {
@@ -767,6 +797,71 @@ describe('plan reply emails', () => {
     await api(second).post(`/plans/${talked.id}/join`);
     const sent = await mailOf(author);
     expect(sent).toHaveLength(2);
-    expect(sent[1]!.text).toContain('First Reply wrote a comment on your plan "Evening walk"');
+    expect(sent[1]!.text).toContain('First Reply');
+    expect(sent[1]!.text).toContain('Evening walk');
+  });
+});
+
+describe('three plans in a week', () => {
+  const progress = async (who: TestUser) =>
+    (await api(who).get('/plans/progress').expect(200)).body as {
+      weekStart: string;
+      started: number;
+      goal: number;
+      earned: boolean;
+    };
+
+  it('counts plans, not messages, and gives the badge once', async () => {
+    const guest = await person('Starter');
+    const [one, two, three, old, own] = [
+      await make(await person('One')),
+      await make(await person('Two')),
+      await make(await person('Three')),
+      await make(await person('Old')),
+      await make(guest),
+    ];
+    expect(await progress(guest)).toMatchObject({ started: 0, goal: 3, earned: false });
+
+    await api(guest).post(`/plans/${one.id}/comments`, { body: 'Hi' }).expect(201);
+    await api(guest).post(`/plans/${one.id}/comments`, { body: 'Hi again' }).expect(201);
+    await api(guest).post(`/plans/${own.id}/comments`, { body: 'My own plan' }).expect(201);
+    // Asked last week: it does not count for this one.
+    await ctx.prisma.planParticipant.create({
+      data: { planId: old.id, userId: guest.id, createdAt: new Date(Date.now() - 8 * 86_400_000) },
+    });
+    expect(await progress(guest)).toMatchObject({ started: 1, earned: false });
+
+    await api(guest).post(`/plans/${two.id}/join`).expect(200);
+    expect(await progress(guest)).toMatchObject({ started: 2, earned: false });
+    // Both at once: one badge, one notification.
+    await Promise.all([
+      api(guest).post(`/plans/${three.id}/join`),
+      api(guest).post(`/plans/${three.id}/comments`, { body: 'Me too' }),
+    ]);
+    expect(await progress(guest)).toMatchObject({ started: 3, earned: true });
+    expect((await notes(guest)).filter((n) => n.type === 'badge_social_starter')).toHaveLength(1);
+    const seen = (
+      await api(await person('Looker'))
+        .get(`/users/${guest.id}`)
+        .expect(200)
+    ).body;
+    expect(seen.badges).toEqual(['social_starter']);
+
+    // Taking a request back lowers the count of the week; the badge stays.
+    await api(guest).del(`/plans/${two.id}/participation`).expect(200);
+    expect(await progress(guest)).toMatchObject({ started: 2, earned: true });
+  });
+
+  it('saying yes to a tag is not a start', async () => {
+    const author = await person('Tagger');
+    const friend = await person('Tagged');
+    const plan = await make(author);
+    await ctx.prisma.planTaggedFriend.create({
+      data: { planId: plan.id, userId: friend.id, status: 'JOINED' },
+    });
+    await ctx.prisma.planParticipant.create({
+      data: { planId: plan.id, userId: friend.id, status: 'JOINED' },
+    });
+    expect((await progress(friend)).started).toBe(0);
   });
 });

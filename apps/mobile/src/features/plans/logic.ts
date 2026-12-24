@@ -1,7 +1,6 @@
 import type { Picture } from '@/features/media/upload';
 /** The plan wizard's rules, with no React: the activities, the days on offer and what may be posted. */
-import type { Ionicons } from '@expo/vector-icons';
-import { swipeDirection } from '@/lib/swipe';
+import type Ionicons from '@expo/vector-icons/Ionicons';
 
 export const MAIN_ACTIVITIES = ['coffee', 'food', 'sports', 'games', 'walk', 'custom'] as const;
 export const MORE_ACTIVITIES = [
@@ -144,12 +143,23 @@ export function toRequest(draft: PlanDraft, circleId: string | undefined, coverK
   };
 }
 
-export type SwipeChoice = 'join' | 'skip';
+/** What the progress of this week is worth saying: what is missing, or that the badge is there. */
+export type ProgressNote = 'missing' | 'earned';
+interface Progress {
+  weekStart: string;
+  started: number;
+  goal: number;
+  earned: boolean;
+}
 
-/** What a released drag means: towards the end of the line is yes, the other way is a pass. */
-export function swipeChoice(distance: number, speed: number): SwipeChoice | null {
-  const direction = swipeDirection(distance, speed);
-  return direction === null ? null : direction === 1 ? 'join' : 'skip';
+/** Changes when there is something new to say: another week, or another plan. */
+export const progressMark = ({ weekStart, started }: Progress): string => `${weekStart}:${started}`;
+
+/** Said the first time in a week and after every step, not each time the deck is opened. */
+export function progressNote(progress: Progress, seen: string | null): ProgressNote | null {
+  if (progressMark(progress) === seen) return null;
+  if (progress.started >= progress.goal) return 'earned';
+  return progress.earned ? null : 'missing';
 }
 
 /**

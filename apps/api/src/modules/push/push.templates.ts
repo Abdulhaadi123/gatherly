@@ -104,6 +104,7 @@ const TEXT: Record<string, Words> = {
   listing_rejected: { en: '{name} was not approved', ar: 'لم تتم الموافقة على {name}' },
   weekly_recap: { en: 'Your week in the city is ready', ar: 'ملخص أسبوعك في المدينة جاهز' },
   profile_approved: { en: 'Your profile was approved', ar: 'تمت الموافقة على ملفك' },
+  badge_social_starter: { en: 'You earned a new badge', ar: 'حصلت على شارة جديدة' },
   photo_verified: { en: 'Your photo is verified', ar: 'تم توثيق صورتك' },
   photo_verification_rejected: {
     en: 'Your photo could not be verified',

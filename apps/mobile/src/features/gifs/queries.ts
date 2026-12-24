@@ -1,5 +1,5 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
 import { api, request } from '@/lib/api';
+import { useInfiniteQuery } from '@/lib/query';
 
 const PAGE = 24;
 

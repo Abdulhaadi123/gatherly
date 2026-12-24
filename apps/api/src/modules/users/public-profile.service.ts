@@ -2,9 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
 import { ageOn, ageRange } from '../../common/utils/age.js';
 import { trustOf } from '../../common/utils/trust.js';
-import { GameType } from '../../generated/prisma/enums.js';
+import { BadgeKind, GameType } from '../../generated/prisma/enums.js';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service.js';
 import { ObjectStorage } from '../../infrastructure/storage/object-storage.js';
+import { BadgesService } from '../badges/badges.service.js';
+import { ledCircleSchema } from '../circles/circles.schemas.js';
 import { CirclesService } from '../circles/circles.service.js';
 import { EventsService } from '../events/events.service.js';
 import { BlocksService } from '../friends/blocks.service.js';
@@ -17,8 +19,22 @@ import { trustSummarySchema } from '../trust/trust.schemas.js';
 
 /** A host this well rated, by at least this many people, is shown as top-rated. */
 const TOP_HOST = { average: 4.5, ratings: 3 } as const;
-export const PROFILE_BADGES = ['verified_host', 'top_rated_host', 'community_admin'] as const;
+/** In the order the profile shows them. */
+export const PROFILE_BADGES = [
+  'moderator',
+  'community_admin',
+  'ranking',
+  'verified_host',
+  'top_rated_host',
+  'founding_member',
+  'social_starter',
+] as const;
 export type ProfileBadge = (typeof PROFILE_BADGES)[number];
+const KEPT = {
+  MODERATOR: 'moderator',
+  FOUNDING_MEMBER: 'founding_member',
+  SOCIAL_STARTER: 'social_starter',
+} as const satisfies Record<BadgeKind, ProfileBadge>;
 
 export const publicProfileSchema = z.object({
   id: z.uuid(),
@@ -40,6 +56,8 @@ export const publicProfileSchema = z.object({
   badges: z.array(z.enum(PROFILE_BADGES)),
   /** The circle named on the admin badge. */
   adminOf: z.string().nullable(),
+  /** The circles they run, the biggest first. */
+  leads: z.array(ledCircleSchema),
   /** The best place held on a game's leaderboard in their country, when it is among the first three. */
   ranking: z.object({ type: z.enum(GameType), rank: z.number().int() }).nullable(),
   hostRating: z.object({ average: z.number(), count: z.number().int() }),
@@ -64,6 +82,7 @@ export class PublicProfileService {
     private readonly events: EventsService,
     private readonly circles: CirclesService,
     private readonly leaderboards: LeaderboardsService,
+    private readonly kept: BadgesService,
   ) {}
 
   private async isHidden(viewerId: string, userId: string): Promise<boolean> {
@@ -120,17 +139,20 @@ export class PublicProfileService {
 
     const { fromEvents, ...score } = trustOf(user);
     const canRate = viewerId !== userId && !fromEvents;
-    const [mine, hasHosted, adminOf, ranking] = await Promise.all([
+    const [mine, hasHosted, adminOf, leads, ranking, kept] = await Promise.all([
       canRate ? this.scores.mine(viewerId, userId) : null,
       user.isPhotoVerified ? this.events.hasHosted(userId) : false,
-      this.circles.adminOf(userId),
+      this.circles.adminOf(viewerId, userId),
+      this.circles.ledBy(viewerId, userId),
       this.leaderboards.ranking(userId, user.city?.country ?? null),
+      this.kept.of(userId),
     ]);
-    const badges: ProfileBadge[] = [];
-    if (hasHosted) badges.push('verified_host');
+    const has = new Set<ProfileBadge>(kept.map((kind) => KEPT[kind]));
+    if (hasHosted) has.add('verified_host');
     if (user.hostRatingCount >= TOP_HOST.ratings && Number(user.hostRatingAvg) >= TOP_HOST.average)
-      badges.push('top_rated_host');
-    if (adminOf) badges.push('community_admin');
+      has.add('top_rated_host');
+    if (adminOf) has.add('community_admin');
+    if (ranking) has.add('ranking');
 
     const pick = (en: string, ar: string | null) => (lang === 'ar' ? (ar ?? en) : en);
     const photos = await Promise.all(
@@ -163,8 +185,9 @@ export class PublicProfileService {
       })),
       isPhotoVerified: user.isPhotoVerified,
       trust: { ...score, mine, canRate },
-      badges,
+      badges: PROFILE_BADGES.filter((badge) => has.has(badge)),
       adminOf,
+      leads,
       ranking,
       hostRating: { average: Number(user.hostRatingAvg), count: user.hostRatingCount },
       memberSince: user.createdAt.toISOString(),

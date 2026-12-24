@@ -1,6 +1,4 @@
 import { Image } from 'expo-image';
-import { useFocusEffect } from 'expo-router';
-import { useCallback } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +10,7 @@ import { flattenPages } from '@/lib/paging';
 import { useTheme } from '@/theme/theme';
 import { ChatListRow } from './ChatListRow';
 import { ChatsEmpty } from './ChatsEmpty';
-import { useChats } from './queries';
+import { useShownChats } from './queries';
 
 const FACE = 66;
 
@@ -25,18 +23,10 @@ export function CircleRows() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const list = useMyCircles();
-  const chats = useChats('circles');
+  const chats = useShownChats('circles');
   const lounges = flattenPages(chats.data);
-  const { refetch } = chats;
   const circles = flattenPages(list.data).filter(
     (c) => c.status === 'APPROVED' && c.myStatus !== 'none' && c.myStatus !== 'requested',
-  );
-
-  // A Lounge sends no signal for every message, so its line is read again whenever it is shown.
-  useFocusEffect(
-    useCallback(() => {
-      void refetch();
-    }, [refetch]),
   );
 
   return (
@@ -52,7 +42,7 @@ export function CircleRows() {
           refreshing={list.isRefetching && !list.isFetchingNextPage}
           onRefresh={() => {
             void list.refetch();
-            void refetch();
+            void chats.refetch();
           }}
           tintColor={colors.primary}
         />

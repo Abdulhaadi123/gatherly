@@ -113,6 +113,7 @@ export const KNOWN_ERROR_CODES = [
   'check_pending',
   'no_main_photo',
   'face_check_limit',
+  'face_check_expired',
   'trust_limit_reached',
   'scored_by_events',
   'cannot_score_self',

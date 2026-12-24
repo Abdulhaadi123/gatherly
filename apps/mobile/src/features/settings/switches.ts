@@ -1,4 +1,4 @@
-import type { Ionicons } from '@expo/vector-icons';
+import type Ionicons from '@expo/vector-icons/Ionicons';
 import type { Settings } from '@/features/profile/queries';
 
 /** Keys of `Settings` that are on/off switches. */

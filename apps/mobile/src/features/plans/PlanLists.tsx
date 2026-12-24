@@ -1,6 +1,6 @@
-import { Ionicons } from '@expo/vector-icons';
-import { type Href, router } from 'expo-router';
-import { useEffect } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { type Href, router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -17,12 +17,14 @@ import { errorKey } from '@/features/auth/errors';
 import { useMe } from '@/features/profile/queries';
 import { cityName } from '@/lib/city';
 import { flattenPages } from '@/lib/paging';
+import { prefs, usePrefs } from '@/lib/prefs';
 import { sayError } from '@/lib/say';
 import { useTheme } from '@/theme/theme';
-import { ACTIVITY_ICON, type Activity } from './logic';
+import { ACTIVITY_ICON, type Activity, progressMark, progressNote } from './logic';
 import { PlanCard } from './PlanCard';
 import { PlanDeck } from './PlanDeck';
-import { useAnswerCard, useDeck, usePlans, useResetSkips } from './queries';
+import { DeckHint, PlanProgress } from './PlanProgress';
+import { useDeck, usePlanProgress, usePlans, useResetSkips, useSkipCard } from './queries';
 
 /** Ready-made starts for a city with no plans yet. */
 const SUGGESTIONS: Activity[] = ['coffee', 'walk', 'games', 'work_study'];
@@ -33,10 +35,24 @@ export function CityPlans() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const deck = useDeck();
-  const answer = useAnswerCard();
+  const skip = useSkipCard();
+  const progress = usePlanProgress().data;
+  const { planProgressSeen } = usePrefs();
   const reset = useResetSkips();
   const plans = flattenPages(deck.data);
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = deck;
+
+  const note = progress ? progressNote(progress, planProgressSeen) : null;
+  const mark = note && progress && plans.length > 0 ? progressMark(progress) : null;
+  // Said until they look at something else.
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        if (mark) void prefs.set({ planProgressSeen: mark });
+      },
+      [mark],
+    ),
+  );
 
   // Fetch the next page while there are still a couple of cards to look at.
   const runningLow = plans.length < 3 && hasNextPage && !isFetchingNextPage;
@@ -77,12 +93,14 @@ export function CityPlans() {
             <Button label={t('common.retry')} onPress={() => void deck.refetch()} />
           </View>
         ) : plans.length > 0 ? (
-          <PlanDeck
-            plans={plans}
-            onChoose={(plan, choice) =>
-              answer.mutate({ planId: plan.id, choice }, { onError: sayError })
-            }
-          />
+          <>
+            {progress && note ? <PlanProgress progress={progress} note={note} /> : null}
+            <PlanDeck
+              plans={plans}
+              onSkip={(plan) => skip.mutate(plan.id, { onError: sayError })}
+            />
+            {note ? <DeckHint /> : null}
+          </>
         ) : (
           <>
             <Starter />

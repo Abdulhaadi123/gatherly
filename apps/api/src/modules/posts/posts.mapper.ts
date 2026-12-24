@@ -17,7 +17,6 @@ export const postSelect = {
   city: { select: { id: true, name: true, nameAr: true } },
   community: { select: { id: true, name: true, coverKey: true } },
   linkedEvent: { select: { id: true, title: true } },
-  author: { select: { approvedAt: true } },
   images: { select: { key: true }, orderBy: { position: 'asc' } },
   videoKey: true,
   linkPreview: true,
@@ -34,8 +33,6 @@ export const postSelect = {
 export type PostRow = Prisma.PostGetPayload<{ select: typeof postSelect }>;
 
 type People = Awaited<ReturnType<UserSummaryService['summaries']>>;
-
-const NEW_HERE_MS = 14 * 86_400_000;
 
 export function toPoll(
   poll: NonNullable<PostRow['poll']>,
@@ -62,13 +59,11 @@ export function toPost(
     videoUrl: string | null;
     likedByMe: boolean;
     votedFor: ReadonlySet<string>;
-    now: number;
   },
 ): PostResponse {
   const isMine = isBy(row, context.viewerId);
   // The one place that decides who sees an author: nobody but the author, for an anonymous post.
   const person = !row.isAnonymous || isMine ? context.people.get(row.authorId) : undefined;
-  const approvedAt = row.author.approvedAt?.getTime();
   return {
     id: row.id,
     body: row.body,
@@ -80,9 +75,7 @@ export function toPost(
     isPinned: false,
     isMine,
     isLeft: row.authorLeftAt !== null,
-    author: person
-      ? { ...person, isNew: approvedAt !== undefined && context.now - approvedAt < NEW_HERE_MS }
-      : null,
+    author: person ?? null,
     city: row.city,
     circle: context.circle,
     event: row.linkedEvent && { id: row.linkedEvent.id, title: row.linkedEvent.title },

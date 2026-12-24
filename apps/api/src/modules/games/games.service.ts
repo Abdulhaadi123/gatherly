@@ -510,6 +510,7 @@ export class GamesService {
           city: null,
           ageRange: null,
           isPhotoVerified: false,
+          isNew: false,
         },
         result,
         score,

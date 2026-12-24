@@ -259,11 +259,16 @@ describe('event and plan chats', () => {
       open(member, 'event', event.id),
     ]);
     expect(first).toBe(second);
+    await ctx.prisma.user.update({
+      where: { id: host.id },
+      data: { approvedAt: new Date(Date.now() - 90 * 86_400_000) },
+    });
     await say(host, first, '@all welcome');
     // Whoever runs the event is marked as such beside their messages.
     expect((await history(member, first))[0]).toMatchObject({
       mentionsAll: true,
       senderRole: 'host',
+      sender: { isNew: false },
     });
     expect((await chats(member, 'events'))[0]).toMatchObject({ kind: 'event', unread: 1 });
     // Sending means having read what came before, and a guest cannot ping everyone.
@@ -272,6 +277,7 @@ describe('event and plan chats', () => {
       id: spam.id,
       mentionsAll: false,
       senderRole: null,
+      sender: { isNew: true },
     });
     expect((await chats(member, 'events'))[0]).toMatchObject({ unread: 0 });
 

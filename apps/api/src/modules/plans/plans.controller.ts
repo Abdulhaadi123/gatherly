@@ -20,6 +20,7 @@ import { ZodBody, ZodQuery, ZodResponse } from '../../common/zod/zod-http.js';
 import { reportResultSchema, reportSchema } from '../friends/friends.schemas.js';
 import { uploadTicketSchema } from '../profile/profile.schemas.js';
 import { ParticipationService } from './participation.service.js';
+import { PlanProgressService } from './plan-progress.service.js';
 import { PlansService } from './plans.service.js';
 import {
   answerSchema,
@@ -31,6 +32,7 @@ import {
   planListQuerySchema,
   planDeckSchema,
   planPageSchema,
+  planProgressSchema,
   planRequestPageSchema,
   updatePlanSchema,
 } from './plans.schemas.js';
@@ -46,6 +48,7 @@ export class PlansController {
   constructor(
     private readonly plans: PlansService,
     private readonly participation: ParticipationService,
+    private readonly progress: PlanProgressService,
   ) {}
 
   @Get()
@@ -68,6 +71,13 @@ export class PlansController {
     @Query({ schema: myListQuerySchema }) query: z.infer<typeof myListQuerySchema>,
   ) {
     return this.plans.deck(user.id, query);
+  }
+
+  @Get('progress')
+  @ApiOperation({ summary: 'How many plans I started a conversation on this week' })
+  @ZodResponse(200, planProgressSchema)
+  myProgress(@CurrentUser() user: AuthUser) {
+    return this.progress.mine(user.id);
   }
 
   @Delete('skips')

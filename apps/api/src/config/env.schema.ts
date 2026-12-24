@@ -135,6 +135,14 @@ export const envSchema = z
     /** Set in RevenueCat as the webhook's Authorization header. Unset: the webhook does not exist. */
     REVENUECAT_WEBHOOK_SECRET: z.string().min(16).optional(),
 
+    // ── Badges ──────────────────────────────────────────────────────────────────
+    /** The first people let in are "founding members". 0 gives the badge to nobody. */
+    FOUNDING_MEMBERS: z.coerce.number().int().min(0).max(100_000).default(500),
+
+    // ── Face check ──────────────────────────────────────────────────────────────
+    /** `auto`: our own server compares first (it needs 400 MB more memory). `people`: only moderators. */
+    FACE_CHECKS: z.enum(['auto', 'people']).default('auto'),
+
     // ── File storage (photos) ───────────────────────────────────────────────────
     STORAGE_DRIVER: z.enum(['memory', 's3']).default('memory'),
     S3_BUCKET: z.string().min(3).optional(),

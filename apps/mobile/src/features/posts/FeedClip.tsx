@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { type Href, router, useIsFocused } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';

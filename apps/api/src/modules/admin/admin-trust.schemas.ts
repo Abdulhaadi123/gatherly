@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { cursorQuerySchema, pageSchema } from '../../common/pagination/pagination.js';
+import { FaceCheckProblem } from '../../generated/prisma/enums.js';
 
 const reviewStatus = z.enum(['PENDING', 'APPROVED', 'REJECTED']);
 export const adminReviewQuerySchema = cursorQuerySchema.extend({
@@ -17,9 +18,14 @@ export const adminFaceCheckPageSchema = pageSchema(
     user: person,
     /** Their main photo now. */
     photoUrl: z.string().nullable(),
-    /** Gone once the check is decided. */
-    selfieUrl: z.string().nullable(),
-    /** The main photo is no longer the one the selfie was taken for. */
+    /** What the camera saw during the check. Gone once it is decided. */
+    frameUrls: z.array(z.string()),
+    /** Decided by our own server. */
+    automatic: z.boolean(),
+    /** How unlike the faces are, if our server compared them: above 0.6 is usually somebody else. */
+    distance: z.number().nullable(),
+    problem: z.enum(FaceCheckProblem).nullable(),
+    /** The main photo is no longer the one the check was made for. */
     photoChanged: z.boolean(),
   }),
 );

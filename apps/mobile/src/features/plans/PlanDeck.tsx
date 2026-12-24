@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import {
@@ -17,7 +17,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { cityName } from '@/lib/city';
 import { useTheme } from '@/theme/theme';
 import { mediaSource } from '@/lib/media';
-import { swipeChoice, type SwipeChoice } from './logic';
+import { swipeDirection } from '@/lib/swipe';
 import { openPlan, planIcon, useWhat } from './PlanCard';
 import type { Plan } from './queries';
 import { usePlanDay } from './use-plan-day';
@@ -32,18 +32,18 @@ const AROUND_CARD = 300;
 interface PlanDeckProps {
   /** The waiting plans, the one on top first. */
   plans: Plan[];
-  onChoose: (plan: Plan, choice: SwipeChoice) => void;
+  onSkip: (plan: Plan) => void;
 }
 
-/** One plan at a time: swipe to ask to join or to pass, tap for the details. */
-export function PlanDeck({ plans, onChoose }: PlanDeckProps) {
+/** One plan at a time: swipe to pass it or to open it; a tap opens it too. */
+export function PlanDeck({ plans, onSkip }: PlanDeckProps) {
   const top = plans[0];
   if (!top) return null;
   // A fresh card for each plan, so the next one does not inherit the last one's position.
-  return <SwipeCard key={top.id} plan={top} onChoose={(choice) => onChoose(top, choice)} />;
+  return <SwipeCard key={top.id} plan={top} onSkip={() => onSkip(top)} />;
 }
 
-function SwipeCard({ plan, onChoose }: { plan: Plan; onChoose: (choice: SwipeChoice) => void }) {
+function SwipeCard({ plan, onSkip }: { plan: Plan; onSkip: () => void }) {
   const { colors, radius, shadow } = useTheme();
   const { t } = useTranslation();
   const what = useWhat();
@@ -56,14 +56,14 @@ function SwipeCard({ plan, onChoose }: { plan: Plan; onChoose: (choice: SwipeCho
   // In a right-to-left language the whole screen is mirrored, and so is the gesture.
   const side = I18nManager.isRTL ? -1 : 1;
 
-  function leave(choice: SwipeChoice) {
+  function skip() {
     if (leaving) return;
     setLeaving(true);
     Animated.timing(x, {
-      toValue: (choice === 'join' ? OFF_SCREEN : -OFF_SCREEN) * side,
+      toValue: -OFF_SCREEN * side,
       duration: 220,
       useNativeDriver: true,
-    }).start(() => onChoose(choice));
+    }).start(onSkip);
   }
 
   const settle = () => Animated.spring(x, { toValue: 0, useNativeDriver: true }).start();
@@ -73,9 +73,11 @@ function SwipeCard({ plan, onChoose }: { plan: Plan; onChoose: (choice: SwipeCho
     onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy),
     onPanResponderMove: (_e, g) => x.setValue(g.dx),
     onPanResponderRelease: (_e, g) => {
-      const choice = swipeChoice(g.dx * side, g.vx * side);
-      if (choice) leave(choice);
-      else settle();
+      const direction = swipeDirection(g.dx * side, g.vx * side);
+      if (direction === -1) return skip();
+      // The card is still there when they come back: nothing was answered yet.
+      settle();
+      if (direction === 1) openPlan(plan.id);
     },
     onPanResponderTerminate: settle,
     onPanResponderTerminationRequest: () => false,
@@ -122,12 +124,9 @@ function SwipeCard({ plan, onChoose }: { plan: Plan; onChoose: (choice: SwipeCho
         accessibilityRole="button"
         accessibilityLabel={`${what(plan)}. ${plan.title}. ${plan.author.displayName}`}
         accessibilityHint={t('plans.deck.details')}
-        // Swiping has no screen-reader gesture, so both answers are offered as actions too.
-        accessibilityActions={[
-          { name: 'join', label: t('plans.deck.join') },
-          { name: 'skip', label: t('plans.deck.skip') },
-        ]}
-        onAccessibilityAction={(e) => leave(e.nativeEvent.actionName === 'join' ? 'join' : 'skip')}
+        // Swiping has no screen-reader gesture, so passing is offered as an action too.
+        accessibilityActions={[{ name: 'skip', label: t('plans.deck.skip') }]}
+        onAccessibilityAction={skip}
         onPress={() => openPlan(plan.id)}
         style={[
           styles.card,
@@ -183,7 +182,7 @@ function SwipeCard({ plan, onChoose }: { plan: Plan; onChoose: (choice: SwipeCho
 
         <View style={styles.body}>
           <AppText variant="bodyStrong" color="warning" style={ink}>
-            {day} · {what(plan)}
+            {day}
           </AppText>
           <AppText variant="title" numberOfLines={3} style={ink}>
             {plan.title}
@@ -194,11 +193,11 @@ function SwipeCard({ plan, onChoose }: { plan: Plan; onChoose: (choice: SwipeCho
           <View style={styles.chips}>
             {chip('location-outline', plan.area ?? cityName(plan.city))}
             {chip(
-              'flash-outline',
+              plan.interestedCount > 0 ? 'chatbubble-outline' : 'flash-outline',
               plan.interestedCount > 0
                 ? t('plans.deck.interested', { count: plan.interestedCount })
                 : t('plans.deck.first'),
-              true,
+              plan.interestedCount === 0,
             )}
           </View>
         </View>

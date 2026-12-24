@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { type Href, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Notice } from '@/components/ui/Notice';
 import { useStatusBarShade } from '@/components/ui/StatusBarShade';
+import { LeaderStory, LedCircles } from '@/features/circles/LedCircles';
 import { useMeetStatus } from '@/features/meet/queries';
 import { TravelSheet } from '@/features/meet/TravelSheet';
 import { CompletionCard } from '@/features/profile/CompletionCard';
@@ -24,6 +25,8 @@ import {
   PROFILE_HERO_RATIO,
 } from '@/features/profile/components';
 import { useMe } from '@/features/profile/queries';
+import { usePublicProfile } from '@/features/friends/queries';
+import { Badges } from '@/features/trust/Badges';
 import { TrustCard } from '@/features/trust/TrustCard';
 import { useTheme } from '@/theme/theme';
 
@@ -39,6 +42,8 @@ export default function ProfileScreen() {
   const me = useMe();
   const data = me.data;
   const meet = useMeetStatus().data;
+  // What others see of me: the badges are worked out there.
+  const shown = usePublicProfile(data?.id ?? '', !!data).data;
   const [travelling, setTravelling] = useState(false);
 
   const main = data?.photos.find((p) => p.isMain) ?? data?.photos[0];
@@ -144,6 +149,10 @@ export default function ProfileScreen() {
             onPress={() => router.push('/meet/viewers')}
           />
 
+          {shown ? (
+            <Badges badges={shown.badges} adminOf={shown.adminOf} ranking={shown.ranking} />
+          ) : null}
+
           <CompletionCard completion={data.completion} />
 
           <Card style={styles.stats}>
@@ -178,6 +187,7 @@ export default function ProfileScreen() {
               <AppText variant="bodyStrong">{t('trust.noScores')}</AppText>
             </Card>
           )}
+          {shown ? <LeaderStory name={data.displayName} circles={shown.leads} /> : null}
 
           {data.bio ? <AboutCard text={data.bio} detail={work || undefined} /> : null}
           <ChipSection
@@ -202,6 +212,7 @@ export default function ProfileScreen() {
           <MadePlans userId={data.id} />
           <ActivityRow href={'/profile/activity' as Href} />
           <ProfileFacts city={city} ageRange={data.ageRange} memberSince={data.memberSince} />
+          {shown ? <LedCircles circles={shown.leads} /> : null}
         </View>
       </ScrollView>
       {statusBar.shade}

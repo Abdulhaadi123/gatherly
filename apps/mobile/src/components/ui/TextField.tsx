@@ -1,7 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import {
   I18nManager,
+  Keyboard,
   Pressable,
   StyleSheet,
   TextInput,
@@ -75,6 +76,26 @@ export function TextField({
             <AppText variant="caption" color="textSecondary">
               {aside}
             </AppText>
+          ) : null}
+          {multiline && focused ? (
+            // Return begins a new line here, so something else has to put the keyboard away.
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={8}
+              onPress={() => Keyboard.dismiss()}
+              style={[
+                styles.done,
+                {
+                  borderColor: colors.primary,
+                  backgroundColor: colors.primarySoft,
+                  borderRadius: radius.pill,
+                },
+              ]}
+            >
+              <AppText variant="small" color="primary">
+                {t('common.done')}
+              </AppText>
+            </Pressable>
           ) : null}
         </View>
       )}
@@ -163,6 +184,8 @@ const styles = StyleSheet.create({
   wrap: { gap: 6 },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   label: { flex: 1 },
+  // As high as a line of the label: the page must not jump when it comes and goes.
+  done: { borderWidth: 1, paddingHorizontal: 12, paddingVertical: 4, marginVertical: -2 },
   box: { flexDirection: 'row', borderWidth: 1, paddingHorizontal: 14, paddingVertical: 4, gap: 8 },
   input: { flex: 1, fontSize: 16, paddingVertical: 10 },
   topIcon: { marginTop: 12 },

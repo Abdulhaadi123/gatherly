@@ -1,32 +1,18 @@
-import { Ionicons } from '@expo/vector-icons';
 import { ApiError } from '@gatherly/api-client';
-import { Image } from 'expo-image';
-import { type Href, router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  BackHandler,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useEffect, useRef, useState } from 'react';
+import { BackHandler, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { FormScreen } from '@/components/FormScreen';
 import { AppText } from '@/components/ui/AppText';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Notice } from '@/components/ui/Notice';
-import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { StepHeading } from '@/components/ui/StepHeading';
 import { TextField } from '@/components/ui/TextField';
 import { WizardFooter } from '@/components/ui/WizardFooter';
 import { errorKey } from '@/features/auth/errors';
-import { pickPhoto } from '@/features/media/pick-photo';
-import { useTheme } from '@/theme/theme';
 import { CategoryChips, SkillField } from './CircleFields';
+import { CircleSent } from './CircleSent';
+import { CoverField } from './CoverField';
 import {
   type CircleDraft,
   MAX_DESCRIPTION_WORDS,
@@ -39,280 +25,179 @@ import {
 } from './create-circle';
 import { useCreateCircle } from './queries';
 
+const STEPS = ['name', 'category', 'cover'] as const;
+
 /**
  * Three steps to start a circle: name and description, category and skill, cover picture. Everything
  * stays on the phone until the last step; an admin reads the circle before anyone else can see it.
  */
 export function CreateCircleWizard() {
   const { t } = useTranslation();
-  const { colors, layout, radius } = useTheme();
-  const insets = useSafeAreaInsets();
   const create = useCreateCircle();
+  const page = useRef<ScrollViewInstance>(null);
   const [draft, setDraft] = useState<CircleDraft>(emptyDraft);
   const [step, setStep] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
-  const [picking, setPicking] = useState(false);
   // Editing anything clears the message about it: it was about the old value.
   const patch = (changes: Partial<CircleDraft>) => {
     setDraft((d) => ({ ...d, ...changes }));
     setProblem(null);
   };
-
-  const goBack = () => {
-    setProblem(null);
-    if (step === 0) router.back();
-    else setStep(step - 1);
+  /** A step, and what is wrong with it. Both are read from the top. */
+  const show = (at: number, wrong: string | null = null) => {
+    setStep(at);
+    setProblem(wrong);
+    page.current?.scrollTo({ y: 0, animated: wrong !== null });
   };
+  const sent = create.data;
 
-  // The phone's back button walks back through the steps.
+  // The phone's back button walks back through the steps. Nothing is left to walk through once it went out.
   useEffect(() => {
+    if (step === 0 || sent) return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (step > 0) {
-        setProblem(null);
-        setStep((s) => s - 1);
-        return true;
-      }
-      return false;
+      setProblem(null);
+      setStep((s) => s - 1);
+      return true;
     });
     return () => subscription.remove();
-  }, [step]);
+  }, [step, sent]);
 
   function submit() {
     create.mutate(draft, {
-      onSuccess: (circle) => {
-        Alert.alert(t('circles.create.sentTitle'), t('circles.create.sentBody'));
-        router.replace(`/circles/${circle.id}` as Href);
-      },
-      onError: (e) => {
-        setProblem(errorKey(e));
-        if (e instanceof ApiError && e.code === 'circle_name_taken') setStep(0);
-      },
+      onError: (e) =>
+        show(e instanceof ApiError && e.code === 'circle_name_taken' ? 0 : step, errorKey(e)),
     });
   }
 
   function next() {
     const wrong = stepError(step, draft);
-    setProblem(wrong);
-    if (wrong) return;
-    if (step < STEP_COUNT - 1) {
-      setStep(step + 1);
-      return;
-    }
+    if (wrong) return show(step, wrong);
+    if (step < STEP_COUNT - 1) return show(step + 1);
     const first = firstInvalidStep(draft);
-    if (first !== null) {
-      setStep(first);
-      setProblem(stepError(first, draft));
-      return;
-    }
+    if (first !== null) return show(first, stepError(first, draft));
     submit();
   }
 
-  async function chooseCover() {
-    setPicking(true);
-    try {
-      const file = await pickPhoto([4, 3]);
-      if (file) patch({ cover: file });
-    } catch (e) {
-      setProblem(errorKey(e));
-    } finally {
-      setPicking(false);
-    }
+  function again() {
+    create.reset();
+    setDraft(emptyDraft());
+    setStep(0);
   }
 
-  const words = countWords(draft.description);
+  if (sent) return <CircleSent name={sent.name} onAnother={again} />;
+
   const last = step === STEP_COUNT - 1;
-
+  const words = STEPS[step] ?? 'name';
   return (
-    <KeyboardAvoidingView
-      style={[styles.root, { backgroundColor: colors.background, paddingTop: insets.top }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <ScreenHeader title={t('circles.create.title')} onBack={goBack} />
-      <ScrollView
-        contentContainerStyle={[styles.content, { paddingHorizontal: layout.screenPadding }]}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <StepHeading
-          step={t('circles.create.stepOf', { current: step + 1, total: STEP_COUNT })}
-          value={step + 1}
-          max={STEP_COUNT}
-          labels={(['basics', 'category', 'finish'] as const).map((k) =>
-            t(`circles.create.progress.${k}`),
-          )}
-          title={t(
-            `circles.create.${(['name', 'category', 'cover'] as const)[step] ?? 'name'}Title`,
-          )}
-          subtitle={t(
-            `circles.create.${(['name', 'category', 'cover'] as const)[step] ?? 'name'}Subtitle`,
-          )}
-        />
+    <FormScreen bareBack onBack={step === 0 ? undefined : () => show(step - 1)} scrollRef={page}>
+      <StepHeading
+        barLast
+        step={t('circles.create.stepOf', { current: step + 1, total: STEP_COUNT })}
+        value={step + 1}
+        max={STEP_COUNT}
+        labels={(['basics', 'category', 'finish'] as const).map((k) =>
+          t(`circles.create.progress.${k}`),
+        )}
+        title={t(`circles.create.${words}Title`)}
+        subtitle={t(`circles.create.${words}Subtitle`)}
+      />
+      {problem ? (
+        <Notice tone="error" title={t('circles.create.checkForm')} message={t(problem)} />
+      ) : null}
 
-        {step === 0 ? (
-          <>
-            <View>
-              <AppText variant="heading">{t('circles.create.basics')}</AppText>
-              <AppText color="textSecondary">{t('circles.create.basicsHint')}</AppText>
-            </View>
-            <TextField
-              label={t('circles.create.name')}
-              placeholder={t('circles.create.namePlaceholder')}
-              value={draft.name}
-              onChangeText={(name) => patch({ name })}
-              maxLength={MAX_NAME_LENGTH}
-              hint={t('circles.create.nameCount', {
-                count: draft.name.trim().length,
-                max: MAX_NAME_LENGTH,
-              })}
-              error={problem?.startsWith('circles.create.name') ? problem : null}
-              autoCapitalize="words"
-            />
-            <TextField
-              label={t('circles.create.description')}
-              placeholder={t('circles.create.descriptionPlaceholder')}
-              value={draft.description}
-              onChangeText={(description) => patch({ description })}
-              multiline
-              hint={t('circles.create.wordCount', { count: words, max: MAX_DESCRIPTION_WORDS })}
-              error={problem?.startsWith('circles.create.description') ? problem : null}
-            />
-          </>
-        ) : null}
+      {step === 0 ? (
+        <View style={styles.fields}>
+          <Heading title={t('circles.create.basics')} hint={t('circles.create.basicsHint')} />
+          <TextField
+            icon="people-outline"
+            label={t('circles.create.name')}
+            placeholder={t('circles.create.namePlaceholder')}
+            value={draft.name}
+            onChangeText={(name) => patch({ name })}
+            maxLength={MAX_NAME_LENGTH}
+            hint={t('circles.create.nameHint')}
+            counter
+            autoCapitalize="words"
+          />
+          <TextField
+            label={t('circles.create.description')}
+            placeholder={t('circles.create.descriptionPlaceholder')}
+            value={draft.description}
+            onChangeText={(description) => patch({ description })}
+            multiline
+            hint={t('circles.create.wordCount', {
+              count: countWords(draft.description),
+              max: MAX_DESCRIPTION_WORDS,
+            })}
+          />
+        </View>
+      ) : null}
 
-        {step === 1 ? (
-          <>
-            <CategoryChips value={draft.category} onChange={(category) => patch({ category })} />
-            {problem === 'circles.create.categoryRequired' ? (
-              <Notice tone="error" message={t(problem)} />
-            ) : null}
+      {step === 1 ? (
+        <View style={styles.fields}>
+          <Heading title={t('circles.create.categoryOne')} />
+          <CategoryChips value={draft.category} onChange={(category) => patch({ category })} />
+          <SkillField
+            value={draft.skillChoice}
+            onChange={(skillChoice) => patch({ skillChoice })}
+          />
+        </View>
+      ) : null}
 
-            <SkillField
-              value={draft.skillChoice}
-              onChange={(skillChoice) => patch({ skillChoice })}
-              error={problem === 'circles.create.skillRequired' ? problem : null}
-            />
-            {problem === 'circles.create.skillRequired' ? (
-              <Notice tone="error" message={t(problem)} />
-            ) : null}
-          </>
-        ) : null}
-
-        {step === 2 ? (
-          <>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t(
-                draft.cover ? 'circles.create.changeCover' : 'circles.create.addCover',
-              )}
-              disabled={picking || create.isPending}
-              onPress={() => void chooseCover()}
-              style={[
-                styles.cover,
-                {
-                  borderRadius: radius.lg,
-                  borderColor:
-                    problem === 'circles.create.coverRequired' ? colors.danger : colors.border,
-                  backgroundColor: colors.surface,
-                },
-              ]}
-            >
-              {draft.cover ? (
-                <>
-                  <Image
-                    source={{ uri: draft.cover.uri }}
-                    style={StyleSheet.absoluteFill}
-                    contentFit="cover"
-                  />
-                  <View
-                    style={[
-                      styles.change,
-                      { backgroundColor: colors.overlay, borderRadius: radius.pill },
-                    ]}
-                  >
-                    <Ionicons name="camera-outline" size={18} color={colors.textOnPrimary} />
-                    <AppText variant="bodyStrong" color="textOnPrimary">
-                      {t('circles.create.changeCover')}
-                    </AppText>
-                  </View>
-                </>
-              ) : (
-                <View style={styles.emptyCover}>
-                  <View style={[styles.plus, { backgroundColor: colors.primarySoft }]}>
-                    <Ionicons name="image-outline" size={28} color={colors.primary} />
-                  </View>
-                  <AppText variant="heading" align="center">
-                    {t('circles.create.addCover')}
-                  </AppText>
-                </View>
-              )}
-              {picking ? (
-                <View
-                  style={[
-                    StyleSheet.absoluteFill,
-                    styles.busy,
-                    { backgroundColor: colors.overlay },
-                  ]}
-                >
-                  <ActivityIndicator color={colors.textOnPrimary} />
-                </View>
-              ) : null}
-            </Pressable>
-            {problem === 'circles.create.coverRequired' ? (
-              <Notice tone="error" message={t(problem)} />
-            ) : null}
-
-            <Checkbox
-              checked={draft.showCreator}
-              onChange={(showCreator) => patch({ showCreator })}
-              accessibilityLabel={t('circles.create.showCreator')}
-            >
-              <AppText style={styles.flex}>{t('circles.create.showCreator')}</AppText>
-            </Checkbox>
+      {step === 2 ? (
+        <View style={styles.fields}>
+          <Heading title={t('circles.create.cover')} hint={t('circles.create.coverHint')} />
+          <CoverField
+            uri={draft.cover?.uri ?? null}
+            onChange={(cover) => patch({ cover })}
+            disabled={create.isPending}
+          />
+          <Heading title={t('circles.create.visibility')} />
+          <Checkbox
+            top
+            bare
+            checked={draft.showCreator}
+            onChange={(showCreator) => patch({ showCreator })}
+            accessibilityLabel={t('circles.create.showCreator')}
+          >
+            <AppText variant="bodyStrong">{t('circles.create.showCreator')}</AppText>
             <AppText variant="caption" color="textSecondary">
-              {t('circles.create.reviewNote')}
+              {t('circles.create.showCreatorHint')}
             </AppText>
-          </>
-        ) : null}
-
-        {problem && !problem.startsWith('circles.create.') ? (
-          <Notice tone="error" message={t(problem)} />
-        ) : null}
-      </ScrollView>
+          </Checkbox>
+        </View>
+      ) : null}
+      {last ? (
+        <AppText variant="caption" color="textSecondary" accessibilityLiveRegion="polite">
+          {t(draft.cover ? 'circles.create.ready' : 'circles.create.coverMissing')}
+        </AppText>
+      ) : null}
 
       <WizardFooter
+        inline
         next={{
           label: t(last ? 'circles.create.submit' : 'common.continue'),
           onPress: next,
           loading: create.isPending,
+          disabled: last && !draft.cover,
         }}
-        back={step > 0 ? { label: t('common.back'), onPress: goBack } : undefined}
+        back={step > 0 ? { label: t('common.back'), onPress: () => show(step - 1) } : undefined}
       />
-    </KeyboardAvoidingView>
+    </FormScreen>
+  );
+}
+
+function Heading({ title, hint }: { title: string; hint?: string }) {
+  return (
+    <View style={styles.heading}>
+      <AppText variant="heading">{title}</AppText>
+      {hint ? <AppText color="textSecondary">{hint}</AppText> : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  flex: { flex: 1 },
-  content: { gap: 14, paddingBottom: 24 },
-  cover: {
-    height: 210,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  emptyCover: { alignItems: 'center', gap: 10 },
-  plus: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
-  change: {
-    position: 'absolute',
-    bottom: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-  },
-  busy: { alignItems: 'center', justifyContent: 'center' },
+  heading: { gap: 2 },
+  // The fields stand a little further in than the title and the buttons.
+  fields: { gap: 16, paddingHorizontal: 18, paddingVertical: 14 },
 });

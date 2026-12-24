@@ -1,7 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { LinkedText } from '@/components/LinkedText';
+import { NewHereTag } from '@/components/NewHereTag';
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
 import { ZoomableImage } from '@/components/ui/ZoomableImage';
@@ -102,6 +103,7 @@ export function MessageBubble({
                 {t('chat.role.host')}
               </AppText>
             ) : null}
+            {message.sender?.isNew ? <NewHereTag /> : null}
           </View>
         ) : null}
         <Pressable

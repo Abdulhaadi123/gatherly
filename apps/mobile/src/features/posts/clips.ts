@@ -1,8 +1,9 @@
-import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { VideoPlayer } from 'expo-video';
 import { api, request } from '@/lib/api';
 import { createOneOf } from '@/lib/one-of';
 import { pagedQuery } from '@/lib/paging';
+import { useInfiniteQuery } from '@/lib/query';
 import type { PickedVideo } from '@/features/media/pick-video';
 import { uploadPostPicture, uploadPostVideo } from './queries';
 

@@ -36,8 +36,11 @@ line of code. The review in Phase 9 checks each one.
 
 ### Trust and safety (Phase 6)
 
-- Selfies are private, seen only by moderators, and deleted once somebody has decided or the main photo changed. A new
-  main photo removes the verified tick. Three selfies a day at most.
+- The pictures of a face check are private, compared on our own server (ADR 0008), seen only by moderators and only when
+  the server is not sure, and deleted once it is decided or the main photo changed. The numbers that describe a face are
+  never stored. A new main photo removes the verified tick. Five checks a day at most.
+- The prompts are chosen by the server, new for each check, valid for three minutes and used once. The model may say yes or
+  "try again"; a "no" always comes from a person.
 - A muted account can read but not publish: every publishing route carries `@Publishes()` and the access guard refuses it.
 - Appeals are open to people who cannot sign in, so they check email and password with the same lockout as sign-in.
 - Warning, muting, changing a tier, pinning a post and every review decision leave an audit entry.
@@ -82,8 +85,8 @@ line of code. The review in Phase 9 checks each one.
 - Every input is validated with a schema (Zod) and size-limited; JSON body limit stays at the default 100 kB (uploads use signed URLs).
 - Rate limits on all routes, per signed-in person and per address otherwise; stricter on login, codes, reports and
   messages. Counters are shared across instances through Redis.
-- Uploads: content-type and size checked, filenames never trusted. Images are not re-encoded on the server yet; the
-  phone removes location and device tags.
+- Uploads: content-type and size checked, filenames never trusted. A profile photo is opened on the server for its small
+  copy, and refused when it is no picture. The files themselves are not re-encoded yet; the phone removes location and device tags.
 - Reporting, blocking, muting and ban tools exist from Phase 1 and the report queue from Phase 2.
 - Anonymous posts hide the author from users, never from admins.
 

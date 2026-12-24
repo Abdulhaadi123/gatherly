@@ -1,5 +1,6 @@
 import { ApiError } from '@gatherly/api-client';
 import { QueryClient } from '@tanstack/react-query';
+import { forgetLongLists } from './paging';
 
 /**
  * For what the live connection tells anyway: only a signal that got lost is found this way. With ten
@@ -28,7 +29,7 @@ export function retryDelay(failureCount: number, error: unknown): number {
 }
 
 export function createQueryClient(): QueryClient {
-  return new QueryClient({
+  const client = new QueryClient({
     defaultOptions: {
       queries: {
         staleTime: 30_000,
@@ -38,4 +39,6 @@ export function createQueryClient(): QueryClient {
       },
     },
   });
+  forgetLongLists(client.getQueryCache());
+  return client;
 }
